@@ -2273,7 +2273,7 @@
       "horizons_name": "1 Ceres",
       "description": "NASA: \"Ceres was the first object discovered in the main asteroid belt and is named for the Roman goddess of agriculture.\" NASA's Dawn spacecraft went into orbit around it in 2015.",
       "info_url": "https://science.nasa.gov/dwarf-planets/ceres/",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "A801 AA", "target_label": null, "open_orbit": false, "fetched": "2026-10-28", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "days_only": false, "years": {"value": 4.6, "figures": 3, "text": "4.60"}, "days": {"value": 1680.0, "figures": 4, "text": "1680"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "A801 AA", "target_label": null, "open_orbit": false, "fetched": "2026-11-28", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "days_only": false, "years": {"value": 4.6, "figures": 3, "text": "4.60"}, "days": {"value": 1681.0, "figures": 4, "text": "1681"}},
       "category": "dwarf_planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none", "features": {}
@@ -2293,7 +2293,7 @@
       "horizons_name": "16 Psyche",
       "description": "A metal-rich asteroid in the main asteroid belt. NASA's Psyche spacecraft begins its main mission there in August 2029.",
       "info_url": "https://science.nasa.gov/solar-system/asteroids/16-psyche/",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "A852 FA", "target_label": null, "open_orbit": false, "fetched": "2026-10-28", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "days_only": false, "years": {"value": 4.97, "figures": 3, "text": "4.97"}, "days": {"value": 1820.0, "figures": 3, "text": "1820"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "A852 FA", "target_label": null, "open_orbit": false, "fetched": "2026-11-28", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "days_only": false, "years": {"value": 4.98, "figures": 3, "text": "4.98"}, "days": {"value": 1820.0, "figures": 3, "text": "1820"}},
       "category": "asteroid", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none", "features": {}
