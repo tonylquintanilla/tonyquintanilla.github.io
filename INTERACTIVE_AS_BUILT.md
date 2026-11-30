@@ -258,39 +258,48 @@ page:
   (Tony's approved words, 2026-09-28). It is served words, so a change
   reaches a visitor only after the cache is rebuilt. Neither the mirror
   nor `store_writer` writes it; a patch does, as pointers are written.
-- **A computed distance prints by the larger of two errors** (v1.7,
-  L-398; provenance-discipline 2.23, A Computed Position Prints What
-  Its Errors Earn). A body's distance in the Solar System room is
-  worked out in the browser, so no row gives its count. The drift comes
-  from the served cache's trust block; JPL's own accuracy is served on
-  the body's entry in `data/objects_config.json` as
-  `"position_accuracy"`, a link to its group's DE430 row (1 km, 100 km
-  or 10,000 km, the PLACE JPL's words report to), written by the mirror
-  like any other link. The page uses half a unit of that place as the
-  error, takes the larger, and prints the Report test's place, never
-  finer than whole kilometres. A body with no `position_accuracy`
-  prints by drift and adds Tony's sentence of 2026-10-01, "JPL's own
-  uncertainty for this position is not yet included." -- printed
-  exactly when the link is absent, so the words and the data cannot
-  disagree. The room's driver reads the link from the config, as it
-  reads the rooms section; a change to it reaches a visitor on the push
-  alone, with no cache rebuild.
-  A SMALL BODY'S OWN UNCERTAINTY (v1.29, L-399). An asteroid, a comet or
-  a dwarf planet asked as a small body has no group row. The cache
-  builder asks JPL's vector table 2xr as the orrery does and serves the
-  3-sigma of its distance from the Sun on the body's cached record as
-  `"position_uncertainty"` (`build_position_uncertainty`); the room's
-  driver passes it where the config serves no `position_accuracy`. It
-  is the error itself, so it is used whole, where a group row's place is
-  halved (`sourceError` in `gallery/solar_system_figures.js`). Unlike
-  the link, it reaches a visitor only after the builder runs. Tony's
-  sentence prints whenever no source error is served -- neither node,
-  or one that serves no kilometres (`NO_SOURCE_ACCURACY`) -- not only
-  when `position_accuracy` is absent. Bennu, Halley and Ikeya-Seki get
-  no figure from JPL ("n.a." in its column) and print it; its words say
-  "not yet included" where the orrery, since 2026-10-29, says JPL
-  states no accuracy: a documented difference on L-484, for the next
-  gallery session.
+- **A computed distance prints what its errors earn** (L-560, a digit
+  is earned, the rule's build Part B, 2026-11-29; provenance-discipline
+  2.41, A Computed Position Prints What Its Errors Earn; the orrery's
+  build brief, `documentation/COORD_L560_digit_is_earned_build_brief_20261128.md`,
+  section 2, and its words file). A body's distance in the Solar System
+  room is worked out in the browser, so no row gives its count. Every
+  distance prints in millions of kilometres with au beside it, au first
+  from the Sun and kilometres first near a body ("5.200000 au from the
+  Sun (777.9089 million km)", "0.4189 million km from Jupiter (0.002800
+  au)"); both units carry one count, the more demanding of the two, each
+  rounded once from the full digits; never finer than a whole kilometre
+  (six decimals in millions). The count is the orrery's
+  (`position_accuracy.py`), written again in `gallery/solar_system_figures.js`
+  (`earnedCount`, `placeAt`, `pairText`). Where a source states how
+  finely the position is known -- a planet's or a moon's
+  `"position_accuracy"`, a link to its row written by the mirror like any
+  other link (half a unit of the row's place is the error), or a small
+  body's own 3-sigma, `"position_uncertainty"`, served by the builder and
+  used whole -- the box prints what that source and the page's drift
+  earn, fewer than four figures or more, and no sentence; where the drift
+  takes figures from what the source alone earns, sentence 6. With no
+  source, FOUR figures, the fallback (`FALLBACK_FIGURES`), and one
+  sentence for what they rest on: sentence 8 where a check is on record
+  (`CHECKED_NAMES`, the orrery's: Io, Titan, Halley, Ikeya-Seki and Bennu
+  tonight), else sentence 5; sentence 6 instead once the drift takes
+  figures, never both. Where JPL holds an uncertainty the page could not
+  get -- a question that failed or was never asked, an answer refused, a
+  served node with no readable kilometres -- no number, and sentence 9 or
+  10 alone (`noSourceSentence`). The driver hands each body's name, which
+  chooses between 8 and 5. The link reaches a visitor on the push alone;
+  a small body's own uncertainty after the builder runs. Pluto and
+  Charon, children of the Pluto system barycentre, link to the orrery's
+  `PLU060_PLUTO_CHARON_POSITION_PLACE_KM` (10 km, from the published
+  uncertainty in the masses of Pluto and Charon), for their distance from
+  the barycentre only. The retired Earth room's Moon box
+  (`earth_geometry.js`, `moonBox`) takes the new form through the shared
+  `distanceLine` and keeps its own old sentence after it, and its
+  Earth-Sun line keeps `kmAndAu`: no visitor sees either, and Tony's
+  ruling of 2026-11-29 leaves them (L-562). Checked by the Solar System
+  figures row: the rule's worked cases, each worked out beforehand by the
+  orrery's formatter, its planted faults, and every body the room prints
+  tonight held to the check's own working of the rule.
 - **A body's words and link come from the orrery's object list** (v1.8,
   L-395; Tony's rulings of 2026-10-01). On an object in
   `data/objects_config.json`, `name`, `horizons_id`, `id_type` where the
@@ -833,9 +842,9 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   (the moon around its planet, as served) and `parent_au`.
 - **A moon's box** (rulings 8 and 18; L-513's pattern;
   `SolarSystemFigures.childBox`): its name; the orrery's words; its
-  distance FROM ITS PARENT, read from `rel_au`, by the larger of its
-  drift and JPL's published accuracy, and the sentence saying which set
-  the digits; past its checked span -- the trust block's `delta_days`
+  distance FROM ITS PARENT, read from `rel_au`, by the rule (L-560,
+  above: its row and its drift, or four figures on the fallback), with
+  the rule's one sentence or none; past its checked span -- the trust block's `delta_days`
   either side of `element_epoch_jd`, written in whole hours under a day,
   days to one decimal above -- one sentence, "The position shown was
   worked out from JPL's orbit dated <date> on JPL's clock, but is outside
@@ -1300,10 +1309,10 @@ Plotly.
   below), perihelion a(1 - e) and aphelion a(1 + e) from its
   served Sun-centred elements (the driver passes `e` beside `a_au`),
   never typed: `SolarSystemFigures.orbitLine`. Three significant
-  figures, the length of the AU in brackets on the shell hovers (a
-  comparison aid kept short, Tony's ruling of 2026-09-28), never finer
-  than the Report test's place for the error the body's distance line
-  uses. An open orbit prints no line and the room's notes say why.
+  figures, or fewer where the error the body's distance line uses earns
+  fewer (L-560, ruling 7), au first with millions of kilometres beside:
+  "Orbit: perihelion 0.983 au (147 million km), its closest to the Sun,
+  to aphelion 1.02 au (152 million km), its farthest." An open orbit prints no line and the room's notes say why.
   Checked by the figures check's part 6, with three planted faults, which
   prints every body's line. The line is wrapped at 60 characters like
   every other bullet (v1.27, L-495): it was the one left unwrapped, and
@@ -1327,10 +1336,16 @@ Plotly.
   served points nearest the minute, and its error is that parabola's
   distance from the straight chord between the two points either side;
   near today the builder serves a point a day. The text box, Tony's
-  words of 2026-10-25: the distance to the place that error earns, never
-  finer than whole kilometres (`SolarSystemFigures.pathDistanceLine`);
-  the sentence that JPL's own uncertainty is not yet included, always,
-  since a spacecraft's is not served; and "Its path is solid where it
+  words of 2026-10-25, under L-560 (rulings 2 and 4): the distance to
+  four figures, or fewer where that error takes them
+  (`SolarSystemFigures.pathDistanceLine`), with ruling 2's sentence,
+  "Taken from JPL's path and shown to four figures. JPL states no
+  uncertainty for this distance.", or sentence 4 where the working-out
+  sets the figures; a comet on an open path, four figures with "Shown to
+  four figures: JPL's own uncertainty for this position is not yet
+  included." (Tony, 2026-11-29: "first B then A"); a Lagrange point keeps
+  its rounding and "JPL states no accuracy for this position." (ruling
+  6); and "Its path is solid where it
   has already flown, and dashed where JPL's predicted path takes it next,
   as far as <the served path's last day>." No period line and no orbit
   line. Its source line (`spacecraftSourceLine`) names the Horizons id,

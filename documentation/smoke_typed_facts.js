@@ -206,6 +206,34 @@ const ALLOWED = [
   // met here: a moon with no accuracy row served (Io, Titan, Pluto, Charon).
   ["JPL's own uncertainty for this position is not yet included.",
    "the page's own account of its data: no accuracy row is served for this body (Tony, 2026-10-01)"],
+  // L-560 (a digit is earned), the rule's build, Part B, 2026-11-29: every
+  // distance in millions of kilometres with au beside it, kilometres first
+  // near a body (the retired Earth room's Moon box takes the form through
+  // the shared distanceLine; Tony's ruling of the same day leaves that
+  // room's own words as they are); and the box's sentences, the ruled
+  // words of the orrery's documentation/WORDS_L560_box_words_20261127.md
+  // (4, 5, 6, 8, 9, 10), the brief's ruling 2, and the orrery's sentence
+  // for a figure not fetched, for a comet on an open path (Tony's "first B
+  // then A" of 2026-11-29). Cut into sentences as this check reads them.
+  ["# million km from Earth (# au).", "the scene: the Moon's propagated distance, by the rule (L-560)"],
+  ["Worked out from JPL's orbit and shown to four figures.",
+   "how the page works: what the fallback's four figures rest on (L-560, sentences 5 and 8)"],
+  ["We have not yet read a source for how finely this position is known.",
+   "the page's own account of its data: no source read yet (L-560, sentence 5, Tony 2026-11-27, 21:22)"],
+  ["JPL states no uncertainty for this position; the checks we could make put it well within four figures.",
+   "the page's own account of its data: JPL states none, and our checks (L-560, sentence 8, Tony 2026-11-28, 18:57)"],
+  ["This distance is rounded to how far this page's working-out between JPL's points may be off at the minute shown.",
+   "how the page works: the working-out between points set the digits (L-560, sentence 4)"],
+  ["No distance is shown: JPL's own uncertainty for this position is not yet included.",
+   "the page's own account of its data: JPL's figure not fetched, so no number (L-560, sentence 9)"],
+  ["No distance is shown: JPL was asked for its own uncertainty for this position, but its answer did not match this position.",
+   "the page's own account of its data: JPL's answer refused, so no number (L-560, sentence 10)"],
+  ["Taken from JPL's path and shown to four figures.",
+   "how the page works: a path's four figures (L-560, ruling 2, Tony 2026-11-28, 21:51)"],
+  ["JPL states no uncertainty for this distance.",
+   "the page's own account of its data: JPL states none for a craft (L-560, ruling 2)"],
+  ["Shown to four figures: JPL's own uncertainty for this position is not yet included.",
+   "the page's own account of its data: a comet on an open path, its figure not fetched (L-560, Tony 2026-11-29)"],
   // Since 2026-10-29 its two dates say UTC, the retrieved moment to the
   // minute (Tony's phone look of 2026-10-28, 23:39: every date the i
   // panel's source lines print says UTC).

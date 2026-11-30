@@ -698,8 +698,9 @@ async function pastPathEnd(root, payload, page) {
   ok(f && f.bullets === 5 &&
      f.joined.indexOf("&#8226; JPL's published path for this craft stops on " + f.ends +
                       ". The marker is where that path ends. &#8226; ") >= 0 &&
-     / AU from the Sun \([0-9,]+ km\) on the last day of JPL's path &#8226; /.test(f.joined) &&
-     f.joined.indexOf("JPL's own uncertainty for this position is not yet included.") >= 0 &&
+     // L-560: au first from the Sun, millions of km beside; ruling 2's sentence.
+     / au from the Sun \([0-9.,]+ million km\) on the last day of JPL's path &#8226; /.test(f.joined) &&
+     f.joined.indexOf("Taken from JPL's path and shown to four figures. JPL states no uncertainty for this distance.") >= 0 &&
      f.joined.indexOf("&#8226; Its path is solid all the way, since the day shown is past the end of " +
                       "JPL's path, from " + f.starts + " to " + f.ends + ".") >= 0 &&
      f.joined.indexOf(DATES_WORDS) >= 0 &&
@@ -814,11 +815,11 @@ async function pathCut(root, payload, page) {
   // In order: sentences 1 to 3 one bullet, 4 the next, the distance with
   // 5, then 6, then the mission's dates.
   const at = [joined.indexOf("&#8226; " + S[0] + " " + S[1] + " " + S[2] + " &#8226; " + S[3] + " &#8226; "),
-              joined.search(/ AU from the Sun \([0-9,]+ km\) on the last day drawn &#8226; /),
+              joined.search(/ au from the Sun \([0-9.,]+ million km\) on the last day drawn &#8226; /),
               joined.indexOf("&#8226; " + S[5]), joined.indexOf(DATES_WORDS)];
   const inOrder = at.every(i => i >= 0) && at.every((i, j) => j === 0 || i > at[j - 1]);
   ok(!!m && bullets === 6 && inOrder && ends === "17 November 2026" && starts === "21 October 2018" &&
-     joined.indexOf("JPL's own uncertainty for this position is not yet included.") >= 0 &&
+     joined.indexOf("Taken from JPL's path and shown to four figures. JPL states no uncertainty for this distance.") >= 0 &&
      ["This mission ended", "JPL's published path for this craft stops on", "The marker is where that path ends.",
       " on the last day of JPL's path", "past the end of JPL's path", "all of it was flown", " on its last day",
       "dashed"].every(p => joined.indexOf(p) < 0),
@@ -1210,8 +1211,12 @@ async function pathCut(root, payload, page) {
   // L-443 build B part 2 (Tony, 2026-10-26): JPL's terms kept, each
   // explained where the visitor meets it.
   // Read through the soft wrap (2026-10-26: the orbit line is wrapped).
-  ok(sednaText.split("<br soft>").join(" ").indexOf("Orbit: perihelion " + q3 + " AU, its closest to the Sun, to aphelion " +
-                       Q3.toLocaleString("en-US") + " AU, its farthest.") >= 0,
+  // L-560 (ruling 7): au first, millions of km beside, three figures each.
+  const kmPerAuS = E("GalleryFeatures._KM_PER_AU");
+  const mk3 = (au) => Number((au * kmPerAuS / 1e6).toPrecision(3)).toLocaleString("en-US");
+  ok(sednaText.split("<br soft>").join(" ").indexOf("Orbit: perihelion " + q3.toLocaleString("en-US") + " au (" +
+                       mk3(sb.a_au * (1 - sb.e)) + " million km), its closest to the Sun, to aphelion " +
+                       Q3.toLocaleString("en-US") + " au (" + mk3(sb.a_au * (1 + sb.e)) + " million km), its farthest.") >= 0,
      "Sedna's hover lacks its orbit line: " + sednaText.slice(-120));
   // L-481 (Tony, 2026-10-24): every hover line after the name is a
   // bullet; the source line carries JPL Horizons' address; the closing
@@ -1307,8 +1312,8 @@ async function pathCut(root, payload, page) {
     const endDay = solarDay(mk.meta.path_end_jd);
     const joined = jl.join(" ").replace(/<br soft>/g, " ");
     ok(jl[0] === "Juno" && jl.filter(l => l.indexOf("&#8226; ") === 0).length === 4 &&
-       / AU from the Sun \([0-9,]+ km\)$/.test(jl[1]) &&
-       joined.indexOf("JPL's own uncertainty for this position is not yet included.") >= 0 &&
+       / au from the Sun \([0-9.,]+ million km\)$/.test(jl[1]) &&
+       joined.indexOf("Taken from JPL's path and shown to four figures. JPL states no uncertainty for this distance.") >= 0 &&
        joined.indexOf("dashed where JPL's predicted path takes it next, as far as " + endDay + ".") >= 0 &&
        joined.indexOf(DATES_WORDS) >= 0 && joined.indexOf("This mission ended") < 0 &&
        joined.indexOf("Orbital period") < 0 && joined.indexOf("Orbit:") < 0,
@@ -1381,8 +1386,8 @@ async function pathCut(root, payload, page) {
     ok(endDay === "21 September 2003" && gl[0] === "Galileo" &&
        gl.filter(l => l.indexOf("&#8226; ") === 0).length === 5 &&
        joined.indexOf("&#8226; This mission ended on 21 September 2003. The marker is where it was that day.") >= 0 &&
-       / AU from the Sun \([0-9,]+ km\) on its last day &#8226; /.test(joined) &&
-       joined.indexOf("JPL's own uncertainty for this position is not yet included.") >= 0 &&
+       / au from the Sun \([0-9.,]+ million km\) on its last day &#8226; /.test(joined) &&
+       joined.indexOf("Taken from JPL's path and shown to four figures. JPL states no uncertainty for this distance.") >= 0 &&
        joined.indexOf("Its path is solid all the way, since all of it was flown, from " + fromDay +
                       " to " + endDay + ".") >= 0 &&
        joined.indexOf(DATES_WORDS) >= 0 && joined.indexOf("dashed") < 0,
@@ -2126,8 +2131,9 @@ async function pathCut(root, payload, page) {
     // rel, and the span sentence exactly when the minute is past its span.
     const ioText = io.text[0].split(/<br[^>]*>/).map(s => s.replace(/<br soft>/g, " "));
     const km = Math.round(Math.hypot(rel[0], rel[1], rel[2]) * E("GalleryFeatures._KM_PER_AU"));
-    const distLine = ioText.find(s => s.indexOf("AU from Jupiter (") >= 0) || "";
-    const printedKm = Number((/\(([\d,]+) km\)/.exec(distLine) || [0, "0"])[1].replace(/,/g, ""));
+    // L-560: kilometres first near a body, in millions, au beside.
+    const distLine = ioText.find(s => s.indexOf("million km from Jupiter (") >= 0) || "";
+    const printedKm = 1e6 * Number((/^(?:&#8226; )?([\d.,]+) million km from Jupiter \(/.exec(distLine) || [0, "0"])[1].replace(/,/g, ""));
     ok(ioText[0] === "Io" && printedKm > 0 && Math.abs(printedKm - km) <= Math.max(1, km * 0.01),
        "Io's box does not open on its name and its distance from Jupiter: " + ioText.slice(0, 3).join(" | ") + " against " + km + " km");
     const past = Math.abs(data.moment_tdb_jd - cb.io.trust.element_epoch_jd) > cb.io.trust.delta_days;
@@ -2158,7 +2164,7 @@ async function pathCut(root, payload, page) {
     await click(row("moon").querySelector(".go"));
     const mk = E("(sunLabelMarker(ssIndex('moon')) || {}).text");
     ok(E("sunLabelGroup") === idx("moon") && Array.isArray(mk) && String(mk[0]).indexOf("Moon<br>") === 0 &&
-       String(mk[0]).indexOf("AU from Earth (") >= 0 && shown("earth") === true,
+       String(mk[0]).indexOf("million km from Earth (") >= 0 && shown("earth") === true,
        "Go To on the Moon does not open the Moon's own box, or does not tick Earth: " + String((mk || [""])[0]).slice(0, 60));
     console.log("  32: moons " + parents.map(p => p + " > " + Object.keys(kids).filter(s => kids[s] === p)
       .sort(byNearest).join(", ")).join("; ") + "; Io " +
@@ -2501,23 +2507,28 @@ async function pathCut(root, payload, page) {
       const tr = EM("sunPlotDiv.data").find(t => t.legendgroup === moon && t.meta && Array.isArray(t.meta.rel_au));
       const rel = tr ? tr.meta.rel_au : [NaN, NaN, NaN];
       const km = Math.hypot(rel[0], rel[1], rel[2]) * EM("GalleryFeatures._KM_PER_AU");
-      const distLine = lines.find(s => s.indexOf("AU from Mars (") >= 0) || "";
-      const printed = (/\(([\d,]+) km\)/.exec(distLine) || [0, ""])[1];
-      const printedKm = Number(printed.replace(/,/g, ""));
+      // L-560: kilometres first near a body, in millions, au beside; the
+      // place printed is read from the decimals (six are the whole km).
+      const distLine = lines.find(s => s.indexOf("million km from Mars (") >= 0) || "";
+      const printed = (/^([\d.,]+) million km from Mars \(/.exec(distLine) || [0, ""])[1];
+      const printedKm = 1e6 * Number(printed.replace(/,/g, ""));
+      const placeKm = 6 - ((printed.split(".")[1] || "").length);
       const acc = ((cbM[moon] || {}).accuracy || {}).value;
       const past = Math.abs(data.moment_tdb_jd - cbM[moon].trust.element_epoch_jd) > cbM[moon].trust.delta_days;
-      const accWords = "This distance is rounded to JPL's published accuracy for " + name + "'s orbit around Mars.";
+      // L-560: a box whose own row sets the rounding carries no sentence.
+      const accWords = "This distance is rounded";
       const all = lines.join(" ");
       ok(EM("sunLabelGroup") === idxM(moon) && lines[0] === name && acc === 10 &&
          // Within half the place the print earns: tens inside the span, the
          // drift's coarser place past it (a walk dated a day later, 2026-11-16).
-         printedKm > 0 && Math.abs(printedKm - km) <= Math.max(10, 0.5 * Math.pow(10, (/0*$/.exec(printed.replace(/,/g, "")) || [""])[0].length)) &&
-         (past || printedKm % 10 === 0) &&
-         (past || all.indexOf(accWords) >= 0) && /\bdays?\b/.test(all) &&
+         printedKm > 0 && Math.abs(printedKm - km) <= Math.max(5, 0.5 * Math.pow(10, placeKm)) &&
+         (past || placeKm === 1) &&
+         (past || all.indexOf(accWords) < 0) && all.indexOf("published accuracy") < 0 &&
+         /\bdays?\b/.test(all) &&
          lines[1] && lines[1].indexOf("NASA: ") === 0 && shownM("mars") === true,
          "Go To on " + name + " does not open its own box with its distance from Mars in tens of km, " +
-         "JPL's published accuracy named, and its period: " + lines.join(" | ") + " against " + km.toFixed(1) + " km");
-      said[moon] = printed + " km" + (past ? " (past its span)" : "");
+         "by its row with no sentence (L-560), and its period: " + lines.join(" | ") + " against " + km.toFixed(1) + " km");
+      said[moon] = printed + " million km" + (past ? " (past its span)" : "");
     }
     console.log("  37: Mars's fold " + fold.join(", ") + "; Centre on Mars at the middle, moons off, its fold open; Go To Phobos " +
                 said.phobos + ", Go To Deimos " + said.deimos);

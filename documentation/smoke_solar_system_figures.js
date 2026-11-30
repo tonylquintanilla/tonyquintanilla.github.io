@@ -224,8 +224,309 @@ const OUTER = ["uranus", "neptune", "pluto_barycenter"];
 const KM_PER_AU_TEST = 149597870.7;
 const STILL = { rate_deg_per_day: 0, element_epoch_jd: 2461314.5 };
 
+// ---- THE RULE (L-560, a digit is earned) ------------------------------
+// provenance-discipline 2.41, A Computed Position Prints What Its Errors
+// Earn, and the build brief's seven rulings
+// (documentation/COORD_L560_digit_is_earned_build_brief_20261128.md in the
+// orrery, section 2). Every distance is printed in millions of kilometres
+// with au beside it, au first from the Sun and kilometres first near a
+// body; both units carry one count, the more demanding of the two; four
+// figures where no source states how finely the position is known, and
+// what the source and the page's own error earn where one does; nothing
+// finer than a whole kilometre. One sentence, the one for what set the
+// rounding: none where a source sets it; 6 where the drift takes figures;
+// 8 or 5 on the fallback; on a path the craft's sentence, or 4 where the
+// working-out between points takes figures; no number, with 9 or 10, where
+// JPL holds an uncertainty the page could not get. The 13 comets on open
+// paths print four figures with the orrery's sentence for a figure not
+// fetched (Tony, 2026-11-29, Part B: "first B then A"). A Lagrange point
+// keeps its rounding and its sentence (ruling 6); the orbit line keeps
+// three figures, au first (ruling 7).
+//
+// The sentences, typed here from the rulings and the words file
+// (documentation/WORDS_L560_box_words_20261127.md in the orrery), not read
+// from the file under test.
+const S4 = "This distance is rounded to how far this page's working-out between " +
+  "JPL's points may be off at the minute shown.";
+const S5 = "Worked out from JPL's orbit and shown to four figures. We have not yet " +
+  "read a source for how finely this position is known.";
+const S6 = "This distance is rounded to how far this page's working-out from JPL's " +
+  "orbit may have drifted by the minute shown.";
+const S8 = "Worked out from JPL's orbit and shown to four figures. JPL states no " +
+  "uncertainty for this position; the checks we could make put it well within " +
+  "four figures.";
+const S9 = "No distance is shown: JPL's own uncertainty for this position is not " +
+  "yet included.";
+const S10 = "No distance is shown: JPL was asked for its own uncertainty for this " +
+  "position, but its answer did not match this position.";
+const S_CRAFT = "Taken from JPL's path and shown to four figures. JPL states no " +
+  "uncertainty for this distance.";
+const S_COMET_PATH = "Shown to four figures: JPL's own uncertainty for this " +
+  "position is not yet included.";
+const S_POINT = "JPL states no accuracy for this position.";
+// The bodies on the fallback whose four figures rest on a check on record,
+// the orrery's CHECKED_NAMES (position_accuracy.py), by Tony's ruling to
+// Part A, "Approve as recommended": every other body on the fallback takes 5.
+const RULE_CHECKED = ["Io", "Europa", "Ganymede", "Callisto", "Titan", "Halley",
+                      "Ikeya-Seki", "Bennu", "Charon"];
+// Words the rule retires from the box (the words file, "For the build").
+const RETIRED = ["JPL's published accuracy", "shown to the whole kilometer",
+                 " AU from ", " AU (", " AU)", " AU, "];
+
+// The check's own arithmetic, the orrery's (position_accuracy.py,
+// _own_count, _source_count, _place_at, _pair_text), written out again
+// here so the file under test is held to it rather than to itself.
+const RULE_FLOOR_KM = 0.5;
+function rulePlace(err) { return Math.floor(Math.log10(2 * err) + 0.5); }
+function ruleTop(v) { return Math.floor(Math.log10(Math.abs(v))); }
+function ruleOwn(v, err, floor) {
+  if (!v) { return 1; }
+  const p = Math.max(rulePlace(Math.max(err, floor)), rulePlace(floor));
+  return ruleTop(v) - Math.min(p, ruleTop(v)) + 1;
+}
+function ruleCount(km, errKm, K) {
+  return Math.max(ruleOwn(km, errKm, RULE_FLOOR_KM),
+                  ruleOwn(km / K, errKm / K, RULE_FLOOR_KM / K));
+}
+function ruleAt(v, n, floor) { return Math.max(ruleTop(v) - n + 1, rulePlace(floor)); }
+function ruleCommas(s) {
+  const neg = s.charAt(0) === "-";
+  const bits = s.replace("-", "").split(".");
+  bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + bits.join(".");
+}
+function rulePlain(v, place) {
+  if (place >= 0) {
+    const u = Math.pow(10, place);
+    return ruleCommas(String(Math.round(v / u) * u));
+  }
+  return ruleCommas(v.toFixed(-place));
+}
+// One distance in both units at n figures, au first from the Sun.
+function rulePair(km, n, K, auFirst) {
+  const au = km / K;
+  const auText = rulePlain(au, ruleAt(au, n, RULE_FLOOR_KM / K)) + " au";
+  const kp = ruleAt(km, n, RULE_FLOOR_KM);
+  const u = Math.pow(10, kp);
+  const kmText = rulePlain(Math.round(km / u) * u / 1e6, -Math.max(0, 6 - kp)) +
+    " million km";
+  return auFirst ? auText + " (" + kmText + ")" : kmText + " (" + auText + ")";
+}
+// What a body on an orbit prints, by the rule: {line, note}. srcErrKm the
+// source's error (half a row's place, or a 3-sigma whole), or null with
+// why: "none" (JPL states none), "refused", "not fetched", "not asked", or
+// null (no source of any kind).
+function ruleOrbit(km, driftKm, srcErrKm, why, name, from, K) {
+  const tail = " from " + from + " ";
+  const auFirst = from === "the Sun";
+  const place = function (n) {
+    const p = rulePair(km, n, K, auFirst);
+    return auFirst ? p.replace(" (", tail + "(") : p.replace(" (", tail + "(");
+  };
+  if (srcErrKm === null && (why === "refused")) { return { line: null, note: S10 }; }
+  if (srcErrKm === null && (why === "not fetched" || why === "not asked")) {
+    return { line: null, note: S9 };
+  }
+  if (srcErrKm === null) {
+    const nd = ruleCount(km, Math.max(driftKm, RULE_FLOOR_KM), K);
+    if (nd < 4) { return { line: place(nd), note: S6, n: nd }; }
+    return { line: place(4), note: RULE_CHECKED.indexOf(name) >= 0 ? S8 : S5, n: 4 };
+  }
+  const nSrc = ruleCount(km, Math.max(srcErrKm, RULE_FLOOR_KM), K);
+  const n = ruleCount(km, Math.max(srcErrKm, driftKm, RULE_FLOOR_KM), K);
+  return { line: place(n), note: n < nSrc ? S6 : null, n: n };
+}
+// A body on a path: four figures, or what the working-out leaves.
+function rulePath(km, errKm, comet, from, K) {
+  const n = ruleCount(km, Math.max(errKm, RULE_FLOOR_KM), K);
+  const auFirst = from === "the Sun";
+  const line = rulePair(km, Math.min(4, n), K, auFirst).replace(" (", " from " + from + " (");
+  return { line: line, note: n < 4 ? S4 : (comet ? S_COMET_PATH : S_CRAFT) };
+}
+
+// The builder's reasons for a missing figure, sorted by the check itself
+// (tools/gallery_cache_builder.py, build_position_uncertainty, in its own
+// words), and a served node's error: half a row's place, or a 3-sigma used
+// whole. Null for no node or one with no readable kilometres.
+const RULE_WHY = [
+  ["JPL gives no range uncertainty", "none"],
+  ["JPL's 2xr answer for", "refused"],
+  ["JPL's answer has an empty position column", "refused"],
+  ["could not reach JPL", "not fetched"],
+  ['no "you are here" point is served', "not asked"],
+  ["it is not served measured from the Sun", "not asked"]
+];
+function ruleWhy(why) {
+  if (typeof why !== "string") { return null; }
+  for (const w of RULE_WHY) { if (why.indexOf(w[0]) === 0) { return w[1]; } }
+  return "unknown";
+}
+function ruleSrcErr(node) {
+  if (!node || typeof node !== "object") { return null; }
+  if (node.range_3sigma_km !== undefined) {
+    return (typeof node.range_3sigma_km === "number" && node.range_3sigma_km > 0)
+      ? node.range_3sigma_km : null;
+  }
+  const v = node.unit === "km" ? node.value : (((node["in"] || {}).km) || {}).value;
+  return (typeof v === "number" && v > 0) ? v / 2 : null;
+}
+// Every box line the sweep reads, scanned for the retired words.
+function retiredIn(slug, lines, out) {
+  (lines || []).forEach(function (s) {
+    RETIRED.forEach(function (w) {
+      if (String(s).indexOf(w) >= 0) { out.push(slug + ": its box still prints \"" + w + "\": " + s); }
+    });
+  });
+}
+const ruleSeen = { orbits: 0, paths: 0, points: 0, moons: 0 };
+
+// The rule's worked cases, each expected line worked out beforehand by the
+// orrery's own formatter (position_accuracy._pair_text and _source_count,
+// orrery fbff1f06, run on the same numbers on 2026-11-29). Named one by one.
+let ruleCases = 0;
+function ruleWorked(lib) {
+  const out = [];
+  const K = KM_PER_AU_TEST;
+  ruleCases = 0;
+  const same = function (name, got, want) {
+    ruleCases++;
+    if (got !== want) {
+      out.push(name + ": expected " + JSON.stringify(want) + ", got " + JSON.stringify(got));
+    }
+  };
+  const line = function (r) { return r && r.line; };
+  const note = function (r) { return r && r.note; };
+  let r;
+  // A planet's row, from the Sun: Jupiter's group, 100 km, at 5.2 au.
+  r = lib.distanceLine({ x: 0, y: 5.2, z: 0 }, STILL, 2461314.5,
+                       { value: 100.0, unit: "km" }, K);
+  same("Jupiter's row from the Sun", line(r), "5.200000 au from the Sun (777.9089 million km)");
+  same("Jupiter's row from the Sun, no sentence (its source sets the rounding)", note(r), null);
+  r = lib.distanceLine({ x: 35, y: 0, z: 0 }, STILL, 2461314.5,
+                       { value: 10000.0, unit: "km" }, K);
+  same("the outer planets' row at 35 au", line(r), "35.0000 au from the Sun (5,235.93 million km)");
+  // The terrestrial row, 1 km: the whole kilometre, and no sentence.
+  r = lib.distanceLine({ x: 0, y: 0, z: 1 }, STILL, 2461314.5,
+                       { value: 1.0, unit: "km" }, K);
+  same("the terrestrial row at 1 au", line(r), "1.00000000 au from the Sun (149.597871 million km)");
+  same("the terrestrial row at 1 au, no sentence", note(r), null);
+  // The drift taking figures from a source: sentence 6.
+  const rate = 2000 / (2 * K * Math.PI / 180);
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 },
+                       { rate_deg_per_day: rate, element_epoch_jd: 2461313.5 },
+                       2461314.5, { value: 100.0, unit: "km" }, K);
+  same("2,000 km of drift over a 100 km row", line(r), "2.00000 au from the Sun (299.196 million km)");
+  same("2,000 km of drift over a 100 km row, sentence 6", note(r), S6);
+  // A small body's own 3-sigma, used whole.
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5, { range_3sigma_km: 3000 }, K);
+  same("a 3,000 km 3-sigma at 2 au", line(r), "2.0000 au from the Sun (299.20 million km)");
+  same("a 3,000 km 3-sigma at 2 au, no sentence", note(r), null);
+  // JPL states none (Halley): four figures, sentence 8.
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5, null, K,
+                       "JPL gives no range uncertainty (R_s) for it", null, "Halley");
+  same("JPL states none, Halley", line(r), "2.000 au from the Sun (299.2 million km)");
+  same("JPL states none, Halley, sentence 8", note(r), S8);
+  // JPL holds a figure the page could not get: no number, 9 or 10.
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5, null, K,
+                       "JPL's 2xr answer for 3200 sits 0.004 AU from the served point, beyond its tolerance");
+  same("a refused answer prints no number", line(r), null);
+  same("a refused answer, sentence 10", note(r), S10);
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5, null, K,
+                       "could not reach JPL (timed out)");
+  same("a failed question prints no number", line(r), null);
+  same("a failed question, sentence 9", note(r), S9);
+  r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5, null, K,
+                       'no "you are here" point is served to ask it at');
+  same("a question never asked prints no number", line(r), null);
+  same("a question never asked, sentence 9", note(r), S9);
+  // A moon with no row: four figures, kilometres first near a body.
+  r = lib.distanceLine({ x: 0.0028, y: 0, z: 0 }, STILL, 2461314.5, null, K, null,
+                       "Jupiter", "Io");
+  same("Io on the fallback, from Jupiter", line(r), "0.4189 million km from Jupiter (0.002800 au)");
+  same("Io on the fallback, a check on record, sentence 8", note(r), S8);
+  r = lib.distanceLine({ x: 0.0028, y: 0, z: 0 }, STILL, 2461314.5, null, K, null,
+                       "Jupiter", "Amalthea");
+  same("a moon on the fallback with no check on record, sentence 5", note(r), S5);
+  // The drift taking figures from the fallback: three, sentence 6.
+  const ioRate = 600 / (0.0028 * K * Math.PI / 180);
+  r = lib.distanceLine({ x: 0.0028, y: 0, z: 0 },
+                       { rate_deg_per_day: ioRate, element_epoch_jd: 2461313.5 },
+                       2461314.5, null, K, null, "Jupiter", "Io");
+  same("Io with 600 km of drift", line(r), "0.419 million km from Jupiter (0.00280 au)");
+  same("Io with 600 km of drift, sentence 6, not 8", note(r), S6);
+  // Pluto from its barycentre by PLU060's 10 km place: three figures.
+  r = lib.distanceLine({ x: 2130 / K, y: 0, z: 0 }, STILL, 2461314.5,
+                       { value: 10.0, unit: "km" }, K, null, "the Pluto-Charon barycenter", "Pluto");
+  same("Pluto from its barycentre by PLU060", line(r),
+       "0.00213 million km from the Pluto-Charon barycenter (0.0000142 au)");
+  same("Pluto from its barycentre by PLU060, no sentence", note(r), null);
+  // The Moon by its row: the whole kilometre; and with 241 km of drift.
+  r = lib.distanceLine({ x: 0.00257, y: 0, z: 0 }, STILL, 2461314.5,
+                       { value: 0.001, unit: "km" }, K, null, "Earth", "Moon");
+  same("the Moon by its row", line(r), "0.384467 million km from Earth (0.00257000 au)");
+  same("the Moon by its row, no sentence", note(r), null);
+  const moonRate = 241 / (0.00257 * K * Math.PI / 180);
+  r = lib.distanceLine({ x: 0.00257, y: 0, z: 0 },
+                       { rate_deg_per_day: moonRate, element_epoch_jd: 2461313.5 },
+                       2461314.5, { value: 0.001, unit: "km" }, K, null, "Earth", "Moon");
+  same("the Moon with 241 km of drift", line(r), "0.384 million km from Earth (0.00257 au)");
+  same("the Moon with 241 km of drift, sentence 6", note(r), S6);
+  // A spacecraft: four figures and ruling 2's sentence; the working-out
+  // taking figures (Parker), sentence 4; a comet on an open path.
+  r = lib.pathDistanceLine({ x: 170, y: 0, z: 0 }, 0, K);
+  same("a craft at 170 au", line(r), "170.0 au from the Sun (25,430 million km)");
+  same("a craft at 170 au, ruling 2's sentence", note(r), S_CRAFT);
+  r = lib.pathDistanceLine({ x: 0.2226, y: 0, z: 0 }, 44600, K);
+  same("Parker with 44,600 km between points", line(r), "0.223 au from the Sun (33.3 million km)");
+  same("Parker with 44,600 km between points, sentence 4", note(r), S4);
+  r = lib.pathDistanceLine({ x: 5.2, y: 0, z: 0 }, 0, K, null, "comet");
+  same("a comet on an open path", line(r), "5.200 au from the Sun (777.9 million km)");
+  same("a comet on an open path, the sentence for a figure not fetched", note(r), S_COMET_PATH);
+  // A Lagrange point keeps its rounding and its sentence (ruling 6).
+  const em = lib.pointBox({ name: "Earth-Moon L2", description: "Words." },
+                          [0.00303, 0, 0], 0.13, K, "Earth");
+  same("Earth-Moon L2's box", JSON.stringify(em.lines),
+       JSON.stringify(["Earth-Moon L2", "Words.", "0.453282 million km from Earth (0.00303000 au).", S_POINT]));
+  const es = lib.pointBox({ name: "Earth-Sun L2", description: "Words." },
+                          [1.01, 0, 0], 300, K, "the Sun");
+  same("Earth-Sun L2's distance", (es.lines || [])[2], "1.01000 au from the Sun (151.094 million km).");
+  // The orbit line: three figures, au first, millions of km beside.
+  same("Earth's orbit line", line(lib.orbitLine(1.00000261, 0.01671123, 0.5, K)),
+       "Orbit: perihelion 0.983 au (147 million km), its closest to the Sun, to aphelion " +
+       "1.02 au (152 million km), its farthest.");
+  same("Sedna's orbit line", line(lib.orbitLine(539.5843205401925, 0.8588442564677704, 5000, K)),
+       "Orbit: perihelion 76.2 au (11,400 million km), its closest to the Sun, to aphelion " +
+       "1,000 au (150,000 million km), its farthest.");
+  same("an orbit line whose error earns fewer than three", line(lib.orbitLine(1, 0.5, 0.1003 * K, K)),
+       "Orbit: perihelion 0.5 au (70 million km), its closest to the Sun, to aphelion " +
+       "1.5 au (220 million km), its farthest.");
+  // A moon's box: its distance by the rule, and the one sentence.
+  const io = lib.childBox({ name: "Io", trust: { rate_deg_per_day: 0, element_epoch_jd: 2461353.5,
+                                                 delta_days: 0.221 } },
+                          [0.0028, 0, 0], 2461353.6, K, "Jupiter");
+  same("Io's box, its distance", (io.lines || [])[1], "0.4189 million km from Jupiter (0.002800 au).");
+  same("Io's box, its one sentence", (io.lines || [])[2], S8);
+  const moon = lib.childBox({ name: "Moon", accuracy: { unit: "km", value: 0.001 },
+                              trust: { rate_deg_per_day: 0, element_epoch_jd: 2461353.5, delta_days: 3.45 } },
+                            [0.00257, 0, 0], 2461353.5, K, "Earth");
+  same("the Moon's box, its distance", (moon.lines || [])[1], "0.384467 million km from Earth (0.00257000 au).");
+  same("the Moon's box, no sentence after its distance", (moon.lines || []).length, 2);
+  // No retired words in any box built above.
+  [io, moon, em, es].forEach(function (b) {
+    (b.lines || []).forEach(function (s) {
+      RETIRED.forEach(function (w) {
+        if (String(s).indexOf(w) >= 0) { out.push("a box still prints \"" + w + "\": " + s); }
+      });
+    });
+  });
+  return out;
+}
+
 // Each case: [name, args, expected line, expected governs, note?]
 function worked(lib) {
+  // L-560: the rule's output for the cases this part held before -- a
+  // group's row at the ten-thousands and the hundreds of km, the whole
+  // kilometre, the drift, no row, a malformed row -- and ruleWorked's.
   const out = [];
   const near = function (name, got, want) {
     if (got !== want) {
@@ -234,56 +535,38 @@ function worked(lib) {
     }
   };
   let r;
-  // 35 AU, 10,000 km place: error 5,000 km, Report place 10^4 km
-  // (log10 10,000 = 4.0, +0.5, floor 4); 35 x 149,597,870.7 =
-  // 5,235,925,474.5 km -> 5,235,930,000. In AU, 5,000 km is 3.34e-5 AU;
-  // log10 6.68e-5 = -4.18, +0.5, floor -4 -> 35.0000.
   r = lib.distanceLine({ x: 35, y: 0, z: 0 }, STILL, 2461314.5,
                        { value: 10000.0, unit: "km" }, KM_PER_AU_TEST);
-  near("35 AU, outer group", r.line,
-       "35.0000 AU from the Sun (5,235,930,000 km)");
-  near("35 AU, outer group, governs", r.governs, "JPL's accuracy");
+  near("35 AU, outer group", r.line, "35.0000 au from the Sun (5,235.93 million km)");
   near("35 AU, outer group, note", r.note, null);
-  // 5.2 AU, 100 km place: error 50 km, place 10^2 (log10 100 = 2.0);
-  // 777,908,927.64 km -> 777,908,900. In AU, 50 km is 3.34e-7 AU;
-  // log10 6.68e-7 = -6.18, +0.5, floor -6 -> 5.200000.
   r = lib.distanceLine({ x: 0, y: 5.2, z: 0 }, STILL, 2461314.5,
                        { value: 100.0, unit: "km" }, KM_PER_AU_TEST);
-  near("5.2 AU, Jupiter-Saturn group", r.line,
-       "5.200000 AU from the Sun (777,908,900 km)");
-  // 1 AU, 1 km place: error 0.5 km, equal to the floor, so whole
-  // kilometres govern; 149,597,870.7 -> 149,597,871. In AU, 0.5 km is
-  // 3.34e-9; log10 6.68e-9 = -8.18, +0.5, floor -8 -> 1.00000000.
+  near("5.2 AU, Jupiter-Saturn group", r.line, "5.200000 au from the Sun (777.9089 million km)");
   r = lib.distanceLine({ x: 0, y: 0, z: 1 }, STILL, 2461314.5,
                        { value: 1.0, unit: "km" }, KM_PER_AU_TEST);
-  near("1 AU, terrestrial group", r.line,
-       "1.00000000 AU from the Sun (149,597,871 km)");
-  near("1 AU, terrestrial group, governs", r.governs, "whole kilometres");
-  // Drift governing: 2 AU is 299,195,741.4 km; a rate of
-  // 2,000 / (299,195,741.4 x pi / 180) degrees per day over one day is
-  // 2,000 km of drift, above a 100 km place's 50. log10 4,000 = 3.60,
-  // +0.5, floor 4 -> ten-thousands: 299,200,000. In AU, 2,000 km is
-  // 1.34e-5; log10 2.67e-5 = -4.57, +0.5, floor -5 -> 2.00000.
+  near("1 AU, terrestrial group", r.line, "1.00000000 au from the Sun (149.597871 million km)");
+  near("1 AU, terrestrial group, note", r.note, null);
   const rate = 2000 / (2 * KM_PER_AU_TEST * Math.PI / 180);
   r = lib.distanceLine({ x: 2, y: 0, z: 0 },
                        { rate_deg_per_day: rate, element_epoch_jd: 2461313.5 },
                        2461314.5, { value: 100.0, unit: "km" },
                        KM_PER_AU_TEST);
-  near("drift governing, governs", r.governs, "drift");
-  near("drift governing, km place", r.kmPlace, 4);
-  near("drift governing, line", r.line,
-       "2.00000 AU from the Sun (299,200,000 km)");
-  // No accuracy row: drift alone, and the sentence.
+  near("drift governing, line", r.line, "2.00000 au from the Sun (299.196 million km)");
+  near("drift governing, note", r.note, S6);
+  // No row and no reason: the fallback, four figures, sentence 5.
   r = lib.distanceLine({ x: 1, y: 0, z: 0 }, STILL, 2461314.5, null,
                        KM_PER_AU_TEST);
-  near("no row, note", r.note, lib.NO_SOURCE_ACCURACY);
+  near("no row, line", r.line, "1.000 au from the Sun (149.6 million km)");
+  near("no row, note", r.note, S5);
   near("no row, why", r.accuracyWhy, null);
-  // A row that serves no kilometres is reported, and the sentence shows.
+  // A row that serves no kilometres: JPL's figure is there and the page
+  // cannot read it, so no number, sentence 9, and it is reported.
   r = lib.distanceLine({ x: 1, y: 0, z: 0 }, STILL, 2461314.5,
                        { value: 1.0, unit: "au" }, KM_PER_AU_TEST);
-  near("malformed row, note", r.note, lib.NO_SOURCE_ACCURACY);
+  near("malformed row, line", r.line, null);
+  near("malformed row, note", r.note, S9);
   if (!r.accuracyWhy) { out.push("malformed row: not reported"); }
-  return out;
+  return out.concat(ruleWorked(lib));
 }
 
 // The period's worked cases (L-431). Each expected line is the orrery's
@@ -371,6 +654,9 @@ function periodWorked(lib) {
 
 // The orbit line's worked cases (L-479), each worked out by hand here.
 function orbitWorked(lib) {
+  // L-560, ruling 7: three figures, or fewer where the error is coarser,
+  // au first, millions of km beside; each worked out beforehand by the
+  // orrery's formatter (ruleWorked's note).
   const out = [];
   const K = 149597870.7;
   const want = function (name, got, line) {
@@ -379,18 +665,16 @@ function orbitWorked(lib) {
                JSON.stringify(got.line));
     }
   };
-  // Sedna, elements of 2026-10-24: q = 539.584 x 0.141156 = 76.166,
-  // three figures 76.2; Q = 539.584 x 1.858844 = 1002.99, three figures
-  // 1.00e3, printed 1,000. A 5,000 km error earns far finer.
   want("Sedna", lib.orbitLine(539.5843205401925, 0.8588442564677704, 5000, K),
-       "Orbit: perihelion 76.2 AU, its closest to the Sun, to aphelion 1,000 AU, its farthest.");
-  // Earth: q = 0.983289, Q = 1.016716 -> 0.983 and 1.02.
+       "Orbit: perihelion 76.2 au (11,400 million km), its closest to the Sun, " +
+       "to aphelion 1,000 au (150,000 million km), its farthest.");
   want("Earth", lib.orbitLine(1.00000261, 0.01671123, 0.5, K),
-       "Orbit: perihelion 0.983 AU, its closest to the Sun, to aphelion 1.02 AU, its farthest.");
-  // An error of 0.1 AU earns the tenths: the Report test's place for
-  // 0.1003 AU is 10^-1, coarser than three figures, so 0.5 and 1.5.
+       "Orbit: perihelion 0.983 au (147 million km), its closest to the Sun, " +
+       "to aphelion 1.02 au (152 million km), its farthest.");
   want("an error that earns fewer than three figures",
-       lib.orbitLine(1, 0.5, 0.1003 * K, K), "Orbit: perihelion 0.5 AU, its closest to the Sun, to aphelion 1.5 AU, its farthest.");
+       lib.orbitLine(1, 0.5, 0.1003 * K, K),
+       "Orbit: perihelion 0.5 au (70 million km), its closest to the Sun, " +
+       "to aphelion 1.5 au (220 million km), its farthest.");
   const open = lib.orbitLine(3, 1.2, 1, K);
   if (open.line !== null || !open.why) { out.push("an open orbit printed a line"); }
   const none = lib.orbitLine(3, undefined, 1, K);
@@ -400,21 +684,21 @@ function orbitWorked(lib) {
 
 // ---- 7. worked cases: a spacecraft's distance (L-443 build B) ------
 function pathWorked(lib) {
+  // L-560, rulings 2 and 4: four figures and the craft's sentence; the
+  // working-out taking figures, sentence 4 (ruleWorked); no error served,
+  // no line.
   const out = [];
   const AU = KM_PER_AU_TEST;
-  // 170 AU exactly, no error: whole kilometres; 0.5 km in AU is about
-  // 3.3e-9, whose Report place is 1e-8.
   const a = lib.pathDistanceLine({ x: 170, y: 0, z: 0 }, 0, AU);
-  if (a.line !== "170.00000000 AU from the Sun (25,431,638,019 km)" ||
-      a.note !== lib.NO_SOURCE_ACCURACY) {
+  if (a.line !== "170.0 au from the Sun (25,430 million km)" || a.note !== S_CRAFT) {
     out.push("170 AU with no error printed " + JSON.stringify(a.line) +
              " / " + JSON.stringify(a.note));
   }
-  // 5.2 AU, 1,500 km worked out between points: 2 x 1,500 = 3,000, so
-  // thousands of km; 1,500 km is 1.0e-5 AU, whose Report place is 1e-5.
+  // 5.2 au with 1,500 km between points: six figures earned, four stand.
   const b = lib.pathDistanceLine({ x: 5.2, y: 0, z: 0 }, 1500, AU);
-  if (b.line !== "5.20000 AU from the Sun (777,909,000 km)") {
-    out.push("5.2 AU with a 1,500 km error printed " + JSON.stringify(b.line));
+  if (b.line !== "5.200 au from the Sun (777.9 million km)" || b.note !== S_CRAFT) {
+    out.push("5.2 AU with a 1,500 km error printed " + JSON.stringify(b.line) +
+             " / " + JSON.stringify(b.note));
   }
   const c = lib.pathDistanceLine({ x: 1, y: 0, z: 0 }, undefined, AU);
   if (c.line !== null || !c.why) { out.push("a path with no error served printed a line"); }
@@ -513,27 +797,22 @@ function loiterWorked(lib) {
 
 // ---- 7c. worked cases: a Lagrange point's box (L-297) --------------
 function pointWorked(lib) {
+  // L-560, ruling 6: a point keeps its rounding (the whole kilometre, or
+  // the working-out between its points) and its sentence; only the form
+  // changes, kilometres first around Earth, au first from the Sun.
   const out = [];
   const AU = KM_PER_AU_TEST;
-  // Earth-Moon L2 around Earth: 0.00303 AU = 453,281.5 km; an error of
-  // 0.13 km is under the half-km floor, so whole kilometres: 453,282 km;
-  // the AU's place for 0.5 km, 0.5 / AU = 3.3e-9, log10(6.7e-9) + 0.5 =
-  // -7.67, floor -8: 0.00303000 AU.
   const em = lib.pointBox({ name: "Earth-Moon L2", description: "Words." },
                           [0.00303, 0, 0], 0.13, AU, "Earth");
   const want = ["Earth-Moon L2", "Words.",
-                "0.00303000 AU from Earth (453,282 km).",
-                lib.JPL_STATES_NONE];
+                "0.453282 million km from Earth (0.00303000 au).",
+                S_POINT];
   if (JSON.stringify(em.lines) !== JSON.stringify(want)) {
     out.push("Earth-Moon L2's box printed " + JSON.stringify(em.lines));
   }
-  // An Earth-Sun point around the Sun, a 300 km error: log10(600) + 0.5 =
-  // 3.28, floor 3, to the 1,000 km: 1.01 AU = 151,093,849 km -> 151,094,000;
-  // the AU's place for 300 / AU = 2.0e-6, log10(4.0e-6) + 0.5 = -4.9,
-  // floor -5: 1.01000 AU.
   const es = lib.pointBox({ name: "Earth-Sun L2", description: "Words." },
                           [1.01, 0, 0], 300, AU, "the Sun");
-  if (es.lines[2] !== "1.01000 AU from the Sun (151,094,000 km).") {
+  if (es.lines[2] !== "1.01000 au from the Sun (151.094 million km).") {
     out.push("Earth-Sun L2's distance printed " + JSON.stringify(es.lines[2]));
   }
   const none = lib.pointBox({ name: "Earth-Moon L1" }, null, 1, AU, "Earth");
@@ -543,41 +822,39 @@ function pointWorked(lib) {
 
 // ---- 8. worked cases: a small body's own uncertainty (L-399) -------
 function uncertaintyWorked(lib) {
+  // L-399 under L-560: a small body's own 3-sigma, used whole; where it is
+  // missing, the sentence for the TRUE reason: JPL states none, the
+  // fallback with sentence 8 for a body with a check on record (Bennu); a
+  // refused answer, no number and sentence 10; a question that failed or
+  // was never asked, no number and sentence 9.
   const out = [];
-  // 2 AU, JPL's 3-sigma 3,000 km, used whole: 2 x 3,000 = 6,000, log10
-  // 3.78, +0.5, floor 4 -> ten-thousands of km: 299,195,741.4 ->
-  // 299,200,000. In AU, 3,000 km is 2.0054e-5; log10 4.01e-5 = -4.40,
-  // +0.5, floor -4 -> 2.0000. Halved, 1,500 km would earn thousands.
   let r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5,
                            { range_3sigma_km: 3000 }, KM_PER_AU_TEST);
-  if (r.line !== "2.0000 AU from the Sun (299,200,000 km)" ||
-      r.governs !== "JPL's uncertainty" || r.note !== null) {
+  if (r.line !== "2.0000 au from the Sun (299.20 million km)" || r.note !== null) {
     out.push("2 AU with a 3,000 km 3-sigma printed " + JSON.stringify(r.line) +
-             " / " + r.governs + " / " + JSON.stringify(r.note));
+             " / " + JSON.stringify(r.note));
   }
-  // A served block with no figure: reported, and the sentence shows.
+  // A served block with no figure: reported, no number, sentence 9.
   r = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5,
                        { range_3sigma_km: null }, KM_PER_AU_TEST);
-  if (r.note !== lib.NO_SOURCE_ACCURACY || !r.accuracyWhy) {
-    out.push("an uncertainty with no figure was not reported with the sentence");
+  if (r.line !== null || r.note !== S9 || !r.accuracyWhy) {
+    out.push("an uncertainty with no figure was not reported with no number and sentence 9");
   }
-  // L-484, 2026-10-31: the sentence says the true reason. The builder's
-  // reasons, in its own words (build_position_uncertainty).
   const reasons = [
-    ["JPL gives no range uncertainty (R_s) for it", lib.JPL_STATES_NONE],
+    ["JPL gives no range uncertainty (R_s) for it", S8, "2.000 au from the Sun (299.2 million km)"],
     ["JPL's 2xr answer for 3200 sits 0.004 AU from the served point, " +
-     "beyond its tolerance", lib.JPL_ANSWER_REFUSED],
-    ["JPL's answer has an empty position column", lib.JPL_ANSWER_REFUSED],
-    ["could not reach JPL (timed out)", lib.NO_SOURCE_ACCURACY],
-    ['no "you are here" point is served to ask it at', lib.NO_SOURCE_ACCURACY],
-    [undefined, lib.NO_SOURCE_ACCURACY]
+     "beyond its tolerance", S10, null],
+    ["JPL's answer has an empty position column", S10, null],
+    ["could not reach JPL (timed out)", S9, null],
+    ['no "you are here" point is served to ask it at', S9, null],
+    ["it is not served measured from the Sun", S9, null]
   ];
   reasons.forEach(function (c) {
     const n = lib.distanceLine({ x: 2, y: 0, z: 0 }, STILL, 2461314.5,
-                               null, KM_PER_AU_TEST, c[0]);
-    if (n.note !== c[1]) {
+                               null, KM_PER_AU_TEST, c[0], null, "Bennu");
+    if (n.note !== c[1] || n.line !== c[2]) {
       out.push("no figure because " + JSON.stringify(c[0]) + " printed " +
-               JSON.stringify(n.note));
+               JSON.stringify(n.line) + " / " + JSON.stringify(n.note));
     }
   });
   // A body with a figure prints no sentence whatever reason is passed.
@@ -585,10 +862,6 @@ function uncertaintyWorked(lib) {
                        { range_3sigma_km: 3000 }, KM_PER_AU_TEST,
                        "JPL gives no range uncertainty (R_s) for it");
   if (r.note !== null) { out.push("a body with its uncertainty printed a reason"); }
-  if (lib.JPL_STATES_NONE === lib.NO_SOURCE_ACCURACY ||
-      lib.JPL_ANSWER_REFUSED === lib.NO_SOURCE_ACCURACY) {
-    out.push("the three sentences are not three");
-  }
   return out;
 }
 
@@ -613,19 +886,25 @@ function childWorked(lib) {
   const spanLine = "The position shown was worked out from JPL's orbit dated 9 November " +
     "2026, midnight on JPL's clock, but is outside that orbit's best-accuracy window " +
     "of 5 hours either side.";
-  want(inside.lines[0] === "Io" && /^0\.0028\d* AU from Jupiter \([\d,]+ km\)\.$/.test(inside.lines[1]),
+  // L-560: kilometres first near a body, in millions, au beside.
+  want(inside.lines[0] === "Io" && /^0\.\d+ million km from Jupiter \(0\.0028\d* au\)\.$/.test(inside.lines[1]),
        "a moon's box does not open on its name and its distance from its parent: " + inside.lines.slice(0, 2).join(" | "));
   want(inside.lines.indexOf(spanLine) < 0 && !inside.past, "the span sentence is printed inside the checked span");
   want(past.lines.indexOf(spanLine) === 2 && past.past, "the span sentence is not printed past the checked span: " +
        past.lines.join(" | "));
-  // Past it, the drift sets the digits: 0.6 days at 0.026 deg/day, at
-  // 418,874 km, is about 114 km, so hundreds of km.
-  const km = Number((/\(([\d,]+) km\)/.exec(past.lines[1]) || [0, "0"])[1].replace(/,/g, ""));
-  want(km === 418900, "past its span the distance is not set by its drift: " + past.lines[1]);
-  want(past.lines.indexOf("This distance is rounded to how far this page's working-out from JPL's " +
-       "orbit may have drifted by the minute shown.") >= 0 &&
-       past.lines.indexOf(lib.NO_SOURCE_ACCURACY) >= 0,
-       "a moon with no accuracy row does not say the drift set its digits and JPL's own is not included");
+  // L-560: just past it, 0.6 days at 0.026 deg/day at 418,874 km is about
+  // 114 km of drift, which leaves four figures standing: Io's fallback,
+  // with its check on record, sentence 8. Two days on it is about 380 km,
+  // which takes a figure: three, and sentence 6 in 8's place, never both.
+  want(past.lines[1] === "0.4189 million km from Jupiter (0.002800 au)." &&
+       past.lines.indexOf(S8) === 3 && past.lines.indexOf(S6) < 0,
+       "past its span, with four figures standing, Io's box is not the fallback's with sentence 8: " +
+       past.lines.join(" | "));
+  const later = lib.childBox(io, rel, 2461355.5, KM_PER_AU_TEST, "Jupiter");
+  want(later.lines[1] === "0.419 million km from Jupiter (0.00280 au)." &&
+       later.lines.indexOf(S6) === 3 && later.lines.indexOf(S8) < 0,
+       "with the drift taking a figure, Io's box is not three figures with sentence 6 alone: " +
+       later.lines.join(" | "));
   want(past.unserved.join() === "description,link,period", "what the orrery serves no words for is not listed");
   want(past.warnings.length === 0, "a moon with no words warns: " + past.warnings.join("; "));
   want(lib.spanText(0.221) === "5 hours" && lib.spanText(0.798) === "19 hours" &&
@@ -645,8 +924,8 @@ function childWorked(lib) {
                            days_only: true, years: null, days: { value: 27, figures: 2, text: "27" } } };
   const mb = lib.childBox(moon, [0.00257, 0, 0], 2461353.5, KM_PER_AU_TEST, "Earth");
   want(mb.lines[1] === "Earth's moon." && mb.meta.about === "Earth's moon." && mb.meta.info_url === "https://x" &&
-       mb.lines.indexOf("This distance is shown to the whole kilometer. JPL's published accuracy for " +
-                        "the Moon's orbit around Earth is finer.") >= 0 &&
+       // L-560: a sourced box carries no sentence; the whole kilometre.
+       mb.lines[2] === "0.384467 million km from Earth (0.00257000 au)." && mb.lines.length === 4 &&
        /^Orbital period: 27 days, around Earth/.test(mb.lines[mb.lines.length - 1]) && mb.unserved.length === 0,
        "the Moon's box is not the Moon's pattern: " + mb.lines.join(" | "));
   return fails;
@@ -700,18 +979,24 @@ function heldWorked(lib) {
 // Three copies of the REAL file, each with one deliberate fault, loaded
 // in a sandbox. Each must fail the worked cases.
 const FILE = path.join(root, "gallery", "solar_system_figures.js");
+// L-560: a planted fault whose text is not in the file is named and
+// counted, and the run goes on, so a check changed before the code it
+// checks reports every case it fails, not only the first plant it misses.
+const selfFailures = [];
+const unplaced = [];
 function loadWith(from, to) {
   const src = fs.readFileSync(FILE, "utf8");
   if (src.indexOf(from) < 0) {
-    console.log("SELF-TEST CANNOT RUN: the text it breaks is not in " +
-                "gallery/solar_system_figures.js: " + from);
-    process.exit(1);
+    unplaced.push(from.split(String.fromCharCode(10))[0].slice(0, 90));
+    return null;
   }
   const sandbox = {};
   new Function("window", src.replace(from, to))(sandbox);
   return sandbox.SolarSystemFigures;
 }
-const selfFailures = [];
+// Run a part's worked cases on a planted copy: an unplaceable plant is
+// counted as caught by no case, so it cannot pass silently.
+function plantedFails(fn, lib) { return lib ? fn(lib).length : 0; }
 [
   ["a Report test one place too fine",
    "return Math.floor(Math.log10(2 * uncertainty) + 0.5);",
@@ -720,11 +1005,58 @@ const selfFailures = [];
    "var sourceKm = src.errKm;",
    "var sourceKm = 0;"],
   ["the sentence printed for a body with a row",
-   "note: (src.km === null) ? noSourceSentence(missingWhy) : null,",
-   "note: NO_SOURCE_ACCURACY,"]
+   "        note = null;\n        governs = (sourceKm <= FINEST_KM)",
+   "        note = WORDS_UNREAD;\n        governs = (sourceKm <= FINEST_KM)"]
 ].forEach(function (fault) {
-  if (worked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(worked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the worked cases");
+  }
+});
+// L-560: the rule's own faults, each of which the rule's worked cases
+// (ruleWorked, through worked) must catch.
+const RULE_PLANTS = [
+  ["five figures on the fallback, not four",
+   "var FALLBACK_FIGURES = 4;", "var FALLBACK_FIGURES = 5;"],
+  ["the two units given the less demanding count",
+   "    return Math.max(ownCount(km, errKm, FINEST_KM),",
+   "    return Math.min(ownCount(km, errKm, FINEST_KM),"],
+  ["kilometres first from the Sun",
+   "    var auFirst = (from === \"the Sun\");", "    var auFirst = false;"],
+  ["whole kilometres printed as millions",
+   "var KM_PER_MILLION = 1e6;", "var KM_PER_MILLION = 1;"],
+  ["sentence 8 for a body with no check on record",
+   "note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;",
+   "note = WORDS_CHECKED;"],
+  ["the drift ignored on the fallback",
+   "var nDrift = earnedCount(rKm, Math.max(driftKm, FINEST_KM), kmPerAu);",
+   "var nDrift = 99;"],
+  ["sentence 8 kept where the drift took figures (both, or the wrong one)",
+   "        n = nDrift; note = WORDS_DRIFT; governs = \"drift\";",
+   "        n = nDrift; note = WORDS_CHECKED; governs = \"drift\";"],
+  ["the drift's sentence dropped where it takes figures from a source",
+   "        note = WORDS_DRIFT; governs = \"drift\";\n      } else {\n        note = null;",
+   "        note = null; governs = \"drift\";\n      } else {\n        note = null;"],
+  ["a number printed where JPL's figure was not got",
+   "    if (src.km === null && (kind === \"refused\" ||",
+   "    if (false && (kind === \"refused\" ||"],
+  ["the craft's sentence for a comet on an open path",
+   "note = (kind === \"comet\") ? WORDS_NOT_INCLUDED : WORDS_CRAFT;",
+   "note = WORDS_CRAFT;"],
+  ["the working-out between points ignored on a path",
+   "    } else if (earned < FALLBACK_FIGURES) {", "    } else if (false) {"],
+  ["a Lagrange point held to four figures",
+   "      n = earned; note = JPL_STATES_NONE;",
+   "      n = Math.min(earned, FALLBACK_FIGURES); note = JPL_STATES_NONE;"],
+  ["a Lagrange point given the craft's sentence",
+   "      n = earned; note = JPL_STATES_NONE;", "      n = earned; note = WORDS_CRAFT;"],
+  ["a moon's box keeping the retired whole-kilometre sentence",
+   "      if (dist.note) { lines.push(dist.note); }\n      if (dist.accuracyWhy)",
+   "      lines.push(\"This distance is shown to the whole kilometer.\");\n" +
+   "      if (dist.note) { lines.push(dist.note); }\n      if (dist.accuracyWhy)"]
+];
+RULE_PLANTS.forEach(function (fault) {
+  if (plantedFails(worked, loadWith(fault[1], fault[2])) === 0) {
+    selfFailures.push(fault[0] + " passed the rule's worked cases");
   }
 });
 // L-399: a small body's 3-sigma halved as if it were a place, and the
@@ -732,25 +1064,30 @@ const selfFailures = [];
 [
   ["a 3-sigma uncertainty halved as if it were a place",
    "return { km: u, errKm: u, kind:", "return { km: u, errKm: u / 2, kind:"],
-  ["the sentence printed for a body with its uncertainty",
-   "note: (src.km === null) ? noSourceSentence(missingWhy) : null,",
-   "note: (src.kind === 'uncertainty' || src.km === null) ? NO_SOURCE_ACCURACY : null,"],
+  // L-560: the served 3-sigma ignored, the body put on the fallback.
+  ["a small body's served 3-sigma ignored",
+   "    var src = sourceError(accuracy);", "    var src = sourceError(null);"],
   // Tony, 2026-10-29: a body JPL gave no uncertainty for (Halley,
-  // Ikeya-Seki and Bennu on that day's build) must still say so.
+  // Ikeya-Seki and Bennu on that day's build) must still say so; under
+  // L-560, with four figures and sentence 8.
   ["the sentence dropped for a body JPL gave no uncertainty for",
-   "note: (src.km === null) ? noSourceSentence(missingWhy) : null,", "note: null,"],
-  // L-484, 2026-10-31: the old slant, "not yet included" for every
-  // reason, and the two true sentences said in each other's place.
+   "note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;", "note = null;"],
+  // L-484, 2026-10-31, under L-560: each reason sorted into another's
+  // place -- "not yet included", or refused, where JPL states none, and
+  // JPL's none where the answer was refused.
   ["'not yet included' printed where JPL states none",
-   'if (kind === "none") { return JPL_STATES_NONE; }', "if (false) { }"],
+   '["JPL gives no range uncertainty", "none"],',
+   '["JPL gives no range uncertainty", "not fetched"],'],
   ["the refused sentence printed where JPL states none",
-   'if (kind === "none") { return JPL_STATES_NONE; }',
-   'if (kind === "none") { return JPL_ANSWER_REFUSED; }'],
+   '["JPL gives no range uncertainty", "none"],',
+   '["JPL gives no range uncertainty", "refused"],'],
   ["'JPL states none' printed for a refused answer",
-   'if (kind === "refused") { return JPL_ANSWER_REFUSED; }',
-   'if (kind === "refused") { return JPL_STATES_NONE; }']
+   '["JPL\'s 2xr answer for", "refused"],',
+   '["JPL\'s 2xr answer for", "none"],'],
+  ["sentence 9 printed for a refused answer",
+   '    if (kind === "refused") { return JPL_ANSWER_REFUSED; }', "    if (false) { }"]
 ].forEach(function (fault) {
-  if (uncertaintyWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(uncertaintyWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the uncertainty's worked cases");
   }
 });
@@ -765,7 +1102,7 @@ const selfFailures = [];
    "period.target_label) ? \"for \" + period.target_label + \", \"",
    "false) ? \"for \" + period.target_label + \", \""]
 ].forEach(function (fault) {
-  if (periodWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(periodWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the period's worked cases");
   }
 });
@@ -773,11 +1110,16 @@ const selfFailures = [];
   ["the orbit line at four figures",
    "var ORBIT_FIGURES = 3;", "var ORBIT_FIGURES = 4;"],
   ["the orbit line ignoring the place its error earns",
-   "Math.max(earned, lead - (ORBIT_FIGURES - 1))", "lead - (ORBIT_FIGURES - 1)"],
+   "var n = Math.min(ORBIT_FIGURES, earnedCount(km, Math.max(errKm, FINEST_KM), kmPerAu));",
+   "var n = ORBIT_FIGURES;"],
+  // L-560, ruling 7: au first, it is from the Sun.
+  ["the orbit line with kilometres first",
+   "      return pairText(km, n, kmPerAu, true).pair;",
+   "      return pairText(km, n, kmPerAu, false).pair;"],
   ["an open orbit printed",
    "if (e >= 1) {", "if (false) {"]
 ].forEach(function (fault) {
-  if (orbitWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(orbitWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the orbit line's worked cases");
   }
 });
@@ -785,10 +1127,12 @@ const selfFailures = [];
   ["a spacecraft's distance ignoring its error",
    "var useKm = Math.max(errKm, FINEST_KM);", "var useKm = FINEST_KM;"],
   ["a spacecraft's distance without the sentence",
-   "      note: NO_SOURCE_ACCURACY,\n      governs: (useKm",
-   "      note: null,\n      governs: (useKm"]
+   "      note: note,\n      governs: governs,\n      figures: n,",
+   "      note: null,\n      governs: governs,\n      figures: n,"]
 ].forEach(function (fault) {
-  if (pathWorked(loadWith(fault[1], fault[2])).length === 0) {
+  // L-560: the path's worked cases and the rule's (Parker's working-out).
+  if (plantedFails(pathWorked, loadWith(fault[1], fault[2])) +
+      plantedFails(worked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the spacecraft's worked cases");
   }
 });
@@ -806,7 +1150,7 @@ const selfFailures = [];
    "var n = loiter && loiter.point_name;",
    "var n = loiter && loiter.point;"]
 ].forEach(function (fault) {
-  if (loiterWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(loiterWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the loiter's worked cases");
   }
 });
@@ -816,20 +1160,20 @@ const selfFailures = [];
    "return Math.round((utc - 2440587.5) * 1440) * 60000;",
    "return Math.floor((utc - 2440587.5) * 1440) * 60000;"]
 ].forEach(function (fault) {
-  if (servedDayWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(servedDayWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the served day's worked cases");
   }
 });
 // L-297: a Lagrange point's box, two breaks.
 [
   ["a point's distance measured from the Sun whatever its centre",
-   "function pathDistanceLine(pos, errKm, kmPerAu, fromWords) {",
-   "function pathDistanceLine(pos, errKm, kmPerAu, fromWordsLost) {"],
+   "function pathDistanceLine(pos, errKm, kmPerAu, fromWords, kind) {",
+   "function pathDistanceLine(pos, errKm, kmPerAu, fromWordsLost, kind) {"],
   ["the sentence on JPL's accuracy left out",
-   "      lines.push(JPL_STATES_NONE);\n    } else {\n      warnings.push(name + \": no distance shown",
+   "      lines.push(dist.note);\n    } else {\n      warnings.push(name + \": no distance shown",
    "    } else {\n      warnings.push(name + \": no distance shown"]
 ].forEach(function (fault) {
-  if (pointWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(pointWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the point's worked cases");
   }
 });
@@ -844,7 +1188,7 @@ const selfFailures = [];
    "var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,",
    "var dist = distanceLine({ x: rel[0] + 5, y: rel[1], z: rel[2] }, child.trust,"]
 ].forEach(function (fault) {
-  if (childWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(childWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the moon box's worked cases");
   }
 });
@@ -861,16 +1205,21 @@ const selfFailures = [];
    "var held = heldLine(hold === undefined ? child.hold : hold, child.trust, name);",
    "var held = heldLine(null, child.trust, name);"]
 ].forEach(function (fault) {
-  if (heldWorked(loadWith(fault[1], fault[2])).length === 0) {
+  if (plantedFails(heldWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the held sentence's worked cases");
   }
 });
+if (unplaced.length) {
+  console.log("SELF-TEST: " + unplaced.length + " planted fault(s) could not be placed, their " +
+              "text not in gallery/solar_system_figures.js:");
+  unplaced.forEach(function (u) { console.log("  " + u); });
+}
+// L-560: a self-test failure no longer stops the run before the cases; it
+// is printed here and fails the run at the end, with everything else.
 if (selfFailures.length) {
   console.log("SELF-TEST FAILED -- the checks below cannot fail:");
   selfFailures.forEach(function (f) { console.log("  " + f); });
-  process.exit(1);
-}
-console.log("Self-test: the worked cases fail on a Report test one place " +
+} else console.log("Self-test: the worked cases fail on a Report test one place " +
             "too fine, on a rule ignoring JPL's accuracy, and on the " +
             "sentence printed for a body with a row; the period's on a " +
             "print to more figures than the export's count, on a " +
@@ -900,6 +1249,7 @@ const failures = worked(SSF).concat(periodWorked(SSF), orbitWorked(SSF),
                                     childWorked(SSF), heldWorked(SSF),
                                     loiterWorked(SSF), pointWorked(SSF),
                                     servedDayWorked(SSF));
+selfFailures.forEach(function (f) { failures.push("SELF-TEST: " + f); });
 
 // ---- 2. the real config -------------------------------------------
 const cfg = JSON.parse(fs.readFileSync(path.join(root, "data",
@@ -958,6 +1308,38 @@ rows.forEach(function (slug) {
   }
   if (SSF.sourcePlaceKm(acc).km === null) {
     failures.push(slug + ": its position_accuracy serves no kilometres");
+  }
+});
+
+// L-560: the moons the room draws around their parents, each by the row
+// its distance from its parent rests on, or none: Pluto and Charon from
+// their barycentre by PLU060 (the brief's step 4), as Phobos's and Deimos's
+// rest on MAR099 (L-514) and the Moon's on DE430's Moon row (L-513).
+const CHILD_ROW = {
+  moon: "constants_new.py::DE430_MOON_POSITION_PLACE_KM",
+  phobos: "constants_new.py::MAR099_PHOBOS_DEIMOS_POSITION_PLACE_KM",
+  deimos: "constants_new.py::MAR099_PHOBOS_DEIMOS_POSITION_PLACE_KM",
+  pluto: "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
+  charon: "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
+  io: null, titan: null
+};
+Object.keys(CHILD_ROW).forEach(function (slug) {
+  const o = objs[slug];
+  if (!o) { failures.push(slug + ": a moon this check holds is not in the config"); return; }
+  const acc = o.position_accuracy;
+  if (CHILD_ROW[slug] === null) {
+    if (acc) { failures.push(slug + ": serves a position_accuracy no source was read for"); }
+    return;
+  }
+  if (!acc) { failures.push(slug + ": serves no position_accuracy; expected " + CHILD_ROW[slug]); return; }
+  if (acc.orrery_constant !== CHILD_ROW[slug]) {
+    failures.push(slug + ": points at " + acc.orrery_constant + ", expected " + CHILD_ROW[slug]);
+  }
+  if (SSF.sourcePlaceKm(acc).km === null) {
+    failures.push(slug + ": its position_accuracy serves no kilometres (run tools/mirror_constants.py --write)");
+  }
+  if (typeof acc.source !== "string" || !acc.source) {
+    failures.push(slug + ": its position_accuracy serves no citation (run tools/mirror_constants.py --write)");
   }
 });
 
@@ -1030,9 +1412,26 @@ rows.forEach(function (slug) {
     { rate_deg_per_day: rec.trust.error_rate_deg_per_day,
       element_epoch_jd: rec.trust.element_epoch_jd },
     p.t, (objs[slug] || {}).position_accuracy || rec.position_uncertainty || null,
-    kmPerAu, missingWhy);
-  if (!r.line) { failures.push(slug + ": no line -- " + r.why); return; }
-  table.push([slug, r.line, r.governs, r.note ? "+ sentence" : ""]);
+    kmPerAu, missingWhy, null, rec.name || (objs[slug] || {}).name);
+  // L-560: no number is right where JPL holds a figure the page could not
+  // get; the sentence then stands alone.
+  if (!r.line && !r.note) { failures.push(slug + ": no line -- " + r.why); return; }
+  table.push([slug, r.line || "(no number)", r.governs, r.note ? "+ sentence" : ""]);
+  // L-560: the line and the sentence, held to the rule worked out here.
+  (function () {
+    const km = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+    const drift = km * rec.trust.error_rate_deg_per_day *
+      Math.abs(p.t - rec.trust.element_epoch_jd) * Math.PI / 180;
+    const acc = (objs[slug] || {}).position_accuracy || rec.position_uncertainty || null;
+    const exp = ruleOrbit(km, drift, ruleSrcErr(acc), missingWhy ? ruleWhy(missingWhy) : null,
+                          rec.name || (objs[slug] || {}).name, "the Sun", kmPerAu);
+    ruleSeen.orbits++;
+    if (r.line !== exp.line || r.note !== exp.note) {
+      failures.push(slug + ": prints " + JSON.stringify(r.line) + " with " + JSON.stringify(r.note) +
+                    "; the rule prints " + JSON.stringify(exp.line) + " with " + JSON.stringify(exp.note));
+    }
+    retiredIn(slug, [r.line, r.note], failures);
+  })();
   const unc = rec.position_uncertainty;
   if (unc && (objs[slug] || {}).position_accuracy) {
     failures.push(slug + ": serves both a position_accuracy and its own uncertainty");
@@ -1040,7 +1439,6 @@ rows.forEach(function (slug) {
   if (NO_ROW[slug]) {
     if (unc) {
       uncServed.push(slug);
-      if (r.note) { failures.push(slug + ": its uncertainty is served, but the sentence prints"); }
       if (r.accuracyWhy) { failures.push(slug + ": " + r.accuracyWhy); }
     } else {
       const why = uncAsked && (uncAsked.missing || {})[slug];
@@ -1061,12 +1459,6 @@ rows.forEach(function (slug) {
       (r.governs !== "JPL's accuracy" || r.kmPlace !== 4)) {
     failures.push(slug + ": expected JPL's accuracy at the ten-thousands " +
                   "place, got " + r.governs + " at 10^" + r.kmPlace + " km");
-  }
-  if (NO_ROW[slug] && !unc && r.note !== SSF.noSourceSentence(missingWhy)) {
-    failures.push(slug + ": the sentence is missing or not the true one");
-  }
-  if ((objs[slug] || {}).position_accuracy && r.note) {
-    failures.push(slug + ": prints the sentence but has a row");
   }
 });
 
@@ -1366,6 +1758,20 @@ points.forEach(function (slug) {
                   JSON.stringify(box.lines));
     return;
   }
+  // L-560, ruling 6: the whole kilometre at a served point, in the new
+  // form; kilometres first around Earth.
+  (function () {
+    const km = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+    const from = o.center_slug === "earth" ? "Earth" : "the Sun";
+    const want = rulePair(km, ruleCount(km, RULE_FLOOR_KM, kmPerAu), kmPerAu, from === "the Sun")
+      .replace(" (", " from " + from + " (") + ".";
+    ruleSeen.points++;
+    if (box.lines[box.lines.length - 2] !== want) {
+      failures.push(slug + ": prints " + JSON.stringify(box.lines[box.lines.length - 2]) +
+                    "; the rule prints " + JSON.stringify(want));
+    }
+    retiredIn(slug, box.lines, failures);
+  })();
   pointTable.push([slug, box.lines[box.lines.length - 2]]);
 });
 console.log("Lagrange points (" + pointTable.length + " of " + points.length + "): " +
@@ -1452,11 +1858,22 @@ crafts.forEach(function (slug) {
     return;
   }
   // At a served point the working-out has nothing to bridge.
+  const comet = !!o.open_path || !!rec.open_path;
   const r = SSF.pathDistanceLine({ x: p.x / kmPerAu, y: p.y / kmPerAu,
-                                   z: p.z / kmPerAu }, 0, kmPerAu);
+                                   z: p.z / kmPerAu }, 0, kmPerAu, null,
+                                 comet ? "comet" : "craft");
   if (!r.line) { failures.push(slug + ": no line -- " + r.why); return; }
-  if (r.note !== SSF.NO_SOURCE_ACCURACY) { failures.push(slug + ": the sentence is missing"); }
-  craftTable.push([slug, r.line]);
+  // L-560: four figures and ruling 2's sentence for a craft; for a comet
+  // on an open path, the sentence for a figure not fetched (Tony,
+  // 2026-11-29, "first B then A").
+  const exp = rulePath(Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z), 0, comet, "the Sun", kmPerAu);
+  ruleSeen.paths++;
+  if (r.line !== exp.line || r.note !== exp.note) {
+    failures.push(slug + ": prints " + JSON.stringify(r.line) + " with " + JSON.stringify(r.note) +
+                  "; the rule prints " + JSON.stringify(exp.line) + " with " + JSON.stringify(exp.note));
+  }
+  retiredIn(slug, [r.line, r.note], failures);
+  craftTable.push([slug, r.line + (comet ? "  (comet, four figures)" : "")]);
 });
 [
   ["SolarSystemFigures.pathDistanceLine(", "the page does not call pathDistanceLine"],
@@ -1733,6 +2150,30 @@ if (lastDaySeen !== crafts.length) {
     if (!box.lines || box.warnings.length) {
       failures.push(o.slug + "'s box cannot be built: " + box.warnings.join("; "));
     }
+    // L-560: its distance from its parent and its one sentence, by the
+    // rule worked out here, a day after its elements' date.
+    (function () {
+      const km = rec.osculating.a_au * kmPerAu;
+      const drift = km * t.error_rate_deg_per_day * 1 * Math.PI / 180;
+      const exp = ruleOrbit(km, drift, ruleSrcErr(o.position_accuracy), null, rec.name,
+                            o.center_slug, kmPerAu);
+      const lines = box.lines || [];
+      const at = lines.indexOf(exp.line + ".");
+      ruleSeen.moons++;
+      if (at < 0) {
+        failures.push(o.slug + ": its box does not print " + JSON.stringify(exp.line + ".") +
+                      ": " + lines.join(" | "));
+      } else {
+        const next = lines[at + 1] || "";
+        const sentences = [S4, S5, S6, S8, S9, S10, S_CRAFT, S_COMET_PATH];
+        if (exp.note === null ? sentences.indexOf(next) >= 0 : next !== exp.note &&
+            !(lines[at + 1] && /^The position shown was worked out/.test(next) && lines[at + 2] === exp.note)) {
+          failures.push(o.slug + ": after its distance it prints " + JSON.stringify(next) +
+                        "; the rule's sentence is " + JSON.stringify(exp.note));
+        }
+      }
+      retiredIn(o.slug, lines, failures);
+    })();
     // L-553: a held moon is drawn with its held sentence, accepted by its
     // named hold only.
     if (rec.hold) {
@@ -1755,12 +2196,22 @@ console.log("Held bodies accepted by their named hold (" + heldAccepted.length +
 console.log("Craft still flying in this folder, their last day after its window (" +
             flyingAhead.length + "): " + (flyingAhead.join(", ") || "none") + ".");
 console.log("");
+// L-560: how many boxes the rule's sweep examined, by kind, so a sweep that
+// read nothing cannot pass.
+console.log("The rule (L-560) held against the served cache: " + ruleSeen.orbits +
+            " bodies on orbits, " + ruleSeen.paths + " paths, " + ruleSeen.points +
+            " Lagrange points, " + ruleSeen.moons + " moons around their parents.");
+if (!(ruleSeen.orbits && ruleSeen.paths && ruleSeen.points && ruleSeen.moons)) {
+  failures.push("the rule's sweep examined no boxes of some kind: " + JSON.stringify(ruleSeen));
+}
+console.log("");
 if (failures.length) {
   console.log("=== FAIL: " + failures.length + " problem(s)");
   failures.forEach(function (f) { console.log("  " + f); });
   process.exit(1);
 }
-console.log("=== PASS: 8 worked cases, " + rows.length + " drawer rows " +
+console.log("=== PASS: the rule's " + ruleCases + " worked cases and " + RULE_PLANTS.length +
+            " planted faults (L-560); 8 worked cases, " + rows.length + " drawer rows " +
             "matched to their accuracy rows, " + table.length +
             " served distances; Uranus, Neptune and Pluto print to " +
             "JPL's ten-thousands place; 6 period cases and " +

@@ -1754,13 +1754,29 @@
       "slug": "pluto", "name": "Pluto", "horizons_id": "999", "id_type": "majorbody",
       "category": "dwarf_planet", "availability": "analytic", "parent": "pluto_barycenter",
       "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
-      "trajectory_of": null, "trace_policy": "none", "features": {}
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well Pluto's distance from the Pluto system barycentre is known: the place it prints to at the finest, worked out from the published uncertainty in the masses of Pluto and Charon (PLU060, L-560). It is for that distance only; Pluto's distance from the Sun is the barycentre's row. The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-514, L-560).",
+        "value": 10.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-08, "figures": "exact", "prints": null}, "km": {"value": 10.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443704e-13, "figures": "exact", "prints": null}, "r_earth": {"value": 0.0015678560412142944, "figures": "exact", "prints": null}, "r_sun": {"value": 1.4374011786689665e-05, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
+        "source": "Brozovic, M. & Jacobson, R. A. (2024), \"Post-New Horizons Orbits and Masses for the Satellites of Pluto\", AJ 167:256, https://doi.org/10.3847/1538-3881/ad39f0 -- Section 3.2, p. 7: \"we scaled the solution uncertainties by a factor of two: ... the ratio of Charon's and Pluto's masses is mc/mp = 0.1220 +/- 0.0003.\""
+      }, "features": {}
     },
     {
       "slug": "charon", "name": "Charon", "horizons_id": "901", "id_type": "majorbody",
       "category": "moon", "availability": "analytic", "parent": "pluto_barycenter",
       "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
-      "trajectory_of": null, "trace_policy": "none", "features": {}
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well Charon's distance from the Pluto system barycentre is known: the place it prints to at the finest, worked out from the published uncertainty in the masses of Pluto and Charon (PLU060, L-560). It is for that distance only. The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-514, L-560).",
+        "value": 10.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-08, "figures": "exact", "prints": null}, "km": {"value": 10.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443704e-13, "figures": "exact", "prints": null}, "r_earth": {"value": 0.0015678560412142944, "figures": "exact", "prints": null}, "r_sun": {"value": 1.4374011786689665e-05, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
+        "source": "Brozovic, M. & Jacobson, R. A. (2024), \"Post-New Horizons Orbits and Masses for the Satellites of Pluto\", AJ 167:256, https://doi.org/10.3847/1538-3881/ad39f0 -- Section 3.2, p. 7: \"we scaled the solution uncertainties by a factor of two: ... the ratio of Charon's and Pluto's masses is mc/mp = 0.1220 +/- 0.0003.\""
+      }, "features": {}
     },
     {
       "slug": "apophis", "name": "Apophis", "horizons_id": "2004 MN4", "id_type": "smallbody",

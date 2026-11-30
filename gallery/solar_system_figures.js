@@ -160,6 +160,35 @@
 // entry; holdKnob reads the ?hold= test address. Written with Anthropic's
 // Claude Opus 5.5.
 
+// A DIGIT IS EARNED (L-560, November 29, 2026; the rule's build, Part B).
+// Every distance this file prints follows provenance-discipline 2.41, A
+// Computed Position Prints What Its Errors Earn, with the build brief's
+// seven rulings (the orrery's
+// documentation/COORD_L560_digit_is_earned_build_brief_20261128.md,
+// section 2) and the words of documentation/WORDS_L560_box_words_20261127.md
+// there. Every distance is in millions of kilometres with au beside it, au
+// first from the Sun and kilometres first near a body, both units carrying
+// one count, the more demanding of the two (the display style's (a) to
+// (e)); never finer than a whole kilometre. A body whose source states how
+// finely its position is known prints what that source and the page's own
+// error (the drift, or the working-out between served points) earn, fewer
+// than four figures or more, with no sentence; with no source it prints
+// FOUR figures, the fallback, and says what they rest on. One sentence,
+// the one for what set the rounding: 6 where the drift takes figures, 8 on
+// the fallback where a check is on record (the orrery's CHECKED_NAMES),
+// else 5; on a path ruling 2's sentence, or 4 where the working-out takes
+// figures. Where JPL holds an uncertainty the page could not get, no
+// number, with sentence 9 or 10. The 13 comets drawn on open paths print
+// four figures with the orrery's sentence for a figure not fetched
+// (Tony's ruling of 2026-11-29 to Part B, "first B then A"). A Lagrange
+// point keeps its rounding and its sentence (ruling 6); the orbit line
+// keeps three figures, au first (ruling 7). The count is the orrery's own
+// (position_accuracy.py, _own_count, _source_count, _place_at,
+// _pair_text), written again here, since the page runs no orrery code.
+// The headers above describe what came before; where they differ, this
+// paragraph is what the file does. Written with Anthropic's Claude Opus
+// 5.5.
+
 // THE ROOMS' CLOCK (L-541, November 21, 2026). The room hands each function
 // here the minute it drew on JPL's clock (TDB), so distanceLine's drift and
 // pastSpan's checked span subtract two dates on one clock: the elements'
@@ -178,21 +207,59 @@
   // Half a kilometre: the room prints whole kilometres at most.
   var FINEST_KM = 0.5;
 
-  // Tony's words, 2026-10-01 (L-399). Printed when JPL's figure was not
-  // fetched or not asked (a question that failed, a body never asked).
+  // L-560: the words file's sentence 9, Tony's words of 2026-10-01 (L-399)
+  // with "No distance is shown:" in front. Printed, with no number, when
+  // JPL's figure was not fetched or not asked (a question that failed, a
+  // body never asked).
   var NO_SOURCE_ACCURACY =
-    "JPL's own uncertainty for this position is not yet included.";
+    "No distance is shown: JPL's own uncertainty for this position is not yet included.";
 
   // L-484, October 31, 2026: a sentence saying why a figure is missing
   // says the TRUE reason (provenance-discipline 2.36). JPL answered and
   // its uncertainty column reads "n.a." (Bennu, Halley, Ikeya-Seki): the
   // orrery's own sentence since 2026-10-29 (position_accuracy._side).
+  // L-560, ruling 6: kept for the Lagrange points, the sentence they print
+  // today. A body JPL gives none for (Bennu, Halley, Ikeya-Seki) is on the
+  // fallback now, with sentence 8.
   var JPL_STATES_NONE = "JPL states no accuracy for this position.";
   // JPL answered, and the answer could not be matched to this position,
   // so it was refused (the builder's match rule, or an empty column).
+  // L-560: the words file's sentence 10, with no number.
   var JPL_ANSWER_REFUSED =
-    "JPL was asked for its own uncertainty for this position, but its " +
-    "answer did not match this position, so it is not included.";
+    "No distance is shown: JPL was asked for its own uncertainty for this " +
+    "position, but its answer did not match this position.";
+
+  // L-560: the box's other sentences, the ruled words (the words file's
+  // 4, 5, 6 and 8, the brief's ruling 2), and the orrery's sentence for a
+  // figure JPL holds and the page did not get, printed with four figures
+  // for a comet drawn on an open path (Tony, 2026-11-29, Part B). The
+  // spelling is the words file's.
+  var WORDS_BETWEEN = "This distance is rounded to how far this page's " +
+    "working-out between JPL's points may be off at the minute shown.";
+  var WORDS_UNREAD = "Worked out from JPL's orbit and shown to four figures. " +
+    "We have not yet read a source for how finely this position is known.";
+  var WORDS_DRIFT = "This distance is rounded to how far this page's " +
+    "working-out from JPL's orbit may have drifted by the minute shown.";
+  var WORDS_CHECKED = "Worked out from JPL's orbit and shown to four figures. " +
+    "JPL states no uncertainty for this position; the checks we could make " +
+    "put it well within four figures.";
+  var WORDS_CRAFT = "Taken from JPL's path and shown to four figures. JPL " +
+    "states no uncertainty for this distance.";
+  var WORDS_NOT_INCLUDED = "Shown to four figures: JPL's own uncertainty " +
+    "for this position is not yet included.";
+  // The bodies on the fallback whose four figures rest on a check on
+  // record: the orrery's CHECKED_NAMES (position_accuracy.py), by Tony's
+  // ruling to Part A, "Approve as recommended". Every other body on the
+  // fallback takes sentence 5.
+  var CHECKED_NAMES = ["Io", "Europa", "Ganymede", "Callisto", "Titan",
+                       "Halley", "Ikeya-Seki", "Bennu", "Charon"];
+  // Four figures where no source states how finely a position is known
+  // (provenance-discipline 2.41, statement 1: the fallback, not a
+  // ceiling); a display rule, not a measurement.
+  var FALLBACK_FIGURES = 4;
+  // A million kilometres, the unit every distance prints in (the display
+  // style's (c)); a definition.
+  var KM_PER_MILLION = 1e6;
 
   // The builder's reason (tools/gallery_cache_builder.py,
   // build_position_uncertainty), served in the index's
@@ -217,11 +284,12 @@
     return null;
   }
 
-  // The sentence for a body with no source error, from the builder's
-  // reason. No reason, or one not known here, keeps Tony's sentence.
+  // The sentence for a body that prints no number, from the builder's
+  // reason (L-560: sentences 9 and 10). A body JPL gives none for is on the
+  // fallback instead, and never reaches here; a reason not known here
+  // keeps sentence 9.
   function noSourceSentence(why) {
     var kind = missingKind(why);
-    if (kind === "none") { return JPL_STATES_NONE; }
     if (kind === "refused") { return JPL_ANSWER_REFUSED; }
     return NO_SOURCE_ACCURACY;
   }
@@ -242,6 +310,57 @@
 
   function withCommas(n) {
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  // L-560: THE COUNT, the orrery's (position_accuracy.py). The power of ten
+  // of a value's leading digit.
+  function topPlace(v) { return Math.floor(Math.log10(Math.abs(v))); }
+  // The figures one unit earns alone: the Report test's place for its
+  // error, never finer than its floor, never fewer than one figure.
+  function ownCount(v, err, floorErr) {
+    if (!v) { return 1; }
+    var p = Math.max(reportPlace(Math.max(err, floorErr)), reportPlace(floorErr));
+    return topPlace(v) - Math.min(p, topPlace(v)) + 1;
+  }
+  // Both units carry the count the more demanding of the two supports (the
+  // display style's (a)); the floor is the whole kilometre in both.
+  function earnedCount(km, errKm, kmPerAu) {
+    return Math.max(ownCount(km, errKm, FINEST_KM),
+                    ownCount(km / kmPerAu, errKm / kmPerAu, FINEST_KM / kmPerAu));
+  }
+  // The place n figures of a value reach, never finer than the floor.
+  function placeAt(v, n, floorErr) {
+    return Math.max(topPlace(v) - n + 1, reportPlace(floorErr));
+  }
+  // A plain decimal at a power-of-ten place, thousands separated; never
+  // scientific notation (the display style's (e)).
+  function plainAt(v, place) {
+    var text = place >= 0
+      ? String(Math.round(v / Math.pow(10, place)) * Math.pow(10, place))
+      : v.toFixed(-place);
+    var bits = text.split(".");
+    bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return bits.join(".");
+  }
+  // One distance in both units, n figures each, each rounded once from the
+  // full digits: {au, km, first, pair}. au leads from the Sun, kilometres
+  // near a body (the display style's (d)).
+  function pairText(km, n, kmPerAu, auFirst) {
+    var au = km / kmPerAu;
+    var auText = plainAt(au, placeAt(au, n, FINEST_KM / kmPerAu)) + " au";
+    var kmPlace = placeAt(km, n, FINEST_KM);
+    var unit = Math.pow(10, kmPlace);
+    var kmText = plainAt(Math.round(km / unit) * unit / KM_PER_MILLION,
+                         -Math.max(0, Math.round(Math.log10(KM_PER_MILLION)) - kmPlace)) +
+                 " million km";
+    return { au: auText, km: kmText, kmPlace: kmPlace,
+             auPlace: placeAt(au, n, FINEST_KM / kmPerAu),
+             first: auFirst ? auText : kmText,
+             pair: auFirst ? auText + " (" + kmText + ")" : kmText + " (" + auText + ")" };
+  }
+  // "<pair's first> from <centre> (<the other>)".
+  function lineFrom(p, from) {
+    return p.first + " from " + from + " (" + (p.first === p.au ? p.km : p.au) + ")";
   }
 
   // The source's place in kilometres, read from a served
@@ -285,15 +404,24 @@
              kind: "place", why: p.why };
   }
 
-  // pos: {x, y, z} in AU about the Sun, as the assembler drew it.
+  // pos: {x, y, z} in AU about its centre, as the assembler drew it.
   // trust: {rate_deg_per_day, element_epoch_jd} from the served cache.
-  // epochJd: the minute drawn. accuracy: the served node -- a planet's
-  // "position_accuracy" or a small body's "position_uncertainty" -- or null.
-  // kmPerAu: from the served cache's frame constants. missingWhy: the
-  // builder's reason no uncertainty is served, from the index (L-484),
-  // or nothing; it chooses the sentence printed when no source error is.
+  // epochJd: the minute drawn. accuracy: the served node -- a planet's or a
+  // moon's "position_accuracy" or a small body's "position_uncertainty" --
+  // or null. kmPerAu: from the served cache's frame constants. missingWhy:
+  // the builder's reason no uncertainty is served, from the index (L-484),
+  // or nothing. fromWords: the centre ("Earth"); the Sun unless given
+  // (L-513). name (L-560): the body's name, for the fallback's sentence.
+  //
+  // L-560: returns {line, pair, note, figures, governs, errKm, driftKm,
+  // sourceKm, kmPlace, auPlace, accuracyWhy, missingKind}. line is null,
+  // with note sentence 9 or 10, where JPL holds a figure the page could not
+  // get; the room then prints the sentence alone. errKm is the error the
+  // page's own figures rest on (the larger of the drift, the source's and
+  // half a kilometre), which the Room clock check holds the room's place
+  // to; on the fallback the box prints coarser than it.
   function distanceLine(pos, trust, epochJd, accuracy, kmPerAu, missingWhy,
-                        fromWords) {
+                        fromWords, name) {
     // L-513: the centre the distance is from; the Sun unless one is given.
     var from = (typeof fromWords === "string" && fromWords) ? fromWords
                                                              : "the Sun";
@@ -317,40 +445,64 @@
     var src = sourceError(accuracy);
     var sourceKm = src.errKm;
     var errKm = Math.max(driftKm, sourceKm, FINEST_KM);
-    var governs = (errKm === FINEST_KM) ? "whole kilometres"
-                : (errKm === sourceKm)
-                  ? (src.kind === "uncertainty" ? "JPL's uncertainty"
-                                                : "JPL's accuracy")
-                  : "drift";
-    var km = roundTo(rKm, reportPlace(errKm));
-    var au = roundTo(rAu, reportPlace(errKm / kmPerAu));
-    var auText = au.place < 0 ? au.value.toFixed(-au.place)
-                              : withCommas(au.value);
-    return {
-      line: auText + " AU from " + from + " (" + withCommas(km.value) + " km)",
-      // L-541: the error the figures were placed by, for the Room clock
-      // check, which holds the room's place to JPL's within it.
-      errKm: errKm,
-      note: (src.km === null) ? noSourceSentence(missingWhy) : null,
-      missingKind: (src.km === null) ? missingKind(missingWhy) : null,
-      accuracyWhy: src.why,
-      governs: governs,
-      kmPlace: km.place,
-      auPlace: au.place,
-      driftKm: driftKm,
-      sourceKm: sourceKm
-    };
+    var kind = (src.km === null) ? missingKind(missingWhy) : null;
+    var base = { errKm: errKm, driftKm: driftKm, sourceKm: sourceKm,
+                 accuracyWhy: src.why, missingKind: kind };
+    // JPL holds a figure the page could not get: no number, the true
+    // reason (sentences 9 and 10). A served node the page cannot read is
+    // that case too.
+    if (src.km === null && (kind === "refused" || kind === "not fetched" ||
+                            kind === "not asked" || src.why)) {
+      return Object.assign(base, { line: null, pair: null, figures: 0,
+        note: noSourceSentence(missingWhy),
+        governs: "no number", why: "JPL's own uncertainty for it is not served" });
+    }
+    var auFirst = (from === "the Sun");
+    var n, note, governs;
+    if (src.km === null) {
+      // The fallback: four figures, or fewer where the drift takes them.
+      var nDrift = earnedCount(rKm, Math.max(driftKm, FINEST_KM), kmPerAu);
+      if (nDrift < FALLBACK_FIGURES) {
+        n = nDrift; note = WORDS_DRIFT; governs = "drift";
+      } else {
+        n = FALLBACK_FIGURES; governs = "fallback";
+        note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;
+      }
+    } else {
+      // A source: what it and the page's own error earn, no sentence,
+      // unless the drift takes figures from what the source alone earns.
+      var nSource = earnedCount(rKm, Math.max(sourceKm, FINEST_KM), kmPerAu);
+      n = earnedCount(rKm, errKm, kmPerAu);
+      if (n < nSource) {
+        note = WORDS_DRIFT; governs = "drift";
+      } else {
+        note = null;
+        governs = (sourceKm <= FINEST_KM) ? "whole kilometres"
+                : (src.kind === "uncertainty" ? "JPL's uncertainty" : "JPL's accuracy");
+      }
+    }
+    var p = pairText(rKm, n, kmPerAu, auFirst);
+    return Object.assign(base, {
+      line: lineFrom(p, from), pair: p.pair, figures: n, note: note,
+      governs: governs, kmPlace: p.kmPlace, auPlace: p.auPlace
+    });
   }
 
   // L-443 build B: a spacecraft's distance. Its position is not worked
   // out from elements but between its served points (render_spacecraft),
-  // so the error is that working-out's -- errKm, handed to the marker by
-  // the assembler -- and never finer than whole kilometres. JPL's own
-  // uncertainty for a spacecraft is not served, so the text box says so,
-  // in the sentence of 2026-10-01, every time.
+  // so the page's own error is that working-out's -- errKm, handed to the
+  // marker by the assembler -- and never finer than whole kilometres.
   // L-297: fromWords names the centre the distance is from, the Sun
   // unless given (a Lagrange point served around Earth: "Earth").
-  function pathDistanceLine(pos, errKm, kmPerAu, fromWords) {
+  // L-560 (rulings 2, 4 and 6): no source states how finely a path's
+  // position is known, so it prints four figures, or fewer where the
+  // working-out takes them, with one sentence: ruling 2's for a craft, the
+  // figure-not-fetched sentence for a comet on an open path (kind
+  // "comet"), sentence 4 where the working-out sets it. A Lagrange point
+  // (kind "point") keeps its rounding, the whole kilometre or what the
+  // working-out leaves, and its sentence, "JPL states no accuracy for
+  // this position."
+  function pathDistanceLine(pos, errKm, kmPerAu, fromWords, kind) {
     var from = (typeof fromWords === "string" && fromWords) ? fromWords
                                                              : "the Sun";
     if (!(typeof kmPerAu === "number" && kmPerAu > 0)) {
@@ -366,17 +518,27 @@
                                 "position, so no figures are earned" };
     }
     var useKm = Math.max(errKm, FINEST_KM);
-    var km = roundTo(rAu * kmPerAu, reportPlace(useKm));
-    var au = roundTo(rAu, reportPlace(useKm / kmPerAu));
-    var auText = au.place < 0 ? au.value.toFixed(-au.place)
-                              : withCommas(au.value);
+    var rKm = rAu * kmPerAu;
+    var earned = earnedCount(rKm, useKm, kmPerAu);
+    var n, note, governs;
+    if (kind === "point") {
+      n = earned; note = JPL_STATES_NONE;
+      governs = (useKm === FINEST_KM) ? "whole kilometres" : "working out between points";
+    } else if (earned < FALLBACK_FIGURES) {
+      n = earned; note = WORDS_BETWEEN; governs = "working out between points";
+    } else {
+      n = FALLBACK_FIGURES; governs = "fallback";
+      note = (kind === "comet") ? WORDS_NOT_INCLUDED : WORDS_CRAFT;
+    }
+    var p = pairText(rKm, n, kmPerAu, from === "the Sun");
     return {
-      line: auText + " AU from " + from + " (" + withCommas(km.value) + " km)",
-      note: NO_SOURCE_ACCURACY,
-      governs: (useKm === FINEST_KM) ? "whole kilometres"
-                                     : "working out between points",
-      kmPlace: km.place,
-      auPlace: au.place,
+      line: lineFrom(p, from),
+      pair: p.pair,
+      note: note,
+      governs: governs,
+      figures: n,
+      kmPlace: p.kmPlace,
+      auPlace: p.auPlace,
       errKm: useKm
     };
   }
@@ -403,15 +565,17 @@
       return { line: null, why: "no measured error is served for it, " +
                                 "so no figures are earned" };
     }
-    var earned = reportPlace(errKm / kmPerAu);
-    var fmt = function (v) {
-      var lead = Math.floor(Math.log10(v));
-      var r = roundTo(v, Math.max(earned, lead - (ORBIT_FIGURES - 1)));
-      return r.place < 0 ? r.value.toFixed(-r.place) : withCommas(r.value);
+    // L-560, ruling 7: three figures, or fewer where the error earns
+    // fewer, in both units, au first (it is from the Sun) with millions of
+    // kilometres beside (the orrery's orbit_distance_text).
+    var fmt = function (vAu) {
+      var km = vAu * kmPerAu;
+      var n = Math.min(ORBIT_FIGURES, earnedCount(km, Math.max(errKm, FINEST_KM), kmPerAu));
+      return pairText(km, n, kmPerAu, true).pair;
     };
     return { line: "Orbit: perihelion " + fmt(aAu * (1 - e)) +
-                   " AU, its closest to the Sun, to aphelion " +
-                   fmt(aAu * (1 + e)) + " AU, its farthest.", why: null };
+                   ", its closest to the Sun, to aphelion " +
+                   fmt(aAu * (1 + e)) + ", its farthest.", why: null };
   }
 
   // A served value printed at its served figure count: rounded once to
@@ -690,26 +854,20 @@
     else if (held.why) { warnings.push(name + ": " + held.why); }
     var past = pastSpan(child.trust, epochJd);
     var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,
-                            epochJd, child.accuracy, kmPerAu, null, parentName);
+                            epochJd, child.accuracy, kmPerAu, null, parentName,
+                            name);
     if (dist.line) {
       lines.push(dist.line + ".");
       var span = spanText(child.trust && child.trust.delta_days);
       var dated = epochText(child.trust && child.trust.element_epoch_jd);
       if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }
       else if (past) { warnings.push(name + ": past its checked span, whose length is not served"); }
-      var orbit = possessive(name) + " orbit around " + parentName;
-      var finer = (dist.note === null) ? " JPL's published accuracy for " + orbit + " is finer." : "";
-      if (dist.governs === "drift") {
-        lines.push("This distance is rounded to how far this page's " +
-          "working-out from JPL's orbit may have drifted by the minute " +
-          "shown." + finer);
-      } else if (dist.governs === "whole kilometres") {
-        lines.push("This distance is shown to the whole kilometer." + finer);
-      } else {
-        lines.push("This distance is rounded to JPL's published " +
-          "accuracy for " + orbit + ".");
-      }
+      // L-560: the one sentence for what set the rounding, none where the
+      // moon's own row sets it (the box's shape, 2026-11-27, 20:36).
       if (dist.note) { lines.push(dist.note); }
+      if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
+    } else if (dist.note) {
+      lines.push(dist.note);
       if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
     } else {
       warnings.push(name + ": no distance shown -- " + dist.why);
@@ -856,10 +1014,10 @@
       return { lines: lines, meta: meta, warnings: warnings };
     }
     var dist = pathDistanceLine({ x: rel[0], y: rel[1], z: rel[2] }, errKm,
-                                kmPerAu, fromWords);
+                                kmPerAu, fromWords, "point");
     if (dist.line) {
       lines.push(dist.line + ".");
-      lines.push(JPL_STATES_NONE);
+      lines.push(dist.note);
     } else {
       warnings.push(name + ": no distance shown -- " + dist.why);
     }
@@ -904,7 +1062,20 @@
     sourcePlaceKm: sourcePlaceKm,
     sourceError: sourceError,
     distanceLine: distanceLine,
-    pathDistanceLine: pathDistanceLine
+    pathDistanceLine: pathDistanceLine,
+    // L-560: the count, the form and the sentences.
+    FALLBACK_FIGURES: FALLBACK_FIGURES,
+    CHECKED_NAMES: CHECKED_NAMES,
+    WORDS_BETWEEN: WORDS_BETWEEN,
+    WORDS_UNREAD: WORDS_UNREAD,
+    WORDS_DRIFT: WORDS_DRIFT,
+    WORDS_CHECKED: WORDS_CHECKED,
+    WORDS_CRAFT: WORDS_CRAFT,
+    WORDS_NOT_INCLUDED: WORDS_NOT_INCLUDED,
+    earnedCount: earnedCount,
+    placeAt: placeAt,
+    plainAt: plainAt,
+    pairText: pairText
   };
 
 })(typeof window !== "undefined" ? window : globalThis);

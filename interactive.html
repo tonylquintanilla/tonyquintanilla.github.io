@@ -4684,9 +4684,15 @@ const EXHIBITS = {
                                 lines.push(bullet(solarSystemSoftWrap(b.end_note, 60)));
                             }
                         }
+                        // L-560 (a digit is earned): four figures and ruling 2's
+                        // sentence for a craft; a comet on an open path, four
+                        // with the sentence for a figure not fetched (Tony,
+                        // 2026-11-29); sentence 4 where the working-out takes
+                        // figures (SolarSystemFigures.pathDistanceLine).
                         const dist = SolarSystemFigures.pathDistanceLine(
                             { x: t.x[0], y: t.y[0], z: t.z[0] },
-                            sc.interp_err_km, GalleryFeatures._KM_PER_AU);
+                            sc.interp_err_km, GalleryFeatures._KM_PER_AU, null,
+                            comet ? "comet" : "craft");
                         if (dist.line) {
                             lines.push(bullet(solarSystemSoftWrap(
                                 dist.line + (early || cut ? ENDED_EARLY_DISTANCE_WORDS :
@@ -4734,10 +4740,12 @@ const EXHIBITS = {
                                           "is not known, so the path line is not shown");
                         }
                     } else {
+                        // L-560: the body's name chooses the fallback's sentence
+                        // (8 where a check is on record, else 5).
                         const dist = SolarSystemFigures.distanceLine(
                             { x: t.x[0], y: t.y[0], z: t.z[0] }, b.trust,
                             tdbJd, b.accuracy, GalleryFeatures._KM_PER_AU,
-                            b.uncertainty_missing);
+                            b.uncertainty_missing, null, b.name);
                         if (dist.line) {
                             lines.push(bullet(dist.line));
                             // L-525: a held body past its own checked span
@@ -4753,6 +4761,10 @@ const EXHIBITS = {
                             if (dist.note) {
                                 lines.push(bullet(solarSystemSoftWrap(dist.note, 60)));
                             }
+                        } else if (dist.note) {
+                            // L-560: JPL holds a figure the page could not get:
+                            // no number, and the sentence saying why (9 or 10).
+                            lines.push(bullet(solarSystemSoftWrap(dist.note, 60)));
                         } else {
                             warnings.push(label + ": no distance shown -- " + dist.why);
                         }

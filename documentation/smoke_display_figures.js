@@ -349,9 +349,19 @@ const SOFT_BR = "<br soft>";
 // The old fixture failed on exactly these three, by name, before the
 // re-record; every other hover is byte for byte. The 49d1bae1 one is left
 // in place, unreferenced. Updated with Anthropic's Claude Opus 5.5.
-const FIXTURE_AT = "7d1e2e16";
+// L-560 (a digit is earned), the rule's build, Part B, November 29, 2026:
+// re-recorded as fixture_hovers_L560_on_45d48159.json. One hover moved, on
+// purpose: "scene/moon#2", the retired Earth room's Moon box, whose
+// distance line comes through the shared SolarSystemFigures.distanceLine
+// and so prints by the rule's form, "# million km from Earth (# au)." (that
+// room's own words are left as they are, by Tony's ruling of the same day:
+// no visitor sees it). The old fixture failed on exactly that one, by name,
+// before the re-record; every other hover is byte for byte. The 7d1e2e16
+// one is left in place, unreferenced. Updated with Anthropic's Claude Opus
+// 5.5.
+const FIXTURE_AT = "45d48159";
 const FIXTURE = path.join(root, "documentation",
-                          "fixture_hovers_L541_on_7d1e2e16.json");
+                          "fixture_hovers_L560_on_45d48159.json");
 
 const failures = [];
 function fail(msg) { failures.push(msg); }

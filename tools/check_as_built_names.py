@@ -172,6 +172,10 @@ ORRERY_NAMES = {
         "galactic_tide_sampler.py", "main_belt_sampler.py",
         "outer_oort_sampler.py", "skills/interactive-exhibit/SKILL.md",
         "van_allen_belt_sampler.py",
+        # L-560 (a digit is earned), Part B, 2026-11-29: the orrery's
+        # brief and the module whose count the page writes again.
+        "documentation/COORD_L560_digit_is_earned_build_brief_20261128.md",
+        "position_accuracy.py",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",
