@@ -185,6 +185,12 @@ const ALLOWED = [
   // the same line, around the served centre, Mars.
   ["Orbital period: # days, around Mars, from JPL Horizons, fetched ###.",
    "the page's own account of its data: the served period, around the served centre, with its source and fetch date"],
+  // L-558 (the mirror names bodies the website does not hold yet), Tony's
+  // approval of Dec 1, 2026, after night #76 went red here: Io's box, the
+  // first of Jupiter's moons served, is the same line, around the served
+  // centre, Jupiter.
+  ["Orbital period: # days, around Jupiter, from JPL Horizons, fetched ###.",
+   "the page's own account of its data: the served period, around the served centre, with its source and fetch date"],
   ["# AU from Earth (# km).", "the scene: the Moon's propagated distance"],
   ["This distance is rounded to how far this page's working-out from JPL's orbit may have drifted by the minute shown.",
    "how the page works: which error set the distance's digits (L-513)"],
