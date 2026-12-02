@@ -550,6 +550,23 @@ gating) runs each pull with its network replaced by one that fails,
 three ways, so these branches are tested every day and not only on the
 day the network is down.
 
+A BODY THE WEBSITE DOES NOT HOLD YET IS NAMED, NOT RED (L-558; Tony,
+2026-12-01, 20:26: "yes"). A key in the orrery's export with no object
+of that slug in `data/objects_config.json` is no longer one of the
+Objects mirror's refusals: `tools/mirror_objects.py` names every such
+key, in the export's order (`not_yet_held`), prints "NOT YET ON THE
+WEBSITE (n): ..." and a plain sentence under it, and exits 0, so the
+pulls and the night go on. The night's
+commit title ends with the same line, after any WALKS NOT RUN and HELD
+words (`held_title`, from `--held-title`); `--held-lines` and both
+summaries carry the sentence. The words' one home is the mirror
+(`not_yet_line`, `NOT_YET_SENTENCE`). The line goes away by itself when
+the list holds the bodies. A misspelled key is still red when the body
+has a drawer row (the drawer-row refusal); with no drawer row, only the
+title line shows it. `daily_run.py --check` runs the mirror whole on two
+planted faults (`not_yet_fixtures`): a key the list does not hold,
+named in the title with exit 0; a drawer row with no key, exit 1.
+
 A PULL THAT DOES NOT MATCH THE PUSH IS A FAILED PULL (L-461; Tony,
 2026-10-25: "stop. confirmed."). After the pulls, `daily_run.py`
 compares each pull's recorded orrery commit (`data/constants_export.sha`,

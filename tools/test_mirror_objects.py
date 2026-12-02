@@ -36,6 +36,9 @@ entry is refused. patch_L510_3_mirror_follows_e_rule.py.)
 Module updated: November 5, 2026 with Anthropic's Claude Opus 5.5 (L-507,
 more voyages: an ended mission's mission_end and end_note are copied, and
 written for no body without them.)
+Module updated: December 1, 2026 with Anthropic's Claude Opus 5.5 (L-558:
+a key with no object in the config is named, NOT YET ON THE WEBSITE, and
+not refused; a body the config holds is never named.)
 """
 
 import json
@@ -110,12 +113,20 @@ def cases():
     failures = mo.plan(CONFIG, ex2)[2]
     check(any(f.startswith("sun:") for f in failures),
           "a room row with no key was not refused")
-    # A key with no object in the config is refused.
+    # L-558: a key with no object in the config is named, not refused:
+    # the website does not hold that body yet, and the run goes on.
     ex3 = export_of(sun=sun, mars=ex["objects"]["mars"],
                     venus=obj("Venus", "299"))
-    failures = mo.plan(CONFIG, ex3)[2]
-    check(any(f.startswith("venus:") for f in failures),
-          "a key with no object was not refused")
+    failures = mo.plan(cfg, ex3)[2]
+    check(not any(f.startswith("venus:") for f in failures),
+          "L-558: a key with no object was refused: %s" % failures)
+    check(mo.not_yet_held(cfg, ex3) == ["venus"]
+          and mo.not_yet_line(mo.not_yet_held(cfg, ex3))
+          == "NOT YET ON THE WEBSITE (1): venus",
+          "L-558: a key with no object was not named: %r"
+          % mo.not_yet_held(cfg, ex3))
+    check(mo.not_yet_held(cfg, ex) == [] and mo.not_yet_lines([]) == [],
+          "L-558: a body the config holds was named as not yet held")
     # The export serving none where the config holds words is refused.
     cfg4 = mo.apply(cfg, mo.plan(cfg, ex)[0])
     ex4 = json.loads(json.dumps(ex))
@@ -503,7 +514,8 @@ def main():
         return 1
     print("Fixtures: insert on a multi-line entry, an id change reported, a "
           "blank id_type kept, a room row without a key refused, a key "
-          "without an object refused, a null over held words refused; a "
+          "without an object named and not refused (L-558), a null over "
+          "held words refused; a "
           "period copied with its centre and without the orrery's record, "
           "a mirror that drops the centre caught, a fetched period with no "
           "centre refused, an export older than schema 2 refused (L-431); "

@@ -154,6 +154,22 @@ THE WALKS NOT RUN ARE NAMED, NOT RED (L-545; Tony's ruling B, Nov 26)
     no more. --check runs the title on two more made-up nights and a
     planted fault that leaves the walks out.
 
+A BODY THE WEBSITE DOES NOT HOLD YET IS NAMED, NOT RED (L-558; Tony,
+2026-12-01, 20:26: "yes")
+    When the orrery's export keys a body that data/objects_config.json
+    does not hold yet -- seven of Jupiter's moons, on December 1 -- the
+    Objects mirror names it and goes on, where it used to refuse and stop
+    the night red at the pulls. The commit title then ends with the
+    mirror's own line, after any WALKS NOT RUN and HELD words: "NOT YET
+    ON THE WEBSITE (7): metis, adrastea, amalthea, thebe, europa,
+    ganymede, callisto -- Nightly run ..."; the commit's lines and both
+    summaries add the sentence under it. The words have one home, the
+    mirror (not_yet_line, NOT_YET_SENTENCE); the line goes away by itself
+    when the list holds the bodies. --check runs the mirror whole on two
+    planted faults: a key the list does not hold must be named in the
+    title with the night going on, and a drawer row with no key in the
+    export must still be red.
+
 HOW TO RUN IT
     From the dashboard: Daily Run, at the top of the Daily Run group.
     From VS Code: open this file and press Run. Answer questions in the
@@ -168,9 +184,13 @@ HOW TO RUN IT
                                   starts with ("HELD Halley -- "), empty
                                   when nothing is held (L-525); "WALKS NOT
                                   RUN: library did not install" first
-                                  when the night's record says so (L-545).
+                                  when the night's record says so (L-545);
+                                  "NOT YET ON THE WEBSITE (n): ..." last,
+                                  while the website lacks a body the
+                                  orrery lists (L-558).
     python daily_run.py --held-lines   the HELD lines, one a body, for the
-                                  commit's second paragraph (L-525).
+                                  commit's second paragraph (L-525); then
+                                  the NOT YET line and its sentence (L-558).
     python daily_run.py --check   lists the four steps and fails if a
                                   script is missing. The gallery
                                   maintenance run runs this, so a rename
@@ -221,6 +241,13 @@ night could not install is NOT RUN, reported and not red; --held-title
 starts "WALKS NOT RUN: library did not install" when the night's record
 carries one, read by walks_not_run(); the CLEAN line names them; --check
 has two more title fixtures and a planted fault.)
+Module updated: December 1, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+the folds after Mars: a body the orrery lists that the website does not
+hold yet is named, not red. --held-title ends with the Objects mirror's
+"NOT YET ON THE WEBSITE (n): ..." line, after any WALKS NOT RUN and HELD
+words; --held-lines and both summaries carry its sentence; --check runs
+two more title fixtures, the mirror whole on two planted faults, and the
+real list and export read as the commit step reads them: 40 checks.)
 """
 
 import datetime
@@ -459,7 +486,35 @@ def walks_not_run(root):
             if r.get("verdict") == "NOT RUN"], None
 
 
-def held_title(held, ended, walks=False):
+def _mirror():
+    """L-558: the Objects mirror (tools/mirror_objects.py), the one home of
+    the NOT YET ON THE WEBSITE line and its sentence."""
+    tools = os.path.join(ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import mirror_objects
+    return mirror_objects
+
+
+def not_yet_on_website(root):
+    """L-558: (names, None), the export's keys with no object of that slug
+    in the website's list, in the export's order -- bodies the orrery lists
+    that the website does not hold yet; (None, why) when the list or the
+    export cannot be read, never "every body held"."""
+    mo = _mirror()
+    try:
+        with open(os.path.join(root, mo.CONFIG), "r", encoding="utf-8",
+                  newline="") as f:
+            text = f.read()
+        with open(os.path.join(root, mo.EXPORT), "r", encoding="utf-8") as f:
+            export = json.load(f)
+        return mo.not_yet_held(text, export), None
+    except (OSError, ValueError) as exc:
+        return None, "could not read %s or %s (%s)" % (
+            _slash(mo.CONFIG), _slash(mo.EXPORT), exc)
+
+
+def held_title(held, ended, walks=False, not_yet=None):
     """L-525: the words the night's commit title starts with, empty when
     nothing is held and no hold ended. A hold is not red; it is announced
     where Tony reads without being asked to, the title of the night's
@@ -467,7 +522,10 @@ def held_title(held, ended, walks=False):
     comes first, so a title cut short on screen still shows it, and every
     held body is named; past three, the count comes first too.
     L-545: walks true (a walk NOT RUN tonight) puts WALKS_NOT_RUN_WORDS
-    ahead of them all, as Tony's ruling B has the title start."""
+    ahead of them all, as Tony's ruling B has the title start.
+    L-558: not_yet, the bodies the website does not hold yet, comes after
+    them all, the count first and every name after, the Objects mirror's
+    own line (Tony, Dec 1, 2026: after HELD and WALKS NOT RUN)."""
     parts = [WALKS_NOT_RUN_WORDS] if walks else []
     if held:
         names = ", ".join(h["name"] for h in held)
@@ -475,6 +533,8 @@ def held_title(held, ended, walks=False):
                      if len(held) > 3 else "HELD %s" % names)
     if ended:
         parts.append("HOLD ENDED %s" % ", ".join(h["name"] for h in ended))
+    if not_yet:
+        parts.append(_mirror().not_yet_line(not_yet))
     return ("; ".join(parts) + " -- ") if parts else ""
 
 
@@ -487,9 +547,14 @@ def held_lines(held, ended):
 
 def print_held():
     """L-525: the HELD lines in a summary, every run while a hold lasts;
-    a hold is not a problem and does not change the run's exit."""
+    a hold is not a problem and does not change the run's exit.
+    L-558: and the bodies not yet on the website, with the sentence under
+    them; not a problem either."""
     held, ended, err = served_holds(ROOT)
     lines = ["could not say what is held: %s" % err] if err else held_lines(held, ended)
+    not_yet, nerr = not_yet_on_website(ROOT)
+    lines += (["could not say what is not yet on the website: %s" % nerr]
+              if nerr else _mirror().not_yet_lines(not_yet))
     for line in lines:
         print("  %s" % line)
 
@@ -498,29 +563,37 @@ def held_fixtures():
     """L-525: the commit title's words on made-up holds -- none, one,
     three, four (the count first), an ended hold, and one of each -- and
     two planted faults that must fail: a title that leaves the held bodies
-    out, and one that forgets a hold that ended."""
+    out, and one that forgets a hold that ended. L-545: two nights with
+    the walks not run, and a fault that leaves them out. L-558: two
+    nights with bodies not yet on the website, alone and after the rest."""
     def h(name):
         return {"name": name, "line": "HELD %s since 2026-11-11: ..." % name}
 
     def e(name):
         return {"name": name, "line": "HOLD ENDED %s: ..." % name}
     cases = [
-        ([], [], "", False),
-        ([h("Halley")], [], "HELD Halley -- ", False),
+        ([], [], "", False, None),
+        ([h("Halley")], [], "HELD Halley -- ", False, None),
         ([h("Halley"), h("Encke"), h("Apophis")], [],
-         "HELD Halley, Encke, Apophis -- ", False),
+         "HELD Halley, Encke, Apophis -- ", False, None),
         ([h("Halley"), h("Encke"), h("Apophis"), h("Ceres")], [],
-         "HELD 4 bodies: Halley, Encke, Apophis, Ceres -- ", False),
-        ([], [e("Halley")], "HOLD ENDED Halley -- ", False),
-        ([h("Encke")], [e("Halley")], "HELD Encke; HOLD ENDED Halley -- ", False),
+         "HELD 4 bodies: Halley, Encke, Apophis, Ceres -- ", False, None),
+        ([], [e("Halley")], "HOLD ENDED Halley -- ", False, None),
+        ([h("Encke")], [e("Halley")], "HELD Encke; HOLD ENDED Halley -- ",
+         False, None),
         # L-545: the walks not run, alone and ahead of a hold.
-        ([], [], "WALKS NOT RUN: library did not install -- ", True),
+        ([], [], "WALKS NOT RUN: library did not install -- ", True, None),
         ([h("Halley")], [],
-         "WALKS NOT RUN: library did not install; HELD Halley -- ", True),
+         "WALKS NOT RUN: library did not install; HELD Halley -- ", True, None),
+        # L-558: bodies not yet on the website, alone and after the rest.
+        ([], [], "NOT YET ON THE WEBSITE (2): metis, adrastea -- ", False,
+         ["metis", "adrastea"]),
+        ([h("Halley")], [], "WALKS NOT RUN: library did not install; HELD "
+         "Halley; NOT YET ON THE WEBSITE (1): metis -- ", True, ["metis"]),
     ]
 
     def wrong(fn):
-        return [c for c in cases if fn(c[0], c[1], c[3]) != c[2]]
+        return [c for c in cases if fn(c[0], c[1], c[3], c[4]) != c[2]]
     lines = []
     passed = total = 0
     real = wrong(held_title)
@@ -529,13 +602,17 @@ def held_fixtures():
         passed += 1
     lines.append("  held title: %d of %d made-up nights read as they should%s"
                  % (len(cases) - len(real), len(cases),
-                    "" if not real else " -- WRONG: %r" % [held_title(c[0], c[1], c[3]) for c in real]))
+                    "" if not real else " -- WRONG: %r"
+                    % [held_title(c[0], c[1], c[3], c[4]) for c in real]))
     for label, fault in (("leaves the held bodies out",
-                          lambda held, ended, walks: held_title([], [], walks)),
+                          lambda held, ended, walks, not_yet:
+                          held_title([], [], walks, not_yet)),
                          ("forgets an ended hold",
-                          lambda held, ended, walks: held_title(held, [], walks)),
+                          lambda held, ended, walks, not_yet:
+                          held_title(held, [], walks, not_yet)),
                          ("leaves the walks not run out",
-                          lambda held, ended, walks: held_title(held, ended))):
+                          lambda held, ended, walks, not_yet:
+                          held_title(held, ended, not_yet=not_yet))):
         caught = wrong(fault)
         total += 1
         if caught:
@@ -543,6 +620,81 @@ def held_fixtures():
         lines.append("  held title, planted fault (%s): %s"
                      % (label, "caught on %d of %d nights" % (len(caught), len(cases))
                         if caught else "NOT CAUGHT"))
+    return passed, total, lines
+
+
+# L-558: a made-up website list for not_yet_fixtures: the Sun and Io,
+# each with a drawer row.
+NOT_YET_LIST = """{
+  "objects": [
+    { "slug": "sun", "name": "Sun", "horizons_id": "10", "id_type": "majorbody" },
+    { "slug": "io", "name": "Io", "horizons_id": "501", "id_type": "majorbody" }
+  ],
+  "rooms": {"solar-system": {"drawer": {"rows": [{"slug": "sun"}, {"slug": "io"}]}}}
+}
+"""
+
+
+def not_yet_fixtures():
+    """L-558: the Objects mirror run whole, as the night runs it (--write),
+    on a made-up list and export, with two planted faults. A key the list
+    does not hold (metis) must be named in the title and let the night go
+    on (exit 0); a drawer row whose slug has no key in the export (Io's,
+    with Io taken out of the export) must still be refused, red, as
+    before (exit 1)."""
+    import contextlib
+    import io
+    import tempfile
+    mo = _mirror()
+
+    def body(name, hid):
+        return {"name": name, "horizons_id": hid, "id_type": "majorbody",
+                "description": None, "info_url": None}
+
+    def run_mirror(objects):
+        export = {"schema": 2, "objects": objects}
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "data"))
+            with open(os.path.join(tmp, mo.CONFIG), "w", encoding="utf-8",
+                      newline="") as f:
+                f.write(NOT_YET_LIST)
+            with open(os.path.join(tmp, mo.EXPORT), "w", encoding="utf-8") as f:
+                json.dump(export, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = mo.run(tmp, True)
+            names, err = not_yet_on_website(tmp)
+        return code, out.getvalue(), names, err
+
+    lines = []
+    passed = total = 0
+    sun, io_ = body("Sun", "10"), body("Io", "501")
+    # Planted fault 1: a key the list does not hold.
+    code, out, names, err = run_mirror({"sun": sun, "io": io_,
+                                        "metis": body("Metis", "516")})
+    title = held_title([], [], False, names)
+    want = "NOT YET ON THE WEBSITE (1): metis -- "
+    ok = (code == 0 and not err and names == ["metis"] and title == want
+          and "NOT YET ON THE WEBSITE (1): metis" in out
+          and mo.NOT_YET_SENTENCE in out and "REFUSED" not in out)
+    total += 1
+    passed += ok
+    lines.append("  not yet on the website, planted fault (a key the list "
+                 "does not hold): %s"
+                 % ("named in the title, %r, and the night goes on (mirror "
+                    "exit 0)" % title if ok else
+                    "NOT RIGHT -- mirror exit %r, names %r, title %r, %s"
+                    % (code, names, title, err or "read")))
+    # Planted fault 2: a drawer row whose slug has no key in the export.
+    code, out, names, err = run_mirror({"sun": sun})
+    ok = (code == 1 and "io: a row of the %s room" % mo.ROOM in out
+          and "OBJECTS MIRROR: FAIL" in out)
+    total += 1
+    passed += ok
+    lines.append("  not yet on the website, planted fault (a drawer row with "
+                 "no key in the export): %s"
+                 % ("refused, red as before (mirror exit 1)" if ok else
+                    "NOT CAUGHT -- mirror exit %r" % code))
     return passed, total, lines
 
 
@@ -560,7 +712,8 @@ def check():
     # L-485: the night form's runner-side pull match and its gate, each
     # on made-up cases with planted faults; and its allow-list readable.
     night_passed, night_total = 0, 0
-    for fixtures in (remote_match_fixtures, night_gate_fixtures, held_fixtures):
+    for fixtures in (remote_match_fixtures, night_gate_fixtures, held_fixtures,
+                     not_yet_fixtures):
         p_, t_, lines = fixtures()
         night_passed += p_
         night_total += t_
@@ -583,6 +736,18 @@ def check():
         night_passed += 1
         print("  served holds: %s" % ("; ".join(held_lines(held, ended))
                                       or "none held"))
+    # L-558: the bodies not yet on the website, read from the list and the
+    # export as the commit step reads them. A file that cannot be read
+    # fails, never "every body held".
+    not_yet, nerr = not_yet_on_website(ROOT)
+    night_total += 1
+    if nerr:
+        print("  not yet on the website: %s" % nerr)
+    else:
+        night_passed += 1
+        print("  not yet on the website: %s"
+              % (_mirror().not_yet_line(not_yet) or "none; the list holds "
+                 "every body the export names"))
     passed += night_passed
     total += night_total
     if missing:
@@ -590,11 +755,11 @@ def check():
         return 1
     if passed != total:
         print("=== DAILY RUN: all %d step scripts found, but the pull-match "
-              "and night checks FAILED %d of %d fixture checks (L-461, L-485, L-525)"
-              % (len(STEPS), total - passed, total))
+              "and night checks FAILED %d of %d fixture checks (L-461, L-485, "
+              "L-525, L-558)" % (len(STEPS), total - passed, total))
         return 1
     print("=== DAILY RUN: all %d step scripts found; the pull-match and night "
-          "checks passed %d of %d fixture checks (L-461, L-485, L-525)"
+          "checks passed %d of %d fixture checks (L-461, L-485, L-525, L-558)"
           % (len(STEPS), passed, total))
     return 0
 
@@ -1440,6 +1605,13 @@ if __name__ == "__main__":
         if _err:
             print("HELD LINE: %s" % _err, file=sys.stderr)
             sys.exit(1)
+        # L-558: and the bodies the orrery lists that the website does not
+        # hold yet. A list or export that cannot be read stops the commit
+        # step, as above, rather than commit a title that leaves them out.
+        _not_yet, _nerr = not_yet_on_website(ROOT)
+        if _nerr:
+            print("HELD LINE: %s" % _nerr, file=sys.stderr)
+            sys.exit(1)
         if "--held-title" in sys.argv[1:]:
             # L-545: and the walks the night's record says did not run. A
             # record that cannot be read stops the commit step, as above.
@@ -1447,9 +1619,10 @@ if __name__ == "__main__":
             if _werr:
                 print("HELD LINE: %s" % _werr, file=sys.stderr)
                 sys.exit(1)
-            sys.stdout.write(held_title(_held, _ended, bool(_walks)))
+            sys.stdout.write(held_title(_held, _ended, bool(_walks), _not_yet))
         else:
-            print("\n".join(held_lines(_held, _ended)))
+            print("\n".join(held_lines(_held, _ended)
+                            + _mirror().not_yet_lines(_not_yet)))
         sys.exit(0)
     if "--night" in sys.argv[1:]:
         sys.exit(night_main())

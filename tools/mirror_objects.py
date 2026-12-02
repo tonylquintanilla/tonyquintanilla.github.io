@@ -122,7 +122,6 @@ WHAT IT REFUSES (named, and the run exits 1)
     - the export or the config is missing or unreadable
     - a drawer row of the Solar System room whose slug has no key in the
       export: the room would show a body with no description or link
-    - a key in the export with no object of that slug in the config
     - a field the export serves as null while the config holds one: the
       tool does not delete a person's words, so a person decides. The one
       exception is a side change, below
@@ -134,6 +133,28 @@ WHAT IT REFUSES (named, and the run exits 1)
       export must be pulled again after the orrery has pushed (L-431)
     - a fetched period with no centre: it cannot be printed or drawn
       honestly, so it is refused rather than copied
+
+WHAT IT NAMES AND DOES NOT REFUSE (L-558; Tony, 2026-12-01, 20:26: "yes")
+
+    A key in the export with no object of that slug in the config: a body
+    the orrery lists that the website does not hold yet. Until December 1,
+    2026 it was refused, and the night stopped red at this tool when the
+    orrery keyed seven of Jupiter's moons before the website held them.
+    Now every such key is named, every run while it is true, in the
+    export's order (not_yet_held), and the run goes on:
+
+        NOT YET ON THE WEBSITE (7): metis, adrastea, amalthea, thebe,
+        europa, ganymede, callisto
+        The orrery lists these bodies, but the website does not have
+        them yet. ...
+
+    The night's commit title carries the same line, after any WALKS NOT
+    RUN and HELD words (daily_run.py --held-title), and the commit's lines
+    the sentence (--held-lines). It goes away by itself when the website's
+    list holds the bodies; no list of expected names is typed anywhere.
+    What still catches a misspelled key: for a body with a drawer row,
+    the drawer-row refusal above (red); for a body in the list with no
+    drawer row, only this line.
 
 RUN COMMAND
 
@@ -183,6 +204,11 @@ its event, for the box's "From its launch on".)
 Module updated: November 25, 2026 with Anthropic's Claude Opus 5.5 (L-554:
 the docstring says a cutoff_note and end_note may come on a craft still
 flying whose path the orrery cuts; the code is unchanged.)
+Module updated: December 1, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+the folds after Mars: a key in the export with no object of that slug in
+the config is named, NOT YET ON THE WEBSITE, and no longer refused, by
+Tony's ruling of 20:26; not_yet_held, not_yet_line and not_yet_lines are
+the line's one home, for the night's commit title too.)
 """
 
 import json
@@ -348,6 +374,44 @@ def drawer_group(root, slug):
     return None
 
 
+# L-558 (Tony, 2026-12-01, 20:26: "yes"; and, the same evening, the line's
+# words with commas between the names, as the HELD names have). One
+# home, here: the night's commit title takes not_yet_line() from this
+# module (daily_run.py's held_title, after any WALKS NOT RUN and HELD
+# words), and the summaries and the commit's lines take not_yet_lines().
+NOT_YET_WORDS = "NOT YET ON THE WEBSITE"
+NOT_YET_SENTENCE = ("The orrery lists these bodies, but the website does "
+                    "not have them yet. They are expected until a website "
+                    "session adds them. A name here that nobody expects may "
+                    "be a misspelling in the orrery.")
+
+
+def not_yet_held(config_text, export):
+    """L-558: every key of the export with no object of that slug in the
+    config, in the export's order -- a body the orrery lists that the
+    website does not hold yet. Named, not refused; the list empties by
+    itself when a website session adds the bodies, so no list of
+    expected names is typed anywhere."""
+    config = json.loads(config_text)
+    held = set(o.get("slug") for o in (config.get("objects") or [])
+               if isinstance(o, dict))
+    return [key for key in (export.get("objects") or {}) if key not in held]
+
+
+def not_yet_line(names):
+    """L-558: "NOT YET ON THE WEBSITE (7): metis, adrastea, ...", the count
+    first and every name after; empty when there are none."""
+    if not names:
+        return ""
+    return "%s (%d): %s" % (NOT_YET_WORDS, len(names), ", ".join(names))
+
+
+def not_yet_lines(names):
+    """L-558: the line and the plain sentence under it, for a summary and
+    the night's commit; none when the website holds every body."""
+    return [not_yet_line(names), NOT_YET_SENTENCE] if names else []
+
+
 def plan(config_text, export, today=None):
     """(edits, changes, failures, linked) for this config and export.
 
@@ -384,10 +448,9 @@ def plan(config_text, export, today=None):
             failures.append("%s: a row of the %s room, with no key in the "
                             "orrery's export (no description or link)"
                             % (slug, ROOM))
-    for key in served:
-        if key not in by_slug:
-            failures.append("%s: a key in the orrery's export with no object "
-                            "of that slug in the config" % key)
+    # L-558 (Tony, 2026-12-01, 20:26: "yes"): a key in the export with no
+    # object of that slug in the config is no longer refused. The body is
+    # not yet on the website; not_yet_held() names it, and the run goes on.
 
     for slug, node in by_slug.items():
         if slug not in served:
@@ -546,6 +609,10 @@ def run(root, write):
             return 1
         with open(config_path, "w", encoding="utf-8", newline="") as handle:
             handle.write(new_text)
+    # L-558: the keys the website's list does not hold yet, named every
+    # run while it is true, and not a refusal.
+    for line in not_yet_lines(not_yet_held(text, export)):
+        print(line)
     if failures:
         print("REFUSED (%d):" % len(failures))
         for line in failures:
