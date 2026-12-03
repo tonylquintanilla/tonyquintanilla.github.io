@@ -28,6 +28,7 @@ names" row) holds every code name below in backticks to the code.
 - The Earth room's Sun line
 - A centre gets its opening
 - One text box
+- A box rounds to the night's miss; several orbits a day
 - Readability
 - The i panel, one sentence to a bullet
 - A first visit's guide
@@ -2182,6 +2183,75 @@ for the file, the page loading it and turning Plotly's box off, and a
 copy of the file with its sentence cut taken out, which must fail; it
 measures the phone's boxes bulleted. (The file's own header names a
 `documentation/smoke_text_box.js` [not in the code, L-522], which does not exist at acbf206b.)
+
+## A box rounds to the night's miss; several orbits a day
+
+**A box rounds to the night's miss; several orbits a day** (L-557,
+L-558, L-567; the orrery's
+`documentation/COORD_L558_jupiter_website_build_brief_20261202.md`,
+Part 2, and its approved visitor words; built Dec 2, 2026, on website
+4483992a). ONE RULE FOR WHICH ORBIT: `render_orbits.nearest_orbit`
+returns, for a served record and a minute on JPL's clock, the served
+orbit nearest that minute: from the record's `osculating_series` where
+the night served one (a moon over 2.4 degrees, several orbits a day),
+else its `osculating`. The assembler's ring and marker
+(`assemble.py`), each moon and its parent in the room's driver
+(`compose_children.build_child_traces`, `build_point_child_traces`) and
+the boxes' source, size and shape (`_served`, `child_bodies`) all take
+it, so a dot sits on its ring and a box describes the orbit its dot is
+drawn from. A body drawn around its barycentre keeps tonight's orbit for
+its ring, since a `drawn_orbit` is paired with that one only.
+
+THE BOX. The driver's `_measure` hands each box the night's measured
+miss, served on the entry beside its trust block: for one orbit, the
+worse of one and two days on; for a body given several orbits, the worst
+at its spacing; and whether the minute is past what the night checked
+(more than two days after its one orbit, or later than its list's last
+orbit by more than half its spacing). `distanceLine`, given that
+`measure`, rounds the distance to the miss in distance where the trust
+block's straight-line drift used to; with no miss served (a cache built
+before the night measured it, a measure that failed) it prints no
+distance and tells the room why. Where the miss in position is larger
+than the place the distance is rounded to and the minute is not past
+what the night checked, a moon's box adds Q's second figure (Tony, Dec
+1, 11:15), "The moon is drawn within about N km of where JPL puts it.",
+N to two figures (`aboutKm`), and `childBox` hands the i panel E2 (11:26)
+as its `detail`, or E2's variant for a body given several orbits a day
+(Dec 2, 16:17), its count and spacing filled from the served list
+(`E2_WORDS`, `E2_LIST_WORDS`). A body around the Sun whose miss would
+earn the second figure prints none: the words are for a moon only, and
+the Solar System figures check names each such body every run. Past
+what the night checked, `SPAN_WORDS` says so, dated from the orbit the
+body is drawn from, with no second figure. Sentence 6's new words
+(`WORDS_DRIFT`, Dec 1, 11:36) and sentence 8's plain rewrite
+(`WORDS_CHECKED`, Dec 2, 12:32) replace the old; sentence 8's last
+clause, `WORDS_CHECKED_LISTED`, prints only where the body's entry
+serves a `check`, never by a list of names. Callisto left
+`CHECKED_NAMES` (Dec 1, 13:44). `periodLine` prints the served sentence
+P, a period's `once_around` sentence (Dec 1, 11:36), where the orrery
+measured the time once around.
+
+THE PANEL (L-566's slice). `panelCitations` hands the i panel each
+moon's accuracy citation under the heading "JPL's published accuracy"
+(the Moon, Phobos, Deimos, Charon), and, for a moon whose entry serves a
+`check` (Io, Europa and Ganymede, copied by `tools/mirror_objects.py`
+from the orrery's export), the line naming Morgado et al. (2022) (Dec 2,
+12:28, `checkWords`) and, under it, the paper with its address; the room
+lists them after the elements' source line as `source_items`, each web
+address a link. "JPL" is explained once, at the panel's opening, under
+its heading (Dec 2, 12:33).
+
+RIDING ALONG. The drawer's fold arrows are 18 px, one size for a group's,
+a body's and the saved pictures' (`--fold-arrow`, L-565); the Mode 5
+knob `?arrows=b` shows 22 px for Tony's pick. The shared link carries
+the view's centre, `centre=<slug>`, when it is not the Sun (L-515's
+leftover 3; `SceneAddress.search`, `sceneAddressWrite`), and a link
+centred on a body opens centred there (`ssFoldsAtOpening`).
+
+Checked by the Solar System figures row (the moon box's worked cases on
+the miss, the second figure, E2 and its variant, the span sentence, the
+clause, Morgado's line; eight planted faults), Typed facts, Scene
+address, and the two walks.
 
 ## Readability
 

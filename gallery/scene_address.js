@@ -21,10 +21,16 @@
 //         with neither, its name made lower case with dashes. Empty
 //         ("show=") is nothing ticked. Absent is the room's own opening.
 //   at    the minute shown, in UTC, written once when the room opens.
+//   centre  the body the view is centred on (Center on), by its slug,
+//         when it is not the Sun; absent for the Sun. L-515's leftover 3
+//         (Tony, Nov 30, 15:05, with Jupiter's fold): a view centred on
+//         Jupiter, Saturn or the Pluto system is carried by the link.
+//         ?exhibit=earth already carries Earth's centre and keeps it.
 //
 // WHAT IT DECIDES (no browser needed, so a check can require the file,
 // L-338):
-//   read(search)          {show, atMs, atText} from an address's query.
+//   read(search)          {show, atMs, atText, centre} from an address's
+//                         query; centre null where none is named.
 //   parseAt(text)         a minute (ms) from "2026-11-08T21:14Z", with
 //                         or without seconds, or a day alone; else null.
 //   atText(ms)            the minute as the address writes it.
@@ -40,8 +46,9 @@
 //   apply(groups, show)   which rows a shared scene ticks, the tick order,
 //                         and the keys no row answers to (missing).
 //   showOf(groups, shownByKey, order)  the show list for the address.
-//   search(current, exhibit, show, at) the query the page writes: exhibit,
-//                         show and at first, every other parameter kept.
+//   search(current, exhibit, show, at, centre) the query the page writes:
+//                         exhibit, show, at and centre (where given) first,
+//                         every other parameter kept.
 //   withoutAt(current)    the query with the minute taken out ("Tap to
 //                         update." brings the visitor's now; a plain
 //                         reload would keep the minute).
@@ -56,6 +63,8 @@
 // Scene address row), which breaks this file three ways first.
 //
 // Written November 8, 2026 with Anthropic's Claude Opus 5.5.
+// Updated December 2, 2026 with Anthropic's Claude Opus 5.5 (L-515's
+// leftover 3, riding with Jupiter's website half: the centre).
 // Updated November 8, 2026, night, with Anthropic's Claude Opus 5.5
 // (Tony's first phone look: the line under the title stays as it was,
 // and a third line, "Tap to update.", brings now; "as shared" and "tap
@@ -120,7 +129,9 @@
             });
         }
         var raw = p.has("at") ? p.get("at") : null;
-        return { show: show, atText: raw, atMs: parseAt(raw) };
+        var centre = p.has("centre") ? p.get("centre").trim().toLowerCase() : "";
+        return { show: show, atText: raw, atMs: parseAt(raw),
+                 centre: /^[a-z0-9_]+$/.test(centre) ? centre : null };
     }
 
     // o: {atMs, own, nowMs, freezeMs, window}. freezeMs is the Mode 5
@@ -202,13 +213,14 @@
 
     // The query the page writes: exhibit, show and at first, then every
     // other parameter as it was (the Mode 5 knobs among them).
-    function search(current, exhibit, show, at) {
+    function search(current, exhibit, show, at, centre) {
         var p = params(current);
         var parts = ["exhibit=" + enc(exhibit),
                      "show=" + (show || []).map(enc).join(","),
                      "at=" + enc(at)];
+        if (typeof centre === "string" && centre) { parts.push("centre=" + enc(centre)); }
         p.forEach(function (v, k) {
-            if (k === "exhibit" || k === "show" || k === "at") { return; }
+            if (k === "exhibit" || k === "show" || k === "at" || k === "centre") { return; }
             parts.push(enc(k) + "=" + enc(v));
         });
         return "?" + parts.join("&");

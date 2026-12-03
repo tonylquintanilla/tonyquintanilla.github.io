@@ -83,6 +83,12 @@ WHAT IT WRITES, PER LINKED OBJECT
                   the box past that day, and its end_note (the day it
                   entered orbit) follows. Copied as before; only the page
                   reads them differently
+    check         the check other astronomers made of JPL's place for a
+                  body, where the orrery stores one (L-558: Morgado et al.
+                  2022 for Io, Europa and Ganymede): the paper, its full
+                  address, and each night's year and kilometres. The i
+                  panel names it, and sentence 8's last clause prints only
+                  where it is held
 
     Every change is printed, field by field, with the old and the new
     value, so a fix is reported and not only made (Tony's ruling,
@@ -209,6 +215,11 @@ the folds after Mars: a key in the export with no object of that slug in
 the config is named, NOT YET ON THE WEBSITE, and no longer refused, by
 Tony's ruling of 20:26; not_yet_held, not_yet_line and not_yet_lines are
 the line's one home, for the night's commit title too.)
+Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+Jupiter's website half, Part 2, item 9: the export's check block -- the
+check other astronomers made of JPL's place, Morgado et al. 2022 for Io,
+Europa and Ganymede -- is copied to the entry as "check", for the i panel
+and sentence 8's last clause.)
 """
 
 import json
@@ -224,7 +235,9 @@ EXPORT = os.path.join("data", "objects_export.json")
 ROOM = "solar-system"
 REPLACED = ("name", "horizons_id", "id_type")
 INSERTED = ("description", "info_url", "period", "path", "open_path",
-            "horizons_name", "mission_end", "end_note", "cutoff_note")
+            "horizons_name", "mission_end", "end_note", "cutoff_note",
+            "check")   # L-558: the check on record, where the orrery
+                       # stores one
 MIN_SCHEMA = 2
 
 # L-443 build B: what the config holds of a spacecraft's path plan -- what

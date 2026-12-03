@@ -170,6 +170,18 @@ A BODY THE WEBSITE DOES NOT HOLD YET IS NAMED, NOT RED (L-558; Tony,
     title with the night going on, and a drawer row with no key in the
     export must still be red.
 
+A BODY STILL OFF AT AN ORBIT AN HOUR IS NAMED, NOT RED (L-567; Tony,
+2026-12-02, 10:27 and 10:28)
+    The cache builder gives a body that slips more than 2.4 degrees from
+    JPL's place in two days several orbits a day, the widest spacing that
+    keeps it inside 2.4 degrees. One hour is the ceiling: a body still
+    over the limit there is served at one hour and listed in the served
+    index's `orbit_ceiling`. The commit title then names it, after any
+    HELD and HOLD ENDED words and before NOT YET: "OVER 2.4 DEGREES AT AN
+    ORBIT AN HOUR: Metis -- Nightly run ...". The words have one home,
+    CEILING_WORDS. --check runs the title on two more made-up nights and
+    a planted fault that leaves the body out.
+
 HOW TO RUN IT
     From the dashboard: Daily Run, at the top of the Daily Run group.
     From VS Code: open this file and press Run. Answer questions in the
@@ -185,6 +197,9 @@ HOW TO RUN IT
                                   when nothing is held (L-525); "WALKS NOT
                                   RUN: library did not install" first
                                   when the night's record says so (L-545);
+                                  "OVER 2.4 DEGREES AT AN ORBIT AN HOUR:
+                                  ..." for a body the builder could not
+                                  keep inside the limit (L-567);
                                   "NOT YET ON THE WEBSITE (n): ..." last,
                                   while the website lacks a body the
                                   orrery lists (L-558).
@@ -248,6 +263,11 @@ hold yet is named, not red. --held-title ends with the Objects mirror's
 words; --held-lines and both summaries carry its sentence; --check runs
 two more title fixtures, the mirror whole on two planted faults, and the
 real list and export read as the commit step reads them: 40 checks.)
+Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5 (L-567,
+several orbits a day for fast moons: --held-title names a body still over
+2.4 degrees at one orbit an hour, read from the served index's
+orbit_ceiling by served_ceiling(); --check runs two more title fixtures, a
+planted fault, and the served index's list as the commit step reads it.)
 """
 
 import datetime
@@ -469,6 +489,22 @@ def served_holds(root):
 
 
 WALKS_NOT_RUN_WORDS = "WALKS NOT RUN: library did not install"
+CEILING_WORDS = "OVER 2.4 DEGREES AT AN ORBIT AN HOUR"
+
+
+def served_ceiling(root):
+    """L-567: (bodies, None), the served index's `orbit_ceiling` -- each
+    body the builder served at one orbit an hour and still could not keep
+    inside 2.4 degrees, {"slug", "name", "worst_deg"}; a cache built before
+    L-567 has none. (None, why) when the index cannot be read, never "none
+    over"."""
+    path = os.path.join(root, SERVED_INDEX)
+    try:
+        with open(path, encoding="utf-8") as f:
+            index = json.load(f)
+    except (OSError, ValueError) as exc:
+        return None, "could not read %s (%s)" % (_slash(SERVED_INDEX), exc)
+    return list(index.get("orbit_ceiling") or []), None
 
 
 def walks_not_run(root):
@@ -514,7 +550,7 @@ def not_yet_on_website(root):
             _slash(mo.CONFIG), _slash(mo.EXPORT), exc)
 
 
-def held_title(held, ended, walks=False, not_yet=None):
+def held_title(held, ended, walks=False, not_yet=None, ceiling=None):
     """L-525: the words the night's commit title starts with, empty when
     nothing is held and no hold ended. A hold is not red; it is announced
     where Tony reads without being asked to, the title of the night's
@@ -525,7 +561,9 @@ def held_title(held, ended, walks=False, not_yet=None):
     ahead of them all, as Tony's ruling B has the title start.
     L-558: not_yet, the bodies the website does not hold yet, comes after
     them all, the count first and every name after, the Objects mirror's
-    own line (Tony, Dec 1, 2026: after HELD and WALKS NOT RUN)."""
+    own line (Tony, Dec 1, 2026: after HELD and WALKS NOT RUN).
+    L-567: ceiling, the bodies still over 2.4 degrees at one orbit an hour,
+    after the holds and before not_yet, every one named."""
     parts = [WALKS_NOT_RUN_WORDS] if walks else []
     if held:
         names = ", ".join(h["name"] for h in held)
@@ -533,6 +571,9 @@ def held_title(held, ended, walks=False, not_yet=None):
                      if len(held) > 3 else "HELD %s" % names)
     if ended:
         parts.append("HOLD ENDED %s" % ", ".join(h["name"] for h in ended))
+    if ceiling:
+        parts.append("%s: %s" % (CEILING_WORDS,
+                                 ", ".join(c["name"] for c in ceiling)))
     if not_yet:
         parts.append(_mirror().not_yet_line(not_yet))
     return ("; ".join(parts) + " -- ") if parts else ""
@@ -620,6 +661,33 @@ def held_fixtures():
         lines.append("  held title, planted fault (%s): %s"
                      % (label, "caught on %d of %d nights" % (len(caught), len(cases))
                         if caught else "NOT CAUGHT"))
+    # L-567: a body still over the limit at one orbit an hour, alone and
+    # between the holds and the bodies not yet on the website; and a
+    # planted fault that leaves it out.
+    def c(name):
+        return {"name": name, "slug": name.lower(), "worst_deg": 3.1}
+    ceiling_cases = [
+        ([], [], "OVER 2.4 DEGREES AT AN ORBIT AN HOUR: Metis -- ", False,
+         None, [c("Metis")]),
+        ([h("Halley")], [], "HELD Halley; OVER 2.4 DEGREES AT AN ORBIT AN "
+         "HOUR: Metis, Adrastea; NOT YET ON THE WEBSITE (1): thebe -- ",
+         False, ["thebe"], [c("Metis"), c("Adrastea")]),
+    ]
+    got = [held_title(k[0], k[1], k[3], k[4], k[5]) for k in ceiling_cases]
+    ok = got == [k[2] for k in ceiling_cases]
+    total += 1
+    passed += ok
+    lines.append("  held title, a body over the limit at one hour: %s"
+                 % ("2 of 2 made-up nights read as they should" if ok
+                    else "WRONG: %r" % got))
+    left_out = [held_title(k[0], k[1], k[3], k[4]) for k in ceiling_cases]
+    caught = sum(1 for g, k in zip(left_out, ceiling_cases) if g != k[2])
+    total += 1
+    passed += caught == len(ceiling_cases)
+    lines.append("  held title, planted fault (leaves the body over the "
+                 "limit out): %s" % ("caught on %d of %d nights"
+                                     % (caught, len(ceiling_cases))
+                                     if caught else "NOT CAUGHT"))
     return passed, total, lines
 
 
@@ -736,6 +804,16 @@ def check():
         night_passed += 1
         print("  served holds: %s" % ("; ".join(held_lines(held, ended))
                                       or "none held"))
+    # L-567: the bodies over the limit at one orbit an hour, read from the
+    # served index as the commit step reads them.
+    ceiling, cerr = served_ceiling(ROOT)
+    night_total += 1
+    if cerr:
+        print("  over the limit at an orbit an hour: %s" % cerr)
+    else:
+        night_passed += 1
+        print("  over the limit at an orbit an hour: %s"
+              % (", ".join(x["name"] for x in ceiling) or "none"))
     # L-558: the bodies not yet on the website, read from the list and the
     # export as the commit step reads them. A file that cannot be read
     # fails, never "every body held".
@@ -1619,7 +1697,13 @@ if __name__ == "__main__":
             if _werr:
                 print("HELD LINE: %s" % _werr, file=sys.stderr)
                 sys.exit(1)
-            sys.stdout.write(held_title(_held, _ended, bool(_walks), _not_yet))
+            # L-567: and the bodies over the limit at one orbit an hour.
+            _ceiling, _cerr = served_ceiling(ROOT)
+            if _cerr:
+                print("HELD LINE: %s" % _cerr, file=sys.stderr)
+                sys.exit(1)
+            sys.stdout.write(held_title(_held, _ended, bool(_walks), _not_yet,
+                                        _ceiling))
         else:
             print("\n".join(held_lines(_held, _ended)
                             + _mirror().not_yet_lines(_not_yet)))

@@ -201,6 +201,29 @@
 // asks its daily points 9 seconds before UTC midnight. Updated with
 // Anthropic's Claude Opus 5.5.
 
+// THE NIGHT'S MEASURED MISS (L-557, L-558, L-567; the orrery's
+// documentation/COORD_L558_jupiter_website_build_brief_20261202.md, Part 2,
+// items 1 to 6, and its approved visitor words, Dec 2, 2026). A body's
+// distance is no longer rounded to a straight-line drift worked out from
+// the trust block: the room hands distanceLine the night's measured miss
+// (the driver's "measure": the miss in distance from the body's centre
+// and in position, one orbit's worse of one and two days on, or a fast
+// moon's worst at its spacing), and the distance is rounded to the miss in
+// distance (ruling Q, Dec 1, 11:15). Where the miss in position is larger
+// than the place the distance is rounded to, a moon's box adds "The moon
+// is drawn within about N km of where JPL puts it." and the i panel the
+// line E2 that explains it (11:26), or, for a moon given several orbits a
+// day, its variant (Dec 2, 16:17). Past what the night checked -- more
+// than two days after its one orbit, or past the end of its list -- the
+// box says so and shows no second figure. A body with no miss served
+// prints no distance. Sentence 6 (11:36) and sentence 8's plain rewrite
+// (Dec 2, 12:32; its last clause only where the body's entry serves a
+// check, 13:49) replace their old words; a period prints the served
+// sentence P (11:36) where the orrery measured the time once around;
+// Callisto leaves CHECKED_NAMES; the panel gets each moon's citations and
+// Morgado's check (12:28). Every number is filled from served data, never
+// typed. Written with Anthropic's Claude Opus 5.5.
+
 (function (global) {
   "use strict";
 
@@ -238,11 +261,20 @@
     "working-out between JPL's points may be off at the minute shown.";
   var WORDS_UNREAD = "Worked out from JPL's orbit and shown to four figures. " +
     "We have not yet read a source for how finely this position is known.";
-  var WORDS_DRIFT = "This distance is rounded to how far this page's " +
-    "working-out from JPL's orbit may have drifted by the minute shown.";
+  // L-558: sentence 6's new words (Tony, Dec 1, 11:36), for a distance
+  // whose digits the night's measured miss sets.
+  var WORDS_DRIFT = "This distance is rounded. This page works it out from " +
+    "the latest orbit it got from JPL, and shows only the figures our " +
+    "nightly check supports.";
+  // L-558: sentence 8's plain rewrite (Dec 2, 12:32). Its last clause
+  // (13:49) is printed only where the body's served entry carries a
+  // check, which the i panel then lists (WORDS_CHECKED_LISTED).
   var WORDS_CHECKED = "Worked out from JPL's orbit and shown to four figures. " +
-    "JPL states no uncertainty for this position; the checks we could make " +
-    "put it well within four figures.";
+    "JPL does not say how precisely it knows this position. Measurements " +
+    "by other astronomers agree with JPL's place closely enough for four " +
+    "figures.";
+  var WORDS_CHECKED_LISTED = WORDS_CHECKED.replace(/\.$/, "") +
+    "; they are listed under the i button.";
   var WORDS_CRAFT = "Taken from JPL's path and shown to four figures. JPL " +
     "states no uncertainty for this distance.";
   var WORDS_NOT_INCLUDED = "Shown to four figures: JPL's own uncertainty " +
@@ -251,7 +283,8 @@
   // record: the orrery's CHECKED_NAMES (position_accuracy.py), by Tony's
   // ruling to Part A, "Approve as recommended". Every other body on the
   // fallback takes sentence 5.
-  var CHECKED_NAMES = ["Io", "Europa", "Ganymede", "Callisto", "Titan",
+  // L-558 (Tony, Dec 1, 13:44): Callisto out; it takes sentence 5.
+  var CHECKED_NAMES = ["Io", "Europa", "Ganymede", "Titan",
                        "Halley", "Ikeya-Seki", "Bennu", "Charon"];
   // Four figures where no source states how finely a position is known
   // (provenance-discipline 2.41, statement 1: the fallback, not a
@@ -420,8 +453,20 @@
   // page's own figures rest on (the larger of the drift, the source's and
   // half a kilometre), which the Room clock check holds the room's place
   // to; on the fallback the box prints coarser than it.
+  //
+  // L-557, L-558 (the night's measured miss): opts, when given, is
+  // {measure, check}: measure the driver's {distance_km, position_km,
+  // past, span_days, orbit_epoch_jd, basis, count, spacing_hours} or null,
+  // check the body's served check block or null. With opts the distance is
+  // rounded to measure.distance_km in place of the drift (driftKm then
+  // holds that miss), no distance is printed where no miss is served, and
+  // the result adds drawnKm and drawnText -- the miss in position, two
+  // figures, when it is larger than the place the distance is rounded to
+  // and the minute is not past what the night checked -- and past. Without
+  // opts (the retired Earth room's Moon box, earth_geometry.js) the drift
+  // is worked out from the trust block as before.
   function distanceLine(pos, trust, epochJd, accuracy, kmPerAu, missingWhy,
-                        fromWords, name) {
+                        fromWords, name, opts) {
     // L-513: the centre the distance is from; the Sun unless one is given.
     var from = (typeof fromWords === "string" && fromWords) ? fromWords
                                                              : "the Sun";
@@ -433,15 +478,24 @@
     if (!(rAu > 0 && isFinite(rAu))) {
       return { line: null, why: "its position is not a number" };
     }
-    if (!trust || typeof trust.rate_deg_per_day !== "number" ||
+    var measured = (opts !== undefined && opts !== null && typeof opts === "object");
+    var m = measured ? opts.measure : null;
+    if (measured) {
+      if (!m || typeof m.distance_km !== "number" || !isFinite(m.distance_km) ||
+          typeof m.position_km !== "number" || !isFinite(m.position_km)) {
+        return { line: null, why: "no measured error is served for it, " +
+                                  "so no figures are earned" };
+      }
+    } else if (!trust || typeof trust.rate_deg_per_day !== "number" ||
         typeof trust.element_epoch_jd !== "number" ||
         typeof epochJd !== "number") {
       return { line: null, why: "no measured error is served for it, " +
                                 "so no figures are earned" };
     }
     var rKm = rAu * kmPerAu;
-    var days = Math.abs(epochJd - trust.element_epoch_jd);
-    var driftKm = rKm * trust.rate_deg_per_day * days * Math.PI / 180;
+    var driftKm = measured ? m.distance_km
+      : rKm * trust.rate_deg_per_day *
+        Math.abs(epochJd - trust.element_epoch_jd) * Math.PI / 180;
     var src = sourceError(accuracy);
     var sourceKm = src.errKm;
     var errKm = Math.max(driftKm, sourceKm, FINEST_KM);
@@ -466,7 +520,9 @@
         n = nDrift; note = WORDS_DRIFT; governs = "drift";
       } else {
         n = FALLBACK_FIGURES; governs = "fallback";
-        note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;
+        note = CHECKED_NAMES.indexOf(name) < 0 ? WORDS_UNREAD
+             : (measured && opts.check && typeof opts.check === "object")
+               ? WORDS_CHECKED_LISTED : WORDS_CHECKED;
       }
     } else {
       // A source: what it and the page's own error earn, no sentence,
@@ -482,10 +538,110 @@
       }
     }
     var p = pairText(rKm, n, kmPerAu, auFirst);
-    return Object.assign(base, {
+    var out = Object.assign(base, {
       line: lineFrom(p, from), pair: p.pair, figures: n, note: note,
       governs: governs, kmPlace: p.kmPlace, auPlace: p.auPlace
     });
+    if (measured) {
+      // Q (Dec 1, 11:15): the second figure, only where the miss in
+      // position is larger than the place the distance is rounded to, and
+      // none past what the night checked.
+      out.past = !!m.past;
+      out.drawnKm = m.position_km;
+      out.drawnText = (!m.past && m.position_km > Math.pow(10, p.kmPlace))
+        ? aboutKm(m.position_km) : null;
+    }
+    return out;
+  }
+
+  // L-558: a miss printed "about": two figures, thousands separated, never
+  // finer than a whole kilometre ("3,254" prints "3,300").
+  function aboutKm(km) {
+    if (!(typeof km === "number" && km > 0 && isFinite(km))) { return null; }
+    return plainAt(km, Math.max(0, topPlace(km) - 1));
+  }
+
+  // Q's second sentence (Dec 1, 11:15), for a moon.
+  var DRAWN_WORDS = function (kmText) {
+    return "The moon is drawn within about " + kmText +
+      " km of where JPL puts it.";
+  };
+
+  // E2, the panel line for a body whose box shows the second figure (Dec
+  // 1, 11:26), and its variant for a body given several orbits a day
+  // (Dec 2, 16:17). who: the body's name; centre: its parent's; kmText:
+  // the miss in position (aboutKm); count and hours: its served list.
+  // "the Moon", "Io": a body named inside a sentence; and a sentence's
+  // first letter made a capital ("the Moon's" opening one).
+  function plainName(name) {
+    return (THE_NAMES.indexOf(name) >= 0 ? "the " : "") + name;
+  }
+  function capFirst(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  var E2_WORDS = function (who, centre, kmText) {
+    return "Each night this page gets " + possessive(who) + " orbit from " +
+      "JPL and works out from it where " + plainName(who) + " is at every " +
+      "moment until the next night. That worked-out place slowly slips away " +
+      "from where JPL itself would put " + plainName(who) + ": by up to about " +
+      kmText + " km over two days. We check this slip every night. " +
+      capFirst(possessive(who)) + " distance from " + centre + " is off by " +
+      "much less than that, which is why the box shows two numbers.";
+  };
+  var E2_LIST_WORDS = function (who, centre, count, hours, kmText) {
+    return subject(who) + " circles " + centre + " so quickly that one " +
+      "description of its orbit a night would not keep up with it. So each " +
+      "night this page gets " + count + " descriptions of " +
+      possessive(who) + " orbit from JPL, one for every " + hours +
+      " hours over three days, and works out where " + plainName(who) +
+      " is from the one nearest each moment. Between two of them, that " +
+      "worked-out place slips from where JPL itself would put " +
+      plainName(who) + ": by up to about " + kmText + " km. We check this " +
+      "slip every night. " + capFirst(possessive(who)) + " distance from " +
+      centre + " is off by " +
+      "less than that, which is why the box shows two numbers.";
+  };
+
+  // The panel's line naming the check other astronomers made (Tony, Dec
+  // 2, 12:28, "yes on Morgado"), from the body's served check block: its
+  // paper, address and nights ({year, km}). [the night / the two nights],
+  // the years and N (the worst night, to the whole km) are filled from it.
+  // Returns {text, cite} or null where no check is served or it cannot be
+  // read whole.
+  var NIGHT_COUNT = ["", "one", "two", "three", "four", "five"];
+  function checkWords(check, who) {
+    if (!check || typeof check !== "object" || !Array.isArray(check.nights) ||
+        !check.nights.length || typeof check.paper !== "string") {
+      return null;
+    }
+    var nights = check.nights.filter(function (n) {
+      return n && typeof n.year === "number" && typeof n.km === "number" &&
+        isFinite(n.km) && n.km >= 0;
+    });
+    if (nights.length !== check.nights.length || nights.length >= NIGHT_COUNT.length) {
+      return null;
+    }
+    var author = /^([^,]+),/.exec(check.paper);
+    var year = /\((\d{4})\)/.exec(check.paper);
+    if (!author || !year) { return null; }
+    var years = nights.map(function (n) { return String(n.year); });
+    var worst = Math.round(Math.max.apply(null, nights.map(function (n) { return n.km; })));
+    var one = nights.length === 1;
+    who = plainName(who);
+    var text = "Other astronomers have checked where JPL places " + who + ". " +
+      author[1] + " and colleagues (" + year[1] + ") watched " + who +
+      " pass in front of a distant star, which shows very precisely where " +
+      "the moon was. On " + (one ? "the night" : "the " +
+      NIGHT_COUNT[nights.length] + " nights") + " they measured, in " +
+      (one ? years[0] : years.slice(0, -1).join(", ") + " and " +
+       years[years.length - 1]) +
+      ", JPL's place for " + who + " was within about " + worst +
+      " km of theirs. The check covers " + NIGHT_COUNT[nights.length] +
+      " night" + (one ? "" : "s") + " only, and it measures where " + who +
+      " was across the sky, not how far it was from Earth.";
+    var cite = check.paper + ((typeof check.address === "string" && check.address)
+      ? ", " + check.address : "");
+    return { text: text, cite: cite };
   }
 
   // L-443 build B: a spacecraft's distance. Its position is not worked
@@ -648,6 +804,13 @@
                      ((typeof period.words === "string" && period.words)
                       ? period.words : "Typed value, not fetched from JPL."),
                warning: null };
+    }
+    // L-558: sentence P (Tony, Dec 1, 11:36), the time once around as
+    // the orrery measured it from JPL's positions, served whole.
+    var once = period.once_around;
+    if (once && typeof once === "object" && typeof once.sentence === "string" &&
+        once.sentence) {
+      return { line: once.sentence, warning: null, once_around: true };
     }
     if (kind !== "fetched") {
       return { line: null, warning: "its period is served as " +
@@ -852,16 +1015,34 @@
     var held = heldLine(hold === undefined ? child.hold : hold, child.trust, name);
     if (held.line) { lines.push(held.line); }
     else if (held.why) { warnings.push(name + ": " + held.why); }
-    var past = pastSpan(child.trust, epochJd);
+    // L-557, L-558: the distance rounded to the night's measured miss
+    // (child.measure, the driver's), and Q's second figure where it is
+    // larger than the place the distance is rounded to. Past what the
+    // night checked -- two days after its one orbit, or past the end of
+    // its list -- the span sentence, dated from the orbit it is drawn
+    // from, and no second figure.
+    var measure = (child.measure && typeof child.measure === "object") ? child.measure : null;
     var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,
                             epochJd, child.accuracy, kmPerAu, null, parentName,
-                            name);
+                            name, { measure: measure, check: child.check || null });
+    var past = !!dist.past;
     if (dist.line) {
       lines.push(dist.line + ".");
-      var span = spanText(child.trust && child.trust.delta_days);
-      var dated = epochText(child.trust && child.trust.element_epoch_jd);
+      if (dist.drawnText) {
+        lines.push(DRAWN_WORDS(dist.drawnText));
+        // E2 in the i panel (Dec 1, 11:26), or its variant for a moon
+        // given several orbits a day (Dec 2, 16:17).
+        meta.detail = (measure.basis === "orbit_list" &&
+                       typeof measure.count === "number" &&
+                       typeof measure.spacing_hours === "number")
+          ? E2_LIST_WORDS(name, parentName, measure.count,
+                          measure.spacing_hours, dist.drawnText)
+          : E2_WORDS(name, parentName, dist.drawnText);
+      }
+      var span = spanText(measure && measure.span_days);
+      var dated = epochText(measure && measure.orbit_epoch_jd);
       if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }
-      else if (past) { warnings.push(name + ": past its checked span, whose length is not served"); }
+      else if (past) { warnings.push(name + ": past what the night checked, whose span is not served"); }
       // L-560: the one sentence for what set the rounding, none where the
       // moon's own row sets it (the box's shape, 2026-11-27, 20:36).
       if (dist.note) { lines.push(dist.note); }
@@ -880,12 +1061,35 @@
     } else {
       unserved.push("period");
     }
+    // L-566's slice (the panel's words; Nov 30, 15:13): each moon's
+    // accuracy citation reaches the panel under the heading "JPL's
+    // published accuracy", its web address a link; and, where the moon's
+    // entry serves a check (Io, Europa and Ganymede), the line naming it
+    // (Dec 2, 12:28) and, under it, the paper with its full address.
+    meta.citations = panelCitations(child, name);
     // Not a warning: the box is honest without them (it prints what it is
     // given), and the room's notes are for what it could not draw. The
     // Solar System figures check prints every moon's list each run, so
     // the gap is seen until the orrery keys the moon (L-514's session 1).
     return { lines: lines, meta: meta, warnings: warnings, past: past,
              unserved: unserved };
+  }
+
+  // The citations a moon's i panel lists after its elements' source line:
+  // [{label, text}], in order. Its accuracy row's citation, then the
+  // check's line and its paper.
+  function panelCitations(child, name) {
+    var out = [];
+    var acc = child && child.accuracy;
+    if (acc && typeof acc === "object" && typeof acc.source === "string" && acc.source) {
+      out.push({ label: "JPL's published accuracy", text: acc.source });
+    }
+    var chk = checkWords(child && child.check, name);
+    if (chk) {
+      out.push({ label: null, text: chk.text });
+      out.push({ label: null, text: chk.cite });
+    }
+    return out;
   }
 
   // L-533 (ESCAPADE's path): a spacecraft's loiter, the months it looped
@@ -1044,6 +1248,13 @@
     holdKnob: holdKnob,
     holdFor: holdFor,
     childBox: childBox,
+    panelCitations: panelCitations,
+    checkWords: checkWords,
+    aboutKm: aboutKm,
+    DRAWN_WORDS: DRAWN_WORDS,
+    E2_WORDS: E2_WORDS,
+    E2_LIST_WORDS: E2_LIST_WORDS,
+    WORDS_CHECKED_LISTED: WORDS_CHECKED_LISTED,
     servedFigures: servedFigures,
     periodLine: periodLine,
     orbitLine: orbitLine,

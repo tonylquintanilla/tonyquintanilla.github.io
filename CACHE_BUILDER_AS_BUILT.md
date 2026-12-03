@@ -28,6 +28,7 @@ backticks to the code.
 - Every Question Is Asked of JPL, Fresh
 - A Body That Fails Its Test Is Held
 - A Capture Craft's Box Never Claims Less Than Its Miss
+- The Page's Own Miss, and Several Orbits a Day
 - The Daily Run's Steps
 
 ## The Builder Reads the Period's Centre
@@ -507,6 +508,64 @@ at 727ebf79. The builder's part is the block headed THE ORBITERS in
   as its block records it (`not_held_here`), it is not counted as held,
   its held-out half still gates, and the row's last line names it, "JPL's
   points not held here for ... (the night holds them)".
+
+## The Page's Own Miss, and Several Orbits a Day
+
+Built Dec 2, 2026 (L-557, the error away from today; L-567, several
+orbits a day; Tony's rulings of Dec 1, 09:38 and 09:51, and Dec 2, 10:27
+and 10:28), from the orrery's
+`documentation/COORD_L558_jupiter_website_build_brief_20261202.md`,
+Part 1, items 2 and 3. The trust block, the served window and the hold
+are not changed by it.
+
+- THE MISS. `measure_trust` asks its two check moments and, in the same
+  list of moments, the orbit's moment plus `MISS_DAYS` (one and two
+  days): no new question (`_fetch_check_vectors`, its `extra_jds`).
+  `build_miss_block` works out the page's place there with the page's
+  own function, `propagate_marker` from `gallery/assembler/render_orbits.py`
+  (imported as `_page_place`), and `page_miss_at` gives three figures:
+  the miss in position in km, in degrees of the body's orbit seen from
+  its centre, and the miss in distance from the centre in km. Served on
+  the entry as `miss`: `one_orbit` (each day's three figures and the
+  worse of the two days for each, with `orbit_print`, the fingerprint of
+  the orbit it was measured from, `orbit_fingerprint`), `over_limit`
+  (more than `SLIP_LIMIT_DEG`, 2.4 degrees, in position), and `served`,
+  the figures the box will print and their `basis`. A body whose test
+  asked JPL nothing has no `miss`, and the build names it.
+- SEVERAL ORBITS A DAY. For a body over the limit,
+  `add_miss_and_series` calls `build_orbit_series`, which asks two
+  questions more, each by start, stop and step (never a list of
+  moments): `fetch_elements_series`, its orbits every hour over
+  `SERIES_SPAN_HOURS` (72) from the orbit's moment, 73 rows; and
+  `fetch_vectors_series`, its positions every `SERIES_SAMPLE_MINUTES`
+  (15) over the same span, 289 rows. A moment is asked as a calendar
+  time with no scale, which Horizons reads as TDB (`_jd_tdb_text`).
+  `judge_spacing` holds each 15-minute position against the served
+  orbit nearest it (both at a half-way time), for each spacing of
+  `SERIES_SPACINGS_HOURS` (12, 8, 6, 4, 3, 2, 1), widest first; the
+  first whose worst slip is at or under the limit is served as
+  `osculating_series` (`spacing_hours`, `orbits`, `worst`, `tried`,
+  `orbits_print`, `ceiling`), and `miss.served` becomes the worst at that
+  spacing, both figures. `osculating` stays tonight's orbit, the list's
+  first. A list JPL cannot give (a wrong count, an orbit out of step)
+  costs only the list: one orbit is served with its one-orbit miss, and
+  the build names it.
+- THE CEILING. A body still over the limit at one hour is served at one
+  hour and listed in the index's `orbit_ceiling`; `daily_run.py`'s
+  `served_ceiling` reads it and `held_title` names it in the night's
+  title, `CEILING_WORDS`, after any HELD words: not red.
+- THE CHECK. `assert_structural` runs `series_problems` on every entry
+  served an orbit (#M), before the swap: a miss measured from another
+  orbit than the one served, a list out of time order or off its
+  spacing, not starting at tonight's orbit's moment, a slip over the
+  limit served at a spacing wider than the ceiling, a wider spacing that
+  passed and was not served. The offline suite's `series_checks` plants
+  each. A held body carries its `miss` and `osculating_series` forward
+  with its orbit (`hold_from_prior`).
+- THE COUNT. `ask_jpl` counts every question (`QUESTIONS`, a second try
+  counted too); the build prints `[QUESTIONS]`, `[MISS]` and one
+  `[SEVERAL ORBITS]` line a body, and the run record keeps `questions`
+  and `miss`.
 
 ## The Daily Run's Steps
 

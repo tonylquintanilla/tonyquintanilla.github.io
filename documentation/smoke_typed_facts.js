@@ -180,20 +180,25 @@ const ALLOWED = [
   // prints in days only, so the Moon's line has no years figure.
   ["Orbital period: # days, around Earth, from JPL Horizons, fetched ###.",
    "the page's own account of its data: the served period, around the served centre, with its source and fetch date"],
-  // L-514 session 2, 2026-11-15 (Tony's rulings 3 and 5 of Nov 6 and 14:
-  // each of Mars's moons' boxes is the Moon's pattern, its period in days):
-  // the same line, around the served centre, Mars.
-  ["Orbital period: # days, around Mars, from JPL Horizons, fetched ###.",
-   "the page's own account of its data: the served period, around the served centre, with its source and fetch date"],
-  // L-558 (the mirror names bodies the website does not hold yet), Tony's
-  // approval of Dec 1, 2026, after night #76 went red here: Io's box, the
-  // first of Jupiter's moons served, is the same line, around the served
-  // centre, Jupiter.
-  ["Orbital period: # days, around Jupiter, from JPL Horizons, fetched ###.",
-   "the page's own account of its data: the served period, around the served centre, with its source and fetch date"],
+  // L-558 (Part 2, item 4): the lines for Mars's moons (L-514, Nov 15) and
+  // Jupiter's (Tony's stopgap of Dec 1, 23:20) gave way to sentence P, the
+  // orrery's served sentence (Dec 1, 11:36), read as served words above.
   ["# AU from Earth (# km).", "the scene: the Moon's propagated distance"],
-  ["This distance is rounded to how far this page's working-out from JPL's orbit may have drifted by the minute shown.",
-   "how the page works: which error set the distance's digits (L-513)"],
+  // L-558 (the orrery's COORD_L558_jupiter_website_build_brief_20261202.md,
+  // Part 2, item 2): sentence 6's new words (Tony, Dec 1, 11:36), in place
+  // of "This distance is rounded to how far this page's working-out from
+  // JPL's orbit may have drifted by the minute shown.", which the night's
+  // measured miss made untrue; Q's second figure (Dec 1, 11:15); and the
+  // one sentence of E2 and its variant (Dec 1, 11:26; Dec 2, 16:17) that
+  // names no served word. Their numbers are filled by the page.
+  ["This distance is rounded.",
+   "how the page works: which error set the distance's digits (L-558, sentence 6, Tony 2026-12-01, 11:36)"],
+  ["This page works it out from the latest orbit it got from JPL, and shows only the figures our nightly check supports.",
+   "how the page works: the night's check sets the digits (L-558, sentence 6, Tony 2026-12-01, 11:36)"],
+  ["The moon is drawn within about # km of where JPL puts it.",
+   "the page's own account of its data: the night's measured miss in position, served (L-558, Q, Tony 2026-12-01, 11:15)"],
+  ["We check this slip every night.",
+   "the page's own account of its data: E2 and its variant (L-558, Tony 2026-12-01, 11:26; 2026-12-02, 16:17)"],
   ["This distance is shown to the whole kilometer.",
    "how the page works: which error set the distance's digits (L-513)"],
   ["This distance is rounded to JPL's published accuracy for the Moon's orbit around Earth.",
@@ -226,8 +231,14 @@ const ALLOWED = [
    "how the page works: what the fallback's four figures rest on (L-560, sentences 5 and 8)"],
   ["We have not yet read a source for how finely this position is known.",
    "the page's own account of its data: no source read yet (L-560, sentence 5, Tony 2026-11-27, 21:22)"],
-  ["JPL states no uncertainty for this position; the checks we could make put it well within four figures.",
-   "the page's own account of its data: JPL states none, and our checks (L-560, sentence 8, Tony 2026-11-28, 18:57)"],
+  // L-558: sentence 8's plain rewrite (Tony, Dec 2, 12:32), its last
+  // clause only where the body's entry serves a check (13:49).
+  ["JPL does not say how precisely it knows this position.",
+   "the page's own account of its data: JPL states none (L-558, sentence 8, Tony 2026-12-02, 12:32)"],
+  ["Measurements by other astronomers agree with JPL's place closely enough for four figures.",
+   "the page's own account of its data: the checks on record (L-558, sentence 8, Tony 2026-12-02, 12:32)"],
+  ["Measurements by other astronomers agree with JPL's place closely enough for four figures; they are listed under the i button.",
+   "the page's own account of its data: the checks on record, listed in the panel (L-558, sentence 8, Tony 2026-12-02, 13:49)"],
   ["This distance is rounded to how far this page's working-out between JPL's points may be off at the minute shown.",
    "how the page works: the working-out between points set the digits (L-560, sentence 4)"],
   ["No distance is shown: JPL's own uncertainty for this position is not yet included.",
@@ -328,7 +339,11 @@ const WORD_FIELDS = tupleOf("WORD_FIELDS");
 const BELT_WORD_LISTS = tupleOf("BELT_WORD_LISTS");
 const PATCHED = tupleOf("SERVED_WORDS_PATCHED");
 const SETTINGS = tupleOf("SERVED_SETTINGS");
-const WORDS = new Set(WORD_FIELDS.concat(BELT_WORD_LISTS, PATCHED));
+// L-558: a period's "sentence" (its once_around block, sentence P, Tony's
+// ruling of Dec 1, 11:36) is the orrery's words, measured and written there
+// and copied by tools/mirror_objects.py with the period; store_writer does
+// not write it, so it is named here as served.
+const WORDS = new Set(WORD_FIELDS.concat(BELT_WORD_LISTS, PATCHED, ["sentence"]));
 const SETTING = new Set(SETTINGS);
 
 // The renderers, as the page loads them.
@@ -443,6 +458,22 @@ function moonTraces(mode) {
     }
     words.trust = { rate_deg_per_day: t.error_rate_deg_per_day * k,
                     element_epoch_jd: t.element_epoch_jd, delta_days: t.delta_days };
+    // L-557, L-558: the box rounds to the night's measured miss, served on
+    // the record; on a cache built before the night measured it, a stand-in
+    // (the served drift a day on, in distance, and five times it in
+    // position, so the second figure is met), so the box's sentences are
+    // read all the same. Scaled with the rest.
+    const ms = (rec.miss || {}).served || null;
+    const km = rec.osculating.a_au * GF._KM_PER_AU;
+    const dKm = ms ? ms.distance_km : km * t.error_rate_deg_per_day * Math.PI / 180;
+    const pKm = ms ? ms.position_km : 5 * dKm;
+    const ser = rec.osculating_series || null;
+    words.measure = { distance_km: dKm * k, position_km: pKm * k, past: false,
+                      span_days: 2, orbit_epoch_jd: t.element_epoch_jd,
+                      basis: ser ? "orbit_list" : "one_orbit",
+                      count: ser ? (ser.orbits || []).length : 1,
+                      spacing_hours: ser ? ser.spacing_hours : null };
+    words.check = mode ? masked(o.check || null, mode === "scaled", false) : (o.check || null);
     const box = SSF.childBox(words, [rec.osculating.a_au * k, 0, 0],
                              t.element_epoch_jd + Math.max(1, 1.5 * (t.delta_days || 0)),
                              GF._KM_PER_AU, parent);

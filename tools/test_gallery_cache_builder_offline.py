@@ -212,6 +212,12 @@ ELEMS = {
     # values like the rest of this table, used only by the mocks; never
     # served.
     '401': (6.27e-5, 0.015), '402': (1.568e-4, 0.0003),
+    # L-558, 2026-12-02: Jupiter's seven other moons, by the ids the
+    # orrery's export serves. Rough test values like the rest of this
+    # table, used only by the mocks; never served.
+    '516': (8.61e-4, 0.006), '515': (8.65e-4, 0.002), '505': (1.212e-3, 0.003),
+    '514': (1.483e-3, 0.018), '502': (4.486e-3, 0.009), '503': (7.155e-3, 0.001),
+    '504': (1.2585e-2, 0.007),
     '99942': (0.922, 0.191), '90000091': (2.215, 0.848),
     # L-395, 2026-10-01: Apophis under the orrery's id, which the
     # objects mirror writes into the config. The old key stays so the
@@ -337,9 +343,16 @@ def fake_vectors(horizons_id, id_type, center, start_dt, stop_dt, step='1d',
         # large spurious error_rate for halley -- caught by sanity-checking
         # the actual numbers before writing the assertions, not assumed.
         epoch_jds = list(epoch_jds)
-        epoch_jd = sum(epoch_jds) / len(epoch_jds)
+        # L-557 (2026-12-02): the accuracy test's question now carries the
+        # miss's moments one and two days on after its two check moments,
+        # so the measurement epoch is the midpoint of the FIRST TWO.
+        epoch_jd = sum(epoch_jds[:2]) / len(epoch_jds[:2])
         out = {}
-        for idx, t_jd in enumerate(epoch_jds):
+        # L-557 (2026-12-02): JPL answers a list of moments in TIME ORDER,
+        # not in the order asked, and so does this stand-in; until then it
+        # answered in the order asked, and a builder that read rows by
+        # their place passed here and held 38 bodies against real JPL.
+        for idx, t_jd in enumerate(sorted(epoch_jds)):
             mean_anom = m0 + n * (t_jd - epoch_jd)
             ecc_anom = b.solve_kepler(mean_anom, e)
             nu = 2.0 * math.atan2(math.sqrt(1.0 + e) * math.sin(ecc_anom / 2.0),
@@ -457,6 +470,33 @@ def fake_orbit_plane(jd):
     return FAKE_ORBIT_PLANE
 
 
+# L-567: the stand-in JPL's orbits at a step and positions at a step for a
+# body the build gives several orbits a day. By default the same orbit as
+# fake_elements and fake_vectors give, so no slip; series_checks plants a
+# moon whose served mean motion runs fast, as Metis's does.
+def fake_elements_series(horizons_id, id_type, center, start_jd, stop_jd,
+                         step, hkwargs=None):
+    hours = float(str(step).rstrip('h'))
+    n = int(round((stop_jd - start_jd) * 24.0 / hours))
+    out = []
+    for k in range(n + 1):
+        el = fake_elements(horizons_id, id_type, center, start_jd + k * hours / 24.0)
+        # each orbit on the same ellipse, its mean anomaly carried on
+        el['MA'] = (100.0 + el['n'] * k * hours / 24.0) % 360.0
+        out.append(el)
+    return out
+
+
+def fake_vectors_series(horizons_id, id_type, center, start_jd, stop_jd,
+                        step, hkwargs=None):
+    minutes = float(str(step).rstrip('m'))
+    n = int(round((stop_jd - start_jd) * 1440.0 / minutes))
+    jds = [start_jd + k * minutes / 1440.0 for k in range(n + 1)]
+    pts = fake_vectors(horizons_id, id_type, center, None, None,
+                       epoch_jds=[jds[0], jds[0]] + jds)
+    return [pts[i + 2] for i in range(len(jds))]
+
+
 REAL_RUN_BUILD = b.run_build
 
 
@@ -544,7 +584,8 @@ def stand_in_plans(cfg):
 _REAL_FETCHES = {n: getattr(b, n) for n in (
     'fetch_vectors_range', 'fetch_elements', 'fetch_solution_tp',
     'fetch_pole_radec', 'fetch_orbit_plane', 'fetch_point_vectors',
-    'fetch_clock_rows', 'fetch_path_revised')}
+    'fetch_clock_rows', 'fetch_path_revised',
+    'fetch_elements_series', 'fetch_vectors_series')}
 
 
 # L-541 (the rooms' clock): stand-ins for the clock question and the
@@ -591,6 +632,8 @@ def install_mocks():
     b.fetch_small_body_2xr = fake_2xr
     b.fetch_clock_rows = fake_clock_rows                    # L-541
     b.fetch_path_revised = fake_path_revised                # L-538
+    b.fetch_elements_series = fake_elements_series          # L-567
+    b.fetch_vectors_series = fake_vectors_series            # L-567
     b.utc_jd_to_tdb_jd = fake_utc_jd_to_tdb_jd
     b.astropy_tdb_minus_utc_s = fake_astropy_tdb_minus_utc_s
     b.astropy_clock_source = fake_astropy_clock_source
@@ -1912,6 +1955,7 @@ def main():
     last_day_checks(cfg, check)          # L-533
     uncertainty_checks(cfg, check)
     fresh_answer_checks(check)
+    series_checks(cfg, check)            # L-557, L-567
     side_change_checks(cfg_path, check)
     hold_checks(cfg, check)
     night_hold_checks(cfg, check)        # L-553
@@ -2459,6 +2503,12 @@ def fresh_answer_checks(check):
         ("a path's revision", lambda: _REAL_FETCHES['fetch_path_revised'](
             {'horizons_id': '-121', 'id_type': 'id',
              'canonical_center': '@sun'})),
+        # L-567: a fast moon's orbits every hour, and its positions every
+        # 15 minutes, each one question by start, stop and step.
+        ('orbits at a step', lambda: _REAL_FETCHES['fetch_elements_series'](
+            '516', 'majorbody', '@599', 2461342.5, 2461345.5, '1h')),
+        ('positions at a step', lambda: _REAL_FETCHES['fetch_vectors_series'](
+            '516', 'majorbody', '@599', 2461342.5, 2461345.5, '15m')),
     ]
     real_h, real_req = b.Horizons, b._require_astro
 
@@ -2568,6 +2618,169 @@ def clock_checks(cfg, check):
     check(why is not None and 'atlas_3i' in why and 'not in the config' in why,
           "L-541: a witness not in the config stops the build (%s)"
           % (why or 'NOT stopped')[:70])
+
+
+def series_checks(cfg, check):
+    """L-557 and L-567 (Dec 2, 2026): the page's own miss one and two days
+    on, and several orbits a day for a body past 2.4 degrees. A small
+    world (the Sun, Mercury, Earth, Jupiter, Io, 3I/ATLAS) where the stand-in JPL moves Io
+    along its orbit slower than the served mean motion says, by a planted
+    number of degrees a day, as Metis slips (16 a day measured Dec 2): its
+    one-orbit miss is over the limit, so it is asked its orbits every hour
+    and its positions every 15 minutes, and served the widest spacing that
+    stays inside the limit. Then the three planted faults of the brief's
+    item 5, each caught by the pre-swap check (#M): a slip over 2.4 served
+    at a wider spacing, an orbit list not in time order, a miss measured
+    from another orbit than the one served. And the ceiling, and a list
+    JPL cannot give."""
+    import copy
+    small = copy.deepcopy(cfg)
+    # Mercury and 3I/ATLAS too: the clock is asked of Mercury and
+    # witnessed by 3I/ATLAS (L-541).
+    small['objects'] = [o for o in cfg['objects']
+                        if o['slug'] in ('sun', 'mercury', 'earth', 'jupiter',
+                                         'io', 'atlas_3i')]
+    _fe, _fv = b.fetch_elements, b.fetch_vectors_range
+    _fes, _fvs = b.fetch_elements_series, b.fetch_vectors_series
+
+    def planted(drift, series_fails=False):
+        def fe(hid, *a, **k):
+            el = _fe(hid, *a, **k)
+            if hid == '501':
+                el = dict(el, n=el['n'] + drift)
+            return el
+
+        def fes(hid, *a, **k):
+            if series_fails and hid == '501':
+                raise ValueError('a planted refusal')
+            out = _fes(hid, *a, **k)
+            if hid == '501':
+                out = [dict(el, n=el['n'] + drift) for el in out]
+            return out
+        b.fetch_elements, b.fetch_elements_series = fe, fes
+
+    def unplant():
+        b.fetch_elements, b.fetch_vectors_range = _fe, _fv
+        b.fetch_elements_series, b.fetch_vectors_series = _fes, _fvs
+
+    def build(drift, series_fails=False):
+        td = tempfile.mkdtemp()
+        out = Path(td) / 'data' / 'solar-system'
+        out.mkdir(parents=True)
+        planted(drift, series_fails)
+        said = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(said):
+                rm = b.run_build(small, out, mode='first-build', do_commit=False)
+        finally:
+            unplant()
+        return rm, json.load(open(out / 'coverage_index.json')), said.getvalue(), out
+
+    def aborts(idx, staging):
+        try:
+            b.assert_structural(idx, staging, small['objects'])
+            return None
+        except b.ValidationAbort as e:
+            return str(e)
+
+    # 1. The planted slip, 16 degrees a day: 8 hours apart slips 2.67
+    # degrees at the half-way time, 6 hours apart 2.0, so 6 is served.
+    rm, idx, said, out = build(16.0)
+    io_ = idx['objects']['io']
+    ser, miss = io_.get('osculating_series') or {}, io_.get('miss') or {}
+    check(rm['structural_validation'] == 'pass' and bool(miss.get('over_limit'))
+          and 30.0 < miss['one_orbit']['worst']['position_deg'] < 34.0,
+          "L-557: a moon slipping 16 degrees a day is measured over the "
+          "limit, %.1f degrees two days on, from the accuracy test's own "
+          "answer (%s)" % ((miss.get('one_orbit') or {}).get('worst', {}).get(
+              'position_deg', -1), rm['structural_validation']))
+    check(ser.get('spacing_hours') == 6 and len(ser.get('orbits') or []) == 13
+          and not ser.get('ceiling')
+          and [t['spacing_hours'] for t in ser.get('tried', [])] == [12, 8, 6]
+          and all(t['position_deg'] > 2.4 for t in ser['tried'][:2])
+          and 1.9 < ser['worst']['position_deg'] <= 2.4,
+          "L-567: served 13 orbits every 6 hours, 12 and 8 tried first and "
+          "over the limit, worst slip %.2f degrees (%s)"
+          % (ser.get('worst', {}).get('position_deg', -1),
+             [(t['spacing_hours'], round(t['position_deg'], 2))
+              for t in ser.get('tried', [])]))
+    check(miss.get('served', {}).get('basis') == 'orbits_every_6_hours'
+          and miss['served']['position_deg'] == ser['worst']['position_deg']
+          and miss['served']['distance_km'] == ser['worst']['distance_km']
+          and io_['osculating']['epoch_jd'] == ser['orbits'][0]['epoch_jd'],
+          "L-567: the miss served for the box is the one at its spacing, "
+          "both figures, and the list starts at tonight's orbit")
+    check('[SEVERAL ORBITS] io:' in said and 'every 6 hours' in said
+          and (rm.get('miss') or {}).get('several_orbits', {}).get('io', {})
+          .get('orbits') == 13 and idx.get('orbit_ceiling') == [],
+          "L-567: the build names the body, its count and its spacing, and "
+          "the index's ceiling list is empty")
+    earth = idx['objects']['earth'].get('miss') or {}
+    check(earth.get('served', {}).get('basis') == 'one_orbit'
+          and not earth.get('over_limit')
+          and 'osculating_series' not in idx['objects']['earth']
+          and [d['offset_days'] for d in earth['one_orbit']['days']] == [1.0, 2.0],
+          "L-557: a body under the limit is served its one-orbit miss, one "
+          "and two days on, and no list")
+    check(aborts(idx, out) is None,
+          "L-567: the pre-swap check passes the list as built")
+
+    # 2. The three planted faults, each caught by #M.
+    fault = copy.deepcopy(idx)
+    f_ser = fault['objects']['io']['osculating_series']
+    wide = f_ser['orbits'][::2]
+    f_ser.update(spacing_hours=12, orbits=wide,
+                 worst={k: f_ser['tried'][0][k] for k in
+                        ('position_km', 'position_deg', 'distance_km')},
+                 orbits_print=b.orbit_fingerprint(wide))
+    fault['objects']['io']['miss']['served'].update(
+        f_ser['worst'], spacing_hours=12, basis='orbits_every_12_hours',
+        orbit_print=b.orbit_fingerprint(wide))
+    why = aborts(fault, out) or ''
+    check('#M io' in why and 'over the 2.4 limit' in why,
+          "L-567 planted fault caught: a slip over 2.4 served at a wider "
+          "spacing (%s)" % why[:110])
+    fault = copy.deepcopy(idx)
+    f_orb = fault['objects']['io']['osculating_series']['orbits']
+    f_orb[1], f_orb[2] = f_orb[2], f_orb[1]
+    why = aborts(fault, out) or ''
+    check('#M io' in why and 'not in time order' in why,
+          "L-567 planted fault caught: an orbit list not in time order (%s)"
+          % why[:110])
+    fault = copy.deepcopy(idx)
+    fault['objects']['io']['osculating_series']['orbits'][3]['M0_deg'] += 0.5
+    why = aborts(fault, out) or ''
+    check('#M io' in why and 'other orbits than the ones served' in why,
+          "L-567 planted fault caught: a miss measured from another orbit "
+          "than the one served (%s)" % why[:110])
+    fault = copy.deepcopy(idx)
+    fault['objects']['earth']['osculating']['M0_deg'] += 0.5
+    why = aborts(fault, out) or ''
+    check('#M earth' in why and 'another orbit than the one served' in why,
+          "L-557 planted fault caught: a one-orbit miss measured from "
+          "another orbit than the one served (%s)" % why[:110])
+
+    # 3. The ceiling: 200 degrees a day slips 4.2 at half an hour, so one
+    # hour is served and named, not red.
+    rm, idx, said, out = build(200.0)
+    ser = idx['objects']['io'].get('osculating_series') or {}
+    check(rm['structural_validation'] == 'pass' and bool(ser.get('ceiling'))
+          and ser.get('spacing_hours') == 1 and len(ser.get('orbits') or []) == 73
+          and [c['slug'] for c in idx.get('orbit_ceiling') or []] == ['io']
+          and 'STILL OVER THE LIMIT AT ONE HOUR' in said,
+          "L-567: a body still over the limit at one hour is served at one "
+          "hour, 73 orbits, and named in the index's ceiling list, not red "
+          "(%s)" % rm['structural_validation'])
+
+    # 4. A list JPL cannot give costs only the list.
+    rm, idx, said, out = build(16.0, series_fails=True)
+    io_ = idx['objects']['io']
+    check(rm['structural_validation'] == 'pass'
+          and 'osculating_series' not in io_
+          and io_['miss']['served']['basis'] == 'one_orbit'
+          and 'list NOT served (a planted refusal)' in said,
+          "L-567: a list JPL cannot give leaves one orbit served with its "
+          "one-orbit miss, named, and the build goes on")
 
 
 def hold_checks(cfg, check):

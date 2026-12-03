@@ -54,6 +54,13 @@ a solve that cannot vouch for its answer raises KeplerNotConverged, and
 an e outside [0, 1) or a value that is not a number raises ValueError.
 Checked by the gallery run's Kepler solver row, tools/test_kepler_solver.py.)
 
+Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5 (L-567,
+several orbits a day for fast moons: nearest_orbit(), the one rule for
+which served orbit places a body at a minute -- the nearest of a served
+orbit list, else the one orbit -- and whether the minute is past the
+list's end. The assembler, the moons' composition and the room's driver
+all take their orbit from it.)
+
 Role: rendering
 Domain: assembler
 """
@@ -183,6 +190,50 @@ def propagate_marker(osc: Dict[str, Any], t_jd: float) -> Tuple[float, float, fl
         math.sqrt(1.0 - e) * math.cos(ecc_anom / 2.0),
     )
     return _elements_to_xyz_au(a, e, i, node, peri, nu)
+
+
+def nearest_orbit(rec: Optional[Dict[str, Any]], t_jd: float
+                  ) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+    """L-567 (several orbits a day; the build brief's Part 2, item 1): ONE
+    RULE FOR WHICH ORBIT. For a served record and a minute (JPL's clock),
+    the served orbit nearest that minute: from the record's
+    `osculating_series` where the night served one (a fast moon, several
+    orbits a day), else its `osculating` (tonight's one orbit). Every
+    place that places a body goes through it, and so does its drawn ring,
+    so a dot sits on its ring, and a box describes the orbit its dot is
+    drawn from.
+
+    Returns (osc, info). osc is None when the record serves no orbit.
+    info: basis ("one_orbit" or "orbit_list"), count (orbits served),
+    index (which), spacing_hours (None for one orbit), orbit_epoch_jd (the
+    chosen orbit's date) and past_end: True when the minute is later than
+    the list's last orbit by more than half its spacing -- the page then
+    treats it as an orbit older than two days, since the list's last orbit
+    may be only hours old and its age alone would not catch it. A tie, a
+    minute exactly half-way, takes the earlier orbit; the night measured
+    both there (gallery_cache_builder.judge_spacing)."""
+    rec = rec or {}
+    osc = rec.get("osculating")
+    ser = rec.get("osculating_series")
+    orbits = (ser or {}).get("orbits") if isinstance(ser, dict) else None
+    spacing = (ser or {}).get("spacing_hours") if isinstance(ser, dict) else None
+    if (not isinstance(orbits, list) or not orbits
+            or not isinstance(spacing, (int, float)) or not spacing > 0):
+        return osc, {"basis": "one_orbit", "count": 1 if osc else 0,
+                     "index": 0, "spacing_hours": None, "past_end": False,
+                     "orbit_epoch_jd": (osc or {}).get("epoch_jd")}
+    t = float(t_jd)
+    best = 0
+    for k in range(1, len(orbits)):
+        if (abs(t - float(orbits[k]["epoch_jd"]))
+                < abs(t - float(orbits[best]["epoch_jd"]))):
+            best = k
+    last = float(orbits[-1]["epoch_jd"])
+    return orbits[best], {
+        "basis": "orbit_list", "count": len(orbits), "index": best,
+        "spacing_hours": spacing,
+        "past_end": t - last > spacing / 48.0 + 1e-9,
+        "orbit_epoch_jd": float(orbits[best]["epoch_jd"])}
 
 
 def drawn_orbit_offset(osc_sun: Dict[str, Any],

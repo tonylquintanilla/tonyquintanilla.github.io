@@ -172,6 +172,18 @@ function cases(SA) {
   eq(round.shown, want, "a scene written then read ticks the same rows");
   eq(SA.search("", "earth", [], "2026-11-08T21:14Z"), "?exhibit=earth&show=&at=2026-11-08T21:14Z",
      "nothing ticked is an empty show");
+  // L-515's leftover 3 (Dec 2, 2026): a view centred on a body is carried
+  // as centre=<slug>, after at; the Sun's view carries none, and a link
+  // written again drops the old centre.
+  eq(SA.search("?exhibit=solar-system&centre=saturn&freeze=1", "solar-system", ["jupiter", "io"],
+               "2026-12-02T18:00Z", "jupiter"),
+     "?exhibit=solar-system&show=jupiter,io&at=2026-12-02T18:00Z&centre=jupiter&freeze=1",
+     "a view centred on Jupiter is written as centre=jupiter, the old centre dropped");
+  eq(SA.search("?exhibit=solar-system&centre=jupiter", "solar-system", [], "2026-12-02T18:00Z", null),
+     "?exhibit=solar-system&show=&at=2026-12-02T18:00Z", "the Sun's view carries no centre");
+  eq(SA.read("?exhibit=solar-system&show=io&centre=Jupiter").centre, "jupiter", "the centre reads back");
+  eq(SA.read("?centre=../x").centre, null, "a centre that is not a slug is not read");
+  eq(SA.read("?show=io").centre, null, "no centre is none");
   eq(SA.withoutAt("?exhibit=earth&show=crust,moon&at=2026-11-08T21:14Z&freeze=1"),
      "?exhibit=earth&show=crust,moon&freeze=1", "a tap takes out the minute and keeps the rest");
 
@@ -278,7 +290,10 @@ const need = [
   ["sceneShowApply(traces, built);", "a link's rows are not applied"],
   ["sunOpening = sceneAddrState.servedShown;", "Reset in a room of shells would put back the link, not the room's opening"],
   ["window.history.replaceState(", "the address is not written in place"],
-  ["SA.search(window.location.search, EXHIBIT_ASKED, show, st.at)", "the address is not written from the room's own ticks and minute"],
+  ["SA.search(window.location.search, EXHIBIT_ASKED, show, st.at, mid)", "the address is not written from the room's own ticks, minute and centre"],
+  // L-515's leftover 3 (Dec 2, 2026): the centre read at boot and met.
+  ["show: got.show, centre: got.centre,", "the link's centre is not read at boot"],
+  ["} else if (st && st.centre) {", "a link centred on a body does not open centred there"],
   ["if (st.shared && !sceneMomentAsked.frozen) { sceneUpdateMount(); }", "a shared minute gets no \"Tap to update.\" line"],
   ["a.textContent = window.SceneAddress.UPDATE_WORDS;", "the third line does not carry the file's words"],
   ["window.location.replace(sceneUpdateUrl());", "\"Tap to update.\" does not open the room without the minute"],

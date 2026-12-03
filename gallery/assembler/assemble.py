@@ -30,6 +30,11 @@ build 3: an object whose served record carries a drawn_orbit has its
 ellipse drawn from it, moved by render_orbits.drawn_orbit_offset; one that
 cannot be placed is drawn around the Sun and named in the warnings.)
 
+Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5 (L-567,
+several orbits a day: a body's ring and marker come from the served orbit
+nearest the minute, render_orbits.nearest_orbit; a body served one orbit
+is drawn as before.)
+
 Role: pipeline
 Domain: assembler
 """
@@ -107,7 +112,16 @@ def assemble_scene(scene_dict: Dict[str, Any], catalog: Catalog,
             # propagation, as in the orrery. Read from the served record,
             # not the resolved object, so the frozen context (the L-080
             # fingerprint) does not move.
-            shape, offset = obj.osculating, (0.0, 0.0, 0.0)
+            # L-567: the served orbit nearest the minute (a fast body's
+            # orbit list, else its one orbit), so the ring and the dot are
+            # drawn from the same orbit (render_orbits.nearest_orbit).
+            # A drawn_orbit is paired with tonight's orbit only, so a body
+            # drawn around its barycentre keeps tonight's for the ring.
+            near, _ = render_orbits.nearest_orbit(
+                cache.record(obj.slug) or {"osculating": obj.osculating},
+                ctx.resolved_epoch_jd)
+            near = near or obj.osculating
+            shape, offset = near, (0.0, 0.0, 0.0)
             drawn = (cache.record(obj.slug) or {}).get("drawn_orbit")
             if drawn:
                 try:
@@ -125,8 +139,9 @@ def assemble_scene(scene_dict: Dict[str, Any], catalog: Catalog,
                 traces_with_roles.append((role, trace))
                 roles.append(role)
 
-            # Position marker: PROPAGATE (never as_of_today).
-            pos = render_orbits.propagate_marker(obj.osculating,
+            # Position marker: PROPAGATE (never as_of_today), from the
+            # nearest served orbit (L-567).
+            pos = render_orbits.propagate_marker(near,
                                                  ctx.resolved_epoch_jd)
             traces_with_roles.append(
                 (ROLE_OBJECT_MARKER,

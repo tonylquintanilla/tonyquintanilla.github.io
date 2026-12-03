@@ -138,6 +138,9 @@ the coordinating session's review: a path under one of the builder's
 leftover folders is held to the code by the folder's mark and the live
 cache beneath it, never looked for on disk (red on a clean checkout,
 green in Tony's folder, before).
+Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5
+(L-567, several orbits a day): the brief the builder's page names, in its
+ORRERY_NAMES.
 """
 
 import os
@@ -176,10 +179,14 @@ ORRERY_NAMES = {
         # brief and the module whose count the page writes again.
         "documentation/COORD_L560_digit_is_earned_build_brief_20261128.md",
         "position_accuracy.py",
+        # L-558 (Jupiter's website half, Part 2), 2026-12-02: its brief.
+        "documentation/COORD_L558_jupiter_website_build_brief_20261202.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",
         "path_plan.py", "skills/gallery-cache-builder/SKILL.md",
+        # L-567 (several orbits a day), 2026-12-02: the build's brief.
+        "documentation/COORD_L558_jupiter_website_build_brief_20261202.md",
     },
 }
 

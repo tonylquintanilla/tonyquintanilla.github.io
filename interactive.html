@@ -575,6 +575,18 @@
         approved sentences of that day (solarSystemPathCut). A craft past
         JPL's path with no cut, an ended mission and every comet keep
         their words.)
+     Updated: December 2, 2026 with Anthropic's Claude Opus 5.5
+       (L-558, Jupiter's website half, Part 2, with L-557 and L-567: each
+        body drawn from the served orbit nearest the minute
+        (render_orbits.nearest_orbit); each box rounded to the night's
+        measured miss, a moon's with Q's second figure and E2 in its
+        panel, or E2's variant for a moon given several orbits a day;
+        sentence 6 and sentence 8's new words; the period sentence P;
+        each moon's citations and Morgado's check in its panel; "JPL"
+        explained at the panel's opening; the fold arrows larger, a
+        second size by ?arrows=b (L-565); the view's centre in the
+        shared link (L-515's leftover 3). INTERACTIVE_AS_BUILT.md, "A box
+        rounds to the night's miss; several orbits a day".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -1335,9 +1347,18 @@
         /* L-477 (Tony, 2026-10-24): a group row only folds. Where a body
            row has its tick box, a group row has its fold arrow, in the
            box's width, so the names keep one column. */
+        /* L-565 (Tony, 2026-11-29: "can we make the fold arrows larger to
+           better show if a fold is open or closed?"): the fold arrows, a
+           group's, a body's and the saved pictures', larger, at one size
+           for all three, --fold-arrow. Two sizes for his pick on his
+           phone: 18 px (the page as it opens) and 22 px (?arrows=b, a
+           Mode 5 knob, read at load). 13 px before. The arrow keeps its
+           18 px column, so the names keep one column. */
+        body { --fold-arrow: 18px; }
+        body.fold-arrows-b { --fold-arrow: 22px; }
         .sun-row.sun-group .fold {
             width: 18px; flex-shrink: 0; text-align: center;
-            color: var(--text-dim); font-size: 13px; line-height: 1;
+            color: var(--text-dim); font-size: var(--fold-arrow); line-height: 1;
         }
         .sun-row.member .pick { padding-left: 36px; }
         .sun-row.member .rname { padding-left: 69px; }
@@ -1347,7 +1368,7 @@
         .sun-row .bfold {
             display: inline-block; min-width: 32px; margin: -10px 2px -10px -8px;
             padding: 10px 6px 10px 8px; text-align: center; cursor: pointer;
-            color: var(--text-dim); font-size: 13px; line-height: 1;
+            color: var(--text-dim); font-size: var(--fold-arrow); line-height: 1;
         }
         /* Tony, 2026-11-07, night: one group over the groups that sit
            together (Comets over the six comet groups). A sub-group row is
@@ -1377,7 +1398,7 @@
         }
         .sun-row.sun-pics .fold {
             width: 18px; flex-shrink: 0; text-align: center;
-            color: var(--text-dim); font-size: 13px; line-height: 1;
+            color: var(--text-dim); font-size: var(--fold-arrow); line-height: 1;
         }
         .sun-row .picmark {
             width: 14px; height: 12px; flex-shrink: 0; display: block;
@@ -3552,13 +3573,60 @@ def _path_reach_au(_p, _until_jd=None):
     return max((_x[_i] ** 2 + _y[_i] ** 2 + _z[_i] ** 2) ** 0.5
                for _i in _keep) / _AU_KM
 
+# L-567 (several orbits a day; the build brief's Part 2, items 1 and 2):
+# ONE RULE FOR WHICH ORBIT. Each body is drawn from the served orbit
+# nearest the minute (render_orbits.nearest_orbit), and its box reads the
+# source, size and shape of that same orbit. L-557: its box rounds its
+# distance to the night's measured miss, served beside its trust block:
+# the miss in distance from its centre and in position, for one orbit the
+# worse of one and two days on, for a body given several orbits the worst
+# at its spacing. _measure hands the box those two figures and whether the
+# minute is past what the night checked: more than the miss's reach (two
+# days) after its one orbit, or past the end of its list by more than half
+# its spacing. A body with no served miss gets None, and its box prints no
+# distance (gallery/solar_system_figures.js, distanceLine).
+from assembler.render_orbits import nearest_orbit as _nearest
+_jd_now = result.context.resolved_epoch_jd
+def _measure(_rec, _info, _jd):
+    _m = _rec.get("miss")
+    if not isinstance(_m, dict):
+        return None
+    _one = _m.get("one_orbit") or {}
+    _sv = _m.get("served") or {}
+    if _info.get("basis") != "orbit_list" and _sv.get("basis") != "one_orbit":
+        _sv = _one.get("worst") or {}
+    if not all(isinstance(_sv.get(_k), (int, float))
+               for _k in ("position_km", "distance_km")):
+        return None
+    _days = [_d.get("offset_days") for _d in (_one.get("days") or [])
+             if isinstance(_d, dict) and isinstance(_d.get("offset_days"), (int, float))]
+    _epoch = _info.get("orbit_epoch_jd")
+    if _info.get("basis") == "orbit_list":
+        _past = bool(_info.get("past_end"))
+        _span = _info["spacing_hours"] / 48.0
+    else:
+        _span = max(_days) if _days else None
+        _past = (_span is None or not isinstance(_epoch, (int, float))
+                 or _jd - _epoch > _span)
+    return {"position_km": _sv["position_km"], "distance_km": _sv["distance_km"],
+            "basis": _info.get("basis"), "count": _info.get("count"),
+            "spacing_hours": _info.get("spacing_hours"),
+            "orbit_epoch_jd": _epoch, "span_days": _span, "past": _past}
+
 _served = {}
 for _slug in _bodies:
     _rec = _cache.record(_slug)
     _trust = _rec.get("trust") or {}
+    _near, _ni = _nearest(_rec, _jd_now)
     _served[_slug] = {
         "name": _rec.get("name"),
-        "source": (_rec.get("osculating") or {}).get("source"),
+        "source": (_near or {}).get("source"),
+        # L-557, L-567: the night's measured miss, for the box (_measure).
+        "measure": _measure(_rec, _ni, _jd_now),
+        # Part 1, item 6: the check other astronomers made of JPL's place,
+        # copied by the objects mirror from the orrery's export; sentence
+        # 8's last clause prints only where it is served.
+        "check": (_objs.get(_slug) or {}).get("check"),
         "trust": {
             "rate_deg_per_day": _trust.get("error_rate_deg_per_day"),
             "element_epoch_jd": _trust.get("element_epoch_jd"),
@@ -3592,11 +3660,11 @@ for _slug in _bodies:
         # L-443: the served semi-major axis, AU, so a group's bodies can
         # be listed nearest first (gallery/solar_system_drawer.js,
         # orderGroups). Read, never typed.
-        "a_au": (_rec.get("osculating") or {}).get("a_au"),
+        "a_au": (_near or {}).get("a_au"),
         # L-479: the served eccentricity, so the hover can say how near
         # and how far the orbit runs from the Sun (a(1 - e), a(1 + e)).
-        # Read, never typed.
-        "e": (_rec.get("osculating") or {}).get("e"),
+        # Read, never typed. L-567: of the orbit the body is drawn from.
+        "e": (_near or {}).get("e"),
         # L-443 build B: a spacecraft, drawn from its served positions, and
         # what its source line names: the Horizons id it was asked by, the
         # centre, when it was retrieved, and the backbone's step from its
@@ -3661,6 +3729,9 @@ _drawn_parents = set(_s for _s in _bodies
 _kids, _kid_notes = _cc.children_to_draw(_cfg.get("objects"), _cache, _drawn_parents)
 _children = {}
 _child_rel = {}
+# L-567: each child's orbit, and its parent's, the served one nearest the
+# minute (the same rule as the bodies above); the box below reads it.
+_child_near = {}
 from assembler.presentation import label_side_for as _label_side_for
 for _slug, _parent in _kids:
     _crec = _cache.record(_slug)
@@ -3675,16 +3746,17 @@ for _slug, _parent in _kids:
                                   "assembler, so it is not drawn" % _slug)
                 continue
             _parts, (_rel, _pw) = _cc.build_point_child_traces(
-                _crec.get("name") or _slug, _pf, _prec.get("osculating"), _parent,
+                _crec.get("name") or _slug, _pf, _nearest(_prec, _jd_now)[0], _parent,
                 result.context.resolved_epoch_jd, _color_for(_slug), _slug,
                 label_side=_label_side_for(_slug))
             _kid_notes.extend(_pw)
             if _rel is None:
                 continue
         else:
+            _child_near[_slug] = _nearest(_crec, _jd_now)
             _parts, _rel = _cc.build_child_traces(
-                _crec.get("name") or _slug, _crec.get("osculating"),
-                _prec.get("osculating"), _parent,
+                _crec.get("name") or _slug, _child_near[_slug][0],
+                _nearest(_prec, _jd_now)[0], _parent,
                 result.context.resolved_epoch_jd, _color_for(_slug), _slug)
     except (ValueError, KeyError, TypeError) as _exc:
         _kid_notes.append("%s: not drawn at %s's place (%s)" % (_slug, _parent, _exc))
@@ -3729,7 +3801,12 @@ json.dumps({
         "name": (_cache.record(_s) or {}).get("name"),
         "parent": _p,
         "parent_name": (_cache.record(_p) or {}).get("name"),
-        "source": ((_cache.record(_s) or {}).get("osculating") or {}).get("source"),
+        "source": ((_child_near.get(_s) or (None,))[0] or {}).get("source"),
+        # L-557, L-567: the night's measured miss and the orbit list, for
+        # the box and the panel (_measure).
+        "measure": (_measure(_cache.record(_s) or {}, _child_near[_s][1], _jd_now)
+                    if _s in _child_near else None),
+        "check": (_objs.get(_s) or {}).get("check"),
         # Ruling 18: the checked span (delta_days around element_epoch_jd)
         # and the measured drift, from the served trust block.
         "trust": {
@@ -3743,8 +3820,8 @@ json.dumps({
         "description": (_objs.get(_s) or {}).get("description"),
         "info_url": (_objs.get(_s) or {}).get("info_url"),
         "period": (_objs.get(_s) or {}).get("period"),
-        "a_au": ((_cache.record(_s) or {}).get("osculating") or {}).get("a_au"),
-        "e": ((_cache.record(_s) or {}).get("osculating") or {}).get("e"),
+        "a_au": ((_child_near.get(_s) or (None,))[0] or {}).get("a_au"),
+        "e": ((_child_near.get(_s) or (None,))[0] or {}).get("e"),
         "category": (_cache.record(_s) or {}).get("category"),
         "horizons_name": (_objs.get(_s) or {}).get("horizons_name"),
         "horizons_id": (_objs.get(_s) or {}).get("horizons_id"),
@@ -4115,6 +4192,12 @@ function solarSystemSoftWrap(text, width) {
 const SOLAR_SYSTEM_INFO_HTML = [
     "<div class=\"info-focus\" id=\"sun-info-focus\"></div>",
     "<h3>The Solar System</h3>",
+    // L-558 (Tony, Dec 2, 12:33, "yes."): "JPL" explained once, where a
+    // visitor first meets it, the panel's opening.
+    "<p>JPL is NASA's Jet Propulsion Laboratory, in California. Its",
+    " scientists work out where the planets, moons, comets and spacecraft",
+    " are, and publish those positions in a service called JPL Horizons.",
+    " Each night this page takes its figures from there.</p>",
     // Tony, 2026-10-02: the two paragraphs approved, as bullet lists.
     // The Home line follows his ruling of 2026-10-03.
     "<ul>",
@@ -4547,9 +4630,22 @@ const EXHIBITS = {
                         });
                         t.text = [blines.join("<br>")];
                         const extra = Object.assign({ label_target: true }, box.meta || {});
+                        delete extra.citations;
                         const line = solarSystemSourceLine(b.source, null,
                             parentNote || parentLabel + "'s centre");
-                        if (line) { extra.source = line; }
+                        // L-566's slice (Nov 30, 15:13): the panel lists the
+                        // elements' source line, then the moon's accuracy
+                        // citation and Morgado's check where served
+                        // (SolarSystemFigures.panelCitations), one to a line,
+                        // each web address a link (gallery/source_list.js).
+                        const cites = (box.meta && box.meta.citations) || [];
+                        const items = (line ? [{ label: null, text: line }] : []).concat(cites);
+                        if (items.length) {
+                            extra.source = items.map(function (it) {
+                                return (it.label ? it.label + ": " : "") + it.text;
+                            }).join(" ");
+                            if (cites.length) { extra.source_items = items; }
+                        }
                         t.meta = Object.assign({}, t.meta || {}, extra);
                     }
                     if (found !== 1) {
@@ -4742,17 +4838,27 @@ const EXHIBITS = {
                     } else {
                         // L-560: the body's name chooses the fallback's sentence
                         // (8 where a check is on record, else 5).
+                        // L-557, L-558: rounded to the night's measured miss
+                        // (b.measure, the driver's); sentence 8's last clause
+                        // where the body's entry serves a check.
                         const dist = SolarSystemFigures.distanceLine(
                             { x: t.x[0], y: t.y[0], z: t.z[0] }, b.trust,
                             tdbJd, b.accuracy, GalleryFeatures._KM_PER_AU,
-                            b.uncertainty_missing, null, b.name);
+                            b.uncertainty_missing, null, b.name,
+                            { measure: b.measure || null, check: b.check || null });
                         if (dist.line) {
                             lines.push(bullet(dist.line));
-                            // L-525: a held body past its own checked span
-                            // says so, as a moon does (SPAN_WORDS).
-                            if (hold && SolarSystemFigures.pastSpan(b.trust, tdbJd)) {
-                                const span = SolarSystemFigures.spanText(b.trust.delta_days);
-                                const dated = SolarSystemFigures.epochText(b.trust.element_epoch_jd);
+                            // Q's second figure has words for a moon only
+                            // (Dec 1, 11:15): a body around the Sun whose miss
+                            // would earn one prints none. The Solar System
+                            // figures check names each such body every run.
+                            // L-525, L-557: a body past what the night checked
+                            // (a held body, two days after its orbit) says so,
+                            // as a moon does (SPAN_WORDS).
+                            if (dist.past) {
+                                const mz = b.measure || {};
+                                const span = SolarSystemFigures.spanText(mz.span_days);
+                                const dated = SolarSystemFigures.epochText(mz.orbit_epoch_jd);
                                 if (span && dated) {
                                     lines.push(bullet(solarSystemSoftWrap(
                                         SolarSystemFigures.SPAN_WORDS(span, dated), 60)));
@@ -5097,6 +5203,11 @@ function applySunChrome() {
     // The Explorer shares this file and has no drawer rows, so the
     // chrome is revealed by class rather than shipped visible.
     document.body.classList.add("sun-exhibit");
+    // L-565: the Mode 5 knob ?arrows=b shows the fold arrows' second size
+    // (22 px), for Tony's pick on his phone; without it, the first (18 px).
+    if (/[?&]arrows=b(&|$)/.test(window.location.search)) {
+        document.body.classList.add("fold-arrows-b");
+    }
     wireSunDrawer();
     window.addEventListener("resize", onSunResize);
 }
@@ -5419,7 +5530,7 @@ function sceneAddressRead(servedWindow, freezeMs) {
     }
     const m = SA.moment({ atMs: got.atMs, own: own, nowMs: Date.now(),
                           freezeMs: freezeMs, window: servedWindow });
-    return { show: got.show, clockMs: m.clockMs, shared: m.shared,
+    return { show: got.show, centre: got.centre, clockMs: m.clockMs, shared: m.shared,
              tooOld: m.tooOld, sharedMs: m.sharedMs, missing: [],
              servedShown: null, at: null, ready: false };
 }
@@ -5526,6 +5637,15 @@ async function ssFoldsAtOpening() {
     }
     if (EXHIBIT_ASKED === "earth") {
         await ssCentreOn(ssIndex("earth"), !!(st && st.show));
+    } else if (st && st.centre) {
+        // L-515's leftover 3: a shared link centred on a body (Jupiter,
+        // Saturn, the Pluto system) opens centred there, its rows kept.
+        const ci = ssIndex(st.centre);
+        if (ci >= 0) { await ssCentreOn(ci, !!st.show); }
+        else {
+            console.warn(EXHIBIT + " exhibit: the shared link is centred on \"" +
+                         st.centre + "\", which is no row of this room");
+        }
     }
 }
 
@@ -5553,7 +5673,11 @@ function sceneAddressWrite() {
                  tickable: ssDrawer ? SSD.tickable(g.key) : g.key !== SSD.SUN_KEY };
     });
     const show = SA.showOf(groups, ssShownByKey(), ssDrawer ? ssDrawer.order : null);
-    const q = SA.search(window.location.search, EXHIBIT_ASKED, show, st.at);
+    // L-515's leftover 3: the body the view is centred on, when it is not
+    // the Sun, and not Earth on ?exhibit=earth (that address carries it).
+    const mid = (viewMid && viewMid.key && viewMid.key !== SSD.SUN_KEY &&
+                 !(EXHIBIT_ASKED === "earth" && viewMid.key === "earth")) ? viewMid.key : null;
+    const q = SA.search(window.location.search, EXHIBIT_ASKED, show, st.at, mid);
     if (q === window.location.search) { return; }
     try {
         window.history.replaceState(window.history.state, "",

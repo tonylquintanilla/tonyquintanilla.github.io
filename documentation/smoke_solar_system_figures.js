@@ -250,11 +250,54 @@ const S4 = "This distance is rounded to how far this page's working-out between 
   "JPL's points may be off at the minute shown.";
 const S5 = "Worked out from JPL's orbit and shown to four figures. We have not yet " +
   "read a source for how finely this position is known.";
-const S6 = "This distance is rounded to how far this page's working-out from JPL's " +
-  "orbit may have drifted by the minute shown.";
-const S8 = "Worked out from JPL's orbit and shown to four figures. JPL states no " +
-  "uncertainty for this position; the checks we could make put it well within " +
-  "four figures.";
+// L-558 (the orrery's COORD_L558_jupiter_website_build_brief_20261202.md):
+// sentence 6's new words (Tony, Dec 1, 11:36) and sentence 8's plain
+// rewrite (Dec 2, 12:32), its last clause only where the body's entry
+// serves a check (13:49, S8L). Q's second figure (Dec 1, 11:15), E2 (11:26)
+// and its variant for a body given several orbits a day (Dec 2, 16:17),
+// typed here from the brief, not read from the file under test.
+const S6 = "This distance is rounded. This page works it out from the latest orbit " +
+  "it got from JPL, and shows only the figures our nightly check supports.";
+const S8 = "Worked out from JPL's orbit and shown to four figures. JPL does not say " +
+  "how precisely it knows this position. Measurements by other astronomers agree " +
+  "with JPL's place closely enough for four figures.";
+const S8L = "Worked out from JPL's orbit and shown to four figures. JPL does not say " +
+  "how precisely it knows this position. Measurements by other astronomers agree " +
+  "with JPL's place closely enough for four figures; they are listed under the i button.";
+const Q2 = function (n) { return "The moon is drawn within about " + n + " km of where JPL puts it."; };
+const E2_IO = "Each night this page gets Io's orbit from JPL and works out from it where Io " +
+  "is at every moment until the next night. That worked-out place slowly slips away from " +
+  "where JPL itself would put Io: by up to about 2,200 km over two days. We check this " +
+  "slip every night. Io's distance from Jupiter is off by much less than that, which is " +
+  "why the box shows two numbers.";
+const E2_METIS = "Metis circles Jupiter so quickly that one description of its orbit a " +
+  "night would not keep up with it. So each night this page gets 13 descriptions of " +
+  "Metis's orbit from JPL, one for every 6 hours over three days, and works out where " +
+  "Metis is from the one nearest each moment. Between two of them, that worked-out place " +
+  "slips from where JPL itself would put Metis: by up to about 3,900 km. We check this " +
+  "slip every night. Metis's distance from Jupiter is off by less than that, which is why " +
+  "the box shows two numbers.";
+const MORGADO_IO = "Other astronomers have checked where JPL places Io. Morgado and " +
+  "colleagues (2022) watched Io pass in front of a distant star, which shows very " +
+  "precisely where the moon was. On the night they measured, in 2021, JPL's place for Io " +
+  "was within about 26 km of theirs. The check covers one night only, and it measures " +
+  "where Io was across the sky, not how far it was from Earth.";
+// L-557: the miss the room hands a box, as the driver's _measure builds it
+// from a served entry (interactive.html, SOLAR_SYSTEM_DRIVER): the served
+// miss for a body given its list, else its one orbit's worst; null where
+// none is served (a cache built before the night measured it).
+function servedMeasure(rec) {
+  const m = rec && rec.miss;
+  if (!m || typeof m !== "object") { return null; }
+  const listed = !!(rec.osculating_series && (rec.osculating_series.orbits || []).length);
+  let sv = m.served || {};
+  if (!listed && sv.basis !== "one_orbit") { sv = (m.one_orbit || {}).worst || {}; }
+  if (typeof sv.distance_km !== "number" || typeof sv.position_km !== "number") { return null; }
+  return { distance_km: sv.distance_km, position_km: sv.position_km, past: false,
+           basis: listed ? "orbit_list" : "one_orbit",
+           count: listed ? rec.osculating_series.orbits.length : 1,
+           spacing_hours: listed ? rec.osculating_series.spacing_hours : null };
+}
 const S9 = "No distance is shown: JPL's own uncertainty for this position is not " +
   "yet included.";
 const S10 = "No distance is shown: JPL was asked for its own uncertainty for this " +
@@ -267,7 +310,8 @@ const S_POINT = "JPL states no accuracy for this position.";
 // The bodies on the fallback whose four figures rest on a check on record,
 // the orrery's CHECKED_NAMES (position_accuracy.py), by Tony's ruling to
 // Part A, "Approve as recommended": every other body on the fallback takes 5.
-const RULE_CHECKED = ["Io", "Europa", "Ganymede", "Callisto", "Titan", "Halley",
+// L-558 (Tony, Dec 1, 13:44): Callisto out; it takes sentence 5.
+const RULE_CHECKED = ["Io", "Europa", "Ganymede", "Titan", "Halley",
                       "Ikeya-Seki", "Bennu", "Charon"];
 // Words the rule retires from the box (the words file, "For the build").
 const RETIRED = ["JPL's published accuracy", "shown to the whole kilometer",
@@ -316,7 +360,7 @@ function rulePair(km, n, K, auFirst) {
 // source's error (half a row's place, or a 3-sigma whole), or null with
 // why: "none" (JPL states none), "refused", "not fetched", "not asked", or
 // null (no source of any kind).
-function ruleOrbit(km, driftKm, srcErrKm, why, name, from, K) {
+function ruleOrbit(km, driftKm, srcErrKm, why, name, from, K, checked) {
   const tail = " from " + from + " ";
   const auFirst = from === "the Sun";
   const place = function (n) {
@@ -330,7 +374,7 @@ function ruleOrbit(km, driftKm, srcErrKm, why, name, from, K) {
   if (srcErrKm === null) {
     const nd = ruleCount(km, Math.max(driftKm, RULE_FLOOR_KM), K);
     if (nd < 4) { return { line: place(nd), note: S6, n: nd }; }
-    return { line: place(4), note: RULE_CHECKED.indexOf(name) >= 0 ? S8 : S5, n: 4 };
+    return { line: place(4), note: RULE_CHECKED.indexOf(name) < 0 ? S5 : (checked ? S8L : S8), n: 4 };
   }
   const nSrc = ruleCount(km, Math.max(srcErrKm, RULE_FLOOR_KM), K);
   const n = ruleCount(km, Math.max(srcErrKm, driftKm, RULE_FLOOR_KM), K);
@@ -501,12 +545,15 @@ function ruleWorked(lib) {
        "Orbit: perihelion 0.5 au (70 million km), its closest to the Sun, to aphelion " +
        "1.5 au (220 million km), its farthest.");
   // A moon's box: its distance by the rule, and the one sentence.
-  const io = lib.childBox({ name: "Io", trust: { rate_deg_per_day: 0, element_epoch_jd: 2461353.5,
-                                                 delta_days: 0.221 } },
+  const NIL = { distance_km: 0, position_km: 0, past: false, span_days: 2,
+                orbit_epoch_jd: 2461353.5, basis: "one_orbit", count: 1, spacing_hours: null };
+  const io = lib.childBox({ name: "Io", measure: NIL,
+                            trust: { rate_deg_per_day: 0, element_epoch_jd: 2461353.5,
+                                     delta_days: 0.221 } },
                           [0.0028, 0, 0], 2461353.6, K, "Jupiter");
   same("Io's box, its distance", (io.lines || [])[1], "0.4189 million km from Jupiter (0.002800 au).");
   same("Io's box, its one sentence", (io.lines || [])[2], S8);
-  const moon = lib.childBox({ name: "Moon", accuracy: { unit: "km", value: 0.001 },
+  const moon = lib.childBox({ name: "Moon", accuracy: { unit: "km", value: 0.001 }, measure: NIL,
                               trust: { rate_deg_per_day: 0, element_epoch_jd: 2461353.5, delta_days: 3.45 } },
                             [0.00257, 0, 0], 2461353.5, K, "Earth");
   same("the Moon's box, its distance", (moon.lines || [])[1], "0.384467 million km from Earth (0.00257000 au).");
@@ -867,46 +914,114 @@ function uncertaintyWorked(lib) {
 
 // ---- L-515 step 2b, part 1: a moon's box -----------------------------
 // childBox, by the Moon's pattern (L-513) and Tony's rulings 8 and 18: the
-// distance from the PARENT, from the child's own position around it; past
-// the checked span (delta_days either side of the elements' date) one
-// sentence saying so; the sentence on which error set the digits; the
-// period; and what the orrery serves no words for listed, not warned.
-// Worked by hand: a moon 0.0028 AU from its parent (418,874 km), drift
-// 0.026 deg/day, span 0.221 days (5 hours).
+// distance from the PARENT, from the child's own position around it.
+// L-557, L-558 (Dec 2, 2026): rounded to the night's measured miss in
+// distance (child.measure, the driver's), Q's second figure where the miss
+// in position is larger than the place the distance is rounded to, E2 in
+// the i panel with it (its variant for a moon given several orbits a day),
+// and past what the night checked the span sentence and no second figure.
+// No miss served, no distance. Worked by hand:
+//   Io 0.0028 AU from Jupiter is 418,874 km. A miss of 509 km in distance
+//   and 2,151 km in position (L-557's survey, a day on): the Report test
+//   puts 509 km at the thousands (2 x 509 = 1,018, log 3.01, + 0.5 -> 3),
+//   so three figures, 0.419 million km, sentence 6; the distance is
+//   rounded to 1,000 km and 2,151 is larger, so the second figure prints,
+//   two figures, "2,200".
+//   Metis 0.000856 AU is 128,056 km. Given 13 orbits every 6 hours with a
+//   miss of 300 km in distance (the hundreds: 600, log 2.78, + 0.5 -> 3,
+//   the thousands) and 3,887 km in position: three figures, 0.128
+//   million km; 3,887 is larger than 1,000, "3,900", E2's list variant.
+//   With 1,689 km in distance (Part 1's table, Metis at 6 hours) the
+//   Report test reaches the ten-thousands (3,378, log 3.53 + 0.5 -> 4), so
+//   the distance is rounded to 10,000 km and 3,887 is NOT larger: two
+//   figures and no second figure, no E2.
 function childWorked(lib) {
   const fails = [];
   const want = function (c, w) { if (!c) { fails.push(w); } };
-  const io = { name: "Io", trust: { rate_deg_per_day: 0.026, element_epoch_jd: 2461353.5,
-                                    delta_days: 0.221 } };
+  const one = function (d, p, past) {
+    return { distance_km: d, position_km: p, past: !!past, span_days: 2,
+             orbit_epoch_jd: 2461353.5, basis: "one_orbit", count: 1, spacing_hours: null };
+  };
+  const io = { name: "Io", measure: one(509, 2151),
+               trust: { rate_deg_per_day: 0.026, element_epoch_jd: 2461353.5, delta_days: 0.221 } };
   const rel = [0.0028, 0, 0];
   const inside = lib.childBox(io, rel, 2461353.6, KM_PER_AU_TEST, "Jupiter");
-  const past = lib.childBox(io, rel, 2461354.1, KM_PER_AU_TEST, "Jupiter");
-  // Tony's words of 2026-11-10, the date on JPL's clock (2461353.5 is 9
-  // November 2026, 00:00 on it).
+  want(JSON.stringify(inside.lines) === JSON.stringify(
+         ["Io", "0.419 million km from Jupiter (0.00280 au).", Q2("2,200"), S6]),
+       "Io's box is not its distance to its miss, the second figure and sentence 6: " +
+       inside.lines.join(" | "));
+  want(inside.meta.detail === E2_IO, "Io's panel does not carry E2: " + inside.meta.detail);
+  want(!inside.past, "Io's box is past what the night checked inside it");
+  // Past what the night checked: the span sentence, dated from the orbit
+  // the moon is drawn from (2461353.5 is 9 November 2026, 00:00 on JPL's
+  // clock), and no second figure, no E2.
   const spanLine = "The position shown was worked out from JPL's orbit dated 9 November " +
     "2026, midnight on JPL's clock, but is outside that orbit's best-accuracy window " +
-    "of 5 hours either side.";
-  // L-560: kilometres first near a body, in millions, au beside.
-  want(inside.lines[0] === "Io" && /^0\.\d+ million km from Jupiter \(0\.0028\d* au\)\.$/.test(inside.lines[1]),
-       "a moon's box does not open on its name and its distance from its parent: " + inside.lines.slice(0, 2).join(" | "));
-  want(inside.lines.indexOf(spanLine) < 0 && !inside.past, "the span sentence is printed inside the checked span");
-  want(past.lines.indexOf(spanLine) === 2 && past.past, "the span sentence is not printed past the checked span: " +
-       past.lines.join(" | "));
-  // L-560: just past it, 0.6 days at 0.026 deg/day at 418,874 km is about
-  // 114 km of drift, which leaves four figures standing: Io's fallback,
-  // with its check on record, sentence 8. Two days on it is about 380 km,
-  // which takes a figure: three, and sentence 6 in 8's place, never both.
-  want(past.lines[1] === "0.4189 million km from Jupiter (0.002800 au)." &&
-       past.lines.indexOf(S8) === 3 && past.lines.indexOf(S6) < 0,
-       "past its span, with four figures standing, Io's box is not the fallback's with sentence 8: " +
-       past.lines.join(" | "));
-  const later = lib.childBox(io, rel, 2461355.5, KM_PER_AU_TEST, "Jupiter");
-  want(later.lines[1] === "0.419 million km from Jupiter (0.00280 au)." &&
-       later.lines.indexOf(S6) === 3 && later.lines.indexOf(S8) < 0,
-       "with the drift taking a figure, Io's box is not three figures with sentence 6 alone: " +
-       later.lines.join(" | "));
-  want(past.unserved.join() === "description,link,period", "what the orrery serves no words for is not listed");
-  want(past.warnings.length === 0, "a moon with no words warns: " + past.warnings.join("; "));
+    "of 2.0 days either side.";
+  const past = lib.childBox(Object.assign({}, io, { measure: one(509, 2151, true) }), rel,
+                            2461356.0, KM_PER_AU_TEST, "Jupiter");
+  want(JSON.stringify(past.lines) === JSON.stringify(
+         ["Io", "0.419 million km from Jupiter (0.00280 au).", spanLine, S6]) && past.past &&
+       !past.meta.detail,
+       "past what the night checked, Io's box is not its distance, the span sentence and " +
+       "sentence 6, with no second figure: " + past.lines.join(" | "));
+  // A small miss: four figures stand, the fallback's sentence 8; with the
+  // check served, its last clause, and Morgado's line in the panel.
+  const small = lib.childBox(Object.assign({}, io, { measure: one(100, 50) }), rel,
+                             2461353.6, KM_PER_AU_TEST, "Jupiter");
+  want(small.lines[1] === "0.4189 million km from Jupiter (0.002800 au)." &&
+       small.lines[2] === S8 && small.lines.length === 3 && !small.meta.detail,
+       "a small miss does not leave Io four figures, sentence 8, no second figure: " +
+       small.lines.join(" | "));
+  const check = { paper: "Morgado, B. E. et al. (2022), \"Milliarcsecond Astrometry for the " +
+                  "Galilean Moons Using Stellar Occultations\", The Astronomical Journal 163:240",
+                  address: "https://arxiv.org/abs/2203.11711",
+                  nights: [{ year: 2021, km: 25.5 }] };
+  const checked = lib.childBox(Object.assign({}, io, { measure: one(100, 50), check: check }), rel,
+                               2461353.6, KM_PER_AU_TEST, "Jupiter");
+  want(checked.lines[2] === S8L, "a check served does not add sentence 8's last clause: " +
+       checked.lines[2]);
+  const cites = checked.meta.citations || [];
+  want(cites.length === 2 && cites[0].text === MORGADO_IO &&
+       cites[1].text === check.paper + ", " + check.address,
+       "Io's panel does not name Morgado's check and, under it, the paper with its address: " +
+       JSON.stringify(cites));
+  // A moon given several orbits a day: E2's list variant.
+  const metis = { name: "Metis", measure: { distance_km: 300, position_km: 3887, past: false,
+                  span_days: 0.125, orbit_epoch_jd: 2461353.5, basis: "orbit_list", count: 13,
+                  spacing_hours: 6 } };
+  const mb2 = lib.childBox(metis, [0.000856, 0, 0], 2461353.6, KM_PER_AU_TEST, "Jupiter");
+  want(mb2.lines[1] === "0.128 million km from Jupiter (0.000856 au)." &&
+       mb2.lines[2] === Q2("3,900") && mb2.meta.detail === E2_METIS,
+       "Metis given 13 orbits every 6 hours is not three figures, the second figure and E2's " +
+       "list variant: " + mb2.lines.join(" | ") + " || " + mb2.meta.detail);
+  const coarse = lib.childBox(Object.assign({}, metis, { measure: Object.assign({}, metis.measure,
+                              { distance_km: 1689 }) }), [0.000856, 0, 0], 2461353.6,
+                              KM_PER_AU_TEST, "Jupiter");
+  want(coarse.lines[1] === "0.13 million km from Jupiter (0.00086 au)." &&
+       coarse.lines[2] === S6 && !coarse.meta.detail,
+       "a slip smaller than the distance's place still prints the second figure: " +
+       coarse.lines.join(" | "));
+  // Past the end of a list: the same words, from the list's last orbit.
+  const ended = lib.childBox(Object.assign({}, metis, { measure: Object.assign({}, metis.measure,
+                             { past: true, orbit_epoch_jd: 2461356.5 }) }), [0.000856, 0, 0],
+                             2461357.0, KM_PER_AU_TEST, "Jupiter");
+  want(ended.lines.indexOf("The position shown was worked out from JPL's orbit dated 12 " +
+       "November 2026, midnight on JPL's clock, but is outside that orbit's best-accuracy " +
+       "window of 3 hours either side.") === 2 && ended.lines.indexOf(Q2("3,900")) < 0 &&
+       !ended.meta.detail,
+       "past the end of its list, Metis's box does not say so with no second figure: " +
+       ended.lines.join(" | "));
+  // No miss served (a cache built before the night measured it): no
+  // distance, and the room is told why.
+  const none = lib.childBox({ name: "Io", trust: io.trust }, rel, 2461353.6, KM_PER_AU_TEST, "Jupiter");
+  want(none.lines.length === 1 && none.warnings.length === 1 &&
+       /no measured error is served for it/.test(none.warnings[0]),
+       "a moon with no miss served prints a distance, or says nothing: " +
+       none.lines.join(" | ") + " / " + none.warnings.join("; "));
+  want(io.measure && inside.unserved.join() === "description,link,period",
+       "what the orrery serves no words for is not listed");
+  want(inside.warnings.length === 0, "a moon with no words warns: " + inside.warnings.join("; "));
   want(lib.spanText(0.221) === "5 hours" && lib.spanText(0.798) === "19 hours" &&
        lib.spanText(1.993) === "2.0 days" && lib.spanText(3.45) === "3.5 days" &&
        lib.spanText(0.03) === "1 hour" && lib.spanText(null) === null,
@@ -916,18 +1031,32 @@ function childWorked(lib) {
        "the orbit's date is not printed as the source line prints it, on JPL's clock");
   want(lib.possessive("Moon") === "the Moon's" && lib.possessive("Io") === "Io's",
        "the possessive is not 'the Moon's' and 'Io's'");
-  // The Moon with its accuracy row: the sentence names its orbit.
+  // The Moon with its accuracy row: no sentence, the whole kilometre;
+  // its period sentence P; its citation in the panel, headed.
   const moon = { name: "Moon", description: "Earth's moon.", info_url: "https://x",
-                 trust: { rate_deg_per_day: 0.048, element_epoch_jd: 2461353.5, delta_days: 3.45 },
-                 accuracy: { unit: "km", value: 0.001 },
+                 measure: one(0.3, 0.4),
+                 accuracy: { unit: "km", value: 0.001, source: "Folkner (2014), https://ipnpr.jpl.nasa.gov/x.pdf" },
                  period: { kind: "fetched", center: "@399", center_label: "Earth", fetched: "2026-11-06",
-                           days_only: true, years: null, days: { value: 27, figures: 2, text: "27" } } };
+                           days_only: true, years: null, days: { value: 27, figures: 2, text: "27" },
+                           once_around: { sentence: "27.3216 days. This is how long the Moon takes " +
+                             "to go once around Earth. We measured it by following where JPL places " +
+                             "the Moon through 79 trips around the planet." } } };
   const mb = lib.childBox(moon, [0.00257, 0, 0], 2461353.5, KM_PER_AU_TEST, "Earth");
   want(mb.lines[1] === "Earth's moon." && mb.meta.about === "Earth's moon." && mb.meta.info_url === "https://x" &&
-       // L-560: a sourced box carries no sentence; the whole kilometre.
        mb.lines[2] === "0.384467 million km from Earth (0.00257000 au)." && mb.lines.length === 4 &&
-       /^Orbital period: 27 days, around Earth/.test(mb.lines[mb.lines.length - 1]) && mb.unserved.length === 0,
-       "the Moon's box is not the Moon's pattern: " + mb.lines.join(" | "));
+       /^27\.3216 days\. This is how long the Moon takes/.test(mb.lines[3]) && mb.unserved.length === 0,
+       "the Moon's box is not the Moon's pattern, with sentence P: " + mb.lines.join(" | "));
+  // The Moon in E2 (met on the night's real figures, Dec 2): "the Moon"
+  // inside a sentence, "The Moon's" opening one.
+  const e2m = lib.E2_WORDS("Moon", "Earth", "270");
+  want(e2m.indexOf("works out from it where the Moon is at every moment") >= 0 &&
+       e2m.indexOf("would put the Moon: by up to about 270 km") >= 0 &&
+       e2m.indexOf("The Moon's distance from Earth is off") >= 0,
+       "E2 does not name the Moon as English does: " + e2m);
+  want((mb.meta.citations || []).length === 1 &&
+       mb.meta.citations[0].label === "JPL's published accuracy" &&
+       mb.meta.citations[0].text === moon.accuracy.source,
+       "the Moon's accuracy citation does not reach its panel under its heading");
   return fails;
 }
 
@@ -1025,8 +1154,7 @@ const RULE_PLANTS = [
   ["whole kilometres printed as millions",
    "var KM_PER_MILLION = 1e6;", "var KM_PER_MILLION = 1;"],
   ["sentence 8 for a body with no check on record",
-   "note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;",
-   "note = WORDS_CHECKED;"],
+   "note = CHECKED_NAMES.indexOf(name) < 0 ? WORDS_UNREAD", "note = false ? WORDS_UNREAD"],
   ["the drift ignored on the fallback",
    "var nDrift = earnedCount(rKm, Math.max(driftKm, FINEST_KM), kmPerAu);",
    "var nDrift = 99;"],
@@ -1071,7 +1199,7 @@ RULE_PLANTS.forEach(function (fault) {
   // Ikeya-Seki and Bennu on that day's build) must still say so; under
   // L-560, with four figures and sentence 8.
   ["the sentence dropped for a body JPL gave no uncertainty for",
-   "note = CHECKED_NAMES.indexOf(name) >= 0 ? WORDS_CHECKED : WORDS_UNREAD;", "note = null;"],
+   "note = CHECKED_NAMES.indexOf(name) < 0 ? WORDS_UNREAD", "note = null; var nn = 0 ? WORDS_UNREAD"],
   // L-484, 2026-10-31, under L-560: each reason sorted into another's
   // place -- "not yet included", or refused, where JPL states none, and
   // JPL's none where the answer was refused.
@@ -1177,11 +1305,30 @@ RULE_PLANTS.forEach(function (fault) {
     selfFailures.push(fault[0] + " passed the point's worked cases");
   }
 });
-// L-515 step 2b, part 1: a moon's box (childBox), three breaks.
+// L-515 step 2b, part 1: a moon's box (childBox), three breaks; L-557 and
+// L-558, seven more: the night's miss ignored, a distance with no miss,
+// the second figure where it is not larger than the distance's place and
+// past what the night checked, E2's list variant never chosen, the clause
+// for a body with no check, Morgado's line dropped.
 [
-  ["the span sentence printed inside the checked span",
-   "Math.abs(epochJd - trust.element_epoch_jd) > trust.delta_days;",
-   "Math.abs(epochJd - trust.element_epoch_jd) >= 0;"],
+  ["the span sentence printed inside what the night checked",
+   "    var past = !!dist.past;", "    var past = true;"],
+  ["the drift used where the night's miss is served",
+   "    var driftKm = measured ? m.distance_km", "    var driftKm = measured ? 0"],
+  ["a distance printed with no miss served",
+   "      if (!m || typeof m.distance_km !== \"number\" || !isFinite(m.distance_km) ||",
+   "      if (m && false) {} else if (!m ? (m = { distance_km: 0, position_km: 0 }) && false : false ||"],
+  ["the second figure printed where it is not larger than the distance's place",
+   "m.position_km > Math.pow(10, p.kmPlace))", "m.position_km > 0)"],
+  ["the second figure printed past what the night checked",
+   "      out.drawnText = (!m.past && ", "      out.drawnText = ("],
+  ["E2's list variant never chosen",
+   "        meta.detail = (measure.basis === \"orbit_list\" &&",
+   "        meta.detail = (false &&"],
+  ["sentence 8's last clause for a body with no check",
+   "(measured && opts.check && typeof opts.check === \"object\")", "(measured)"],
+  ["Morgado's line dropped from the panel",
+   "    var chk = checkWords(child && child.check, name);", "    var chk = null;"],
   ["the span sentence never printed",
    "if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }", "if (false) { }"],
   ["a moon's distance taken from where it is drawn, not from its parent",
@@ -1366,6 +1513,14 @@ const kmRow = ((cov.frame_constants || {}).rows || {}).KM_PER_AU;
 const kmPerAu = kmRow && kmRow.value;
 if (!(kmPerAu > 0)) { failures.push("the served cache serves no KM_PER_AU"); }
 const table = [];
+// L-557: bodies whose served entry carries no miss yet (a cache built before
+// the night measured it); their boxes print no distance, checked above.
+const noMiss = [];
+// L-558: bodies around the Sun whose miss in position is larger than the
+// place their distance is rounded to. Q's second figure has words for a
+// moon only (Tony, Dec 1, 11:15), so their boxes print none; named here
+// every run, for L-566 (the panel's words).
+const slipOver = [];
 // L-399: who the builder asked for their own uncertainty, and why each one
 // it could not serve is missing. A cache built before L-399 has no such
 // list, and its small bodies print with the sentence until the next build.
@@ -1407,12 +1562,23 @@ rows.forEach(function (slug) {
   }
   const p = rec.as_of_today;
   const missingWhy = uncAsked && (uncAsked.missing || {})[slug];
+  // L-557: the room rounds to the night's measured miss; a cache built
+  // before the night measured it serves none, and the box then prints no
+  // distance, which is checked and named here.
+  const meas = servedMeasure(rec);
   const r = SSF.distanceLine(
     { x: p.x / kmPerAu, y: p.y / kmPerAu, z: p.z / kmPerAu },
     { rate_deg_per_day: rec.trust.error_rate_deg_per_day,
       element_epoch_jd: rec.trust.element_epoch_jd },
     p.t, (objs[slug] || {}).position_accuracy || rec.position_uncertainty || null,
-    kmPerAu, missingWhy, null, rec.name || (objs[slug] || {}).name);
+    kmPerAu, missingWhy, null, rec.name || (objs[slug] || {}).name,
+    { measure: meas, check: (objs[slug] || {}).check || null });
+  if (!meas) {
+    if (r.line) { failures.push(slug + ": no miss is served for it, and its box prints " + r.line); }
+    else { noMiss.push(slug); }
+    return;
+  }
+  if (r.drawnText) { slipOver.push(slug + " (about " + r.drawnText + " km)"); }
   // L-560: no number is right where JPL holds a figure the page could not
   // get; the sentence then stands alone.
   if (!r.line && !r.note) { failures.push(slug + ": no line -- " + r.why); return; }
@@ -1420,11 +1586,11 @@ rows.forEach(function (slug) {
   // L-560: the line and the sentence, held to the rule worked out here.
   (function () {
     const km = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    const drift = km * rec.trust.error_rate_deg_per_day *
-      Math.abs(p.t - rec.trust.element_epoch_jd) * Math.PI / 180;
+    const drift = meas.distance_km;
     const acc = (objs[slug] || {}).position_accuracy || rec.position_uncertainty || null;
     const exp = ruleOrbit(km, drift, ruleSrcErr(acc), missingWhy ? ruleWhy(missingWhy) : null,
-                          rec.name || (objs[slug] || {}).name, "the Sun", kmPerAu);
+                          rec.name || (objs[slug] || {}).name, "the Sun", kmPerAu,
+                          !!(objs[slug] || {}).check);
     ruleSeen.orbits++;
     if (r.line !== exp.line || r.note !== exp.note) {
       failures.push(slug + ": prints " + JSON.stringify(r.line) + " with " + JSON.stringify(r.note) +
@@ -1543,7 +1709,8 @@ rows.forEach(function (slug) {
     { x: p.x / kmPerAu, y: p.y / kmPerAu, z: p.z / kmPerAu },
     { rate_deg_per_day: rec.trust.error_rate_deg_per_day,
       element_epoch_jd: rec.trust.element_epoch_jd },
-    p.t, (objs[slug] || {}).position_accuracy || null, kmPerAu);
+    p.t, (objs[slug] || {}).position_accuracy || null, kmPerAu, null, null, null,
+    { measure: servedMeasure(rec), check: null });
   if (!d.line) { return; }            // reported in part 3
   const r = SSF.orbitLine(osc.a_au, osc.e,
     Math.max(d.driftKm, d.sourceKm, SSF.FINEST_KM), kmPerAu);
@@ -1552,8 +1719,8 @@ rows.forEach(function (slug) {
 });
 [
   ["SolarSystemFigures.orbitLine(", "the page does not call orbitLine"],
-  ['"e": (_rec.get("osculating") or {}).get("e")',
-   "the page's driver does not pass each body's eccentricity"],
+  ['"e": (_near or {}).get("e")',
+   "the page's driver does not pass each body's eccentricity, of the orbit it is drawn from"],
   // L-481 (Tony, 2026-10-24): each hover line after the name is a bullet,
   // written as the number entity Plotly converts; a body's source line
   // carries JPL Horizons' address.
@@ -2140,23 +2307,34 @@ if (lastDaySeen !== crafts.length) {
   kids.forEach(function (o) {
     const rec = cov.objects[o.slug];
     const t = rec.trust || {};
+    const meas = servedMeasure(rec);
     const box = SSF.childBox({ name: rec.name, description: o.description, info_url: o.info_url,
                                period: o.period, accuracy: o.position_accuracy,
+                               measure: meas, check: o.check || null,
                                trust: { rate_deg_per_day: t.error_rate_deg_per_day,
                                         element_epoch_jd: t.element_epoch_jd,
                                         delta_days: t.delta_days } },
                              [rec.osculating.a_au, 0, 0], t.element_epoch_jd + 1, kmPerAu, o.center_slug,
                              rec.hold);
-    if (!box.lines || box.warnings.length) {
+    // L-557: no miss served (a cache built before the night measured
+    // it): no distance, the room told why, and the moon named below.
+    if (!meas) {
+      if ((box.lines || []).some(function (l) { return / from \S+ \(/.test(l) && /km/.test(l); }) ||
+          !box.warnings.some(function (w) { return /no measured error is served/.test(w); })) {
+        failures.push(o.slug + ": no miss is served for it, and its box does not print no " +
+                      "distance with the reason: " + (box.lines || []).join(" | "));
+      } else { noMiss.push(o.slug); }
+    } else if (!box.lines || box.warnings.length) {
       failures.push(o.slug + "'s box cannot be built: " + box.warnings.join("; "));
     }
     // L-560: its distance from its parent and its one sentence, by the
-    // rule worked out here, a day after its elements' date.
-    (function () {
+    // rule worked out here, a day after its elements' date; L-557, to its
+    // served miss.
+    if (meas) (function () {
       const km = rec.osculating.a_au * kmPerAu;
-      const drift = km * t.error_rate_deg_per_day * 1 * Math.PI / 180;
+      const drift = meas.distance_km;
       const exp = ruleOrbit(km, drift, ruleSrcErr(o.position_accuracy), null, rec.name,
-                            o.center_slug, kmPerAu);
+                            o.center_slug, kmPerAu, !!o.check);
       const lines = box.lines || [];
       const at = lines.indexOf(exp.line + ".");
       ruleSeen.moons++;
@@ -2165,8 +2343,11 @@ if (lastDaySeen !== crafts.length) {
                       ": " + lines.join(" | "));
       } else {
         const next = lines[at + 1] || "";
-        const sentences = [S4, S5, S6, S8, S9, S10, S_CRAFT, S_COMET_PATH];
-        if (exp.note === null ? sentences.indexOf(next) >= 0 : next !== exp.note &&
+        const sentences = [S4, S5, S6, S8, S8L, S9, S10, S_CRAFT, S_COMET_PATH];
+        // L-558: Q's second figure may sit between the distance and its
+        // sentence.
+        const after = /^The moon is drawn within about /.test(next) ? lines[at + 2] || "" : next;
+        if (exp.note === null ? sentences.indexOf(after) >= 0 : after !== exp.note &&
             !(lines[at + 1] && /^The position shown was worked out/.test(next) && lines[at + 2] === exp.note)) {
           failures.push(o.slug + ": after its distance it prints " + JSON.stringify(next) +
                         "; the rule's sentence is " + JSON.stringify(exp.note));
@@ -2189,6 +2370,10 @@ if (lastDaySeen !== crafts.length) {
 })();
 console.log("");
 // L-553: every body accepted by its named hold, by name, with the count.
+console.log("Around the Sun, a miss in position larger than the distance's rounding, no " +
+            "words for it yet (" + slipOver.length + "): " + (slipOver.join(", ") || "none") + ".");
+console.log("No miss served yet, so no distance printed, the reason told to the room (" +
+            noMiss.length + "): " + (noMiss.join(", ") || "none") + ".");
 console.log("Held bodies accepted by their named hold (" + heldAccepted.length + "): " +
             (heldAccepted.join(", ") || "none") + ".");
 // L-554: every craft whose notes are excused because its last day lies
@@ -2201,7 +2386,19 @@ console.log("");
 console.log("The rule (L-560) held against the served cache: " + ruleSeen.orbits +
             " bodies on orbits, " + ruleSeen.paths + " paths, " + ruleSeen.points +
             " Lagrange points, " + ruleSeen.moons + " moons around their parents.");
-if (!(ruleSeen.orbits && ruleSeen.paths && ruleSeen.points && ruleSeen.moons)) {
+// L-557: on a cache built before the night measured the miss, no body on
+// an orbit has one, and its box prints no distance (named above); the
+// sweep then holds those boxes to that, and says so. Once any body serves
+// a miss, both kinds must be examined.
+const anyMiss = Object.keys(cov.objects || {}).some(function (k) {
+  return !!((cov.objects[k] || {}).miss);
+});
+if (!anyMiss) {
+  console.log("This cache serves no body's miss (built before the night measured it): " +
+              "the " + noMiss.length + " bodies and moons on orbits are held to printing no distance.");
+}
+if (!(ruleSeen.paths && ruleSeen.points &&
+      (anyMiss ? (ruleSeen.orbits && ruleSeen.moons) : noMiss.length))) {
   failures.push("the rule's sweep examined no boxes of some kind: " + JSON.stringify(ruleSeen));
 }
 console.log("");

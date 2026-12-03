@@ -1214,10 +1214,15 @@ async function pathCut(root, payload, page) {
   // L-560 (ruling 7): au first, millions of km beside, three figures each.
   const kmPerAuS = E("GalleryFeatures._KM_PER_AU");
   const mk3 = (au) => Number((au * kmPerAuS / 1e6).toPrecision(3)).toLocaleString("en-US");
-  ok(sednaText.split("<br soft>").join(" ").indexOf("Orbit: perihelion " + q3.toLocaleString("en-US") + " au (" +
+  // L-557, L-558 (Dec 2, 2026): the distance, and the orbit line with it,
+  // print only where the night's measured miss is served (sb.measure, the
+  // driver's); a cache built before the night measured it prints neither.
+  const sednaOrbitSaid = sednaText.split("<br soft>").join(" ").indexOf("Orbit: perihelion " + q3.toLocaleString("en-US") + " au (" +
                        mk3(sb.a_au * (1 - sb.e)) + " million km), its closest to the Sun, to aphelion " +
-                       Q3.toLocaleString("en-US") + " au (" + mk3(sb.a_au * (1 + sb.e)) + " million km), its farthest.") >= 0,
-     "Sedna's hover lacks its orbit line: " + sednaText.slice(-120));
+                       Q3.toLocaleString("en-US") + " au (" + mk3(sb.a_au * (1 + sb.e)) + " million km), its farthest.") >= 0;
+  ok(sednaOrbitSaid === !!sb.measure,
+     "Sedna's hover " + (sednaOrbitSaid ? "has" : "lacks") + " its orbit line, and its miss is " +
+     (sb.measure ? "served" : "not served") + ": " + sednaText.slice(-120));
   // L-481 (Tony, 2026-10-24): every hover line after the name is a
   // bullet; the source line carries JPL Horizons' address; the closing
   // paragraph is a list, "creator's".
@@ -1229,7 +1234,7 @@ async function pathCut(root, payload, page) {
   // since 2026-10-29, L-484, and the note went with it).
   const sacc = sb.accuracy || null;
   const sednaServed = !!sacc && Object.keys(sacc).some(k => /_km$/.test(k) && typeof sacc[k] === "number");
-  ok(sednaLines[0] === "Sedna" && starts === (sednaServed ? 4 : 5) &&
+  ok(sednaLines[0] === "Sedna" && starts === (!sb.measure ? 2 : (sednaServed ? 4 : 5)) &&
      sednaLines[1] === "&#8226; Trans-Neptunian: a body whose orbit lies beyond Neptune's.",
      "Sedna's hover lines are not bulleted: " + sednaLines.join(" | ").slice(0, 160));
   const sednaSrc = E("sunPlotDiv.data").find(t => t.legendgroup === "sedna" && t.meta && t.meta.label_target).meta.source;
@@ -2134,9 +2139,14 @@ async function pathCut(root, payload, page) {
     // L-560: kilometres first near a body, in millions, au beside.
     const distLine = ioText.find(s => s.indexOf("million km from Jupiter (") >= 0) || "";
     const printedKm = 1e6 * Number((/^(?:&#8226; )?([\d.,]+) million km from Jupiter \(/.exec(distLine) || [0, "0"])[1].replace(/,/g, ""));
-    ok(ioText[0] === "Io" && printedKm > 0 && Math.abs(printedKm - km) <= Math.max(1, km * 0.01),
-       "Io's box does not open on its name and its distance from Jupiter: " + ioText.slice(0, 3).join(" | ") + " against " + km + " km");
-    const past = Math.abs(data.moment_tdb_jd - cb.io.trust.element_epoch_jd) > cb.io.trust.delta_days;
+    // L-557, L-558: a distance where the night's miss is served, none
+    // (the room told why) where it is not.
+    const ioMeasure = cb.io.measure || null;
+    ok(ioText[0] === "Io" && (ioMeasure ? printedKm > 0 && Math.abs(printedKm - km) <= Math.max(1, km * 0.01)
+                                        : !distLine),
+       "Io's box does not open on its name and " + (ioMeasure ? "its distance from Jupiter" :
+       "no distance, its miss not served") + ": " + ioText.slice(0, 3).join(" | ") + " against " + km + " km");
+    const past = !!(ioMeasure && ioMeasure.past);
     // Tony's words of 2026-11-10, the orbit's date on JPL's clock.
     const spanSaid = ioText.join(" ").indexOf("but is outside that orbit's best-accuracy window of") >= 0;
     ok(spanSaid === past, "Io's box " + (spanSaid ? "says" : "does not say") + " it is past its checked span; " +
@@ -2164,11 +2174,13 @@ async function pathCut(root, payload, page) {
     await click(row("moon").querySelector(".go"));
     const mk = E("(sunLabelMarker(ssIndex('moon')) || {}).text");
     ok(E("sunLabelGroup") === idx("moon") && Array.isArray(mk) && String(mk[0]).indexOf("Moon<br>") === 0 &&
-       String(mk[0]).indexOf("million km from Earth (") >= 0 && shown("earth") === true,
+       (String(mk[0]).indexOf("million km from Earth (") >= 0) === !!(cb.moon || {}).measure &&
+       shown("earth") === true,
        "Go To on the Moon does not open the Moon's own box, or does not tick Earth: " + String((mk || [""])[0]).slice(0, 60));
     console.log("  32: moons " + parents.map(p => p + " > " + Object.keys(kids).filter(s => kids[s] === p)
       .sort(byNearest).join(", ")).join("; ") + "; Io " +
-      (past ? "past" : "inside") + " its span (" + (cb.io.trust.delta_days * 24).toFixed(1) + " hours)");
+      (!cb.io.measure ? "with no miss served, no distance" : (past ? "past" : "inside") +
+       " what the night checked (" + (cb.io.measure.span_days * 24).toFixed(1) + " hours)"));
   }
   // 33. L-515 step 2b, part 2 (Tony's rulings 15, 16, 17 and 20 of
   // 2026-11-09): the view moved. Center on puts the body at the middle of
@@ -2200,11 +2212,13 @@ async function pathCut(root, payload, page) {
     const after = E("sunGroups.filter(g => g.shown).map(g => g.key)");
     ok(before.every(k => after.indexOf(k) >= 0) && after.indexOf("jupiter") >= 0 && after.indexOf("io") < 0,
        "Center on Jupiter unticked something, did not tick Jupiter, or ticked Io: " + after.join(","));
-    // Its opening, the symbol alone: framed on what circles it (Io's whole
-    // orbit, about the middle, at the room's 20 percent).
-    const ioR = E("sunPlotDiv.data").filter(t => t.legendgroup === "io" && !(t.meta && t.meta.direction_arrow))
+    // Its opening, the symbol alone: framed on what circles it (its moons'
+    // whole orbits, about the middle, at the room's 20 percent). L-558
+    // (Dec 2, 2026): eight moons now, so the farthest's orbit, Callisto's.
+    const ioR = E("sunPlotDiv.data").filter(t => t.meta && t.meta.child_of === "jupiter" &&
+                                            !t.meta.direction_arrow && t.mode === "lines")
       .reduce((m, t) => ["x", "y", "z"].reduce((mm, a) => (t[a] || []).reduce((q, v) => (isFinite(v) && v !== null ? Math.max(q, Math.abs(v)) : q), mm), m), 0) * 1.2;
-    ok(near(range(), ioR), "Center on Jupiter is not framed on Io's whole orbit: " + range() + " vs " + ioR);
+    ok(near(range(), ioR), "Center on Jupiter is not framed on its moons' whole orbits: " + range() + " vs " + ioR);
     ok(trail() === "Solar system > Jupiter" && d.querySelector("#sun-trail a") &&
        d.querySelector("#sun-trail a").textContent === "Solar system" &&
        (d.querySelector("#sun-trail b") || {}).textContent === "Jupiter",
@@ -2245,6 +2259,10 @@ async function pathCut(root, payload, page) {
     ok(!!jLink, "the trail's Jupiter is not a link");
     if (jLink) { await click(jLink); }
     ok(trail() === "Solar system > Jupiter" && mid() === "jupiter", "the trail's Jupiter does not open Jupiter's centre: " + trail());
+    // L-515's leftover 3 (Dec 2, 2026): the address carries the view's
+    // centre, so a link shared now opens centred on Jupiter.
+    ok(/[?&]centre=jupiter(&|$)/.test(w.location.search),
+       "the address does not carry the view centred on Jupiter: " + w.location.search);
     // The Pluto system: the lines cross at the barycentre.
     await click(inl("pluto_barycenter").querySelector("a.enter"));
     ok(mid() === "pluto_barycenter" && cross() === "In this view the lines cross at the Pluto-Charon barycenter.",
@@ -2252,6 +2270,7 @@ async function pathCut(root, payload, page) {
     // Home and Reset return to the Sun's view.
     await E("navHome()"); await h.done(); await h.done();
     ok(mid() === "center" && trail() === "Solar system", "Home does not return to the Sun's view: " + trail());
+    ok(!/[?&]centre=/.test(w.location.search), "the Sun's view still carries a centre: " + w.location.search);
     await click(inl("saturn").querySelector("a.enter"));
     await click(d.getElementById("sun-drawer-all"));
     ok(mid() === "center" && trail() === "Solar system" && absOf("saturn").every(isFinite) &&
@@ -2351,11 +2370,21 @@ async function pathCut(root, payload, page) {
     const dJ = wJ.document, EJ = (s) => wJ.eval(s);
     const clk = async (el) => { el.dispatchEvent(new wJ.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
     const rowJ = (k) => dJ.querySelector('#sun-drawer-list .sun-row[data-k="' + EJ("ssIndex(" + JSON.stringify(k) + ")") + '"]');
-    for (const [p, moon] of [["jupiter", "io"], ["saturn", "titan"]]) {
+    // L-558 (Dec 2, 2026): Jupiter's fold holds eight moons; its last row
+    // is the one whose orbit comes nearest farthest out, and its moons are
+    // listed by where each orbit comes nearest (the rule of Nov 7).
+    const kidsOf = (p) => Object.keys(data.child_bodies || {}).filter(s => data.child_bodies[s].parent === p &&
+      typeof data.child_bodies[s].a_au === "number");
+    const nearest = (s) => data.child_bodies[s].a_au * (1 - (data.child_bodies[s].e || 0));
+    const lastOf = (p) => kidsOf(p).sort((a, b) => nearest(a) - nearest(b)).slice(-1)[0];
+    for (const [p, moon] of [["jupiter", lastOf("jupiter") || "io"], ["saturn", "titan"]]) {
       await clk(rowJ(p).querySelector(".bfold"));
       const rep = EJ("ssFoldReport." + p) || {};
       const fold = EJ("ssDrawer.rows.filter(r => r.under === '" + p + "').map(r => r.key)");
       const keys = EJ("ssDrawer.rows.filter(r => r.under === '" + p + "').map(r => r.shellKey)").filter(Boolean);
+      const moonsListed = fold.filter(k => kidsOf(p).indexOf(k) >= 0);
+      ok(moonsListed.every((k, i) => i === 0 || nearest(moonsListed[i - 1]) <= nearest(k)),
+         p + "'s moons are not listed by where each orbit comes nearest: " + moonsListed.join(", "));
       ok(rep.traces > 0 && rep.bytes === 0 && fold.length >= 6 && fold[fold.length - 1] === moon &&
          keys.every(k => k.indexOf(p + ".") === 0) && fold.every(k => !rowJ(k).hidden),
          p + "'s fold does not list its shells, then " + moon + " beyond them, fetching nothing: " +
@@ -2423,7 +2452,11 @@ async function pathCut(root, payload, page) {
     await clk(rowK("jupiter").querySelector(".bfold"));
     await clk(rowK("io").querySelector(".pick"));
     const r1 = EK("sunPlotDiv.layout.scene.xaxis.range[1]");
-    ok(EK("viewMid.key") === "jupiter" && r1 < 0.05 && r1 > 0.5 * r0 &&
+    // L-558: with eight moons Jupiter opens on Callisto's reach; ticking
+    // Io frames Io's whole orbit at the room's 20 percent.
+    const ioB = (data.child_bodies || {}).io || {};
+    const ioWhole = (ioB.a_au || 0) * (1 + (ioB.e || 0)) * 1.2;
+    ok(EK("viewMid.key") === "jupiter" && r1 < 0.05 && r1 > 0.9 * Math.min(r0, ioWhole) &&
        dK.getElementById("sun-trail").textContent === "Solar system > Jupiter > Io",
        "ticking Io with Jupiter at the middle does not keep the view on Jupiter's fold and end the trail on Io: " +
        r0 + " -> " + r1 + " AU, " + dK.getElementById("sun-trail").textContent);
@@ -2514,21 +2547,25 @@ async function pathCut(root, payload, page) {
       const printedKm = 1e6 * Number(printed.replace(/,/g, ""));
       const placeKm = 6 - ((printed.split(".")[1] || "").length);
       const acc = ((cbM[moon] || {}).accuracy || {}).value;
-      const past = Math.abs(data.moment_tdb_jd - cbM[moon].trust.element_epoch_jd) > cbM[moon].trust.delta_days;
-      // L-560: a box whose own row sets the rounding carries no sentence.
+      // L-557, L-558: rounded to the larger of its row (10 km) and the
+      // night's measured miss in distance; sentence 6 only where the miss
+      // takes figures from the row. No miss served: no distance.
+      const meas = cbM[moon].measure || null;
+      const past = !!(meas && meas.past);
       const accWords = "This distance is rounded";
       const all = lines.join(" ");
+      const rowStands = !!meas && meas.distance_km <= 5;
       ok(EM("sunLabelGroup") === idxM(moon) && lines[0] === name && acc === 10 &&
-         // Within half the place the print earns: tens inside the span, the
-         // drift's coarser place past it (a walk dated a day later, 2026-11-16).
-         printedKm > 0 && Math.abs(printedKm - km) <= Math.max(5, 0.5 * Math.pow(10, placeKm)) &&
-         (past || placeKm === 1) &&
-         (past || all.indexOf(accWords) < 0) && all.indexOf("published accuracy") < 0 &&
+         (meas ? printedKm > 0 && Math.abs(printedKm - km) <= Math.max(5, 0.5 * Math.pow(10, placeKm)) &&
+                 placeKm >= 1 && (!rowStands || (placeKm === 1 && all.indexOf(accWords) < 0))
+               : !distLine) &&
+         all.indexOf("published accuracy") < 0 &&
          /\bdays?\b/.test(all) &&
          lines[1] && lines[1].indexOf("NASA: ") === 0 && shownM("mars") === true,
          "Go To on " + name + " does not open its own box with its distance from Mars in tens of km, " +
          "by its row with no sentence (L-560), and its period: " + lines.join(" | ") + " against " + km.toFixed(1) + " km");
-      said[moon] = printed + " million km" + (past ? " (past its span)" : "");
+      said[moon] = meas ? printed + " million km" + (past ? " (past what the night checked)" : "")
+                        : "no distance (no miss served)";
     }
     console.log("  37: Mars's fold " + fold.join(", ") + "; Centre on Mars at the middle, moons off, its fold open; Go To Phobos " +
                 said.phobos + ", Go To Deimos " + said.deimos);

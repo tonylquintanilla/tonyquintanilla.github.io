@@ -260,6 +260,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 from gallery.assembler.render_orbits import solve_kepler, _elements_to_xyz_au
+# L-557 and L-567 (Dec 2, 2026): the page's miss is measured with the
+# page's OWN function, propagate_marker, which since 2026-09-09 reads the
+# served n_deg_per_day (L-168), so the place measured is the place the
+# room draws. The note above, that it is never called, was written before.
+from gallery.assembler.render_orbits import propagate_marker as _page_place
 # L-538 (the orbiters' printed error): the room's own working-out between
 # served points, so a capture craft's fine layer is tested exactly as the
 # box works it out. A pure function; render_spacecraft imports nothing but
@@ -568,6 +573,7 @@ def reset_second_tries():
     """A build's count starts at nothing (run_build)."""
     SECOND_TRIES.update({'made': 0, 'answered': 0, 'refused_by_cap': 0,
                          'asked': []})
+    QUESTIONS['asked'] = 0
 
 
 def jpl_did_not_answer(exc):
@@ -587,10 +593,16 @@ def jpl_did_not_answer(exc):
     return isinstance(exc, (TimeoutError, ConnectionError))
 
 
+QUESTIONS = {'asked': 0}
+
+
 def ask_jpl(call, what='a question'):
     """L-553: call() once; if JPL gave no answer, once more after the
     pause, while the build's cap allows. A second miss raises as the first
-    would have. Every JPL question the builder asks goes through here."""
+    would have. Every JPL question the builder asks goes through here.
+    L-567 (Dec 2, 2026): so the build's count of questions is kept here,
+    a second try counted as a question of its own."""
+    QUESTIONS['asked'] += 1
     try:
         return call()
     except Exception as exc:
@@ -600,6 +612,7 @@ def ask_jpl(call, what='a question'):
             SECOND_TRIES['refused_by_cap'] += 1
             raise
         SECOND_TRIES['made'] += 1
+        QUESTIONS['asked'] += 1
         print("[SECOND TRY] JPL did not answer %s (%s); asked once more "
               "after %g s" % (what, exc, SECOND_TRY_PAUSE_S), flush=True)
         if SECOND_TRY_PAUSE_S > 0:
@@ -692,7 +705,13 @@ def fetch_elements(horizons_id, id_type, center, epoch_jd, hkwargs=None):
                  'for the elements of %s' % horizons_id)
     if len(el) == 0:
         raise ValueError("No elements returned for %s" % horizons_id)
-    row = el[0]
+    return _elements_row(el[0], epoch_jd)
+
+
+def _elements_row(row, epoch_jd):
+    """One row of Horizons' elements table as fetch_elements returns it.
+    L-567 (Dec 2, 2026): split out of fetch_elements, unchanged, so the
+    hourly orbits of fetch_elements_series are read by the same lines."""
 
     def get_col(candidates, required=True):
         for name in candidates:
@@ -731,6 +750,58 @@ def fetch_elements(horizons_id, id_type, center, epoch_jd, hkwargs=None):
         'TP': tp_val, 'MA': ma_val, 'TA': ta_val, 'epoch_jd': float(epoch_jd),
         'n': n_val,
     }
+
+
+def _jd_tdb_text(jd):
+    """L-567: a JD on JPL's clock as Horizons' start or stop text. A
+    calendar time with no scale is read by Horizons as TDB for elements and
+    vectors, the clock every served epoch_jd is on (Dec 2, 2026: asked for
+    Metis from '2026-12-02 00:00', JPL's first row was JD 2461376.5, the
+    build's own orbit date). Whole minutes, which every moment asked is."""
+    return _jd_to_dt(jd).strftime('%Y-%m-%d %H:%M')
+
+
+def fetch_elements_series(horizons_id, id_type, center, start_jd, stop_jd,
+                          step, hkwargs=None):
+    """L-567 (Dec 2, 2026, Tony 13:06: "Can we Reasonably reduce the
+    fetch?"): a body's orbits at a fixed step, from start_jd to stop_jd on
+    JPL's clock, in ONE question asked by start, stop and step, never by a
+    list of moments (a list is refused past a few hundred, measured Nov 24).
+    Confirmed for a moon Dec 2: Metis, 1h over 72 hours, 73 rows in one
+    answer. Each row as fetch_elements gives one, its epoch the row's own.
+    Returned in JPL's order."""
+    _require_astro()
+    location = _normalize_center(center)
+    epochs = {'start': _jd_tdb_text(start_jd), 'stop': _jd_tdb_text(stop_jd),
+              'step': step}
+    obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type),
+                   location=location, epochs=epochs)
+    el = ask_jpl(lambda: obj.elements(cache=HORIZONS_CACHE, **(hkwargs or {})),
+                 'for the elements of %s every %s, %s to %s'
+                 % (horizons_id, step, epochs['start'], epochs['stop']))
+    return [_elements_row(row, float(row['datetime_jd'])) for row in el]
+
+
+def fetch_vectors_series(horizons_id, id_type, center, start_jd, stop_jd,
+                         step, hkwargs=None):
+    """L-567: a body's positions (AU) at a fixed step from start_jd to
+    stop_jd on JPL's clock, in one question by start, stop and step, as
+    fetch_elements_series asks. A list of {'jd','x','y','z'} in time
+    order. Kept apart from fetch_vectors_range, whose range is a UTC
+    datetime converted and keyed by day or minute."""
+    _require_astro()
+    location = _normalize_center(center)
+    epochs = {'start': _jd_tdb_text(start_jd), 'stop': _jd_tdb_text(stop_jd),
+              'step': step}
+    obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type),
+                   location=location, epochs=epochs)
+    eph = ask_jpl(lambda: obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
+                                      **(hkwargs or {})),
+                  'for %s every %s, %s to %s' % (horizons_id, step,
+                                                 epochs['start'], epochs['stop']))
+    return sorted(({'jd': float(row['datetime_jd']), 'x': float(row['x']),
+                    'y': float(row['y']), 'z': float(row['z'])} for row in eph),
+                  key=lambda p: p['jd'])
 
 
 def fetch_solution_tp(name, horizons_id=None, id_type='smallbody', hkwargs=None):
@@ -1062,31 +1133,53 @@ def _angle_between_deg(r1, r2):
     return math.degrees(math.atan2(cross_mag, dot))
 
 
-def _fetch_check_vectors(obj, epoch_jd, delta_days):
+def _fetch_check_vectors(obj, epoch_jd, delta_days, extra_jds=()):
     """Fetch the object's true position at epoch_jd +/- delta_days (manifest
     v2 sec 5.2 point 2), via the epoch-list calling mode added to
     fetch_vectors_range -- the SAME injectable symbol the offline suite mocks
     for the raw arc fetch, just a second, additive calling convention on it
     (no new production fetch symbol). Exact-epoch precision regardless of
     period (Io-class Delta is hours; Earth-class is ~30 days). Returns
-    (point_minus, point_plus), each {'jd','x','y','z'}."""
+    (point_minus, point_plus, extras), each point {'jd','x','y','z'}.
+    L-557 (Dec 2, 2026): extra_jds, the moments of the page's miss one and
+    two days on, ride in this same question (a list of moments), so the
+    miss asks JPL nothing new; extras holds them in order, empty when JPL
+    returned fewer rows than asked."""
     t_minus_jd = epoch_jd - delta_days
     t_plus_jd = epoch_jd + delta_days
+    wanted = [t_minus_jd, t_plus_jd] + list(extra_jds)
     pts = fetch_vectors_range(obj['horizons_id'], obj['id_type'], obj['canonical_center'],
-                              None, None, epoch_jds=[t_minus_jd, t_plus_jd])
-    if not pts or 0 not in pts or 1 not in pts:
-        raise ValueError("check-vector fetch returned %d/2 points" % len(pts or {}))
-    return pts[0], pts[1]
+                              None, None, epoch_jds=wanted)
+    # L-557 (Dec 2, 2026): JPL answers a list of moments in TIME ORDER, not
+    # in the order asked (the first live run of the miss read the +30-day
+    # check against the one-day row and held 38 bodies), so each row is
+    # matched to its moment by its own date, never by its place.
+    got = list((pts or {}).values())
+
+    def row_at(jd):
+        for p in got:
+            if abs(float(p['jd']) - jd) < 1e-6:
+                return p
+        return None
+    pm, pp = row_at(t_minus_jd), row_at(t_plus_jd)
+    if pm is None or pp is None:
+        raise ValueError("check-vector fetch returned %d/2 points"
+                         % sum(1 for p in (pm, pp) if p is not None))
+    extras = [row_at(jd) for jd in extra_jds]
+    return pm, pp, ([] if any(p is None for p in extras) else extras)
 
 
-def measure_trust(obj, osc, warn):
+def measure_trust(obj, osc, warn, miss_points=None):
     """The two-body error-rate measurement and served `trust` block (manifest
     v2 sec 5.2 + 5.4). Never raises -- any Horizons failure or physics guard
     trip (e >= 1.0, missing mean motion for a planetocentric object) is a
     WARN, not an ABORT: a check-vector hiccup must not kill the nightly. The
     knock-on for the global served_window is FLAG-3, handled by the caller
     (which sees window_days == None here and excludes this object from the
-    minimum, or nulls the whole served_window per the pinned rule)."""
+    minimum, or nulls the whole served_window per the pinned rule).
+    miss_points (L-557, Dec 2, 2026): a list this fills with JPL's
+    positions MISS_DAYS after the orbit's moment, asked in the test's own
+    question; the trust block itself is unchanged by them."""
     slug = obj['slug']
     category = obj['category']
     # L-553: whether the failure, if any, was JPL not answering the test's
@@ -1108,10 +1201,14 @@ def measure_trust(obj, osc, warn):
         epoch_jd = float(osc['epoch_jd'])
 
         try:
-            pt_minus, pt_plus = _fetch_check_vectors(obj, epoch_jd, delta_days)
+            pt_minus, pt_plus, extras = _fetch_check_vectors(
+                obj, epoch_jd, delta_days,
+                [epoch_jd + d for d in MISS_DAYS])
         except Exception:
             asked['unanswered'] = True
             raise
+        if miss_points is not None:
+            miss_points.extend(zip(MISS_DAYS, extras))
         samples = []
         for sign, pt in ((-1.0, pt_minus), (+1.0, pt_plus)):
             t_jd = epoch_jd + sign * delta_days
@@ -1155,6 +1252,340 @@ def measure_trust(obj, osc, warn):
             # such a test holds the body whatever it orbits (trust_held).
             'unanswered': asked['unanswered'],
         }
+
+
+# ===========================================================================
+# L-557 AND L-567 -- THE PAGE'S OWN MISS, EACH NIGHT, AND SEVERAL ORBITS A
+# DAY FOR A BODY THAT SLIPS PAST THE LIMIT (Dec 2, 2026; the build brief
+# documentation/COORD_L558_jupiter_website_build_brief_20261202.md in the
+# orrery, Part 1, items 2 and 3).
+#
+# THE MISS (Tony, Dec 1, 09:38 and 09:51). For every body served an orbit,
+# JPL's positions one and two days after the orbit's moment, asked in the
+# accuracy test's own question (no new question), against the page's
+# worked-out place there, from the page's own function (_page_place):
+# the miss in position (km, and degrees of the body's own orbit, seen from
+# its centre) and in distance from its centre (km); the worse of the two
+# days for each. Served on the body's entry as `miss`, beside `trust`,
+# which this does not change, nor the served window, nor the hold.
+#
+# SEVERAL ORBITS A DAY (Tony, Dec 2, 10:27: "2 deg rounding down so up to
+# 2.4 deg is accepted."; 10:28, "Yes", to several orbits a day). A body
+# whose one-orbit miss passes SLIP_LIMIT_DEG is asked TWO questions more:
+# its orbits every hour over SERIES_SPAN_HOURS from the orbit's moment,
+# and its positions every SERIES_SAMPLE_MINUTES over the same span, each
+# by start, stop and step. Every spacing of SERIES_SPACINGS_HOURS is
+# judged from those two answers on the night's own computer: each 15-minute
+# position against the served orbit nearest it (both, at a half-way time),
+# never the half-way time alone. The widest spacing whose worst slip stays
+# at or under the limit is served, as `osculating_series`, an ordered list
+# beside `osculating`, which stays tonight's orbit. One hour is the
+# ceiling: a body still over it is served at one hour and named in the
+# index's `orbit_ceiling`, which the night's title says (not red). The
+# miss served for the box (`miss.served`) is then the one at its spacing,
+# both figures; the one-and-two-day figures stay as `miss.one_orbit`.
+# 72 hours, not 48: a night lands 0 to 23 hours after 00:00 UTC of its
+# day, and from one night's 00:00 to the next night's arrival took more
+# than 48 hours 4 times from Nov 1 to Dec 2 (the brief, item 3).
+#
+# Each figure carries the fingerprint of the orbit(s) it was measured
+# from (orbit_fingerprint), so the pre-swap check (#M, series_problems)
+# refuses a miss measured from another orbit than the one served.
+# ===========================================================================
+
+MISS_SCHEMA_VERSION = 1
+MISS_DAYS = (1.0, 2.0)          # Tony, Dec 1, 09:38: one and two days on
+SLIP_LIMIT_DEG = 2.4            # Tony, Dec 2, 10:27
+SERIES_SCHEMA_VERSION = 1
+SERIES_SPAN_HOURS = 72          # the brief, item 3 (the coordinating review)
+SERIES_SPACINGS_HOURS = (12, 8, 6, 4, 3, 2, 1)   # widest first; 1 the ceiling
+SERIES_ORBIT_STEP = '1h'
+SERIES_SAMPLE_MINUTES = 15      # Tony, Dec 2, 13:44: no finer
+SERIES_SAMPLE_STEP = '%dm' % SERIES_SAMPLE_MINUTES
+_ORBIT_PRINT_KEYS = ('center', 'epoch_jd', 'a_au', 'e', 'i_deg', 'node_deg',
+                     'peri_deg', 'M0_deg', 'n_deg_per_day')
+
+
+def orbit_fingerprint(orbits):
+    """L-557: a short fingerprint of what places a body -- the served
+    elements, not when they were retrieved -- of one osculating block or of
+    an ordered list of them. Two figures measured from the same orbits
+    carry the same print."""
+    import hashlib
+    if isinstance(orbits, dict):
+        orbits = [orbits]
+    rows = [[repr(o.get(k)) for k in _ORBIT_PRINT_KEYS] for o in orbits]
+    return hashlib.sha256(json.dumps(rows).encode('ascii')).hexdigest()[:16]
+
+
+def _norm(v):
+    return math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+
+
+def page_miss_at(osc, pt):
+    """L-557: how far the page's place for a body, worked out from osc at
+    JPL's moment pt['jd'], is from JPL's position there (both around the
+    body's own centre): position_km, position_deg (seen from the centre)
+    and distance_km (the difference of the two distances from the
+    centre)."""
+    page = _page_place(osc, float(pt['jd']))
+    jpl = (float(pt['x']), float(pt['y']), float(pt['z']))
+    diff = (page[0] - jpl[0], page[1] - jpl[1], page[2] - jpl[2])
+    return {'position_km': _norm(diff) * KM_PER_AU,
+            'position_deg': _angle_between_deg(page, jpl),
+            'distance_km': abs(_norm(page) - _norm(jpl)) * KM_PER_AU}
+
+
+def _worse(a, b):
+    return {k: max(a.get(k, 0.0), b.get(k, 0.0))
+            for k in ('position_km', 'position_deg', 'distance_km')}
+
+
+def build_miss_block(osc, day_points):
+    """L-557: the served `miss` for one orbit and JPL's positions
+    MISS_DAYS on ([(offset_days, point)]), or None when there are none
+    (the test could not be asked, or JPL returned fewer rows)."""
+    if not day_points:
+        return None
+    days = []
+    worst = {}
+    for offset, pt in day_points:
+        m = page_miss_at(osc, pt)
+        days.append(dict(m, offset_days=offset, jd=float(pt['jd'])))
+        worst = _worse(worst, m)
+    sha = orbit_fingerprint(osc)
+    return {
+        'schema_version': MISS_SCHEMA_VERSION,
+        'method': 'page_place_vs_jpl_v1',
+        'limit_deg': SLIP_LIMIT_DEG,
+        'one_orbit': {'orbit_epoch_jd': float(osc['epoch_jd']),
+                      'orbit_print': sha, 'days': days, 'worst': worst},
+        'over_limit': worst['position_deg'] > SLIP_LIMIT_DEG,
+        'served': dict(worst, basis='one_orbit', spacing_hours=None,
+                       orbit_print=sha),
+    }
+
+
+def judge_spacing(orbits, samples, spacing_hours):
+    """L-567: the worst miss of the page drawing each sample's moment from
+    the served orbit nearest it, over every sample (both orbits at a
+    half-way time). Returns (worst, count of comparisons)."""
+    half = spacing_hours / 48.0 + 1e-6
+    worst = {}
+    n = 0
+    for pt in samples:
+        for osc in orbits:
+            if abs(float(pt['jd']) - float(osc['epoch_jd'])) <= half:
+                worst = _worse(worst, page_miss_at(osc, pt))
+                n += 1
+    return worst, n
+
+
+def build_orbit_series(obj, osc, warn, fetch_orbits=None, fetch_samples=None):
+    """L-567: for a body over the limit, the served `osculating_series`
+    and its miss at its spacing, from TWO questions asked of JPL. Raises
+    on an answer it cannot use (wrong count, out of step, not starting at
+    tonight's orbit's moment); the caller then serves one orbit."""
+    fetch_orbits = fetch_orbits or fetch_elements_series
+    fetch_samples = fetch_samples or fetch_vectors_series
+    t0 = float(osc['epoch_jd'])
+    t1 = t0 + SERIES_SPAN_HOURS / 24.0
+    els = fetch_orbits(obj['horizons_id'], obj['id_type'],
+                       obj['canonical_center'], t0, t1, SERIES_ORBIT_STEP)
+    samples = fetch_samples(obj['horizons_id'], obj['id_type'],
+                            obj['canonical_center'], t0, t1, SERIES_SAMPLE_STEP)
+    want = SERIES_SPAN_HOURS + 1
+    if len(els) != want:
+        raise ValueError("JPL gave %d hourly orbits, not %d" % (len(els), want))
+    hourly = [build_osculating_block(e, obj['center_slug'], obj, warn) for e in els]
+    for k, o in enumerate(hourly):
+        if abs(float(o['epoch_jd']) - (t0 + k / 24.0)) > 1e-6:
+            raise ValueError("hourly orbit %d is at JD %r, not %r"
+                             % (k, o['epoch_jd'], t0 + k / 24.0))
+        if not isinstance(o.get('n_deg_per_day'), (int, float)):
+            raise ValueError("hourly orbit %d has no mean motion" % k)
+    want_s = SERIES_SPAN_HOURS * 60 // SERIES_SAMPLE_MINUTES + 1
+    if len(samples) != want_s:
+        raise ValueError("JPL gave %d positions, not %d" % (len(samples), want_s))
+    tried = []
+    chosen = None
+    for s in SERIES_SPACINGS_HOURS:
+        worst, n = judge_spacing(hourly[::s], samples, s)
+        tried.append(dict(worst, spacing_hours=s, comparisons=n))
+        if worst['position_deg'] <= SLIP_LIMIT_DEG:
+            chosen = s
+            break
+    ceiling = chosen is None
+    if ceiling:
+        chosen = SERIES_SPACINGS_HOURS[-1]
+    served = hourly[::chosen]
+    worst = dict((k, v) for k, v in tried[-1].items()
+                 if k in ('position_km', 'position_deg', 'distance_km'))
+    sha = orbit_fingerprint(served)
+    series = {
+        'schema_version': SERIES_SCHEMA_VERSION,
+        'spacing_hours': chosen, 'span_hours': SERIES_SPAN_HOURS,
+        'limit_deg': SLIP_LIMIT_DEG, 'ceiling': ceiling,
+        'sample_minutes': SERIES_SAMPLE_MINUTES, 'samples': len(samples),
+        'questions': 2, 'worst': worst, 'tried': tried,
+        'orbits_print': sha, 'orbits': served,
+    }
+    served_miss = dict(worst, basis='orbits_every_%d_hours' % chosen,
+                       spacing_hours=chosen, orbit_print=sha)
+    return series, served_miss
+
+
+def series_problems(o):
+    """L-557, L-567 (#M): what is wrong with a served entry's miss and
+    orbit list, as a list of words; empty when nothing is. The planted
+    faults of the offline suite: a slip over the limit served at a wider
+    spacing, an orbit list not in time order, a miss measured from a
+    different orbit than the one served."""
+    out = []
+    miss = o.get('miss')
+    series = o.get('osculating_series')
+    osc = o.get('osculating')
+    if miss is not None:
+        if osc is None:
+            return ['a miss is served with no orbit']
+        one = miss.get('one_orbit') or {}
+        if one.get('orbit_print') != orbit_fingerprint(osc):
+            out.append('its one-orbit miss was measured from another orbit '
+                       'than the one served')
+        if miss.get('over_limit') != (
+                (one.get('worst') or {}).get('position_deg', 0.0) > SLIP_LIMIT_DEG):
+            out.append('over_limit does not match its one-orbit miss')
+    if series is None:
+        if miss is not None and (miss.get('served') or {}).get('basis') != 'one_orbit':
+            out.append('its served miss is at a spacing, but no orbit list '
+                       'is served')
+        elif miss is not None and (miss.get('served') or {}).get(
+                'orbit_print') != orbit_fingerprint(osc):
+            out.append('its served miss was measured from another orbit than '
+                       'the one served')
+        return out
+    if miss is None or not miss.get('over_limit'):
+        out.append('an orbit list is served for a body not over the limit')
+    orbits = series.get('orbits') or []
+    s = series.get('spacing_hours')
+    if s not in SERIES_SPACINGS_HOURS:
+        out.append('spacing %r is not one of %s' % (s, list(SERIES_SPACINGS_HOURS)))
+        return out
+    if not orbits:
+        return out + ['the orbit list is empty']
+    jds = [float(x['epoch_jd']) for x in orbits]
+    if any(b <= a for a, b in zip(jds, jds[1:])):
+        out.append('the orbit list is not in time order')
+    elif any(abs((b - a) - s / 24.0) > 1e-6 for a, b in zip(jds, jds[1:])):
+        out.append('the orbit list is not every %d hours' % s)
+    if osc is not None and abs(jds[0] - float(osc['epoch_jd'])) > 1e-6:
+        out.append("the orbit list does not start at tonight's orbit's moment")
+    if abs((jds[-1] - jds[0]) - series.get('span_hours', 0) / 24.0) > 1e-6:
+        out.append('the orbit list does not run its %r hours'
+                   % series.get('span_hours'))
+    for x in orbits:
+        if x.get('center') != o.get('stored_center'):
+            out.append('an orbit in the list is around %r' % x.get('center'))
+            break
+    worst = (series.get('worst') or {}).get('position_deg')
+    if not isinstance(worst, (int, float)):
+        out.append('the list carries no worst slip')
+    elif worst > SLIP_LIMIT_DEG and not (
+            series.get('ceiling') and s == SERIES_SPACINGS_HOURS[-1]):
+        out.append('a slip of %.2f degrees, over the %g limit, is served at %d '
+                   'hours' % (worst, SLIP_LIMIT_DEG, s))
+    if series.get('ceiling') and s != SERIES_SPACINGS_HOURS[-1]:
+        out.append('the ceiling is claimed at %d hours' % s)
+    for t in series.get('tried') or []:
+        if t.get('spacing_hours', 0) > s and t.get('position_deg', 0.0) <= SLIP_LIMIT_DEG:
+            out.append('the wider spacing of %d hours passed and was not served'
+                       % t['spacing_hours'])
+    sha = orbit_fingerprint(orbits)
+    if series.get('orbits_print') != sha:
+        out.append('its worst slip was measured from other orbits than the '
+                   'ones served')
+    served = (miss or {}).get('served') or {}
+    if served.get('orbit_print') != sha or served.get('spacing_hours') != s:
+        out.append('its served miss was measured from other orbits than the '
+                   'ones served')
+    return out
+
+
+def add_miss_and_series(r, obj, warn, miss_pts, run_manifest, log):
+    """L-557, L-567: put the page's miss on a body's result and, for a body
+    over the limit, its orbit list and the miss at its spacing. Never
+    costs the orbit: a miss that cannot be measured is named, and a list
+    that cannot be built leaves the one orbit served with its one-orbit
+    miss, named."""
+    slug = obj['slug']
+    try:
+        r['miss'] = build_miss_block(r['osc_block'], miss_pts)
+    except Exception as exc:
+        r['miss'] = None
+        log['not_measured'][slug] = 'could not be worked out (%s)' % exc
+        warn("%s: the page's miss could not be worked out (%s)" % (slug, exc))
+        return
+    if r['miss'] is None:
+        log['not_measured'][slug] = ('its accuracy test asked JPL nothing (%s)'
+                                     % ((r.get('trust') or {}).get('error')
+                                        or 'no positions returned'))
+        return
+    log['measured'].append(slug)
+    if not r['miss']['over_limit']:
+        return
+    started = time.time()
+    try:
+        series, served = build_orbit_series(obj, r['osc_block'], warn)
+        r['osculating_series'] = series
+        r['miss']['served'] = served
+        log['series'][slug] = {
+            'spacing_hours': series['spacing_hours'],
+            'orbits': len(series['orbits']), 'questions': series['questions'],
+            'worst_deg': series['worst']['position_deg'],
+            'one_orbit_deg': r['miss']['one_orbit']['worst']['position_deg'],
+            'ceiling': series['ceiling']}
+        if series['ceiling']:
+            log['ceiling'].append(slug)
+        run_manifest['objects'][slug] = run_manifest['objects'].get(slug, '') + (
+            '; %d orbits every %d hours (worst slip %.2f degrees%s), 2 '
+            'questions more' % (len(series['orbits']), series['spacing_hours'],
+                                series['worst']['position_deg'],
+                                ', OVER THE LIMIT AT THE CEILING'
+                                if series['ceiling'] else ''))
+    except Exception as exc:
+        log['series_failed'][slug] = str(exc)
+        warn("%s: %.1f degrees off in two days, over the %g limit, but its "
+             "orbits every hour could not be served (%s); one orbit served"
+             % (slug, r['miss']['one_orbit']['worst']['position_deg'],
+                SLIP_LIMIT_DEG, exc))
+    finally:
+        log['seconds'] += time.time() - started
+
+
+def series_lines(log):
+    """L-567: the build's lines on the miss and the orbit lists, every
+    body by name."""
+    lines = ["[MISS] the page's miss one and two days on measured for %d "
+             "bodies%s" % (len(log['measured']),
+                           ('; not measured: ' + ', '.join(
+                               '%s (%s)' % kv for kv in sorted(
+                                   log['not_measured'].items())))
+                           if log['not_measured'] else '')]
+    if not log['series'] and not log['series_failed']:
+        lines.append("[SEVERAL ORBITS] no body passed %g degrees in two days; "
+                     "none given several orbits" % SLIP_LIMIT_DEG)
+    for slug, s in sorted(log['series'].items()):
+        lines.append("[SEVERAL ORBITS] %s: %.1f degrees in two days on one "
+                     "orbit; served %d orbits every %d hours, worst slip %.2f "
+                     "degrees%s; 2 questions more" % (
+                         slug, s['one_orbit_deg'], s['orbits'],
+                         s['spacing_hours'], s['worst_deg'],
+                         ' -- STILL OVER THE LIMIT AT ONE HOUR'
+                         if s['ceiling'] else ''))
+    for slug, why in sorted(log['series_failed'].items()):
+        lines.append("[SEVERAL ORBITS] %s: over the limit, list NOT served "
+                     "(%s); one orbit served" % (slug, why))
+    return lines
 
 
 # ===========================================================================
@@ -1286,6 +1717,10 @@ def hold_from_prior(obj, prior_index, kind, why, today):
             'positions': None, 'as_of_today': None,
             'orbit_type': prior.get('orbit_type'), 'comet': prior.get('comet'),
             'trust': prior.get('trust'), 'drawn_orbit': prior.get('drawn_orbit'),
+            # L-557, L-567: the miss and the orbit list belong to the
+            # orbit held, and are copied forward with it.
+            'miss': prior.get('miss'),
+            'osculating_series': prior.get('osculating_series'),
             'stale': True, 'hold': hold}
 
 
@@ -3715,6 +4150,10 @@ def derive_served(staging, results, defaults, warn=None, frame=None,
             block['comet'] = r['comet']
         if r.get('drawn_orbit') is not None:         # L-431 build 3
             block['drawn_orbit'] = r['drawn_orbit']
+        if r.get('miss') is not None:                # L-557
+            block['miss'] = r['miss']
+        if r.get('osculating_series') is not None:   # L-567
+            block['osculating_series'] = r['osculating_series']
         if obj.get('pole_of_date') is not None:     # L-322 Stage D
             block['pole_of_date'] = r.get('pole_of_date')
         if r.get('position_uncertainty') is not None:   # L-399
@@ -3959,6 +4398,12 @@ def assert_structural(index, staging, config_objects=None):
                 if not isinstance(d.get('n_deg_per_day'), (int, float)):
                     raise ValidationAbort("#D %s: drawn_orbit has no mean "
                                           "motion" % slug)
+            # #M (L-557, L-567): the page's miss was measured from the
+            # orbit(s) served, and an orbit list is in time order, at its
+            # spacing, inside the limit or at the ceiling.
+            problems = series_problems(o)
+            if problems:
+                raise ValidationAbort("#M %s: %s" % (slug, '; '.join(problems)))
         if o['positions'] is not None:
             if not (staging / o['positions']['file']).exists():
                 raise ValidationAbort("#8 %s: positions file missing %s" % (slug, o['positions']['file']))
@@ -4650,6 +5095,10 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
             raise SystemExit("no such slug: %s" % only_slug)
 
     results = []
+    # L-557, L-567: each body's miss and its orbit list, as the run prints
+    # and records them.
+    series_log = {'measured': [], 'not_measured': {}, 'series': {},
+                  'series_failed': {}, 'ceiling': [], 'seconds': 0.0}
     # L-525: the bodies held in this build, and the holds it ends.
     holds = {'held': [], 'ended': []}
     today = _utcnow().strftime('%Y-%m-%d')
@@ -4675,7 +5124,14 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
                                refresh_spacecraft=refresh_spacecraft)
             if not is_path_body(obj):
                 r['osc_block'] = build_osculating_block(r['_els'], obj['center_slug'], obj, warn)
-                r['trust'] = measure_trust(obj, r['osc_block'], warn)
+                _miss_pts = []
+                r['trust'] = measure_trust(obj, r['osc_block'], warn,
+                                           miss_points=_miss_pts)
+                # L-557: the page's own miss one and two days on, from the
+                # test's own answer; L-567: several orbits a day for a body
+                # over the limit, whose failure costs only the list.
+                add_miss_and_series(r, obj, warn, _miss_pts, run_manifest,
+                                    series_log)
                 if r.get('_els_drawn'):
                     centre, drawn_els = r['_els_drawn']
                     r['drawn_orbit'] = build_drawn_orbit_block(
@@ -4905,6 +5361,23 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
 
     index = derive_served(staging, results, defaults, warn, frame=frame,
                           uncertainty=unc, holds=holds)
+    # L-567: the bodies still over the limit at one orbit an hour, which
+    # the night's title names (daily_run.py, held_title), not red; read
+    # from what is served, so a held body's copied list counts as served.
+    index['orbit_ceiling'] = [
+        {'slug': r['slug'], 'name': r['obj']['name'],
+         'worst_deg': r['osculating_series']['worst']['position_deg']}
+        for r in results
+        if (r.get('osculating_series') or {}).get('ceiling')]
+    run_manifest['miss'] = {
+        'measured': len(series_log['measured']),
+        'not_measured': series_log['not_measured'],
+        'several_orbits': series_log['series'],
+        'several_orbits_failed': series_log['series_failed'],
+        'several_orbits_seconds': round(series_log['seconds'], 1),
+        'ceiling': [c['slug'] for c in index['orbit_ceiling']]}
+    for line in series_lines(series_log):
+        print(line, flush=True)
 
     # L-541 (the rooms' clock): the difference between JPL's clock and UTC,
     # JPL's and astropy's, at the served window's first and last minute and
@@ -4974,6 +5447,11 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
         print("[ABORT] %s -- no swap, no commit; staging kept at %s" % (e, staging), flush=True)
         return run_manifest
 
+    # L-567: how many questions this build asked JPL, second tries counted,
+    # so a night's cost can be set beside another's.
+    run_manifest['questions'] = QUESTIONS['asked']
+    print("[QUESTIONS] %d questions asked of JPL in this build"
+          % QUESTIONS['asked'], flush=True)
     _write_run_manifest(staging, run_manifest)
 
     if dry_run:
