@@ -224,6 +224,20 @@
 // Morgado's check (12:28). Every number is filled from served data, never
 // typed. Written with Anthropic's Claude Opus 5.5.
 
+// SATURN'S FOLD (L-558 Part 4, Dec 4, 2026; the orrery's
+// documentation/DESIGN_L558_saturn_fold_20261203.md). The three ring
+// moons whose place JPL predicts from observations that ended (Pan,
+// Prometheus and Pandora) carry the orrery's served prediction block
+// (export_objects.py, position_accuracy.prediction_block): its sentence
+// is printed after the drawn-within line, or after the distance where
+// there is none, and always, even with no distance (Tony, Dec 4: "the
+// three boxes always carry the prediction sentence on the website, after
+// the drawn-within number, sent by the orrery's export"); its sources
+// reach the i panel after the accuracy citation, each with its address.
+// The words are the orrery's, never typed here. Titan leaves
+// CHECKED_NAMES: its distance now prints by Jacobson (2022)'s row. Written
+// with Anthropic's Claude Opus 5.5.
+
 (function (global) {
   "use strict";
 
@@ -284,7 +298,9 @@
   // ruling to Part A, "Approve as recommended". Every other body on the
   // fallback takes sentence 5.
   // L-558 (Tony, Dec 1, 13:44): Callisto out; it takes sentence 5.
-  var CHECKED_NAMES = ["Io", "Europa", "Ganymede", "Titan",
+  // L-558 Part 4 (Dec 4): Titan out; JPL's published accuracy for it
+  // (Jacobson 2022, SAT441) is served, so it is not on the fallback.
+  var CHECKED_NAMES = ["Io", "Europa", "Ganymede",
                        "Halley", "Ikeya-Seki", "Bennu", "Charon"];
   // Four figures where no source states how finely a position is known
   // (provenance-discipline 2.41, statement 1: the fallback, not a
@@ -986,8 +1002,10 @@
   // minute is past the checked span; unserved which of the orrery's
   // description, link and period it has none of yet. hold (L-525,
   // optional): the hold the room draws it with (holdFor); left out, the
-  // child's own served hold.
-  function childBox(child, rel, epochJd, kmPerAu, parentName, hold) {
+  // child's own served hold. words (L-558 Part 4, optional): a function
+  // the prediction sentence passes through, the room's
+  // SceneMoment.todayWords for a frozen room; left out, as served.
+  function childBox(child, rel, epochJd, kmPerAu, parentName, hold, words) {
     var warnings = [];
     if (!child || typeof child !== "object") {
       return { lines: null, meta: null, past: false,
@@ -1026,6 +1044,10 @@
                             epochJd, child.accuracy, kmPerAu, null, parentName,
                             name, { measure: measure, check: child.check || null });
     var past = !!dist.past;
+    // L-558 Part 4: the ring moons' served prediction sentence, printed
+    // once, after the drawn-within line (or the distance), in every case.
+    var predicted = predictionSentence(child.prediction);
+    if (predicted && typeof words === "function") { predicted = words(predicted); }
     if (dist.line) {
       lines.push(dist.line + ".");
       if (dist.drawnText) {
@@ -1039,6 +1061,7 @@
                           measure.spacing_hours, dist.drawnText)
           : E2_WORDS(name, parentName, dist.drawnText);
       }
+      if (predicted) { lines.push(predicted); }
       var span = spanText(measure && measure.span_days);
       var dated = epochText(measure && measure.orbit_epoch_jd);
       if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }
@@ -1048,10 +1071,15 @@
       if (dist.note) { lines.push(dist.note); }
       if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
     } else if (dist.note) {
+      if (predicted) { lines.push(predicted); }
       lines.push(dist.note);
       if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
     } else {
+      if (predicted) { lines.push(predicted); }
       warnings.push(name + ": no distance shown -- " + dist.why);
+    }
+    if (child.prediction && !predicted) {
+      warnings.push(name + ": its prediction block is served but its sentence cannot be read");
     }
     var per = periodLine(child.period);
     if (per.line) {
@@ -1075,9 +1103,36 @@
              unserved: unserved };
   }
 
+  // L-558 Part 4: the served prediction block's sentence, or null where
+  // none is served or it is not a sentence of words.
+  function predictionSentence(prediction) {
+    if (!prediction || typeof prediction !== "object") { return null; }
+    var s = prediction.sentence;
+    return (typeof s === "string" && s.trim()) ? s.trim() : null;
+  }
+
+  // L-558 Part 4: the served prediction block's sources, each
+  // {label, text}, its address after its words, so the panel makes it a
+  // link (gallery/source_list.js). A source missing its words or its
+  // address is left out; the box's warnings do not list it, since the
+  // export's own test holds the three whole.
+  function predictionCitations(prediction) {
+    if (!prediction || typeof prediction !== "object" ||
+        !Array.isArray(prediction.sources)) { return []; }
+    var out = [];
+    prediction.sources.forEach(function (src) {
+      if (!src || typeof src !== "object" || typeof src.text !== "string" ||
+          !src.text || typeof src.address !== "string" || !src.address) { return; }
+      out.push({ label: (typeof src.label === "string" && src.label) ? src.label : null,
+                 text: src.text + ", " + src.address });
+    });
+    return out;
+  }
+
   // The citations a moon's i panel lists after its elements' source line:
   // [{label, text}], in order. Its accuracy row's citation, then the
-  // check's line and its paper.
+  // check's line and its paper, then (L-558 Part 4) the prediction's
+  // sources.
   function panelCitations(child, name) {
     var out = [];
     var acc = child && child.accuracy;
@@ -1089,7 +1144,7 @@
       out.push({ label: null, text: chk.text });
       out.push({ label: null, text: chk.cite });
     }
-    return out;
+    return out.concat(predictionCitations(child && child.prediction));
   }
 
   // L-533 (ESCAPADE's path): a spacecraft's loiter, the months it looped
@@ -1249,6 +1304,8 @@
     holdFor: holdFor,
     childBox: childBox,
     panelCitations: panelCitations,
+    predictionSentence: predictionSentence,
+    predictionCitations: predictionCitations,
     checkWords: checkWords,
     aboutKm: aboutKm,
     DRAWN_WORDS: DRAWN_WORDS,

@@ -282,8 +282,8 @@ page:
   takes figures from what the source alone earns, sentence 6. With no
   source, FOUR figures, the fallback (`FALLBACK_FIGURES`), and one
   sentence for what they rest on: sentence 8 where a check is on record
-  (`CHECKED_NAMES`, the orrery's: Io, Titan, Halley, Ikeya-Seki and Bennu
-  tonight), else sentence 5; sentence 6 instead once the drift takes
+  (`CHECKED_NAMES`, the orrery's: Io, Europa, Ganymede, Halley,
+  Ikeya-Seki, Bennu and Charon since L-558 Part 4), else sentence 5; sentence 6 instead once the drift takes
   figures, never both. Where JPL holds an uncertainty the page could not
   get -- a question that failed or was never asked, an answer refused, a
   served node with no readable kilometres -- no number, and sentence 9 or
@@ -499,8 +499,9 @@ silently.
   lines at 375, 412 and 430 px wide; three at 360; below the cross at
   320, as the plain line also goes there; sideways, one piece at the
   top.
-- THE TWO SENTENCES THAT SAY "TODAY" -- the spacecraft's dates sentence
-  and a comet's span sentence -- take the frozen room's words there
+- THE SENTENCES THAT SAY "TODAY" -- the spacecraft's dates sentence,
+  a comet's span sentence, and since Dec 4 the three ring moons'
+  prediction (Saturn's fold, below) -- take the frozen room's words there
   (`todayWords`: "where they were on the day shown", and "a year after
   <day>, the day its data was fetched", the day the comet's path was
   fetched, `path_source.retrieved`, as its source line prints it; Tony,
@@ -2241,6 +2242,33 @@ lists them after the elements' source line as `source_items`, each web
 address a link. "JPL" is explained once, at the panel's opening, under
 its heading (Dec 2, 12:33).
 
+SATURN'S FOLD (L-558 Part 4, Dec 4, 2026; the orrery's
+`documentation/DESIGN_L558_saturn_fold_20261203.md`). The config holds
+Saturn's twelve moons, Pan to Phoebe, each with `center_slug` "saturn",
+so the drawer folds them under Saturn's row among its rings by distance
+with no drawer code (`DrawerOrder.plan`). Nine (Mimas, Enceladus,
+Tethys, Dione, Rhea, Titan, Hyperion, Iapetus, Phoebe) serve a
+`position_accuracy` pointing at their Jacobson (2022) SAT441 row,
+filled by `tools/mirror_constants.py`, so their distances print by the
+rule with a source and the panel lists the citation under "JPL's
+published accuracy"; Titan left `CHECKED_NAMES`. The three ring moons
+(Pan, Prometheus, Pandora) serve the orrery's `prediction` block,
+copied by `tools/mirror_objects.py` (its `INSERTED`): `childBox` prints
+its `sentence` once, right after the drawn-within line, or after the
+distance where there is none, and also where no distance shows (Tony,
+Dec 4: "the three boxes always carry the prediction sentence on the
+website, after the drawn-within number, sent by the orrery's export");
+`panelCitations` adds its `sources` after the box's own citations, each
+as "<text>, <address>" under its label (`predictionSentence`,
+`predictionCitations`). A served block with no readable sentence is
+named in the box's warnings. The sentence says "today"; in a frozen or
+shared room `childBox` passes it through the room's words (its seventh
+argument, `SceneMoment.todayWords`), and it reads "on the day shown is a
+prediction" (`TODAY_SWAPS`; Tony, Dec 4: "Yes, on the day shown"). Every
+moon's period prints at most three
+figures (the orrery's `VISITOR_PERIOD_FIGURES`, Tony's ruling of Dec 4),
+in the served sentence P, which the page prints as served.
+
 RIDING ALONG. The drawer's fold arrows are 18 px, one size for a group's,
 a body's and the saved pictures' (`--fold-arrow`, L-565); the Mode 5
 knob `?arrows=b` shows 22 px for Tony's pick. The shared link carries
@@ -2250,8 +2278,10 @@ centred on a body opens centred there (`ssFoldsAtOpening`).
 
 Checked by the Solar System figures row (the moon box's worked cases on
 the miss, the second figure, E2 and its variant, the span sentence, the
-clause, Morgado's line; eight planted faults), Typed facts, Scene
-address, and the two walks.
+clause, Morgado's line; eight planted faults; since L-558 Part 4 the
+ring moon's prediction line and sources, five planted faults, Saturn's
+twelve held to their rows and the prediction served for the three ring
+moons only), Typed facts, Scene address, and the two walks.
 
 ## Readability
 

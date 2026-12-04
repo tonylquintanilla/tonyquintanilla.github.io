@@ -227,6 +227,13 @@ ELEMS = {
     '516': (8.61e-4, 0.006), '515': (8.65e-4, 0.002), '505': (1.212e-3, 0.003),
     '514': (1.483e-3, 0.018), '502': (4.486e-3, 0.009), '503': (7.155e-3, 0.001),
     '504': (1.2585e-2, 0.007),
+    # L-558 Part 4, 2026-12-04: Saturn's eleven other moons, by the ids
+    # the orrery's export serves. Rough test values like the rest of this
+    # table, used only by the mocks; never served.
+    '618': (8.93e-4, 0.000), '616': (9.32e-4, 0.002), '617': (9.47e-4, 0.004),
+    '601': (1.240e-3, 0.020), '602': (1.591e-3, 0.005), '603': (1.970e-3, 0.001),
+    '604': (2.523e-3, 0.002), '605': (3.523e-3, 0.001), '607': (1.0033e-2, 0.123),
+    '608': (2.380e-2, 0.029), '609': (8.655e-2, 0.156),
     '99942': (0.922, 0.191), '90000091': (2.215, 0.848),
     # L-395, 2026-10-01: Apophis under the orrery's id, which the
     # objects mirror writes into the config. The old key stays so the

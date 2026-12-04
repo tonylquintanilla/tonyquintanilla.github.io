@@ -587,6 +587,12 @@
         second size by ?arrows=b (L-565); the view's centre in the
         shared link (L-515's leftover 3). INTERACTIVE_AS_BUILT.md, "A box
         rounds to the night's miss; several orbits a day".)
+     Updated: December 4, 2026 with Anthropic's Claude Opus 5.5
+       (L-558, Saturn's fold, Part 4: the driver hands each moon's box
+        the ring moons' served prediction (Pan, Prometheus, Pandora),
+        whose sentence the box prints after the drawn-within line and
+        whose sources the panel lists. INTERACTIVE_AS_BUILT.md,
+        "Saturn's fold".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -3807,6 +3813,11 @@ json.dumps({
         "measure": (_measure(_cache.record(_s) or {}, _child_near[_s][1], _jd_now)
                     if _s in _child_near else None),
         "check": (_objs.get(_s) or {}).get("check"),
+        # L-558 Part 4 (Dec 4, 2026): the ring moons' prediction (Pan,
+        # Prometheus, Pandora), copied by the objects mirror from the
+        # orrery's export: its sentence for the box, its sources for the
+        # panel (SolarSystemFigures.childBox, panelCitations).
+        "prediction": (_objs.get(_s) or {}).get("prediction"),
         # Ruling 18: the checked span (delta_days around element_epoch_jd)
         # and the measured drift, from the served trust block.
         "trust": {
@@ -4621,9 +4632,15 @@ const EXHIBITS = {
                         }
                         // L-525: a moon JPL did not answer is held; its box
                         // says so (childBox), and ?hold=<slug> shows it.
+                        // L-558 Part 4: a ring moon's prediction says "today";
+                        // a frozen or shared room takes the day shown, as the
+                        // spacecraft's dates sentence does.
+                        const moonFrozen = !!(sceneMomentAsked && sceneMomentAsked.frozen) ||
+                            !!(sceneAddrState && sceneAddrState.shared);
                         const box = SolarSystemFigures.childBox(b, t.meta.rel_au, tdbJd,
                             GalleryFeatures._KM_PER_AU, parentLabel,
-                            SolarSystemFigures.holdFor(b.hold, slug, holdKnob));
+                            SolarSystemFigures.holdFor(b.hold, slug, holdKnob),
+                            function (s) { return SceneMoment.todayWords(s, moonFrozen); });
                         box.warnings.forEach(function (w) { warnings.push(w); });
                         const blines = (box.lines || [label]).map(function (s, j) {
                             return j === 0 ? s : "&#8226; " + solarSystemSoftWrap(s, 60);

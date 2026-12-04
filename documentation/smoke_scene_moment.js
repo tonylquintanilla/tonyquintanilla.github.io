@@ -40,10 +40,11 @@
 //
 // WHAT MAKES IT FAIL
 //   Any of the above, each named. A SELF-TEST runs first and breaks the
-//   real file five ways -- the freeze taken out (the minute asked as it
+//   real file six ways -- the freeze taken out (the minute asked as it
 //   is), the frozen minute set one minute AFTER the window's end, the
 //   "today" swap turned off, the day fetched dropped from the comet's
-//   sentence, and a word lost from the line broken for a phone -- so a green run has shown it can go red.
+//   sentence, a word lost from the line broken for a phone, and the ring
+//   moons' swap taken out -- so a green run has shown it can go red.
 //
 // Written November 7, 2026 with Anthropic's Claude Opus 5.5.
 // Updated November 7, 2026, night, with Anthropic's Claude Opus 5.5 (the
@@ -51,6 +52,10 @@
 // planted break).
 // Updated November 11, 2026 with Anthropic's Claude Opus 5.5 (L-524: the
 // frozen line broken for a phone, three wiring points, a fifth break).
+// Updated December 4, 2026 with Anthropic's Claude Opus 5.5 (L-558 Part 4:
+// the three ring moons' prediction sentences, read as served from
+// data/objects_config.json, take "on the day shown" when frozen; Tony,
+// 2026-12-04: "Yes, on the day shown"; a wiring point, a sixth break).
 
 "use strict";
 const fs = require("fs");
@@ -83,6 +88,15 @@ const SENTENCES = {
   SPACECRAFT_DATES_WORDS: sentence("SPACECRAFT_DATES_WORDS"),
   COMET_SPAN_WORDS: sentence("COMET_SPAN_WORDS")
 };
+// L-558 Part 4: the ring moons' prediction sentences, as the website
+// serves them (the orrery's export, mirrored into the config).
+const RING_MOONS = ["pan", "prometheus", "pandora"];
+const CONFIG_OBJECTS = JSON.parse(read("data/objects_config.json")).objects;
+for (const slug of RING_MOONS) {
+  const o = CONFIG_OBJECTS.find((e) => e.slug === slug);
+  SENTENCES["prediction of " + slug] = (o && o.prediction && typeof o.prediction.sentence === "string")
+    ? o.prediction.sentence : null;
+}
 
 function cases(SM) {
   const out = [];
@@ -164,6 +178,15 @@ function cases(SM) {
   if (SM.todayWords(comet, false, "7 November 2026") !== comet) {
     out.push("the comet's sentence changes when the room is not frozen");
   }
+  // The ring moons' sentence takes the day shown, its other words as served.
+  for (const slug of RING_MOONS) {
+    const s = SENTENCES["prediction of " + slug];
+    if (s === null) { continue; }
+    const f = SM.todayWords(s, true);
+    if (f !== s.replace(" today is a prediction", " on the day shown is a prediction")) {
+      out.push("the frozen prediction of " + slug + " reads: " + f);
+    }
+  }
   for (const pair of SM.TODAY_SWAPS) {
     if (!Object.keys(SENTENCES).some((n) => (SENTENCES[n] || "").indexOf(pair[0]) >= 0)) {
       out.push("the swap's phrase \"" + pair[0] + "\" is in neither sentence");
@@ -180,7 +203,8 @@ const breaks = [
    "return (Math.floor(msOfJd(endJd) / MS_PER_MIN) + 1) * MS_PER_MIN;"],
   ["the today swap off", "if (!frozen || typeof text !== \"string\") { return text; }", "return text;"],
   ["the day fetched dropped", "? fetchedDay + \", \" : \"\";", "? \"\" : \"\";"],
-  ["a word lost in the broken line", "stamp + \",<br>the last day<br>our data covers\"", "stamp + \",<br>the last day<br>data covers\""]
+  ["a word lost in the broken line", "stamp + \",<br>the last day<br>our data covers\"", "stamp + \",<br>the last day<br>data covers\""],
+  ["the ring moons' swap taken out", "[\" today is a prediction\",", "[\" today is a prediction (off)\","]
 ];
 const selfFails = [];
 for (const [name, from, to] of breaks) {
@@ -267,7 +291,8 @@ const need = [
   ["reportSceneFrozen(SceneMoment.panelNote(frozenStamp));", "a frozen room does not say so in its i panel"],
   ["SceneMoment.todayWords(COMET_SPAN_WORDS, frozen, fetched)", "a comet's span sentence ignores the freeze or the day fetched"],
   ["(b.path_source || {}).retrieved)));", "a comet's span sentence is not given the day its path was fetched"],
-  ["SceneMoment.todayWords(SPACECRAFT_DATES_WORDS, frozen)", "the spacecraft's dates sentence ignores the freeze"]
+  ["SceneMoment.todayWords(SPACECRAFT_DATES_WORDS, frozen)", "the spacecraft's dates sentence ignores the freeze"],
+  ["function (s) { return SceneMoment.todayWords(s, moonFrozen); });", "a moon's box does not put its prediction through the freeze"]
 ];
 for (const [s, why] of need) { if (PAGE.indexOf(s) < 0) { failures.push(why); } }
 const askAt = PAGE.indexOf("sceneMomentAsked = SceneMoment.askFor(");

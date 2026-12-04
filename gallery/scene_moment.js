@@ -34,9 +34,11 @@
 //   subtitleWraps(stamp)  the same words in two lines, then three, for an
 //       upright phone whose gap beside the arrows is too narrow for one.
 //   panelNote(stamp)  the sentence at the top of the i panel when frozen.
-//   todayWords(text, frozen, fetchedDay)  two served sentences that say
-//       "today", put in the frozen room's terms, the comet's naming the
-//       day its data was fetched; unchanged when not frozen.
+//   todayWords(text, frozen, fetchedDay)  the served sentences that say
+//       "today" (the spacecraft's dates, a comet's span, and the three
+//       ring moons' prediction), put in the frozen room's terms, the
+//       comet's naming the day its data was fetched; unchanged when not
+//       frozen.
 //
 // The words are proposals for Tony's phone look (the hover rule:
 // reworded visitor words go to Tony before they ship).
@@ -124,7 +126,12 @@
         ["the planets are drawn where they are today",
          "the planets are drawn where they were on the day shown"],
         ["to a year after today",
-         "to a year after {fetched}the day its data was fetched"]
+         "to a year after {fetched}the day its data was fetched"],
+        // L-558 Part 4: the ring moons' prediction, sent by the orrery's
+        // export ("JPL's place for Pan today is a prediction ...").
+        // Tony, 2026-12-04: "Yes, on the day shown".
+        [" today is a prediction",
+         " on the day shown is a prediction"]
     ];
     function todayWords(text, frozen, fetchedDay) {
         if (!frozen || typeof text !== "string") { return text; }

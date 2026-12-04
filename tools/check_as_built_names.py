@@ -181,6 +181,10 @@ ORRERY_NAMES = {
         "position_accuracy.py",
         # L-558 (Jupiter's website half, Part 2), 2026-12-02: its brief.
         "documentation/COORD_L558_jupiter_website_build_brief_20261202.md",
+        # L-558 (Saturn's fold, Part 4), 2026-12-04: its design record and
+        # the orrery's count of a period's printed figures.
+        "documentation/DESIGN_L558_saturn_fold_20261203.md",
+        "VISITOR_PERIOD_FIGURES",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

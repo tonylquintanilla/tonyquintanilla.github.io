@@ -220,6 +220,12 @@ Jupiter's website half, Part 2, item 9: the export's check block -- the
 check other astronomers made of JPL's place, Morgado et al. 2022 for Io,
 Europa and Ganymede -- is copied to the entry as "check", for the i panel
 and sentence 8's last clause.)
+Module updated: December 4, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+Saturn's fold, Part 4: the export's prediction block -- for Pan,
+Prometheus and Pandora, which JPL serves as a prediction past their data:
+the sentence, without its four-figures half, and its sources -- is copied
+to the entry as "prediction", for the box's line after its drawn-within
+number and for the i panel.)
 """
 
 import json
@@ -236,8 +242,10 @@ ROOM = "solar-system"
 REPLACED = ("name", "horizons_id", "id_type")
 INSERTED = ("description", "info_url", "period", "path", "open_path",
             "horizons_name", "mission_end", "end_note", "cutoff_note",
-            "check")   # L-558: the check on record, where the orrery
+            "check",   # L-558: the check on record, where the orrery
                        # stores one
+            "prediction")   # L-558, Saturn's fold: JPL's prediction past
+                            # its data, the sentence and its sources
 MIN_SCHEMA = 2
 
 # L-443 build B: what the config holds of a spacecraft's path plan -- what

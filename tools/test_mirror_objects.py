@@ -39,6 +39,9 @@ written for no body without them.)
 Module updated: December 1, 2026 with Anthropic's Claude Opus 5.5 (L-558:
 a key with no object in the config is named, NOT YET ON THE WEBSITE, and
 not refused; a body the config holds is never named.)
+Module updated: December 4, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+Saturn's fold, Part 4: a ring moon's prediction is copied whole and
+written for no body without one; a mirror without the field is planted.)
 """
 
 import json
@@ -281,6 +284,30 @@ def cases():
                       ("mission_end", "end_note", "cutoff_note")),
           "an ended mission's mission_end, end_note or cutoff_note was not "
           "copied, or was written for a body without one")
+
+    # L-558, Saturn's fold: a ring moon's prediction -- the sentence and
+    # its sources -- is copied, and written for no body without one.
+    # Planted: a mirror without the field.
+    ex12 = json.loads(json.dumps(ex8))
+    pred = {"sentence": "JPL's place for Apophis today is a prediction.",
+            "sources": [{"label": "A page", "text": "A page's words",
+                         "address": "https://example.nasa.gov/p/"}]}
+    ex12["objects"]["apophis"]["prediction"] = pred
+    edits12, _c12, failures12, _l12 = mo.plan(cfg4, ex12)
+    by12 = {o["slug"]: o for o in json.loads(mo.apply(cfg4, edits12))["objects"]}
+    check(not failures12 and by12["apophis"].get("prediction") == pred
+          and "prediction" not in by12["mars"],
+          "a prediction was not copied whole, or was written for a body "
+          "without one")
+    real_inserted = mo.INSERTED
+    mo.INSERTED = tuple(f for f in real_inserted if f != "prediction")
+    try:
+        no_pred = {o["slug"]: o for o in json.loads(
+            mo.apply(cfg4, mo.plan(cfg4, ex12)[0]))["objects"]}
+    finally:
+        mo.INSERTED = real_inserted
+    check("prediction" not in no_pred["apophis"],
+          "planted: a mirror without the prediction field still copied it")
 
     # An export older than schema 2 is refused.
     ex7 = json.loads(json.dumps(ex5))
@@ -530,7 +557,9 @@ def main():
           "side change over a hand-set entry refused, and three planted "
           "faults caught (L-510); an ended mission's mission_end, end_note "
           "and cutoff_note copied, and written for no body without them "
-          "(L-507).")
+          "(L-507); a ring moon's prediction copied whole, written for no "
+          "body without one, and a mirror without the field caught "
+          "(L-558, Saturn's fold).")
     print("MIRROR OBJECTS SUITE: pass")
     return 0
 

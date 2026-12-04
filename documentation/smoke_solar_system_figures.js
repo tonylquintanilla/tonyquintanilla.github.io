@@ -311,7 +311,9 @@ const S_POINT = "JPL states no accuracy for this position.";
 // the orrery's CHECKED_NAMES (position_accuracy.py), by Tony's ruling to
 // Part A, "Approve as recommended": every other body on the fallback takes 5.
 // L-558 (Tony, Dec 1, 13:44): Callisto out; it takes sentence 5.
-const RULE_CHECKED = ["Io", "Europa", "Ganymede", "Titan", "Halley",
+// L-558 Part 4 (Dec 4): Titan out; its accuracy row (Jacobson 2022) is
+// served, so it is never on the fallback.
+const RULE_CHECKED = ["Io", "Europa", "Ganymede", "Halley",
                       "Ikeya-Seki", "Bennu", "Charon"];
 // Words the rule retires from the box (the words file, "For the build").
 const RETIRED = ["JPL's published accuracy", "shown to the whole kilometer",
@@ -1057,6 +1059,47 @@ function childWorked(lib) {
        mb.meta.citations[0].label === "JPL's published accuracy" &&
        mb.meta.citations[0].text === moon.accuracy.source,
        "the Moon's accuracy citation does not reach its panel under its heading");
+  // L-558 Part 4: a ring moon's served prediction (the orrery's
+  // export_objects.py): its sentence once, right after the drawn-within
+  // line; with no distance, still printed; its sources in the panel after
+  // the box's own, each with its address. The words here are a fixture,
+  // not the orrery's: the file under test prints what it is served.
+  const PRED = "JPL's place for Pan today is a prediction (fixture).";
+  const pan = { name: "Pan", measure: one(509, 3382), trust: io.trust,
+                prediction: { sentence: PRED, sources: [
+                  { label: "First", text: "Source one", address: "https://one.example" },
+                  { label: "Second", text: "Source two", address: "https://two.example" },
+                  { label: "Broken", text: "No address" }] } };
+  const pb = lib.childBox(pan, [0.000897, 0, 0], 2461353.6, KM_PER_AU_TEST, "Saturn");
+  const pAt = pb.lines.indexOf(PRED);
+  want(pAt > 0 && pb.lines.lastIndexOf(PRED) === pAt &&
+       /^The moon is drawn within about /.test(pb.lines[pAt - 1] || "") &&
+       pb.lines[pAt + 1] === S6,
+       "Pan's prediction sentence is not printed once, right after the drawn-within line: " +
+       pb.lines.join(" | "));
+  const pc = pb.meta.citations || [];
+  want(pc.length === 2 && pc[0].label === "First" && pc[0].text === "Source one, https://one.example" &&
+       pc[1].label === "Second" && pc[1].text === "Source two, https://two.example",
+       "Pan's prediction sources do not reach its panel, each with its address: " +
+       JSON.stringify(pc));
+  const pNone = lib.childBox({ name: "Pan", trust: io.trust, prediction: pan.prediction },
+                             [0.000897, 0, 0], 2461353.6, KM_PER_AU_TEST, "Saturn");
+  want(pNone.lines.indexOf(PRED) === 1,
+       "with no distance shown, Pan's box drops its prediction sentence: " + pNone.lines.join(" | "));
+  const pBad = lib.childBox(Object.assign({}, pan, { prediction: { sentence: "" } }),
+                            [0.000897, 0, 0], 2461353.6, KM_PER_AU_TEST, "Saturn");
+  want(pBad.warnings.some(function (w) { return /prediction block is served/.test(w); }),
+       "a served prediction with no sentence is not named: " + pBad.warnings.join("; "));
+  // A frozen room hands in its words (SceneMoment.todayWords); the box
+  // prints the sentence as they give it (Tony, 2026-12-04: "Yes, on the
+  // day shown").
+  const SHOWN = PRED.replace(" today", " on the day shown");
+  const pFrozen = lib.childBox(pan, [0.000897, 0, 0], 2461353.6, KM_PER_AU_TEST, "Saturn",
+                               undefined, function (s) { return s.replace(" today", " on the day shown"); });
+  want(pFrozen.lines.indexOf(SHOWN) === pAt && pFrozen.lines.indexOf(PRED) < 0,
+       "a frozen room's words do not reach Pan's prediction sentence: " + pFrozen.lines.join(" | "));
+  want(inside.lines.indexOf(PRED) < 0 && (inside.meta.citations || []).length === 0,
+       "a moon served no prediction prints one, or lists its sources");
   return fails;
 }
 
@@ -1333,7 +1376,22 @@ RULE_PLANTS.forEach(function (fault) {
    "if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }", "if (false) { }"],
   ["a moon's distance taken from where it is drawn, not from its parent",
    "var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,",
-   "var dist = distanceLine({ x: rel[0] + 5, y: rel[1], z: rel[2] }, child.trust,"]
+   "var dist = distanceLine({ x: rel[0] + 5, y: rel[1], z: rel[2] }, child.trust,"],
+  // L-558 Part 4: the ring moons' prediction, five breaks.
+  ["the prediction sentence never printed",
+   "    var predicted = predictionSentence(child.prediction);", "    var predicted = null;"],
+  ["the prediction sentence printed before the drawn-within line too",
+   "      lines.push(dist.line + \".\");\n      if (dist.drawnText) {",
+   "      lines.push(dist.line + \".\");\n      if (predicted) { lines.push(predicted); }\n      if (dist.drawnText) {"],
+  ["the prediction sentence dropped where no distance is shown",
+   "      if (predicted) { lines.push(predicted); }\n      warnings.push(name + \": no distance shown",
+   "      warnings.push(name + \": no distance shown"],
+  ["the prediction's sources left off the panel",
+   "    return out.concat(predictionCitations(child && child.prediction));", "    return out;"],
+  ["the frozen room's words not applied to the prediction",
+   "    if (predicted && typeof words === \"function\") { predicted = words(predicted); }", ""],
+  ["a prediction source's address left off",
+   "                 text: src.text + \", \" + src.address });", "                 text: src.text });"]
 ].forEach(function (fault) {
   if (plantedFails(childWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the moon box's worked cases");
@@ -1468,8 +1526,35 @@ const CHILD_ROW = {
   deimos: "constants_new.py::MAR099_PHOBOS_DEIMOS_POSITION_PLACE_KM",
   pluto: "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
   charon: "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
-  io: null, titan: null
+  io: null,
+  // L-558 Part 4 (Dec 4): Saturn's twelve. Nine rest on JPL's 2022
+  // ephemeris of the main satellites (SAT441, Jacobson 2022, the design
+  // record's section 2); the three ring moons on none, their prediction
+  // said instead.
+  pan: null, prometheus: null, pandora: null,
+  mimas: "constants_new.py::SAT441_MIMAS_POSITION_PLACE_KM",
+  enceladus: "constants_new.py::SAT441_ENCELADUS_POSITION_PLACE_KM",
+  tethys: "constants_new.py::SAT441_TETHYS_POSITION_PLACE_KM",
+  dione: "constants_new.py::SAT441_DIONE_POSITION_PLACE_KM",
+  rhea: "constants_new.py::SAT441_RHEA_POSITION_PLACE_KM",
+  titan: "constants_new.py::SAT441_TITAN_POSITION_PLACE_KM",
+  hyperion: "constants_new.py::SAT441_HYPERION_POSITION_PLACE_KM",
+  iapetus: "constants_new.py::SAT441_IAPETUS_POSITION_PLACE_KM",
+  phoebe: "constants_new.py::SAT441_PHOEBE_POSITION_PLACE_KM"
 };
+// L-558 Part 4: the three ring moons serve the orrery's prediction block,
+// and no other body does.
+const PREDICTED_SLUGS = ["pan", "prometheus", "pandora"];
+Object.keys(objs).forEach(function (slug) {
+  const pr = objs[slug].prediction;
+  const want = PREDICTED_SLUGS.indexOf(slug) >= 0;
+  if (want && !(pr && typeof pr.sentence === "string" && pr.sentence &&
+                Array.isArray(pr.sources) && pr.sources.length >= 2)) {
+    failures.push(slug + ": serves no prediction sentence with its sources (run tools/mirror_objects.py --write)");
+  } else if (!want && pr) {
+    failures.push(slug + ": serves a prediction the orrery sends only for the three ring moons");
+  }
+});
 Object.keys(CHILD_ROW).forEach(function (slug) {
   const o = objs[slug];
   if (!o) { failures.push(slug + ": a moon this check holds is not in the config"); return; }

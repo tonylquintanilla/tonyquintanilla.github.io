@@ -2377,7 +2377,9 @@ async function pathCut(root, payload, page) {
       typeof data.child_bodies[s].a_au === "number");
     const nearest = (s) => data.child_bodies[s].a_au * (1 - (data.child_bodies[s].e || 0));
     const lastOf = (p) => kidsOf(p).sort((a, b) => nearest(a) - nearest(b)).slice(-1)[0];
-    for (const [p, moon] of [["jupiter", lastOf("jupiter") || "io"], ["saturn", "titan"]]) {
+    // L-558 Part 4 (Dec 4, 2026): Saturn's fold holds twelve moons, its
+    // last row the same rule's (Phoebe on the served orbits).
+    for (const [p, moon] of [["jupiter", lastOf("jupiter") || "io"], ["saturn", lastOf("saturn") || "titan"]]) {
       await clk(rowJ(p).querySelector(".bfold"));
       const rep = EJ("ssFoldReport." + p) || {};
       const fold = EJ("ssDrawer.rows.filter(r => r.under === '" + p + "').map(r => r.key)");
@@ -2394,6 +2396,23 @@ async function pathCut(root, payload, page) {
         { x: [NaN], y: [NaN], z: [NaN] };
       const mean = ["x", "y", "z"].map(a => { const v = ring[a].filter(q => q !== null); return v.reduce((s, q) => s + q, 0) / v.length; });
       ok(mean.every((v, i) => Math.abs(v - pAt[i]) < 1e-3), p + "'s " + fold[0] + " is not drawn at " + p + "'s place");
+    }
+    // L-558 Part 4 (Dec 4, 2026): a ring moon's box on the real page
+    // carries the sentence the orrery serves for it, from the config
+    // through the driver (child_bodies), and its panel the sources. Read
+    // here, since the Solar System figures check feeds childBox a moon
+    // by hand and cannot see what the driver leaves out.
+    for (const s of ["pan", "prometheus", "pandora"]) {
+      if (!(data.child_bodies || {})[s]) { continue; }
+      const pr = data.child_bodies[s].prediction || {};
+      const mk = EJ("sunPlotDiv.data").find(t => t.legendgroup === s && t.mode === "markers" &&
+                                               t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
+      const box = String((mk.text || [""])[0]).replace(/<br soft>/g, " ");
+      const cites = (mk.meta.source_items || []).map(i => i.text).join(" | ");
+      ok(typeof pr.sentence === "string" && pr.sentence && box.indexOf(pr.sentence) >= 0 &&
+         (pr.sources || []).every(src => cites.indexOf(src.address) >= 0),
+         s + "'s box does not carry its served prediction sentence, or its panel the sources: " +
+         box.slice(0, 160) + " / " + cites.slice(0, 160));
     }
     await clk(rowJ("jupiter").querySelector("a.enter"));
     ok(EJ("sunGroups.filter(g => g.shown && /^Jupiter: /.test(g.key)).length") === 0 &&
