@@ -2741,7 +2741,7 @@
     },
     {
       "slug": "c2025_k1_c", "name": "C/2025_K1-C", "horizons_id": "C/2025 K1-C", "id_type": "smallbody",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "C/2025 K1-C", "target_label": null, "open_orbit": false, "fetched": "2026-11-04", "words": null, "reason": "Rounded to JPL's stated uncertainty in the orbit.", "once_around": null, "days_only": false, "years": {"value": 100000.0, "figures": 2, "text": "100,000"}, "days": {"value": 40000000.0, "figures": 1, "text": "40,000,000"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "C/2025 K1-C", "target_label": null, "open_orbit": false, "fetched": "2026-12-04", "words": null, "reason": "Rounded to JPL's stated uncertainty in the orbit.", "once_around": null, "days_only": false, "years": {"value": 100000.0, "figures": 1, "text": "100,000"}, "days": {"value": 40000000.0, "figures": 1, "text": "40,000,000"}},
       "horizons_name": "ATLAS (C/2025 K1-C)",
       "description": "Piece C of comet C/2025 K1 (ATLAS), one of at least four pieces Hubble saw in November 2025. Its path is worked out from sightings after the break-up, so the part drawn before then is traced backwards. Near-parabolic: its orbit is so close to the line between an ellipse and an open curve that JPL's numbers cannot yet tell which it is. Retrograde: it moves around the Sun in the opposite direction to the planets.",
       "info_url": "https://science.nasa.gov/asset/hubble/fragmenting-comet-c-2025-k1/",
