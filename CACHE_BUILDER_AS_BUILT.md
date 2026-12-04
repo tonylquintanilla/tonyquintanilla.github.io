@@ -185,6 +185,27 @@ the orrery's."
   offline suite compares its comets on open paths with the export BY
   NAME (no count to bump), and gives a body newly drawn as an orbit a
   stand-in orbit, named when used.
+- A COMET ON AN OPEN PATH SERVES ONE POINT ON ITS SPAN'S LAST DAY
+  (`served_last_day`, applied in `build_position_file`; the website's
+  night #83, 2026-12-03, Tony's ruling of that night). Of the two minutes
+  `fetch_path_last_day` asks, the served file keeps the later; the raw
+  archive keeps both, and `path_has_last_day` reads the archive, so the
+  day is not asked again. The builder prints each drop ("[LAST DAY] west:
+  served one point on its span's last day; the minute before (...) stays
+  in the raw archive only"). Why: JPL prints each time to nine decimals
+  of a day, about a tenth of a millisecond, and across two points a
+  minute apart that rounding tilts the curve the room draws through them,
+  magnified about three thousand times at the point two days before. On
+  Comet West, 78 AU out and nearly straight, the curve's printed error
+  there is 0.82 km, and the held-out miss came out 1.009 of it (Curve
+  error, `tools/test_curve_error.py`); with one point it is 0.519, and the
+  other twelve comets are unchanged near half their figure. Spacecraft
+  keep their pair, so the same magnification sits at their paths' last
+  days, where Curve error does not hold them. The offline suite holds it:
+  a first build answered by the minute, each of the 13 comets served one
+  point there and its archive two, Voyager 1 keeping its pair; and a
+  stand-in shaped like Comet West, passing Curve error's own test with the
+  rule and caught by it with the rule planted off (1.683 of its figure).
 
 ## A Lagrange Point Is Served as a Point
 

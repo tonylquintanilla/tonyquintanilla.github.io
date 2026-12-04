@@ -234,6 +234,17 @@ asks the last day of a path saved without it (path_has_last_day, on
 JPL's clock), once. A capture craft whose window reaches its span's end
 prints no distance on the days between its fine layer and that last day
 (capture_end_days, folded into no_figure_days).
+
+Updated December 3, 2026 with Anthropic's Claude Opus 5.5 (L-533, the
+website's night #83 red on Curve error; Tony's ruling of Dec 3): a comet
+on an open path SERVES ONE POINT ON ITS SPAN'S LAST DAY, the later of the
+two minutes JPL answered (served_last_day, applied in
+build_position_file). JPL prints each time to nine decimals of a day, and
+across two points a minute apart that rounding tilted the curve the page
+draws through them; at the point two days before, Comet West's held-out
+miss came out 1.009 of its printed figure. The raw archive keeps both
+answers whole; only the served file drops the minute before. Spacecraft
+keep their pair.
 """
 
 import argparse
@@ -1971,7 +1982,14 @@ def build_position_file(root, slug, obj, raw_points, reach=None, nofig=None):
     carries neither key, so every other file is as before. nofig [day]
     (L-553): the days of a capture craft's span with no fine points and no
     reach, served as data.nofig_t (each day's 00:00 UTC, JD), on which
-    position_at gives no figure, so the box prints no distance."""
+    position_at gives no figure, so the box prints no distance.
+    A comet on an open path serves one point on its span's last day
+    (served_last_day, Dec 3, 2026); raw_points itself is not changed."""
+    raw_points, dropped = served_last_day(obj, raw_points)
+    if dropped:
+        print("[LAST DAY] %s: served one point on its span's last day; the "
+              "minute before (%s) stays in the raw archive only"
+              % (slug, ", ".join(dropped)), flush=True)
     dates = sorted(raw_points.keys())
     if not dates:
         return None
@@ -2338,6 +2356,39 @@ def path_has_last_day(points, plan):
     2099 on UTC, so the UTC day would ask them again every night."""
     first = path_last_day_jd(plan) - 1e-6
     return any(p.get('jd', 0.0) >= first for p in (points or {}).values())
+
+
+def served_last_day(obj, raw_points):
+    """(points to serve, keys dropped). A comet on an open path serves ONE
+    point on its span's last day, the latest, read on JPL's clock as
+    path_has_last_day reads it; anything else is served as saved, with
+    nothing dropped. The raw archive is never touched: this is the served
+    file's choice alone.
+
+    Why (the website's night #83, December 3, 2026; Tony's ruling of that
+    night): fetch_path_last_day asks the day's first two minutes, because a
+    range needs a start and a stop, and JPL prints each time to nine
+    decimals of a day, about a tenth of a millisecond. Across two points a
+    minute apart that rounding tilts the curve render_spacecraft.position_at
+    draws through them, magnified about three thousand times at a point two
+    days before. On Comet West, 78 AU out and nearly straight, the curve's
+    own printed error there is under a kilometre, and the held-out miss came
+    out 1.009 of it (tools/test_curve_error.py, Curve error). The other
+    twelve comets' figures there are tens to thousands of kilometres, so
+    the same rounding hid under them; one point holds all thirteen near
+    half their figure. Spacecraft keep the pair: their figures are far
+    larger, and no check holds them to the curve's."""
+    plan = obj.get('path') if obj.get('open_path') else None
+    if not raw_points or not ((plan or {}).get('span') or {}).get('end'):
+        return raw_points, []
+    first = path_last_day_jd(plan) - 1e-6
+    on = [k for k, p in raw_points.items() if p.get('jd', 0.0) >= first]
+    if len(on) < 2:
+        return raw_points, []
+    keep = max(on, key=lambda k: raw_points[k]['jd'])
+    dropped = sorted(k for k in on if k != keep)
+    return (dict((k, p) for k, p in raw_points.items() if k not in dropped),
+            dropped)
 
 
 def fetch_path_last_day(obj, plan, today):

@@ -182,6 +182,15 @@ failed build. --l553-only runs them alone. Two older pins moved on
 purpose: L-149's Pluto, now held and not served on a first build, and
 L-538's craft with no saved layer, now held with no distance instead of
 the night stopped.)
+Module updated: December 3, 2026 with Anthropic's Claude Opus 5.5 (L-533,
+the website's night #83, red on Curve error; Tony's ruling of Dec 3):
+one_last_day_point_checks. A first build answered by the minute on each
+path's last day: each comet on an open path serves one point there, the
+later minute, its raw archive keeps both, and a spacecraft keeps its
+pair. A stand-in shaped like Comet West, its times printed to nine
+decimals of a day as JPL prints them, passes Curve error's own test with
+the rule; with the rule planted off, the pair's rounding is caught as a
+miss larger than its printed error, by name.)
 """
 import contextlib
 import io
@@ -1953,6 +1962,7 @@ def main():
 
     path_by_plan_checks(cfg, check)
     last_day_checks(cfg, check)          # L-533
+    one_last_day_point_checks(cfg, check)  # L-533, night #83
     uncertainty_checks(cfg, check)
     fresh_answer_checks(check)
     series_checks(cfg, check)            # L-557, L-567
@@ -4357,6 +4367,132 @@ def last_day_checks(cfg, check):
     finally:
         b.fetch_vectors_range = stand_in
         b.path_has_last_day = real_has
+
+
+def one_last_day_point_checks(cfg, check):
+    """L-533, the website's night #83 (Dec 3, 2026; Tony's ruling of that
+    night): a comet on an open path serves ONE point on its span's last
+    day, the later of the two minutes JPL answers, and the raw archive
+    keeps both. A build of the whole config shows it for every such comet,
+    and a spacecraft keeping its pair. Then a stand-in shaped like Comet
+    West (far out, slow, nearly straight, each time printed to nine
+    decimals of a day as JPL prints it) is held by Curve error's own test:
+    it passes with the rule, and with the rule planted off the pair's
+    rounding is caught as a miss larger than its printed error, by name."""
+    import test_curve_error as tce
+    stand_in = b.fetch_vectors_range
+
+    def by_the_minute(horizons_id, id_type, center, start_dt, stop_dt,
+                      step='1d', hkwargs=None, epoch_jds=None,
+                      key_fmt='%Y-%m-%d'):
+        """The last day as JPL answers it: a point for each minute asked
+        (the suite's stand-in answers a day at most once)."""
+        if step != '1m' or epoch_jds is not None:
+            return stand_in(horizons_id, id_type, center, start_dt, stop_dt,
+                            step, hkwargs, epoch_jds, key_fmt)
+        got, d = {}, start_dt
+        while d <= stop_dt:
+            got.update(stand_in(horizons_id, id_type, center, d, d, '1d',
+                                hkwargs, None, key_fmt))
+            d += timedelta(minutes=1)
+        return got
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / 'data').mkdir(parents=True)
+        out = Path(td) / 'data' / 'solar-system'
+        b.fetch_vectors_range = by_the_minute
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rm = b.run_build(cfg, out, mode='first-build', do_commit=False)
+        finally:
+            b.fetch_vectors_range = stand_in
+        planned = stand_in_plans(cfg)
+        comets = [o for o in planned['objects'] if o.get('open_path')]
+        right, wrong = [], []
+        for o in comets:
+            first = b.path_last_day_jd(o['path']) - 1e-6
+            raw = (b.load_raw_vectors(out, o['slug']) or {}).get('points') or {}
+            ppath = out / 'positions' / ('%s.json' % o['slug'])
+            rows = (tce.rs._series(json.loads(ppath.read_text()))
+                    if ppath.exists() else [])
+            raw_on = sorted(p['jd'] for p in raw.values() if p['jd'] >= first)
+            served_on = [r[0] for r in rows if r[0] >= first]
+            ok = (len(raw_on) == 2 and served_on == raw_on[-1:]
+                  and len(rows) == len(raw) - 1)
+            (right if ok else wrong).append('%s (raw %d, served %d on the day)'
+                                            % (o['slug'], len(raw_on),
+                                               len(served_on)))
+        vo = [o for o in planned['objects'] if o.get('slug') == 'voyager_1'][0]
+        vfirst = b.path_last_day_jd(vo['path']) - 1e-6
+        vpath = out / 'positions' / 'voyager_1.json'
+        vrows = (tce.rs._series(json.loads(vpath.read_text()))
+                 if vpath.exists() else [])
+        v_on = [r[0] for r in vrows if r[0] >= vfirst]
+        check(rm['structural_validation'] == 'pass' and comets and not wrong
+              and said.getvalue().count("[LAST DAY]") >= len(comets),
+              "L-533, night #83: each of the %d comets on an open path serves "
+              "one point on its span's last day, the later minute, and its raw "
+              "archive keeps both: %s%s"
+              % (len(comets), ", ".join(right),
+                 ("; WRONG: " + ", ".join(wrong)) if wrong else ""))
+        check(len(v_on) == 2,
+              "L-533, night #83: a spacecraft keeps its pair on its span's "
+              "last day (Voyager 1, %d served there)" % len(v_on))
+
+    # The stand-in shaped like Comet West, held by Curve error's own test.
+    end_day = '2027-11-25'
+    last = b.path_last_day_jd({'span': {'end': end_day}})
+    r0 = (31.0, -71.0, 6.8)                     # AU, about 78 AU out
+    v = (0.0006, -0.0014, 0.00006)              # AU a day, about 4.8 km/s
+    rr = math.sqrt(sum(c * c for c in r0))
+    acc = tuple(-1e-6 * 86400.0 ** 2 / (b.KM_PER_AU * 1000.0) * c / rr
+                for c in r0)                    # the Sun's pull at 78 AU
+    jerk = 3e-13                                # AU a day cubed: a near-straight path
+
+    def at(jd):
+        d = jd - last
+        return {'jd': round(jd, 9),             # as JPL prints it
+                'x': r0[0] + v[0] * d + 0.5 * acc[0] * d * d + jerk * d ** 3,
+                'y': r0[1] + v[1] * d + 0.5 * acc[1] * d * d + jerk * d ** 3,
+                'z': r0[2] + v[2] * d + 0.5 * acc[2] * d * d + jerk * d ** 3}
+    pts = dict(('2026-12-%02d 00:01' % (k + 1), at(last - 354 + k + 1 / 1440.0))
+               for k in range(20))
+    pts['2027-11-23 00:01'] = at(last - 2 + 1 / 1440.0)
+    pts['2027-11-25 00:01'] = at(last + 1 / 1440.0)
+    pts['2027-11-25 00:02'] = at(last + 2 / 1440.0)
+    west = {'slug': 'west', 'center_slug': 'sun',
+            'canonical_frame': 'arc-natural', 'horizons_id': 'C/1975 V1-A',
+            'canonical_center': '@sun', 'open_path': True,
+            'path': {'span': {'start': '1975-02-25', 'end': end_day}}}
+
+    def held(rule):
+        real = b.served_last_day
+        if not rule:
+            b.served_last_day = lambda obj, raw_points: (raw_points, [])
+        try:
+            with tempfile.TemporaryDirectory() as td, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                kept = dict(pts)
+                b.build_position_file(Path(td), 'west', west, kept)
+                rows = tce.rs._series(json.loads(
+                    (Path(td) / 'positions' / 'west.json').read_text()))
+        finally:
+            b.served_last_day = real
+        found = tce.held_out(rows)
+        return (len(rows), kept == pts, tce.over(found),
+                max(f[2] / f[1] for f in found))
+    n1, raw1, over1, w1 = held(True)
+    check(n1 == len(pts) - 1 and raw1 and not over1 and w1 < 1.0,
+          "L-533, night #83: a stand-in shaped like Comet West, its times "
+          "printed as JPL prints them, serves %d of its %d points and passes "
+          "Curve error's test (worst miss %.3f of its printed error)"
+          % (n1, len(pts), w1))
+    n2, _raw2, over2, w2 = held(False)
+    named = ", ".join("JD %.4f: missed by %.4g km, printed by %.4g km"
+                      % (f[0], f[2], f[1]) for f in over2)
+    check(n2 == len(pts) and over2 and w2 > 1.0,
+          "L-533, night #83: planted fault caught -- with both minutes "
+          "served, Curve error finds the pair's rounding (worst %.3f; %s)"
+          % (w2, named or "nothing found"))
 
 
 if __name__ == '__main__':
