@@ -66,6 +66,17 @@ calls The Drawn Orbit Follows the Period's Centre.
   barycentre (Sedna is not served), so the first live `drawn_orbit` may
   come from a planet whose period the orrery fetches around '@0' when
   Tony plots it.
+- THE CENTRES THE BUILDER KNOWS are `CENTER_SLUG_MAP`'s, each written
+  three ways ('@799', '799', 'Uranus'): the Sun, Earth, Mars, Jupiter,
+  Saturn and Uranus, the Pluto-Charon and Earth-Moon barycentres.
+  `resolve_center_slug` raises "Unmapped center_body" on any other, and
+  the body is held, not served. Uranus joined Dec 5, 2026 (L-558,
+  Uranus's fold, Part 4), for its seven moons.
+- A ONE-BODY DRY RUN (the builder's --dry-run with --object) prints "validated"
+  and exits 0 even when that body failed and is held: the failure is
+  only in the run record it leaves in its staging folder, under
+  `objects` (measured Dec 5, 2026: Portia, "failed: Unmapped
+  center_body: '@799'"). Read the record, not the console.
 
 ## A Spacecraft Is Fetched by Its Plan
 

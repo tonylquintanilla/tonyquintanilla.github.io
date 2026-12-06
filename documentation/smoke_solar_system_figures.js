@@ -182,6 +182,10 @@
 // name. Inside the window, with its path not ended, it is the fault it
 // was. Shown both ways (endsAfterWindow). Updated November 26, 2026 with
 // Anthropic's Claude Opus 5.5.
+//
+// L-558, Uranus's fold, Part 4: CHILD_ROW holds Uranus's seven moons, the
+// five large ones to their URA182 rows, Portia and Mab to none. Updated
+// December 5, 2026 with Anthropic's Claude Opus 5.5.
 
 "use strict";
 const fs = require("fs");
@@ -1540,7 +1544,17 @@ const CHILD_ROW = {
   titan: "constants_new.py::SAT441_TITAN_POSITION_PLACE_KM",
   hyperion: "constants_new.py::SAT441_HYPERION_POSITION_PLACE_KM",
   iapetus: "constants_new.py::SAT441_IAPETUS_POSITION_PLACE_KM",
-  phoebe: "constants_new.py::SAT441_PHOEBE_POSITION_PLACE_KM"
+  phoebe: "constants_new.py::SAT441_PHOEBE_POSITION_PLACE_KM",
+  // L-558, Uranus's fold, Part 4 (Dec 5): Uranus's seven. The five large
+  // moons rest on JPL's 2025 ephemeris of them (URA182, Jacobson and Park
+  // 2025, Table 7, the design record's section 4); Portia and Mab on
+  // none, no source read, so four figures with sentence 5.
+  portia: null, mab: null,
+  miranda: "constants_new.py::URA182_MIRANDA_POSITION_PLACE_KM",
+  ariel: "constants_new.py::URA182_ARIEL_POSITION_PLACE_KM",
+  umbriel: "constants_new.py::URA182_UMBRIEL_POSITION_PLACE_KM",
+  titania: "constants_new.py::URA182_TITANIA_POSITION_PLACE_KM",
+  oberon: "constants_new.py::URA182_OBERON_POSITION_PLACE_KM"
 };
 // L-558 Part 4: the three ring moons serve the orrery's prediction block,
 // and no other body does.

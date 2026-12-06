@@ -185,6 +185,8 @@ ORRERY_NAMES = {
         # the orrery's count of a period's printed figures.
         "documentation/DESIGN_L558_saturn_fold_20261203.md",
         "VISITOR_PERIOD_FIGURES",
+        # L-558 (Uranus's fold, Part 4), 2026-12-05: its design record.
+        "documentation/DESIGN_L558_uranus_fold_20261205.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

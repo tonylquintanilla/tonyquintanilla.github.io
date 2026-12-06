@@ -2269,6 +2269,28 @@ moon's period prints at most three
 figures (the orrery's `VISITOR_PERIOD_FIGURES`, Tony's ruling of Dec 4),
 in the served sentence P, which the page prints as served.
 
+URANUS'S FOLD (L-558 Part 4, Dec 5, 2026; the orrery's
+`documentation/DESIGN_L558_uranus_fold_20261205.md`). The config holds
+Uranus's seven moons, Portia, Mab, Miranda, Ariel, Umbriel, Titania and
+Oberon, each with `center_slug` "uranus", so Uranus is a centre and the
+drawer folds them under its row, nearest first, with no drawer or page
+code; Uranus serves no feature, so its fold is its moons alone, as
+Mars's is. Its opening, written with `add_arrival`, is its symbol alone,
+no moon ticked, as Jupiter's and Saturn's. Five (Miranda, Ariel,
+Umbriel, Titania, Oberon) serve a `position_accuracy` pointing at their
+URA182 row (Jacobson and Park 2025, Table 7, 100 km), filled by
+`tools/mirror_constants.py`, so their distances print by the rule with a
+source and the panel lists it under "JPL's published accuracy"; Portia
+and Mab serve none, so their boxes take the fallback, as Callisto's:
+Mab four figures with `WORDS_UNREAD`, and Portia, served several orbits
+a day (12 hours apart on Dec 5), the figures its measured miss in
+distance leaves (about 120 km: three) with `WORDS_DRIFT`. The builder knows
+Uranus as a centre since this build (`CENTER_SLUG_MAP`, the cache
+builder's as-built page). Checked by the Solar System figures row (the
+seven held to their rows), and the drawer walk's section 37b (the fold
+nearest first, Centre on Uranus on its symbol alone, Ariel's and
+Portia's boxes and panels).
+
 RIDING ALONG. The drawer's fold arrows are 18 px, one size for a group's,
 a body's and the saved pictures' (`--fold-arrow`, L-565); the Mode 5
 knob `?arrows=b` shows 22 px for Tony's pick. The shared link carries

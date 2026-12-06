@@ -2589,6 +2589,65 @@ async function pathCut(root, payload, page) {
     console.log("  37: Mars's fold " + fold.join(", ") + "; Centre on Mars at the middle, moons off, its fold open; Go To Phobos " +
                 said.phobos + ", Go To Deimos " + said.deimos);
   }
+  // 37b. L-558, Uranus's fold, Part 4 (Dec 5, 2026), on a fresh page.
+  // Uranus serves no feature, so its fold is its moons alone, as Mars's
+  // is. Its fold lists every moon served around it, nearest first, shut on
+  // opening; Centre on Uranus puts Uranus at the middle on its symbol
+  // alone, every moon off, its fold open (the opening written like
+  // Jupiter's and Saturn's). Go To Ariel opens Ariel's box, its distance
+  // from Uranus, and its panel cites the accuracy row's source (Jacobson
+  // and Park 2025, as the config serves it); Go To Portia opens Portia's,
+  // whose panel cites no accuracy, as no source is read for it. Walked
+  // whenever a moon of Uranus is served; the names come from the payload.
+  const uKids = Object.keys(data.child_bodies || {}).filter(s => data.child_bodies[s].parent === "uranus");
+  if (uKids.length) {
+    const wU = await h.boot(root, "solar-system", payload);
+    const dU = wU.document, EU = (s) => wU.eval(s);
+    const clk = async (el) => { el.dispatchEvent(new wU.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
+    const idxU = (k) => EU("ssIndex(" + JSON.stringify(k) + ")");
+    const rowU = (k) => dU.querySelector('#sun-drawer-list .sun-row[data-k="' + idxU(k) + '"]');
+    const shownU = (k) => EU("sunGroups[" + idxU(k) + "].shown");
+    const cbU = data.child_bodies;
+    const nearU = (s) => cbU[s].a_au * (1 - (cbU[s].e || 0));
+    const want = uKids.slice().sort((a, b) => nearU(a) - nearU(b));
+    const fold = EU("ssDrawer.rows.filter(r => r.under === 'uranus').map(r => r.key)");
+    ok(fold.join(",") === want.join(",") && fold.every(k => rowU(k).hidden) &&
+       rowU("uranus").querySelector(".bfold").textContent === "\u25b8",
+       "Uranus's fold does not list its moons nearest first, folded shut on opening: " + fold.join(",") +
+       " (served: " + want.join(",") + ")");
+    await clk(rowU("uranus").querySelector("a.enter"));
+    const mkUr = EU("sunPlotDiv.data").find(t => t.legendgroup === "uranus" && t.meta && t.meta.label_target);
+    const atMid = mkUr ? [mkUr.x[0], mkUr.y[0], mkUr.z[0]] : [NaN, NaN, NaN];
+    ok(EU("viewMid.key") === "uranus" && dU.getElementById("sun-trail").textContent === "Solar system > Uranus" &&
+       shownU("uranus") === true && fold.every(k => shownU(k) === false) && atMid.every(v => Math.abs(v) < 1e-12) &&
+       dU.getElementById("sun-frame-cross").textContent === "In this view the lines cross at Uranus." &&
+       fold.every(k => !rowU(k).hidden),
+       "Centre on Uranus does not put Uranus at the middle on its symbol alone, every moon off, its fold open: " +
+       EU("viewMid.key") + " " + dU.getElementById("sun-trail").textContent + " at " + atMid.join(","));
+    const saidU = {};
+    for (const moon of ["ariel", "portia"].filter(s => uKids.indexOf(s) >= 0)) {
+      await clk(rowU(moon).querySelector(".pick"));
+      await clk(rowU(moon).querySelector(".go"));
+      const mk = EU("sunPlotDiv.data").find(t => t.legendgroup === moon && t.mode === "markers" &&
+                                              t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
+      const box = String((mk.text || [""])[0]).replace(/<br soft>/g, " ");
+      const lines = box.split(/<br[^>]*>/);
+      const items = mk.meta.source_items || [];
+      const acc = cbU[moon].accuracy;
+      const accItems = items.filter(i => i.label === "JPL's published accuracy");
+      const citesRow = acc && typeof acc.source === "string"
+        ? accItems.length === 1 && accItems[0].text === acc.source : accItems.length === 0;
+      ok(EU("sunLabelGroup") === idxU(moon) && lines[0] === cbU[moon].name &&
+         box.indexOf(" million km from Uranus (") >= 0 && citesRow,
+         "Go To " + moon + " does not open its own box, its distance from Uranus, its panel citing " +
+         (acc ? "its accuracy row's source" : "no accuracy row") + ": " + lines.join(" | ").slice(0, 300) +
+         " / " + items.map(i => i.label).join(", "));
+      saidU[moon] = ((/([\d.,]+) million km from Uranus \(/.exec(box) || [0, "?"])[1]) + " million km, " +
+                    (accItems.length ? "cites its row" : "no row cited");
+    }
+    console.log("  37b: Uranus's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Uranus at the middle, moons off, " +
+                "its fold open; Go To Ariel " + saidU.ariel + ", Go To Portia " + saidU.portia);
+  }
   // 38. L-514 session 2, Tony's rulings of 2026-11-15: every frame fits
   // across the picture's narrow side with 10 percent to spare. jsdom lays
   // out no picture, so the page keeps its frames there; this section hands

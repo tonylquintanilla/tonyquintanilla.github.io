@@ -245,6 +245,11 @@ draws through them; at the point two days before, Comet West's held-out
 miss came out 1.009 of its printed figure. The raw archive keeps both
 answers whole; only the served file drops the minute before. Spacecraft
 keep their pair.
+
+Updated December 5, 2026, night, with Anthropic's Claude Opus 5.5 (L-558,
+Uranus's fold, Part 4): CENTER_SLUG_MAP gains Uranus ('@799', '799',
+'Uranus' -> 'uranus'), so its seven moons, served around Uranus, are
+built; before it each was held, "Unmapped center_body: '@799'".
 """
 
 import argparse
@@ -326,6 +331,11 @@ CENTER_SLUG_MAP = {
     '@399': 'earth', '399': 'earth', 'Earth': 'earth',
     '@599': 'jupiter', '599': 'jupiter', 'Jupiter': 'jupiter',
     '@699': 'saturn', '699': 'saturn', 'Saturn': 'saturn',
+    # L-558, Uranus's fold, Part 4 (Dec 5, 2026, Tony's go-ahead): Uranus,
+    # for its seven moons, served around '@799'. Like Mars, one body past
+    # the orrery's map: nothing the orrery caches for its export is
+    # fetched around Uranus.
+    '@799': 'uranus', '799': 'uranus', 'Uranus': 'uranus',
     # L-514, 2026-11-15 (Tony's go-ahead): Mars, for Phobos and Deimos,
     # served around '@499'. This copy now goes one body past its source:
     # the orrery's map (export_orbit_cache.py) has no Mars, as nothing the

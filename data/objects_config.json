@@ -1547,6 +1547,11 @@
       "category": "planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none",
+      "arrival": {
+        "_declared": "Drawing choices for what Centre on opens, not measurements, so there is no orrery_constant link. drawn lists this centre's own served shells ticked when the view is centred on it, by key; moon true would tick what circles it too. What was ticked stays ticked. Tony's rulings of 2026-11-09 (L-515, ruling 16) and 2026-11-06 (L-514, ruling 1: the symbol alone).",
+        "drawn": [],
+        "moon": false
+      },
       "position_accuracy": {
         "_comment": "How well JPL knows where this body is: the place its distance prints to at the finest, for its group in JPL's 2014 ephemeris report. The value is written by tools/mirror_constants.py from the orrery row named below, never by hand. The Solar System room prints by the larger of this and the measured drift (L-398, Tony's ruling of 2026-10-01).",
         "value": 10000.0, "unit": "km",
@@ -2003,6 +2008,121 @@
         "figures": "exact",
         "orrery_constant": "constants_new.py::SAT441_PHOEBE_POSITION_PLACE_KM",
         "source": "Jacobson, R. A. (2022), \"The Orbits of the Main Saturnian Satellites, the Saturnian System Gravity Field, and the Orientation of Saturn's Pole\", AJ 164:199, https://doi.org/10.3847/1538-3881/ac90c9 -- Table 13, radial, Phoebe: 17.4 km (2018), 22.5 km (2033)."
+      },
+      "features": {}
+    },
+    {
+      "slug": "portia", "name": "Portia", "horizons_id": "712", "id_type": "majorbody",
+      "description": "NASA: \"It is known that Portia has a diameter of 140 km, making it one of the largest of Uranus' lesser satellites.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/portia/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "712", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 0.513, "figures": 3, "text": "0.513"}, "error_days": 4.517236225076715e-07, "plane": "Portia's Laplace plane", "axis_stray_deg": 0.6070966890272317, "halves": [0.5131908609554435, 0.5131906777942454], "trips": 80, "measured": "2026-12-05", "sentence": "0.513 days. This is how long Portia takes to go once around Uranus. We measured it by following where JPL places Portia through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 0.514115, "figures": 6, "text": "0.514115"}},
+      "horizons_name": "Portia",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "mab", "name": "Mab", "horizons_id": "726", "id_type": "majorbody",
+      "description": "NASA: \"Mab is a small, inner moon of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/mab/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "726", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 0.923, "figures": 3, "text": "0.923"}, "error_days": 1.6305867307497834e-06, "plane": "Mab's Laplace plane", "axis_stray_deg": 0.19247269864930716, "halves": [0.922952965551994, 0.9229526620542348], "trips": 80, "measured": "2026-12-05", "sentence": "0.923 days. This is how long Mab takes to go once around Uranus. We measured it by following where JPL places Mab through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 0.92371, "figures": 5, "text": "0.92371"}},
+      "horizons_name": "Mab",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "miranda", "name": "Miranda", "horizons_id": "705", "id_type": "majorbody",
+      "description": "NASA: \"Miranda's giant fault canyons are as much as 12 times as deep as the Grand Canyon.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/miranda/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "705", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 1.41, "figures": 3, "text": "1.41"}, "error_days": 2.0072585882324745e-07, "plane": "Uranus's equator, Jacobson and Park's pole", "axis_stray_deg": 0.24207525823380455, "halves": [1.4134660813903241, 1.4134659339757707], "trips": 80, "measured": "2026-12-05", "sentence": "1.41 days. This is how long Miranda takes to go once around Uranus. We measured it by following where JPL places Miranda through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 1.413994, "figures": 7, "text": "1.413994"}},
+      "horizons_name": "Miranda",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well JPL knows where Miranda is around Uranus: the place its distance prints to at the finest, by JPL's 2025 ephemeris of Uranus's main satellites (URA182; Jacobson and Park 2025). The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-558). The Solar System room prints Miranda's distance by the larger of this and the page's own miss.",
+        "value": 100.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-07, "figures": "exact", "prints": null}, "km": {"value": 100.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443703e-12, "figures": "exact", "prints": null}, "r_earth": {"value": 0.015678560412142946, "figures": "exact", "prints": null}, "r_sun": {"value": 0.00014374011786689664, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::URA182_MIRANDA_POSITION_PLACE_KM",
+        "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Miranda: 11 km."
+      },
+      "features": {}
+    },
+    {
+      "slug": "ariel", "name": "Ariel", "horizons_id": "701", "id_type": "majorbody",
+      "description": "NASA: \"Ariel's surface appears to be the youngest of all the moons of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/ariel/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "701", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 2.52, "figures": 3, "text": "2.52"}, "error_days": 1.1118097376083824e-07, "plane": "Uranus's equator, Jacobson and Park's pole", "axis_stray_deg": 0.0010862920132878068, "halves": [2.5203820657704488, 2.5203821769514225], "trips": 80, "measured": "2026-12-05", "sentence": "2.52 days. This is how long Ariel takes to go once around Uranus. We measured it by following where JPL places Ariel through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 2.5209, "figures": 5, "text": "2.5209"}},
+      "horizons_name": "Ariel",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well JPL knows where Ariel is around Uranus: the place its distance prints to at the finest, by JPL's 2025 ephemeris of Uranus's main satellites (URA182; Jacobson and Park 2025). The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-558). The Solar System room prints Ariel's distance by the larger of this and the page's own miss.",
+        "value": 100.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-07, "figures": "exact", "prints": null}, "km": {"value": 100.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443703e-12, "figures": "exact", "prints": null}, "r_earth": {"value": 0.015678560412142946, "figures": "exact", "prints": null}, "r_sun": {"value": 0.00014374011786689664, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::URA182_ARIEL_POSITION_PLACE_KM",
+        "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Ariel: 19 km."
+      },
+      "features": {}
+    },
+    {
+      "slug": "umbriel", "name": "Umbriel", "horizons_id": "702", "id_type": "majorbody",
+      "description": "NASA: \"Umbriel is the darkest of Uranus' largest moons.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/umbriel/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "702", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 4.14, "figures": 3, "text": "4.14"}, "error_days": 5.534651161376303e-06, "plane": "Uranus's equator, Jacobson and Park's pole", "axis_stray_deg": 0.001848420535743849, "halves": [4.144167982206584, 4.144173380914998], "trips": 80, "measured": "2026-12-05", "sentence": "4.14 days. This is how long Umbriel takes to go once around Uranus. We measured it by following where JPL places Umbriel through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 4.145, "figures": 4, "text": "4.145"}},
+      "horizons_name": "Umbriel",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well JPL knows where Umbriel is around Uranus: the place its distance prints to at the finest, by JPL's 2025 ephemeris of Uranus's main satellites (URA182; Jacobson and Park 2025). The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-558). The Solar System room prints Umbriel's distance by the larger of this and the page's own miss.",
+        "value": 100.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-07, "figures": "exact", "prints": null}, "km": {"value": 100.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443703e-12, "figures": "exact", "prints": null}, "r_earth": {"value": 0.015678560412142946, "figures": "exact", "prints": null}, "r_sun": {"value": 0.00014374011786689664, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::URA182_UMBRIEL_POSITION_PLACE_KM",
+        "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Umbriel: 29 km."
+      },
+      "features": {}
+    },
+    {
+      "slug": "titania", "name": "Titania", "horizons_id": "703", "id_type": "majorbody",
+      "description": "NASA: \"Titania is Uranus' largest moon.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/titania/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "703", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 8.71, "figures": 3, "text": "8.71"}, "error_days": 2.3804394722048983e-06, "plane": "Uranus's equator, Jacobson and Park's pole", "axis_stray_deg": 0.0024539039402144847, "halves": [8.705865300067863, 8.705864407294818], "trips": 80, "measured": "2026-12-05", "sentence": "8.71 days. This is how long Titania takes to go once around Uranus. We measured it by following where JPL places Titania through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 8.71, "figures": 3, "text": "8.71"}},
+      "horizons_name": "Titania",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well JPL knows where Titania is around Uranus: the place its distance prints to at the finest, by JPL's 2025 ephemeris of Uranus's main satellites (URA182; Jacobson and Park 2025). The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-558). The Solar System room prints Titania's distance by the larger of this and the page's own miss.",
+        "value": 100.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-07, "figures": "exact", "prints": null}, "km": {"value": 100.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443703e-12, "figures": "exact", "prints": null}, "r_earth": {"value": 0.015678560412142946, "figures": "exact", "prints": null}, "r_sun": {"value": 0.00014374011786689664, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::URA182_TITANIA_POSITION_PLACE_KM",
+        "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Titania: 44 km."
+      },
+      "features": {}
+    },
+    {
+      "slug": "oberon", "name": "Oberon", "horizons_id": "704", "id_type": "majorbody",
+      "description": "NASA: \"Oberon is the second largest moon of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/oberon/",
+      "period": {"kind": "fetched", "typed": false, "center": "@799", "center_label": "Uranus", "target": "704", "target_label": null, "open_orbit": false, "fetched": "2026-12-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 13.5, "figures": 3, "text": "13.5"}, "error_days": 6.553170809553421e-06, "plane": "Uranus's equator, Jacobson and Park's pole", "axis_stray_deg": 0.0029210155653700606, "halves": [13.463241170715529, 13.463243332465275], "trips": 79, "measured": "2026-12-05", "sentence": "13.5 days. This is how long Oberon takes to go once around Uranus. We measured it by following where JPL places Oberon through 79 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 13.46, "figures": 4, "text": "13.46"}},
+      "horizons_name": "Oberon",
+      "category": "moon", "availability": "analytic", "parent": "uranus",
+      "canonical_center": "@799", "center_slug": "uranus", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none",
+      "position_accuracy": {
+        "_comment": "How well JPL knows where Oberon is around Uranus: the place its distance prints to at the finest, by JPL's 2025 ephemeris of Uranus's main satellites (URA182; Jacobson and Park 2025). The value, its units and its citation are written by tools/mirror_constants.py from the orrery row named below, never by hand (L-558). The Solar System room prints Oberon's distance by the larger of this and the page's own miss.",
+        "value": 100.0, "unit": "km",
+        "in": {"au": {"value": 6.684587122268446e-07, "figures": "exact", "prints": null}, "km": {"value": 100.0, "figures": "exact", "prints": null}, "pc": {"value": 3.2407792894443703e-12, "figures": "exact", "prints": null}, "r_earth": {"value": 0.015678560412142946, "figures": "exact", "prints": null}, "r_sun": {"value": 0.00014374011786689664, "figures": "exact", "prints": null}},
+        "figures": "exact",
+        "orrery_constant": "constants_new.py::URA182_OBERON_POSITION_PLACE_KM",
+        "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Oberon: 44 km."
       },
       "features": {}
     },
