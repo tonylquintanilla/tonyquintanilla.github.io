@@ -1,9 +1,9 @@
 {
   "schema": 4,
-  "source_sha256": "19c398eae0d3cc2e074d69b08d3f1cd99ef46e0855762f09cf654987942e150a",
-  "period_inputs_sha256": "aa2cdc3f9b77a40ff835ce141ee9a05c8725d575f049f20a0bfa9fbc7042c37e",
-  "confirmations_sha256": "a49684625025e4cea558778f8eddd8a8ed4dc5b3ba0436413ec8f187ce93eced",
-  "paths_sha256": "20585e3e6d59b3c974287262d9458284f855c7d7298600a8585f0e10a2827a5f",
+  "source_sha256": "4def002915f3dd9827263ff2a66286edffa42c77f8265e86f59822cd0fbbbd24",
+  "period_inputs_sha256": "58cd8f0f56bbeb888990c6e1e725acedcdd4a233a72e79470e77446169691473",
+  "confirmations_sha256": "4abb80cfa5de60c45f52336aec5ae821bf6581f885969692dd055a5935b49ae6",
+  "paths_sha256": "69b1d00df4a69ecc3b11442c36171aeb1c38a673d484fadab47d4b5dfefcce01",
   "cadence_days": 30,
   "objects": {
     "sun": {
@@ -6868,7 +6868,7 @@
         "hold": null
       },
       "path": {
-        "made": "2026-11-06",
+        "made": "2026-12-06",
         "span": {
           "end": "2024-04-26",
           "start": "2010-05-22"
@@ -12461,6 +12461,587 @@
         },
         "hold": null
       }
+    },
+    "portia": {
+      "name": "Portia",
+      "horizons_id": "712",
+      "horizons_name": "Portia",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"It is known that Portia has a diameter of 140 km, making it one of the largest of Uranus' lesser satellites.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/portia/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "712",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 0.513,
+            "figures": 3,
+            "text": "0.513"
+          },
+          "error_days": 4.517236225076715e-07,
+          "plane": "Portia's Laplace plane",
+          "axis_stray_deg": 0.6070966890272317,
+          "halves": [
+            0.5131908609554435,
+            0.5131906777942454
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "0.513 days. This is how long Portia takes to go once around Uranus. We measured it by following where JPL places Portia through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 0.514115,
+          "figures": 6,
+          "text": "0.514115"
+        },
+        "record": {
+          "days": 0.5141148034001146,
+          "error_days": 4.285203378806557e-07,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.0004422442276576097,
+            "e": 0.002873445065735934,
+            "i": 99.30441357709202,
+            "omega": 269.6417066041645,
+            "Omega": 169.8322403896025,
+            "TP": 2461380.302935001,
+            "MA": 140.9089938695543,
+            "TA": 141.1160402745719,
+            "q": 0.0004409734631637966,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "712",
+          "id_type": "majorbody",
+          "horizons_name": "Portia"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 0.5141148034001146,
+          "jpl_days": 0.5141148034001146,
+          "error_days": 4.285203378806557e-07
+        },
+        "hold": null
+      }
+    },
+    "mab": {
+      "name": "Mab",
+      "horizons_id": "726",
+      "horizons_name": "Mab",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Mab is a small, inner moon of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/mab/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "726",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 0.923,
+            "figures": 3,
+            "text": "0.923"
+          },
+          "error_days": 1.6305867307497834e-06,
+          "plane": "Mab's Laplace plane",
+          "axis_stray_deg": 0.19247269864930716,
+          "halves": [
+            0.922952965551994,
+            0.9229526620542348
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "0.923 days. This is how long Mab takes to go once around Uranus. We measured it by following where JPL places Mab through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 0.92371,
+          "figures": 5,
+          "text": "0.92371"
+        },
+        "record": {
+          "days": 0.9237073464877482,
+          "error_days": 4.57832438649497e-06,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.0006535994811503981,
+            "e": 0.005961535428968595,
+            "i": 95.91422509698494,
+            "omega": 19.26777797406926,
+            "Omega": 167.3887231811554,
+            "TP": 2461380.380916001,
+            "MA": 48.03495374495265,
+            "TA": 48.54544218067955,
+            "q": 0.0006497030246871645,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "726",
+          "id_type": "majorbody",
+          "horizons_name": "Mab"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 0.9237073464877482,
+          "jpl_days": 0.9237073464877482,
+          "error_days": 4.57832438649497e-06
+        },
+        "hold": null
+      }
+    },
+    "miranda": {
+      "name": "Miranda",
+      "horizons_id": "705",
+      "horizons_name": "Miranda",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Miranda's giant fault canyons are as much as 12 times as deep as the Grand Canyon.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/miranda/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "705",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 1.41,
+            "figures": 3,
+            "text": "1.41"
+          },
+          "error_days": 2.0072585882324745e-07,
+          "plane": "Uranus's equator, Jacobson and Park's pole",
+          "axis_stray_deg": 0.24207525823380455,
+          "halves": [
+            1.4134660813903241,
+            1.4134659339757707
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "1.41 days. This is how long Miranda takes to go once around Uranus. We measured it by following where JPL places Miranda through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 1.413994,
+          "figures": 7,
+          "text": "1.413994"
+        },
+        "record": {
+          "days": 1.413993626484966,
+          "error_days": 1.2378384259825737e-06,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.0008681348102821079,
+            "e": 0.001647303881037312,
+            "i": 97.76199155598991,
+            "omega": 70.79200071009146,
+            "Omega": 163.1796724179541,
+            "TP": 2461380.411410696,
+            "MA": 23.61548806078948,
+            "TA": 23.6912504582529,
+            "q": 0.0008667047284398665,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "705",
+          "id_type": "majorbody",
+          "horizons_name": "Miranda"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 1.413993626484966,
+          "jpl_days": 1.413993626484966,
+          "error_days": 1.2378384259825737e-06
+        },
+        "hold": null
+      }
+    },
+    "ariel": {
+      "name": "Ariel",
+      "horizons_id": "701",
+      "horizons_name": "Ariel",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Ariel's surface appears to be the youngest of all the moons of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/ariel/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "701",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 2.52,
+            "figures": 3,
+            "text": "2.52"
+          },
+          "error_days": 1.1118097376083824e-07,
+          "plane": "Uranus's equator, Jacobson and Park's pole",
+          "axis_stray_deg": 0.0010862920132878068,
+          "halves": [
+            2.5203820657704488,
+            2.5203821769514225
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "2.52 days. This is how long Ariel takes to go once around Uranus. We measured it by following where JPL places Ariel through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 2.5209,
+          "figures": 5,
+          "text": "2.5209"
+        },
+        "record": {
+          "days": 2.520886213951945,
+          "error_days": 0.0001308414793590451,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.001276418275386096,
+            "e": 0.0004096630417054731,
+            "i": 97.71861316943163,
+            "omega": 252.1501521119978,
+            "Omega": 167.666033532704,
+            "TP": 2461379.89824092,
+            "MA": 86.53039063892135,
+            "TA": 86.57724996613821,
+            "q": 0.001275895373992912,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "701",
+          "id_type": "majorbody",
+          "horizons_name": "Ariel"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 2.520886213951945,
+          "jpl_days": 2.520886213951945,
+          "error_days": 0.0001308414793590451
+        },
+        "hold": null
+      }
+    },
+    "umbriel": {
+      "name": "Umbriel",
+      "horizons_id": "702",
+      "horizons_name": "Umbriel",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Umbriel is the darkest of Uranus' largest moons.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/umbriel/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "702",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 4.14,
+            "figures": 3,
+            "text": "4.14"
+          },
+          "error_days": 5.534651161376303e-06,
+          "plane": "Uranus's equator, Jacobson and Park's pole",
+          "axis_stray_deg": 0.001848420535743849,
+          "halves": [
+            4.144167982206584,
+            4.144173380914998
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "4.14 days. This is how long Umbriel takes to go once around Uranus. We measured it by following where JPL places Umbriel through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 4.145,
+          "figures": 4,
+          "text": "4.145"
+        },
+        "record": {
+          "days": 4.145009150369423,
+          "error_days": 0.000327549539396621,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.001778175258581085,
+            "e": 0.004162468883026568,
+            "i": 97.71500135204057,
+            "omega": 56.25642528857394,
+            "Omega": 167.7254977100695,
+            "TP": 2461381.090012419,
+            "MA": 309.1184547032225,
+            "TA": 308.7471739785146,
+            "q": 0.001770773659398674,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "702",
+          "id_type": "majorbody",
+          "horizons_name": "Umbriel"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 4.145009150369423,
+          "jpl_days": 4.145009150369423,
+          "error_days": 0.000327549539396621
+        },
+        "hold": null
+      }
+    },
+    "titania": {
+      "name": "Titania",
+      "horizons_id": "703",
+      "horizons_name": "Titania",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Titania is Uranus' largest moon.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/titania/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "703",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 8.71,
+            "figures": 3,
+            "text": "8.71"
+          },
+          "error_days": 2.3804394722048983e-06,
+          "plane": "Uranus's equator, Jacobson and Park's pole",
+          "axis_stray_deg": 0.0024539039402144847,
+          "halves": [
+            8.705865300067863,
+            8.705864407294818
+          ],
+          "trips": 80,
+          "measured": "2026-12-05",
+          "sentence": "8.71 days. This is how long Titania takes to go once around Uranus. We measured it by following where JPL places Titania through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 8.71,
+          "figures": 3,
+          "text": "8.71"
+        },
+        "record": {
+          "days": 8.709031010104495,
+          "error_days": 0.004375985817469896,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.002917029973089246,
+            "e": 0.001861161953877977,
+            "i": 97.76188308031905,
+            "omega": 230.4977952136784,
+            "Omega": 167.6440335190014,
+            "TP": 2461381.520033828,
+            "MA": 318.0077074413899,
+            "TA": 317.864773989218,
+            "q": 0.002911600907885011,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "703",
+          "id_type": "majorbody",
+          "horizons_name": "Titania"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 8.709031010104495,
+          "jpl_days": 8.709031010104495,
+          "error_days": 0.004375985817469896
+        },
+        "hold": null
+      }
+    },
+    "oberon": {
+      "name": "Oberon",
+      "horizons_id": "704",
+      "horizons_name": "Oberon",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Oberon is the second largest moon of Uranus.\"",
+      "info_url": "https://science.nasa.gov/uranus/moons/oberon/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@799",
+        "center_label": "Uranus",
+        "target": "704",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-06",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 13.5,
+            "figures": 3,
+            "text": "13.5"
+          },
+          "error_days": 6.553170809553421e-06,
+          "plane": "Uranus's equator, Jacobson and Park's pole",
+          "axis_stray_deg": 0.0029210155653700606,
+          "halves": [
+            13.463241170715529,
+            13.463243332465275
+          ],
+          "trips": 79,
+          "measured": "2026-12-05",
+          "sentence": "13.5 days. This is how long Oberon takes to go once around Uranus. We measured it by following where JPL places Oberon through 79 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 13.46,
+          "figures": 4,
+          "text": "13.46"
+        },
+        "record": {
+          "days": 13.46159247487101,
+          "error_days": 0.0069588859858900065,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-06 00:06",
+          "elements": {
+            "a": 0.003899645045062519,
+            "e": 0.0007173232121456094,
+            "i": 97.9058279563206,
+            "omega": 215.3778098923289,
+            "Omega": 167.7079230147254,
+            "TP": 2461381.685100198,
+            "MA": 328.418590010532,
+            "TA": 328.375508610949,
+            "q": 0.003896847739152567,
+            "epoch": "2026-12-06 00:06 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-05",
+          "horizons_id": "704",
+          "id_type": "majorbody",
+          "horizons_name": "Oberon"
+        },
+        "period": {
+          "confirmed": "2026-12-06",
+          "center": "@799",
+          "epoch": "2026-12-06 00:06",
+          "days": 13.46159247487101,
+          "jpl_days": 13.46159247487101,
+          "error_days": 0.0069588859858900065
+        },
+        "hold": null
+      }
     }
   },
   "numbers": {
@@ -12811,6 +13392,12 @@
       "2",
       "1980",
       "1981"
+    ],
+    "portia": [
+      "140"
+    ],
+    "miranda": [
+      "12"
     ]
   }
 }

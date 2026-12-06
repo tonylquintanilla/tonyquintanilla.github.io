@@ -1,10 +1,10 @@
 {
   "_comment": "Written by daily_run.py --night on a clean night only (L-485), so this is the website's last clean run. A red night writes nothing: its record is the run's log on GitHub.",
   "schema": 1,
-  "clean_run_utc": "2026-12-05T20:43:56.299699+00:00",
-  "started_utc": "2026-12-05T20:38:11.725016+00:00",
+  "clean_run_utc": "2026-12-06T02:21:57.448307+00:00",
+  "started_utc": "2026-12-06T02:15:17.221397+00:00",
   "where": "GitHub Actions",
-  "orrery_pulled": "9d87416c647682e3daf67a088ca248d57788755c",
+  "orrery_pulled": "2c75f7949fd118f22b4918a0008e15652d886a4b",
   "pulls_asked": "with the run's GITHUB_TOKEN",
   "swap_log_line": {
     "attempts": {
@@ -15,11 +15,11 @@
     "mode": "nightly",
     "outcome": "ok",
     "reached": "staging_to_live",
-    "run_id": "20261205T203816Z",
-    "time": "2026-12-05T20:40:20.252004+00:00"
+    "run_id": "20261206T021520Z",
+    "time": "2026-12-06T02:18:18.565576+00:00"
   },
-  "run_records": "Run records: carried 199 of 199, plus tonight's: 20261205T203816Z.json.",
-  "served_files_changed": 134,
+  "run_records": "Run records: carried 200 of 200, plus tonight's: 20261206T021520Z.json.",
+  "served_files_changed": 257,
   "holds": [],
   "steps": [
     {
@@ -30,7 +30,7 @@
     {
       "step": "Pulls from the orrery",
       "result": "ok",
-      "seconds": 3.7
+      "seconds": 2.3
     },
     {
       "step": "Pull matches push (runner)",
@@ -40,7 +40,7 @@
     {
       "step": "Cache builder",
       "result": "exit 0",
-      "seconds": 124.6
+      "seconds": 179.0
     },
     {
       "step": "Run records",
@@ -50,7 +50,7 @@
     {
       "step": "Maintenance run, night pass",
       "result": "exit 0",
-      "seconds": 214.9
+      "seconds": 216.3
     }
   ],
   "rows": [
@@ -59,7 +59,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/constants_export.json, data/constants_export.sha",
-      "seconds": 0.5
+      "seconds": 0.3
     },
     {
       "row": "Config mirror",
@@ -73,7 +73,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/objects_export.json, data/objects_export.sha",
-      "seconds": 0.5
+      "seconds": 0.3
     },
     {
       "row": "Objects mirror",
@@ -87,14 +87,14 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/drawings/hills_cloud.json, data/drawings/van_allen_belts.json, data/drawings/earth_exosphere.json, data/drawings/pulled_at.sha",
-      "seconds": 1.4
+      "seconds": 0.5
     },
     {
       "row": "Cache builder suite",
       "kind": "checker",
       "verdict": "PASS",
       "note": "PASS (701 checks, 0 failures)",
-      "seconds": 73.9
+      "seconds": 75.8
     },
     {
       "row": "Pole of date",
@@ -115,7 +115,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "All 494 store-writer checks passed: an allow list that lets through only a shell's words, a belt's words and the arrival settings, the rooms section's included; a no-edit round trip; one line per change; empty words handled; a refused batch writing nothing; awkward text; and the shell list matching the cache check's rule.",
-      "seconds": 43.4
+      "seconds": 44.5
     },
     {
       "row": "Store editor suite",
@@ -142,7 +142,7 @@
       "row": "Config mirror check",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "Every served link holds the export's value, unit, figure count and citation; 198 link(s) compared, 193 citation(s) word for word, 5 declared with none, 3 not served; store 8fb18579bcd7.",
+      "note": "Every served link holds the export's value, unit, figure count and citation; 198 link(s) compared, 193 citation(s) word for word, 5 declared with none, 3 not served; store 96ccc2130e28.",
       "seconds": 0.1
     },
     {
@@ -156,14 +156,14 @@
       "row": "Horizons confirmations",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "HORIZONS CONFIRMATIONS: pass -- 130 of 130 confirmed, and 87 periods, within 30 days",
+      "note": "HORIZONS CONFIRMATIONS: pass -- 137 of 137 confirmed, and 94 periods, within 30 days",
       "seconds": 0.0
     },
     {
       "row": "Pointer join",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "Every link is accounted for: 201 link(s) against orrery 9d87416c, 1 fallback named; read check: 66 of 66 measured rows reached carry a read.",
+      "note": "Every link is accounted for: 201 link(s) against orrery 2c75f794, 1 fallback named; read check: 66 of 66 measured rows reached carry a read.",
       "seconds": 0.1
     },
     {
@@ -185,7 +185,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "DRAWN ORBIT: pass -- 19 checks, every planted fault caught",
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "row": "Compose children",
@@ -198,8 +198,8 @@
       "row": "Curve error",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "CURVE ERROR: ok -- 2819 points held out across 21 served files, and 1 capture craft held to JPL's own points, none missed by more than its printed error",
-      "seconds": 0.8
+      "note": "CURVE ERROR: ok -- 2832 points held out across 21 served files, and 1 capture craft held to JPL's own points, none missed by more than its printed error",
+      "seconds": 0.9
     },
     {
       "row": "Kepler solver",
@@ -212,7 +212,7 @@
       "row": "Drawings",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery 9d87416c; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
+      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery 2c75f794; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
       "seconds": 0.7
     },
     {
@@ -241,7 +241,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "ALL CHECKS PASSED",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     {
       "row": "Earth scene geometry",
@@ -416,7 +416,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the address carries the rows ticked and the minute shown, reads back to the same scene, and the page writes and reads it ===",
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "row": "Room clock",
@@ -429,14 +429,14 @@
       "row": "Drawer walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWER WALK: PASS -- 388 checks on the real page, the scene at 2026-12-05 20:42 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 64 red (70 s)",
-      "seconds": 70.3
+      "note": "DRAWER WALK: PASS -- 388 checks on the real page, the scene at 2026-12-06 02:20 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 64 red (70 s)",
+      "seconds": 69.8
     },
     {
       "row": "Clock walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-05 20:43 UTC and the window's last minute 2027-03-03 19:55 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (7 s)",
+      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-06 02:21 UTC and the window's last minute 2027-03-04 01:33 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (7 s)",
       "seconds": 7.3
     },
     {
@@ -492,5 +492,5 @@
       "why": "writes MODULE_ATLAS.md and MODULE_INDEX.md, which are documents; the night commits no page or word (Tony's R1, 2026-10-25)"
     }
   ],
-  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/47566462799"
+  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/47597168712"
 }
