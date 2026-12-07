@@ -1,8 +1,8 @@
 {
   "schema": 4,
-  "source_sha256": "f6b081bfb220dec5e13822ae715bc394901781b25b37ae38332c6ba56a83ffdd",
-  "period_inputs_sha256": "85dccfbc8761b1d2c26d369c5a9ef229d030e77ffed6ee8df7e87cf2fdc8e1ee",
-  "confirmations_sha256": "ef232bc8264c0a3357adb95c5fe5f9b06ff0d5a18b9c6cfdac17c1c5c672b783",
+  "source_sha256": "7bcb4bb89ffa3ec1b8db3b3c51cb42f89453fd3cee3c5b74d83ac4862ea6c99e",
+  "period_inputs_sha256": "ecb102199272c26e9dfd48ef0835e7bad3e92d0a338094b3498ac57f813d7503",
+  "confirmations_sha256": "4f288a7bdff75c17db8e2d94a031c607e393579dcb68d600fcfd58f62afb5acc",
   "paths_sha256": "69b1d00df4a69ecc3b11442c36171aeb1c38a673d484fadab47d4b5dfefcce01",
   "cadence_days": 30,
   "objects": {
@@ -1951,7 +1951,7 @@
           "horizons_name": "90377 Sedna"
         },
         "period": {
-          "confirmed": "2026-11-12",
+          "confirmed": "2026-12-07",
           "center": "@0",
           "epoch": "2026-11-12 16:00",
           "days": 4160094.947057001,
@@ -13039,6 +13039,504 @@
           "days": 13.46159247487101,
           "jpl_days": 13.46159247487101,
           "error_days": 0.0069588859858900065
+        },
+        "hold": null
+      }
+    },
+    "despina": {
+      "name": "Despina",
+      "horizons_id": "805",
+      "horizons_name": "Despina",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Despina remains close to Neptune's equatorial plane.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/despina/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "805",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 0.335,
+            "figures": 3,
+            "text": "0.335"
+          },
+          "error_days": 2.4864073189245772e-08,
+          "plane": "Neptune's equator, the IAU's pole",
+          "axis_stray_deg": 0.012148316224091774,
+          "halves": [
+            0.33465548515875476,
+            0.33465547583517474
+          ],
+          "trips": 80,
+          "measured": "2026-12-06",
+          "sentence": "0.335 days. This is how long Despina takes to go once around Neptune. We measured it by following where JPL places Despina through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 0.3354478,
+          "figures": 7,
+          "text": "0.3354478"
+        },
+        "record": {
+          "days": 0.3354478480098166,
+          "error_days": 7.79794394056843e-08,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.0003515297917287291,
+            "e": 0.001495896550069093,
+            "i": 28.50358341965845,
+            "omega": 246.8405595583141,
+            "Omega": 49.10937466567574,
+            "TP": 2461381.667709636,
+            "MA": 355.154332063211,
+            "TA": 355.1398250761495,
+            "q": 0.0003510039395260356,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "805",
+          "id_type": "majorbody",
+          "horizons_name": "Despina"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 0.3354478480098166,
+          "jpl_days": 0.3354478480098185,
+          "error_days": 7.79794394056843e-08
+        },
+        "hold": null
+      }
+    },
+    "galatea": {
+      "name": "Galatea",
+      "horizons_id": "806",
+      "horizons_name": "Galatea",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Galatea is another of Neptune's tiny moons.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/galatea/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "806",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 0.429,
+            "figures": 3,
+            "text": "0.429"
+          },
+          "error_days": 1.824263590188835e-08,
+          "plane": "Neptune's equator, the IAU's pole",
+          "axis_stray_deg": 0.0010452152785710167,
+          "halves": [
+            0.42874428692670824,
+            0.42874430516934414
+          ],
+          "trips": 80,
+          "measured": "2026-12-06",
+          "sentence": "0.429 days. This is how long Galatea takes to go once around Neptune. We measured it by following where JPL places Galatea through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 0.429472,
+          "figures": 6,
+          "text": "0.429472"
+        },
+        "record": {
+          "days": 0.4294721760280803,
+          "error_days": 2.770229439730265e-07,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.0004144786392341097,
+            "e": 0.0006612355082220244,
+            "i": 28.53750742518988,
+            "omega": 47.76970222677594,
+            "Omega": 49.04151434969096,
+            "TP": 2461381.66628512,
+            "MA": 357.4092778187905,
+            "TA": 357.4058500009101,
+            "q": 0.0004142045712404485,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "806",
+          "id_type": "majorbody",
+          "horizons_name": "Galatea"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 0.4294721760280803,
+          "jpl_days": 0.4294721760280916,
+          "error_days": 2.770229439730265e-07
+        },
+        "hold": null
+      }
+    },
+    "larissa": {
+      "name": "Larissa",
+      "horizons_id": "807",
+      "horizons_name": "Larissa",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Like Despina and Galatea, Larissa is irregularly shaped and heavily cratered.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/larissa/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "807",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 0.555,
+            "figures": 3,
+            "text": "0.555"
+          },
+          "error_days": 1.8473729246348825e-07,
+          "plane": "Neptune's equator, the IAU's pole",
+          "axis_stray_deg": 0.03362212388597864,
+          "halves": [
+            0.5546531914451681,
+            0.5546530711448716
+          ],
+          "trips": 80,
+          "measured": "2026-12-06",
+          "sentence": "0.555 days. This is how long Larissa takes to go once around Neptune. We measured it by following where JPL places Larissa through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 0.55532,
+          "figures": 5,
+          "text": "0.55532"
+        },
+        "record": {
+          "days": 0.5553178593103539,
+          "error_days": 4.159128289216163e-06,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.0004919336833158029,
+            "e": 0.0006458603189887118,
+            "i": 28.75960034377866,
+            "omega": 55.36472137493284,
+            "Omega": 49.24065760375224,
+            "TP": 2461381.896533381,
+            "MA": 208.7316487827696,
+            "TA": 208.6960966918693,
+            "q": 0.0004916159628701752,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "807",
+          "id_type": "majorbody",
+          "horizons_name": "Larissa"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 0.5553178593103539,
+          "jpl_days": 0.5553178593103432,
+          "error_days": 4.159128289216163e-06
+        },
+        "hold": null
+      }
+    },
+    "proteus": {
+      "name": "Proteus",
+      "horizons_id": "808",
+      "horizons_name": "Proteus",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Proteus is one of the largest of Neptune's known moons, although it is not as big as Triton.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/proteus/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "808",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 1.12,
+            "figures": 3,
+            "text": "1.12"
+          },
+          "error_days": 1.4396461978094521e-07,
+          "plane": "Neptune's equator, the IAU's pole",
+          "axis_stray_deg": 0.0027498285085732783,
+          "halves": [
+            1.122314904465236,
+            1.1223148183804013
+          ],
+          "trips": 80,
+          "measured": "2026-12-06",
+          "sentence": "1.12 days. This is how long Proteus takes to go once around Neptune. We measured it by following where JPL places Proteus through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 1.1228,
+          "figures": 5,
+          "text": "1.1228"
+        },
+        "record": {
+          "days": 1.122826439546354,
+          "error_days": 1.662503511590252e-05,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.00078659998911169,
+            "e": 0.0005524727200679629,
+            "i": 29.04589698534893,
+            "omega": 55.45823385678824,
+            "Omega": 48.72942935089744,
+            "TP": 2461381.482026541,
+            "MA": 58.08595447176087,
+            "TA": 58.13971318963582,
+            "q": 0.0007861654140761001,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "808",
+          "id_type": "majorbody",
+          "horizons_name": "Proteus"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 1.122826439546354,
+          "jpl_days": 1.122826439546253,
+          "error_days": 1.662503511590252e-05
+        },
+        "hold": null
+      }
+    },
+    "triton": {
+      "name": "Triton",
+      "horizons_id": "801",
+      "horizons_name": "Triton",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Scientists think Triton is a Kuiper Belt Object captured by Neptune's gravity millions of years ago.\" Retrograde: it moves around Neptune in the opposite direction to the way Neptune spins.",
+      "info_url": "https://science.nasa.gov/neptune/moons/triton/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "801",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 5.88,
+            "figures": 3,
+            "text": "5.88"
+          },
+          "error_days": 2.1109760021786883e-05,
+          "plane": "Neptune's equator, the IAU's pole",
+          "axis_stray_deg": 0.13281220298570337,
+          "halves": [
+            5.876878656847233,
+            5.876867761887412
+          ],
+          "trips": 80,
+          "measured": "2026-12-06",
+          "sentence": "5.88 days. This is how long Triton takes to go once around Neptune. We measured it by following where JPL places Triton through 80 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 5.8771,
+          "figures": 5,
+          "text": "5.8771"
+        },
+        "record": {
+          "days": 5.877113948924483,
+          "error_days": 3.245915700400559e-05,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.002371474469684976,
+            "e": 0.0001230039484222565,
+            "i": 129.1220836102187,
+            "omega": 99.26014443170031,
+            "Omega": 222.9075551533221,
+            "TP": 2461383.164376163,
+            "MA": 268.0457817638402,
+            "TA": 268.0316948214855,
+            "q": 0.002371182768961623,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "801",
+          "id_type": "majorbody",
+          "horizons_name": "Triton"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 5.877113948924483,
+          "jpl_days": 5.877113948924514,
+          "error_days": 3.245915700400559e-05
+        },
+        "hold": null
+      }
+    },
+    "nereid": {
+      "name": "Nereid",
+      "horizons_id": "802",
+      "horizons_name": "Nereid",
+      "id_type": "majorbody",
+      "object_type": "satellite",
+      "description": "NASA: \"Nereid is one of the outermost of Neptune's known moons and is among the largest.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/nereid/",
+      "period": {
+        "kind": "fetched",
+        "typed": false,
+        "center": "@899",
+        "center_label": "Neptune",
+        "target": "802",
+        "target_label": null,
+        "open_orbit": false,
+        "fetched": "2026-12-07",
+        "words": null,
+        "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.",
+        "once_around": {
+          "days": {
+            "value": 360.0,
+            "figures": 3,
+            "text": "360"
+          },
+          "error_days": 0.0914201585554224,
+          "plane": "the ecliptic, the plane JPL's table measures Nereid from",
+          "axis_stray_deg": 0.33201738343037696,
+          "halves": [
+            360.2625907712941,
+            360.207460808406
+          ],
+          "trips": 79,
+          "measured": "2026-12-06",
+          "sentence": "360 days. This is how long Nereid takes to go once around Neptune. We measured it by following where JPL places Nereid through 79 trips around the planet."
+        },
+        "days_only": true,
+        "years": null,
+        "days": {
+          "value": 360.0,
+          "figures": 3,
+          "text": "360"
+        },
+        "record": {
+          "days": 359.6793080305231,
+          "error_days": 0.2776092932987808,
+          "error_from": "year_change",
+          "sbdb_status": "not a small body; SBDB not asked",
+          "epoch": "2026-12-07 03:55",
+          "elements": {
+            "a": 0.03682610301301906,
+            "e": 0.7457032901880551,
+            "i": 5.004095577298049,
+            "omega": 296.6815057728762,
+            "Omega": 319.4018704010637,
+            "TP": 2461411.523940358,
+            "MA": 330.1126300873134,
+            "TA": 237.1440224290311,
+            "q": 0.009364756831406492,
+            "epoch": "2026-12-07 03:55 osc."
+          },
+          "paired": false,
+          "not_paired": "the cache holds no Sun-centred elements for this body"
+        }
+      },
+      "confirmation": {
+        "identity": {
+          "confirmed": "2026-12-06",
+          "horizons_id": "802",
+          "id_type": "majorbody",
+          "horizons_name": "Nereid"
+        },
+        "period": {
+          "confirmed": "2026-12-07",
+          "center": "@899",
+          "epoch": "2026-12-07 03:55",
+          "days": 359.6793080305231,
+          "jpl_days": 359.6793080308688,
+          "error_days": 0.2776092932987808
         },
         "hold": null
       }
