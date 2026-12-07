@@ -775,8 +775,8 @@ their own (Tony's ruling 14). The next section is the picture.
   groups and Mercury, and the termination shock onward follow the
   trans-Neptunian objects, as in Tony's tree.
 - **How the root frames a shell** (method, v1.34). A body is framed by
-  where it is now at the room's 20 percent (2026-10-02); a shell has no
-  "now" and is framed by its whole drawn shape at 10 percent, as the Sun
+  its whole drawn orbit at the room's 20 percent (the one rule, L-558
+  Part 4); a shell is framed by its whole drawn shape at 10 percent, as the Sun
   room framed it (`sunGroupIsShell`, `sunGroupMargin`,
   `SHELL_FRAME_MARGIN`); the frame holds the farthest thing ticked, each
   compared as framed (`sunOutermostShown`). A shell is a trace with a
@@ -928,7 +928,7 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   served config). Until then the Sun's opened on the photosphere and the
   axis, Earth's on the crust and its guides. THE SUN'S IS THE SOLAR
   SYSTEM VIEW (L-535, Tony's "Yes, like Home" of 2026-11-15): Center on
-  Sun is Home (`navHome`, the bodies ticked framed where they are now,
+  Sun is Home (`navHome`, the bodies ticked framed by the one rule,
   fitted), its fold opened, and `?exhibit=sun` opens as
   `?exhibit=solar-system` does, the root's served opening ticked and its
   kept ticks restored, so the Sun card and Center on Sun agree; the Sun's
@@ -1940,36 +1940,50 @@ Plotly.
   and the Link cards row (a link card's places are rows the drawer
   lists, in the Solar System room; a new card's place sets its room).
 
-**FRAMING, Tony's ruling of 2026-10-02** ("B but with a buffer of
-20%"): the room frames on how far each body is from the Sun NOW, not
-on its whole orbit, and the farthest body ticked sets the frame. Two
-parameters on the room's `EXHIBITS` row carry it, `frameOnPosition:
-true` and `frameMargin: 1.2`; `sunGroupRadius` then returns the
-position marker's distance (`sunPositionRadius`) and `sunFrameMargin()`
-the 20%. The opening view, Home and GO follow the same rule, and the
-opening has no 1.2 AU minimum. The Sun and Earth rooms keep framing
-whole shapes at 10%. Part of a stretched orbit runs past the box and is
-CUT OFF at its edge until the visitor zooms out: gl-plot3d clips each
-trace to the axis ranges (`clipToBounds`, on by default, read from the
-Plotly 2.35.2 bundle). Put to Tony with each body's numbers, after a
-first summary that said the two framings differ only for stretched
-orbits -- wrong: in a square box they also differ wherever a body sits
-toward a corner, by about a third for Jupiter under the tightest rule.
-
-**GO TO FITS THE WHOLE ORBIT, Tony's ruling of 2026-10-24** (L-479,
-"Let's try B1", a trial his phone look settles). Sedna, ticked, was
-framed about 99 AU out while its orbit reaches about 1,000 AU, so its
-orbit was cut with the body in view, and the count line said nothing.
-Go To now fits the body's whole drawn group -- its orbit -- at the same
-20% (`ssGo` passes `whole` to `sunApplyVisibility`, `sunFocusOn`,
-`sunFrameOn` and `sunGroupRadius`, which then measures the group's
-traces as the Sun and Earth rooms do), and opens its text box as
-before; one tap on the picture closes the box. Ticking, Home and Reset
-still frame on where the bodies are now. A zoom-out tap never makes a
-view smaller, even one Go To set past the buttons' 5,000 AU cap
-(`navFrameZoom`). A spacecraft's Go To fits its whole drawn path, flown
-and predicted, the same way (v1.24), and so does a comet's open path
-(v1.26).
+**ONE FRAMING RULE, Tony's ruling "A" of 2026-12-06, night** (L-558
+Part 4, Build B, Dec 7, 2026; "i don't always remember our rules. the
+simpler approach would be one rule, including the orbit"; and his "yes"
+of 2026-12-07 to no ceiling). A ticked body is framed by its whole
+drawn orbit or path, by its far end, plus 20 percent, as the orrery
+frames, in every room, the Solar System room included: the opening, a
+tick, Home, Reset, Center on and Go To all measure it the same way.
+`sunGroupRadius` measures a group whole, the widest coordinate of its
+traces as plotted (`sunExtents`, a far line by its full served reach,
+not the cut drawn); `sunGroupMargin` gives a shell its own 10 percent
+(`SHELL_FRAME_MARGIN`) and a body the room's (`sunFrameMargin()`, the
+Solar System room's `frameMargin: 1.2`); the farthest thing ticked,
+compared as framed (`sunOutermostShown`), sets the frame; the fit
+across the picture's narrow side (`viewFitR`, `viewTracePoints`) takes
+every point of every trace, the direction arrows, the Sun line and the
+axis lines left out. The room opens the same way: the farthest thing
+drawn, each by its whole drawn shape times its margin, with no 1.2 AU
+minimum; Mercury to Mars opens at about 1.98 AU (Mars's orbit reaches
+1.65 AU on an axis), where the rule of 2026-10-02 opened at 1.96 (Mars
+where it was, 1.63 AU). Go To no longer differs from a tick (L-479):
+it frames the one body, a tick every body ticked, each by the same
+measure, and Go To still opens the body's text box; one tap on the
+picture closes it. A spacecraft's whole drawn path, flown and
+predicted, counts, and a comet's open path. NO CEILING: ticking C/2025
+K1-C, whose drawn orbit reaches 10,729 AU on an axis, frames about
+12,875 AU, the planets a dot until the visitor zooms in. A zoom-out
+tap never makes a view smaller, nor wider once it is past the buttons'
+5,000 AU cap (`navFrameZoom`); zoom-in works from any frame, and Home
+or Reset brings the frame back. A ticked body's orbit is no longer cut at
+the box's edge. The count line of ticked bodies outside the view is
+unchanged (`ssOutsideUpdate`, a body where its marker is): in the
+Solar System view it reads nothing after a tick and counts after a
+zoom in; in a centred view it still counts the root's bodies ticked
+far off (Saturn with Phoebe, Neptune with Nereid: Mercury to Mars, 4). Gone: the room's `frameOnPosition` switch and the measure it
+read, a body's distance now (Tony's ruling of 2026-10-02, "B but with
+a buffer of 20%"). CHECKED by the drawer walk (`radius` is now the
+body's whole drawn group at 20 percent, its direction arrow left out;
+12b holds a tick on Pluto to Go To's frame and wider than Pluto where
+it is now; 19 ticks C/2025 K1-C past the cap; 19 of 400 checks failed
+on a page with the old measure planted back), and by the drawer smoke
+test, which fails on a page still carrying `frameOnPosition` outside
+its comments. The lobby card's picture tool,
+`tools/headless/draw_room_still.py`, frames by the same rule; its strip
+is cut round Mars's orbit, so the picture is as it was.
 
 ## A room's drawer lists its shells where each begins
 v1.19, L-460. Tony's ruling of 2026-10-20: in every room each shell

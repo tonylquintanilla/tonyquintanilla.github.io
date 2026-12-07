@@ -593,6 +593,14 @@
         whose sentence the box prints after the drawn-within line and
         whose sources the panel lists. INTERACTIVE_AS_BUILT.md,
         "Saturn's fold".)
+     Updated: December 7, 2026 with Anthropic's Claude Opus 5.5
+       (L-558, Neptune's fold, Part 4, Build B: ONE FRAMING RULE, Tony's
+        "A" of Dec 6 and his "yes" of Dec 7 to no ceiling. A ticked
+        body is framed by its whole drawn orbit or path, by its far
+        end, plus 20 percent, in every room: the opening, a tick, Home,
+        Reset and Go To alike. The Solar System room's frameOnPosition
+        and sunPositionRadius are gone; a shell keeps its own measure.
+        INTERACTIVE_AS_BUILT.md, "One framing rule".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -4367,17 +4375,16 @@ const EXHIBITS = {
         driver: SOLAR_SYSTEM_DRIVER,
         infoHtml: SOLAR_SYSTEM_INFO_HTML,
         focusNoun: "body",
-        // How this room frames (Tony, 2026-10-02, choosing option B "but
-        // with a buffer of 20%"): on how far each body is from the Sun
-        // NOW, not on its whole orbit, with a 20% margin. The body is
-        // always in view; part of a stretched orbit (Pluto's, Apophis's)
-        // may run past the box and is cut off at its edge until the
-        // visitor zooms out. The farthest body ticked sets the frame.
-        // The Sun and Earth rooms keep framing whole shapes at 10%.
-        // Go To is the exception, by Tony's ruling of 2026-10-24 (L-479,
-        // "Let's try B1"): it fits the body's whole orbit at the same 20%
-        // and opens its text box, the same for every body (ssGo).
-        frameOnPosition: true,
+        // How this room frames: ONE RULE (L-558 Part 4, Tony's "A" of
+        // 2026-12-06, night, and his "yes" of 2026-12-07 to no ceiling):
+        // a ticked body is framed by its whole drawn orbit or path, by its
+        // far end, plus 20 percent, as the orrery frames and as Go To did
+        // already (L-479). It replaces the rule of 2026-10-02 (where each
+        // body is now, plus 20 percent). The farthest thing ticked sets
+        // the frame; the opening, a tick, Home, Reset and Go To all
+        // measure it the same way (sunGroupRadius). A shell keeps its own
+        // measure, its whole shape at 10 percent (sunGroupMargin). No
+        // ceiling: ticking C/2025 K1-C opens the view to over 10,000 AU.
         frameMargin: 1.2,
         // L-443 build B: the spacecraft among its rows are drawn from
         // their served positions files, which the page fetches before the
@@ -5867,40 +5874,21 @@ function sunTraceExtentAu(trace) {
 
 // Radius to frame on: the widest thing in the group, which is the info
 // marker at r * 1.05 for a sphere shell. Times 1.1 for margin.
-// whole (L-479): measure the whole group -- for a body, its whole orbit --
-// even in a room that frames on where its bodies are now.
-function sunGroupRadius(k, whole) {
+// L-558 Part 4 (Tony's "A" of 2026-12-06): THE ONE RULE. Every group is
+// measured whole -- a body by its whole drawn orbit or path, a shell by
+// its whole shape -- in every room, for a tick, Home, Reset, the opening
+// and Go To alike. The measure "where the body is now" (sunPositionRadius,
+// the Solar System room's frameOnPosition, Tony 2026-10-02) is gone, and
+// with it Go To's difference from a tick (L-479's `whole`).
+function sunGroupRadius(k) {
     const grp = sunGroups[k];
     if (!grp) { return 0; }
-    // A room that frames on where its bodies are NOW (the Solar System
-    // room) measures the body's distance from the Sun, not its orbit.
-    // L-515 part 3: a Sun shell there has no "now"; it is measured whole.
-    if (EX && EX.frameOnPosition && !whole && !sunGroupIsShell(k)) {
-        return sunPositionRadius(sunPlotDiv ? sunPlotDiv.data : null, grp.indices);
-    }
     let maxR = 0;
     for (let j = 0; j < grp.indices.length; j++) {
         const e = sunExtents[grp.indices[j]] || 0;
         if (e > maxR) { maxR = e; }
     }
     return maxR;
-}
-
-// How far a group's body is from the scene's centre now: the position
-// marker the room names as its text box (meta.label_target), or 0 when
-// the group has none -- the Sun, at the centre.
-function sunPositionRadius(traces, indices) {
-    if (!traces) { return 0; }
-    for (let j = 0; j < indices.length; j++) {
-        const t = traces[indices[j]];
-        if (t && t.meta && t.meta.label_target === true &&
-            Array.isArray(t.x) && Array.isArray(t.y) && Array.isArray(t.z)) {
-            const x = t.x[0], y = t.y[0], z = t.z[0];
-            const r = Math.sqrt(x * x + y * y + z * z);
-            return isFinite(r) ? r : 0;
-        }
-    }
-    return 0;
 }
 
 // The margin a frame leaves round what it holds: 10%, or a room's own
@@ -5911,9 +5899,10 @@ function sunFrameMargin() {
 
 // L-515 part 3 (Tony's ruling 7 of 2026-11-07; the rule is method, the
 // brief's, written here and in interactive-exhibit): HOW THE ROOT FRAMES A
-// SHELL BESIDE THE PLANETS. A body is framed by where it is now, at the
-// room's 20 percent (Tony, 2026-10-02). A shell has no "now": it is
-// framed by its whole drawn shape at 10 percent, as the Sun room framed
+// SHELL BESIDE THE PLANETS. A body is framed by its whole drawn orbit or
+// path, at the room's 20 percent (L-558 Part 4, the one rule; until then
+// by where it was now, Tony 2026-10-02). A shell is framed by its whole
+// drawn shape at 10 percent, as the Sun room framed
 // it, so the Alfven surface ticked beside the inner planets is held
 // whole, and ?exhibit=sun opens at the Sun room's opening frame. The
 // frame holds the farthest thing ticked by its own measure and margin
@@ -5935,8 +5924,7 @@ function sunGroupIsShell(k) {
     return grp.indices.some(function (i) { return sunTraceIsShell(data[i]); });
 }
 function sunGroupMargin(k) {
-    if (EX && EX.frameOnPosition && sunGroupIsShell(k)) { return SHELL_FRAME_MARGIN; }
-    return sunFrameMargin();
+    return sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();
 }
 
 // Tick spacing, 1/2/5 per decade. Without it the grid keeps whatever
@@ -5961,7 +5949,7 @@ function sunGridDtick(span) {
 // To, a moon's included; a focus in the Sun and Earth rooms).
 function sunFrameOn(k, whole) {
     if (!sunPlotDiv || !window.Plotly) { return Promise.resolve(); }
-    const rad = sunGroupRadius(k, whole);
+    const rad = sunGroupRadius(k);
     let r = rad > 0 ? rad * sunGroupMargin(k) : (EX ? EX.halfRangeAu : SUN_HALF_RANGE_AU);
     if (rad > 0) {
         const all = ssDrawer && !whole && k === sunOutermostShown();
@@ -6248,11 +6236,11 @@ function viewCentreFrameR(centreKey, keys, anyRow, cam) {
         const i = ssIndex(key);
         if (i < 0 || key === centreKey) { return; }
         if (sunGroupIsShell(i)) {
-            r = Math.max(r, sunGroupRadius(i, true) * SHELL_FRAME_MARGIN);
+            r = Math.max(r, sunGroupRadius(i) * SHELL_FRAME_MARGIN);
             framed.push(i);
         } else if (anyRow) {
             // A link's moon, whole orbit, at the room's margin.
-            r = Math.max(r, sunGroupRadius(i, true) * sunFrameMargin());
+            r = Math.max(r, sunGroupRadius(i) * sunFrameMargin());
             framed.push(i);
         }
     });
@@ -6261,7 +6249,7 @@ function viewCentreFrameR(centreKey, keys, anyRow, cam) {
     SSD.foldChildren(ssDrawer.rows, centreKey).filter(function (c) { return !SSD.isShell(c); }).forEach(function (c) {
         const i = ssIndex(c.key);
         if (i >= 0) {
-            r = Math.max(r, sunGroupRadius(i, true) * sunFrameMargin());
+            r = Math.max(r, sunGroupRadius(i) * sunFrameMargin());
             framed.push(i);
         }
     });
@@ -6287,10 +6275,10 @@ function viewCentreFrameR(centreKey, keys, anyRow, cam) {
 // the Sun's view's.
 //
 // What is framed, point by point, measured as each place's own rule
-// measures it (sunGroupRadius): a shell by its whole drawn shape; a body,
-// in a room that frames on where its bodies are now and unless the frame
-// is on its whole orbit (`whole`), by its position marker alone; every
-// other trace by all its points. Points are the plot's own, about the
+// measures it (sunGroupRadius): since L-558 Part 4's one rule, every
+// trace by all its points -- a shell its whole drawn shape, a body its
+// whole drawn orbit or path. (`whole` is still passed by the callers; it
+// no longer changes what is measured.) Points are the plot's own, about the
 // middle: absolute ones kept in viewAbs (or, for the far lines, in
 // sunFarServed, their full served reach) shifted to the middle, or, before
 // the first shift, the plot's points as drawn, the middle then the Sun.
@@ -6302,8 +6290,6 @@ function viewTracePoints(data, ti, whole, pts) {
     if (!t || sunLineTraces.indexOf(ti) >= 0 || (t.meta && t.meta.direction_arrow) ||
         (Array.isArray(sunOriginAxisIdx) && sunOriginAxisIdx.indexOf(ti) >= 0) ||
         (Array.isArray(sunOriginTickIdx) && sunOriginTickIdx.indexOf(ti) >= 0)) { return; }
-    if (EX && EX.frameOnPosition && !whole && !sunTraceIsShell(t) &&
-        !(t.meta && t.meta.label_target === true)) { return; }
     const far = sunFarServed && sunFarServed[ti];
     const abs = viewAbs ? (viewAbs[ti] || far) : (far || t);
     if (!abs || !Array.isArray(abs.x) || !Array.isArray(abs.y) || !Array.isArray(abs.z)) { return; }
@@ -6372,7 +6358,7 @@ function viewInFold(key, centre) {
 
 // What a centred view frames on after a tick in its fold: the farthest
 // row ticked in the fold, each by the room's own measure and margin (a
-// moon where it is now at 20 percent, a shell whole at 10, as
+// moon by its whole orbit at 20 percent, a shell whole at 10, as
 // sunOutermostShown compares them), about the middle; with nothing in the
 // fold ticked, what its opening frames on (viewCentreFrameR).
 // L-514 session 2: fitted across the picture's narrow side on the rows it
@@ -6402,7 +6388,8 @@ function ssCentreOn(k, linkTicks) {
     const key = grp.key;
     // L-535 (Tony's "Yes, like Home" of 2026-11-15): Center on Sun is the
     // Solar System view, the Sun at the middle and the bodies ticked framed
-    // where they are now, as Home frames them; its own fold opens, as every
+    // as Home frames them (by the one rule, L-558 Part 4: each by its whole
+    // drawn orbit or path); its own fold opens, as every
     // Center on's does.
     if (key === SSD.SUN_KEY) {
         ssDrawer.folds[SSD.foldKey(key)] = true;
@@ -6580,8 +6567,9 @@ function navFrameZoom(direction) {
         const c = (rng[0] + rng[1]) / 2;
         const was = Math.abs(rng[1] - rng[0]) / 2;
         let h = was * f;
-        // L-479: Go To can frame a far orbit wider than the cap (Hyakutake's,
-        // about 5,600 AU); a zoom-out tap then never makes the view smaller.
+        // L-479: Go To can frame a far orbit wider than the cap, and since
+        // L-558 Part 4 a tick can too (C/2025 K1-C's, over 10,000 AU); a
+        // zoom-out tap then never makes the view smaller, nor wider.
         h = Math.max(NAV_HALF_RANGE_MIN_AU,
                      Math.min(Math.max(NAV_HALF_RANGE_MAX_AU, was), h));
         update["scene." + ax + ".range"] = [c - h, c + h];
@@ -7232,11 +7220,14 @@ async function initSunExhibit() {
             if (sunLineOf(traces[i])) { continue; }   // L-515: sets no frame
             if (extents[i] > arrivalR) { arrivalR = extents[i]; }
         }
-        if (EX.frameOnPosition) {
-            // The Solar System room opens framed the way it frames a
-            // tick: the farthest body drawn, by its distance now, times
-            // the room's margin (Tony, 2026-10-02). Only the Sun drawn:
-            // the room's own half-range.
+        if (typeof EX.frameMargin === "number") {
+            // A room with a margin of its own (the Solar System room)
+            // opens framed the way it frames a tick, by the one rule
+            // (L-558 Part 4, Tony's "A" of 2026-12-06): the farthest
+            // thing drawn, each by its whole drawn orbit or path, times
+            // the room's margin. Until then a body was measured by its
+            // distance now (Tony, 2026-10-02). Only the Sun drawn: the
+            // room's own half-range.
             // L-515 part 3: a Sun shell drawn on opening (?exhibit=sun)
             // is framed by its whole shape at 10 percent, as the Sun room
             // framed it (sunGroupMargin), so that address opens at the
@@ -7245,9 +7236,10 @@ async function initSunExhibit() {
             for (let i = 0; i < traces.length; i++) {
                 const vis = traces[i].visible;
                 if (vis === "legendonly" || vis === false) { continue; }
-                far = Math.max(far, sunTraceIsShell(traces[i])
-                    ? extents[i] * SHELL_FRAME_MARGIN
-                    : sunPositionRadius(traces, [i]) * sunFrameMargin());
+                if (sunLineOf(traces[i])) { continue; }   // L-515: sets no frame
+                if (traces[i].meta && traces[i].meta.direction_arrow) { continue; }
+                far = Math.max(far, extents[i] * (sunTraceIsShell(traces[i])
+                    ? SHELL_FRAME_MARGIN : sunFrameMargin()));
             }
             arrivalR = far > 0 ? far : EX.halfRangeAu;
         } else if (arrival.applied && arrivalR > 0) {

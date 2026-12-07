@@ -2,6 +2,11 @@
 draw_room_still.py -- draw the picture on the Solar System room's wide
 card in the lobby, from the room's own payload.
 
+Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+Neptune's fold, Part 4, the one framing rule): the frame is the farthest
+drawn body's whole drawn orbit times 1.2, as the room now frames; the
+strip is still cut round that orbit, so the picture is as it was.
+
 Updated October 4, 2026, from Tony's phone check: the picture is zoomed
 so the farthest drawn orbit (Mars's) spans 80% of its width, and drawn
 with no grid -- "the grid can be distracting for a card illustration".
@@ -21,8 +26,9 @@ Run from the gallery root, after run_room_driver.py:
 
 What it draws is what the room opens on, read rather than restated:
 the Sun and the bodies in data/objects_config.json's rooms section,
-arrival "drawn"; framed by the room's rule (Tony, 2026-10-02), the
-farthest drawn body's distance now times 1.2; the camera, background
+arrival "drawn"; framed by the room's rule, the farthest drawn body's
+whole drawn orbit, its widest coordinate, times 1.2 (the one rule, L-558
+Part 4, Dec 7, 2026; until then its distance now); the camera, background
 and axis-line colours of interactive.html's buildSunLayout and
 SUN_AXIS_COLORS. Tick numbers are left off, since they cannot be read
 at card size, and so are the grid and its centre lines (Tony,
@@ -81,23 +87,26 @@ def main(argv):
     drawn = set(config["rooms"]["solar-system"]["arrival"]["drawn"])
     bodies = payload["bodies"]
 
+    # The one rule (L-558 Part 4): each drawn body by its whole drawn orbit,
+    # the widest coordinate of its traces, as the page's sunGroupRadius
+    # measures it; its direction arrow, drawn to fit the view, sets nothing.
     traces, far, far_group = [], 0.0, None
     for t in payload["figure"]["data"]:
         group = t.get("legendgroup")
         if group != "center" and group not in drawn:
             continue
         t = dict(t)
-        t.pop("meta", None)
+        meta = t.pop("meta", None) or {}
         t["hoverinfo"] = "skip"
         t["showlegend"] = False
-        name = bodies.get(group, {}).get("name")
-        if t.get("mode") == "markers" and t.get("name") == name:
-            d = math.sqrt(t["x"][0] ** 2 + t["y"][0] ** 2 + t["z"][0] ** 2)
+        if group != "center" and not meta.get("direction_arrow"):
+            d = max([abs(v) for a in ("x", "y", "z") for v in (t.get(a) or [])
+                     if isinstance(v, (int, float)) and math.isfinite(v)] or [0.0])
             if d > far:
                 far, far_group = d, group
         traces.append(go.Scatter3d(**t))
     if far <= 0:
-        raise SystemExit("no drawn body's position marker was found in the payload")
+        raise SystemExit("no drawn body's orbit was found in the payload")
 
     orbit_rgb = None
     for t in traces:

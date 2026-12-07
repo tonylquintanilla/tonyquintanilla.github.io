@@ -7,8 +7,9 @@
 // room shows its button on its row always; a body with none still opens.
 // Since 2026-10-10 Go To sits in the middle of the row and the room's
 // button after it. Each frame is checked against
-// the body's distance worked out here, not by the page's own helpers,
-// times Tony's 20% (2026-10-02).
+// the body's whole drawn orbit or path, its widest coordinate, worked out
+// here, not by the page's own helpers, times Tony's 20% (the one rule,
+// L-558 Part 4, 2026-12-07; until then the body's distance now, 2026-10-02).
 //
 // Since L-545 (2026-11-26) it is a check of the website's maintenance
 // run, the row "Drawer walk", at night on GitHub and on Tony's computer, and
@@ -225,6 +226,14 @@
 // Updated November 26, 2026 with Anthropic's Claude Opus 5.5 (L-545, the
 // walks in the website's maintenance run: the header says who runs it now;
 // what it checks is unchanged.)
+// Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+// Neptune's fold, Part 4): section 37c walks Neptune's fold (Build A).
+// Build B, the ONE FRAMING RULE (Tony's "A" of Dec 6, "yes" to no ceiling
+// of Dec 7): every frame a tick, Home or the opening sets is now checked
+// against each body's whole drawn orbit or path (radius = wholeR), as Go
+// To's already were; 12b holds Go To and a tick to the same frame, wider
+// than Pluto where it is now; 19 ticks C/2025 K1-C past the zoom buttons'
+// 5,000 AU cap, where a zoom-out tap leaves the frame as it is.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -889,12 +898,15 @@ async function pathCut(root, payload, page) {
   const order = () => E("ssDrawer.order.join(',')");
   const range = () => E("sunPlotDiv.layout.scene.xaxis.range[1]");
   // Independent of the page's own helpers: the body's position marker,
-  // its distance from the Sun, times Tony's 20% (2026-10-02).
+  // its distance from the Sun (what the rule of 2026-10-02 framed on; the
+  // one rule frames wider, and 12b holds it so).
   const dist = (key) => {
     const t = w.eval("sunPlotDiv.data").find(t => t.legendgroup === key && t.meta && t.meta.label_target === true);
     return Math.sqrt(t.x[0] ** 2 + t.y[0] ** 2 + t.z[0] ** 2);
   };
-  const radius = (key) => dist(key) * 1.2;
+  // L-558 Part 4, the one rule: a frame holds each body by its whole drawn
+  // orbit or path (wholeR, below), times Tony's 20%.
+  const radius = (key) => wholeR(key);
   // Cancelable, as a real tap is (L-515 step 2b: Center on and the trail's
   // links move the view in the page and prevent the click's default).
   // Two settles: a tap that reframes hands the far lines and the arrows
@@ -920,7 +932,10 @@ async function pathCut(root, payload, page) {
   };
   // L-479: a body's whole drawn group -- its orbit -- measured here, as
   // the widest coordinate of any of its traces, independent of the page.
-  const wholeR = (key) => w.eval("sunPlotDiv.data").filter(t => t.legendgroup === key)
+  // Its direction arrow is left out: the arrows are drawn to fit the view,
+  // so they set no frame (L-558 Part 4 met it, on Earth's opening frame).
+  const wholeR = (key) => w.eval("sunPlotDiv.data").filter(t => t.legendgroup === key &&
+                                                         !(t.meta && t.meta.direction_arrow))
     .reduce((m, t) => ["x", "y", "z"].reduce((mm, a) => (t[a] || []).reduce((q, v) =>
       (isFinite(v) ? Math.max(q, Math.abs(v)) : q), mm), m), 0) * 1.2;
 
@@ -1068,11 +1083,14 @@ async function pathCut(root, payload, page) {
   E("setSunDrawer(true)");
   await click(row("pluto_barycenter").querySelector(".go"));
   ok(near(range(), wholeR("pluto_barycenter")), "GO Pluto frame " + range() + " vs " + wholeR("pluto_barycenter"));
-  ok(range() > radius("pluto_barycenter") && range() > 45, "Pluto framed on where it is now, not its whole orbit: " + range());
+  ok(range() > dist("pluto_barycenter") * 1.2 && range() > 45, "Pluto framed on where it is now, not its whole orbit: " + range());
   ok(E("sunLabelGroup") === idx("pluto_barycenter"), "GO did not open Pluto's text box");
-  // A tick still frames on where the bodies are now (2026-10-02).
+  // L-558 Part 4, the one rule: a tick frames as Go To does, on Pluto's
+  // whole orbit, not on where it is now (the rule of 2026-10-02).
   E("setSunDrawer(true)"); await pick("jupiter");
-  ok(near(range(), radius("pluto_barycenter")), "a tick did not go back to framing on positions: " + range());
+  ok(near(range(), radius("pluto_barycenter")) && range() > dist("pluto_barycenter") * 1.2,
+     "a tick does not frame Pluto by its whole orbit, as Go To does: " + range() + " vs " +
+     radius("pluto_barycenter") + " (where it is now, at 20 percent: " + dist("pluto_barycenter") * 1.2 + ")");
   // 13. The panel words, as two bullet lists (Tony, 2026-10-02), and
   // Home's line as he settled it (2026-10-03)
   const info = d.getElementById("info-panel").textContent;
@@ -1122,8 +1140,8 @@ async function pathCut(root, payload, page) {
   ok(shown(tno[0]) && shown(tno[tno.length - 1]) && tno.slice(1, -1).every(k => !shown(k)),
      "ticking two of the group ticked more or fewer");
   ok(head("tno").querySelector(".gcount").textContent === "2 of " + tno.length, "the group's count with two ticked " + head("tno").querySelector(".gcount").textContent);
-  const far = Math.max(dist(tno[0]), dist(tno[tno.length - 1]));
-  ok(range() >= far * 1.2 * (1 - 1e-9), "the frame does not hold the two: " + range() + " vs " + far * 1.2);
+  const far = Math.max(radius(tno[0]), radius(tno[tno.length - 1]));
+  ok(range() >= far * (1 - 1e-9), "the frame does not hold the two whole: " + range() + " vs " + far);
   await click(groupReset("tno"));
   ok(tno.every(k => !shown(k)) && order() === before, "the group's Reset did not untick only its bodies: " + order());
   await fold("tno");
@@ -1188,22 +1206,39 @@ async function pathCut(root, payload, page) {
   ok(lineOk("Home") === 0, "Home does not hold every body ticked");
   await E("ssTick(ssIndex('halley'), false)"); await E("ssTick(ssIndex('sedna'), false)"); await h.done();
   lineOk("Halley and Sedna unticked");
-  // 19. L-479: GO on Sedna fits its whole orbit, about 1,000 AU out,
-  // where a tick frames it where it is now, about 83 AU out.
+  // 19. L-479: GO on Sedna fits its whole orbit, about 1,000 AU out, as a
+  // tick now frames it too (L-558 Part 4, the one rule).
   E("setSunDrawer(true)");
   await click(row("sedna").querySelector(".go"));
   ok(near(range(), wholeR("sedna")) && range() > 1000, "GO Sedna frame " + range() + " vs " + wholeR("sedna"));
   ok(E("sunLabelGroup") === idx("sedna"), "GO did not open Sedna's text box");
-  // GO on Hyakutake, the farthest aphelion served (about 4,650 AU),
-  // fits its whole orbit too. No orbit served today reaches past the
-  // zoom buttons' 5,000 AU cap, so the cap is tested on a 6,000 AU view:
-  // a zoom-out tap never makes a view smaller.
+  // GO on Hyakutake (its drawn orbit reaching about 2,900 AU on an axis)
+  // fits its whole orbit too, and the cap is tested on a 6,000 AU view:
+  // a zoom-out tap never makes a view smaller. (Until Dec 7, 2026 this
+  // said no orbit served reaches past the zoom buttons' 5,000 AU cap; C/2025
+  // K1-C's, served since, does, and is ticked below.)
   E("setSunDrawer(true)");
   await click(row("hyakutake").querySelector(".go"));
   ok(near(range(), wholeR("hyakutake")), "GO Hyakutake frame " + range() + " vs " + wholeR("hyakutake"));
   await E("Plotly.relayout(sunPlotDiv, {'scene.xaxis.range': [-6000, 6000], 'scene.yaxis.range': [-6000, 6000], 'scene.zaxis.range': [-6000, 6000]})");
   await E("navFrameZoom(1)"); await h.done();
   ok(range() >= 6000, "a zoom-out tap shrank a 6,000 AU view to " + range());
+  // L-558 Part 4 (Tony's "yes" of 2026-12-07 to no ceiling): a tick on the
+  // farthest orbit served, C/2025 K1-C's, frames its whole drawn orbit past
+  // the cap, the count line counts nothing outside, and a zoom-out tap
+  // leaves that frame as it is.
+  if (idx("c2025_k1_c") >= 0) {
+    await E("ssTick(ssIndex('c2025_k1_c'), true)"); await h.done(); await h.done();
+    const k1 = range();
+    ok(near(k1, wholeR("c2025_k1_c")) && k1 > 5000 && d.getElementById("ss-outside").hidden,
+       "ticking C/2025 K1-C does not frame its whole orbit past the cap, or counts a body outside: " +
+       k1 + " vs " + wholeR("c2025_k1_c"));
+    await E("navFrameZoom(1)"); await h.done();
+    ok(range() === k1, "a zoom-out tap changed the frame C/2025 K1-C's tick set: " + range() + " vs " + k1);
+    console.log("  19: C/2025 K1-C ticked, framed " + Math.round(k1) + " AU (its whole drawn orbit, " +
+                Math.round(wholeR("c2025_k1_c") / 1.2) + " AU on an axis, at 20 percent)");
+    await E("ssTick(ssIndex('c2025_k1_c'), false)"); await h.done();
+  }
   // The hover: the orbit line from the served a and e, worked out here.
   const sednaText = E("sunPlotDiv.data").find(t => t.legendgroup === "sedna" && t.meta && t.meta.label_target).text[0];
   const sb = data.bodies.sedna;
@@ -1302,7 +1337,7 @@ async function pathCut(root, payload, page) {
        "ticking Juno did not tick Jupiter before it: order " + order() + ", companions " +
        E("JSON.stringify(ssDrawer.companions.juno)"));
     ok(near(range(), Math.max(radius("earth"), radius("juno"), radius("jupiter"))),
-       "Juno's frame " + range() + " is not on the farthest body's position");
+       "Juno's frame " + range() + " is not on the farthest body's whole orbit or path");
     // L-487: the panel, one sentence to a bullet -- the description, and
     // the source line's four sentences each on its own line.
     const infoLists = Array.from(d.querySelectorAll("#sun-info-focus ul.info-sources"));
@@ -1872,7 +1907,8 @@ async function pathCut(root, payload, page) {
   // 27. L-515 part 3 (Tony's ruling 7 of 2026-11-07): the Sun's shells are
   // rows here, unticked on opening, placed among the bodies by distance;
   // a shell ticked beside the planets is framed by its whole shape at 10
-  // percent, a body by where it is now at 20; ?exhibit=sun opens this room
+  // percent, a body by its whole orbit at 20 (L-558 Part 4; until then by
+  // where it was now); ?exhibit=sun opens this room
   // on the Sun's own opening, at the Sun room's opening frame. Every
   // expectation is worked out here, from the traces and the config.
   {
@@ -2717,7 +2753,8 @@ async function pathCut(root, payload, page) {
   // wider, and what each frames -- Phobos's and Deimos's whole orbits,
   // Deimos's whole orbit (every point of their lines, over 300) -- reaches
   // across the width with the margin, just; Home frames every body drawn,
-  // where it is now, inside the width with the margin, and just, if it was
+  // each by its whole orbit (L-558 Part 4), inside the width with the
+  // margin, and just, if it was
   // widened. Each grid spacing is the one the widened frame earns. The
   // opening is laid out before the picture is handed over, so it is framed
   // as without it here; the page's fit of the opening was measured in a

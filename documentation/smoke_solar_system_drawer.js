@@ -134,6 +134,10 @@
 // Updated November 21, 2026 with Anthropic's Claude Opus 5.5 (L-541, the
 // rooms' clock: the page hands a moon's box the minute on JPL's clock,
 // tdbJd, so the wiring point it looks for names it.)
+// Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558 Part
+// 4, the one framing rule): the room keeps its 20% margin and frames a
+// body by its whole drawn orbit; the page must no longer carry the switch
+// or the measure that framed it by where it is now, outside its comments.
 
 "use strict";
 const fs = require("fs");
@@ -973,10 +977,20 @@ if (page.indexOf('<script src="gallery/solar_system_drawer.js"></script>') < 0) 
     failures.push("interactive.html never calls SolarSystemDrawer's " + fn);
   }
 });
-if (page.indexOf("frameOnPosition: true,") < 0 || page.indexOf("frameMargin: 1.2,") < 0) {
-  failures.push("the Solar System room no longer frames on where its bodies are now " +
-                "with a 20% margin (Tony, 2026-10-02)");
+// L-558 Part 4 (Tony's "A" of 2026-12-06): ONE FRAMING RULE. The room
+// keeps its 20% margin, and frames every body by its whole drawn orbit or
+// path: the switch that framed on where a body is now (2026-10-02), and
+// the measure it read, are gone. Where each frame lands is walked
+// (tools/headless/walk_solar_system_drawer.js, 12b and 19).
+if (page.indexOf("frameMargin: 1.2,") < 0) {
+  failures.push("the Solar System room no longer frames with a 20% margin (Tony, 2026-10-02)");
 }
+["frameOnPosition", "sunPositionRadius("].forEach(function (old) {
+  if (page.slice(page.indexOf("<html")).replace(/^\s*\/\/.*$/gm, "").indexOf(old) >= 0) {
+    failures.push("the page still frames a body by where it is now (" + old + "), not by its " +
+                  "whole drawn orbit (L-558 Part 4, the one rule)");
+  }
+});
 if (page.indexOf("drawer: { rows: allRows,") < 0) {
   failures.push("the room's compose no longer hands its served rows to the drawer");
 }
@@ -1046,7 +1060,9 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
  // L-514 session 2 (2026-11-15): `let`, as the frame is then fitted across
  // the picture's narrow side (viewFitR); the margin it starts from is kept.
  ["let r = rad > 0 ? rad * sunGroupMargin(k) :", "a shell in the root is not framed at its own margin"],
- ["if (EX && EX.frameOnPosition && !whole && !sunGroupIsShell(k)) {", "a shell in the root is framed by a position it does not have"],
+ // L-558 Part 4: the one rule. A shell at its own 10 percent, a body at
+ // the room's margin, each measured whole.
+ ["return sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();", "a shell in the root is not framed at its own margin, or a body not at the room's"],
  ["return sunLabelClose().then(function () { return ssHome(gd, true); });", "the root's Reset leaves a text box open"],
  ["SSD.inOpening(row, want)", "Reset does not put back a shell the opening ticked"]
 ].forEach(function (c) {
