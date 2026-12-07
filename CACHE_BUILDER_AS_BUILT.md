@@ -68,10 +68,11 @@ calls The Drawn Orbit Follows the Period's Centre.
   Tony plots it.
 - THE CENTRES THE BUILDER KNOWS are `CENTER_SLUG_MAP`'s, each written
   three ways ('@799', '799', 'Uranus'): the Sun, Earth, Mars, Jupiter,
-  Saturn and Uranus, the Pluto-Charon and Earth-Moon barycentres.
-  `resolve_center_slug` raises "Unmapped center_body" on any other, and
-  the body is held, not served. Uranus joined Dec 5, 2026 (L-558,
-  Uranus's fold, Part 4), for its seven moons.
+  Saturn, Uranus and Neptune, the Pluto-Charon and Earth-Moon
+  barycentres. `resolve_center_slug` raises "Unmapped center_body" on
+  any other, and the body is held, not served. Uranus joined Dec 5, 2026
+  (L-558, Uranus's fold, Part 4), for its seven moons; Neptune Dec 7,
+  2026 (Neptune's fold, Part 4), for its six.
 - A ONE-BODY DRY RUN (the builder's --dry-run with --object) prints "validated"
   and exits 0 even when that body failed and is held: the failure is
   only in the run record it leaves in its staging folder, under
@@ -582,6 +583,10 @@ are not changed by it.
   first. A list JPL cannot give (a wrong count, an orbit out of step)
   costs only the list: one orbit is served with its one-orbit miss, and
   the build names it.
+- NEPTUNE'S TWO, Dec 7, 2026 (L-558, Neptune's fold, Part 4): the first
+  build against JPL served Despina (5.1 degrees in two days on one
+  orbit) and Galatea (2.9) orbits every 12 hours, worst slips 0.77 and
+  0.40 degrees; neither nears the ceiling.
 - THE CEILING. A body still over the limit at one hour is served at one
   hour and listed in the index's `orbit_ceiling`; `daily_run.py`'s
   `served_ceiling` reads it and `held_title` names it in the night's

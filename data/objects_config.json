@@ -1570,6 +1570,11 @@
       "category": "planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none",
+      "arrival": {
+        "_declared": "Drawing choices for what Centre on opens, not measurements, so there is no orrery_constant link. drawn lists this centre's own served shells ticked when the view is centred on it, by key; moon true would tick what circles it too. What was ticked stays ticked. Tony's rulings of 2026-11-09 (L-515, ruling 16) and 2026-11-06 (L-514, ruling 1: the symbol alone).",
+        "drawn": [],
+        "moon": false
+      },
       "position_accuracy": {
         "_comment": "How well JPL knows where this body is: the place its distance prints to at the finest, for its group in JPL's 2014 ephemeris report. The value is written by tools/mirror_constants.py from the orrery row named below, never by hand. The Solar System room prints by the larger of this and the measured drift (L-398, Tony's ruling of 2026-10-01).",
         "value": 10000.0, "unit": "km",
@@ -2125,6 +2130,66 @@
         "source": "Jacobson, R. A. & Park, R. S. (2025), \"The Orbits of Uranus, Its Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Poles of Uranus and Its Satellites\", AJ 169:65, https://doi.org/10.3847/1538-3881/ad99d1 -- Table 7, R, Oberon: 44 km."
       },
       "features": {}
+    },
+    {
+      "slug": "despina", "name": "Despina", "horizons_id": "805", "id_type": "majorbody",
+      "description": "NASA: \"Despina remains close to Neptune's equatorial plane.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/despina/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "805", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 0.335, "figures": 3, "text": "0.335"}, "error_days": 2.4864073189245772e-08, "plane": "Neptune's equator, the IAU's pole", "axis_stray_deg": 0.012148316224091774, "halves": [0.33465548515875476, 0.33465547583517474], "trips": 80, "measured": "2026-12-06", "sentence": "0.335 days. This is how long Despina takes to go once around Neptune. We measured it by following where JPL places Despina through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 0.3354478, "figures": 7, "text": "0.3354478"}},
+      "horizons_name": "Despina",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "galatea", "name": "Galatea", "horizons_id": "806", "id_type": "majorbody",
+      "description": "NASA: \"Galatea is another of Neptune's tiny moons.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/galatea/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "806", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 0.429, "figures": 3, "text": "0.429"}, "error_days": 1.824263590188835e-08, "plane": "Neptune's equator, the IAU's pole", "axis_stray_deg": 0.0010452152785710167, "halves": [0.42874428692670824, 0.42874430516934414], "trips": 80, "measured": "2026-12-06", "sentence": "0.429 days. This is how long Galatea takes to go once around Neptune. We measured it by following where JPL places Galatea through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 0.429472, "figures": 6, "text": "0.429472"}},
+      "horizons_name": "Galatea",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "larissa", "name": "Larissa", "horizons_id": "807", "id_type": "majorbody",
+      "description": "NASA: \"Like Despina and Galatea, Larissa is irregularly shaped and heavily cratered.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/larissa/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "807", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 0.555, "figures": 3, "text": "0.555"}, "error_days": 1.8473729246348825e-07, "plane": "Neptune's equator, the IAU's pole", "axis_stray_deg": 0.03362212388597864, "halves": [0.5546531914451681, 0.5546530711448716], "trips": 80, "measured": "2026-12-06", "sentence": "0.555 days. This is how long Larissa takes to go once around Neptune. We measured it by following where JPL places Larissa through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 0.55532, "figures": 5, "text": "0.55532"}},
+      "horizons_name": "Larissa",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "proteus", "name": "Proteus", "horizons_id": "808", "id_type": "majorbody",
+      "description": "NASA: \"Proteus is one of the largest of Neptune's known moons, although it is not as big as Triton.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/proteus/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "808", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 1.12, "figures": 3, "text": "1.12"}, "error_days": 1.4396461978094521e-07, "plane": "Neptune's equator, the IAU's pole", "axis_stray_deg": 0.0027498285085732783, "halves": [1.122314904465236, 1.1223148183804013], "trips": 80, "measured": "2026-12-06", "sentence": "1.12 days. This is how long Proteus takes to go once around Neptune. We measured it by following where JPL places Proteus through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 1.1228, "figures": 5, "text": "1.1228"}},
+      "horizons_name": "Proteus",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "triton", "name": "Triton", "horizons_id": "801", "id_type": "majorbody",
+      "description": "NASA: \"Scientists think Triton is a Kuiper Belt Object captured by Neptune's gravity millions of years ago.\" Retrograde: it moves around Neptune in the opposite direction to the way Neptune spins.",
+      "info_url": "https://science.nasa.gov/neptune/moons/triton/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "801", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 5.88, "figures": 3, "text": "5.88"}, "error_days": 2.1109760021786883e-05, "plane": "Neptune's equator, the IAU's pole", "axis_stray_deg": 0.13281220298570337, "halves": [5.876878656847233, 5.876867761887412], "trips": 80, "measured": "2026-12-06", "sentence": "5.88 days. This is how long Triton takes to go once around Neptune. We measured it by following where JPL places Triton through 80 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 5.8771, "figures": 5, "text": "5.8771"}},
+      "horizons_name": "Triton",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "nereid", "name": "Nereid", "horizons_id": "802", "id_type": "majorbody",
+      "description": "NASA: \"Nereid is one of the outermost of Neptune's known moons and is among the largest.\"",
+      "info_url": "https://science.nasa.gov/neptune/moons/nereid/",
+      "period": {"kind": "fetched", "typed": false, "center": "@899", "center_label": "Neptune", "target": "802", "target_label": null, "open_orbit": false, "fetched": "2026-12-07", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 360.0, "figures": 3, "text": "360"}, "error_days": 0.0914201585554224, "plane": "the ecliptic, the plane JPL's table measures Nereid from", "axis_stray_deg": 0.33201738343037696, "halves": [360.2625907712941, 360.207460808406], "trips": 79, "measured": "2026-12-06", "sentence": "360 days. This is how long Nereid takes to go once around Neptune. We measured it by following where JPL places Nereid through 79 trips around the planet."}, "days_only": true, "years": null, "days": {"value": 360.0, "figures": 3, "text": "360"}},
+      "horizons_name": "Nereid",
+      "category": "moon", "availability": "analytic", "parent": "neptune",
+      "canonical_center": "@899", "center_slug": "neptune", "canonical_frame": "parent-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
     },
     {
       "slug": "pluto_barycenter", "name": "Pluto-Charon Barycenter", "horizons_id": "9", "id_type": "majorbody",

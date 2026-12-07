@@ -250,6 +250,11 @@ Updated December 5, 2026, night, with Anthropic's Claude Opus 5.5 (L-558,
 Uranus's fold, Part 4): CENTER_SLUG_MAP gains Uranus ('@799', '799',
 'Uranus' -> 'uranus'), so its seven moons, served around Uranus, are
 built; before it each was held, "Unmapped center_body: '@799'".
+
+Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+Neptune's fold, Part 4): CENTER_SLUG_MAP gains Neptune ('@899', '899',
+'Neptune' -> 'neptune'), so its six moons, served around Neptune, are
+built.
 """
 
 import argparse
@@ -336,6 +341,9 @@ CENTER_SLUG_MAP = {
     # the orrery's map: nothing the orrery caches for its export is
     # fetched around Uranus.
     '@799': 'uranus', '799': 'uranus', 'Uranus': 'uranus',
+    # L-558, Neptune's fold, Part 4 (Dec 7, 2026, Tony's starter prompt):
+    # Neptune, for its six moons, served around '@899', as Uranus's.
+    '@899': 'neptune', '899': 'neptune', 'Neptune': 'neptune',
     # L-514, 2026-11-15 (Tony's go-ahead): Mars, for Phobos and Deimos,
     # served around '@499'. This copy now goes one body past its source:
     # the orrery's map (export_orbit_cache.py) has no Mars, as nothing the

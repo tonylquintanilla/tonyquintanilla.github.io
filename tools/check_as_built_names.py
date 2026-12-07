@@ -187,6 +187,8 @@ ORRERY_NAMES = {
         "VISITOR_PERIOD_FIGURES",
         # L-558 (Uranus's fold, Part 4), 2026-12-05: its design record.
         "documentation/DESIGN_L558_uranus_fold_20261205.md",
+        # L-558 (Neptune's fold, Part 4), 2026-12-07: its design record.
+        "documentation/DESIGN_L558_neptune_fold_20261206.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

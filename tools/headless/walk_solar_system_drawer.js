@@ -2648,6 +2648,65 @@ async function pathCut(root, payload, page) {
     console.log("  37b: Uranus's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Uranus at the middle, moons off, " +
                 "its fold open; Go To Ariel " + saidU.ariel + ", Go To Portia " + saidU.portia);
   }
+  // 37c. L-558, Neptune's fold, Part 4 (Dec 7, 2026), on a fresh page, as
+  // 37b. Neptune serves no feature, so its fold is its moons alone. Its
+  // fold lists every moon served around it, nearest first, shut on
+  // opening; Centre on Neptune puts Neptune at the middle on its symbol
+  // alone, every moon off, its fold open. Go To Triton opens Triton's box,
+  // its distance from Neptune and its served description whole, which ends
+  // with the rule's retrograde sentence; Go To Galatea opens Galatea's,
+  // served several orbits a day. No accuracy source is read for any of
+  // the six, so each panel cites none. Walked whenever a moon of Neptune
+  // is served; the names come from the payload.
+  const nKids = Object.keys(data.child_bodies || {}).filter(s => data.child_bodies[s].parent === "neptune");
+  if (nKids.length) {
+    const wN = await h.boot(root, "solar-system", payload);
+    const dN = wN.document, EN = (s) => wN.eval(s);
+    const clk = async (el) => { el.dispatchEvent(new wN.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
+    const idxN = (k) => EN("ssIndex(" + JSON.stringify(k) + ")");
+    const rowN = (k) => dN.querySelector('#sun-drawer-list .sun-row[data-k="' + idxN(k) + '"]');
+    const shownN = (k) => EN("sunGroups[" + idxN(k) + "].shown");
+    const cbN = data.child_bodies;
+    const nearN = (s) => cbN[s].a_au * (1 - (cbN[s].e || 0));
+    const want = nKids.slice().sort((a, b) => nearN(a) - nearN(b));
+    const fold = EN("ssDrawer.rows.filter(r => r.under === 'neptune').map(r => r.key)");
+    ok(fold.join(",") === want.join(",") && fold.every(k => rowN(k).hidden) &&
+       rowN("neptune").querySelector(".bfold").textContent === "\u25b8",
+       "Neptune's fold does not list its moons nearest first, folded shut on opening: " + fold.join(",") +
+       " (served: " + want.join(",") + ")");
+    await clk(rowN("neptune").querySelector("a.enter"));
+    const mkNe = EN("sunPlotDiv.data").find(t => t.legendgroup === "neptune" && t.meta && t.meta.label_target);
+    const atMid = mkNe ? [mkNe.x[0], mkNe.y[0], mkNe.z[0]] : [NaN, NaN, NaN];
+    ok(EN("viewMid.key") === "neptune" && dN.getElementById("sun-trail").textContent === "Solar system > Neptune" &&
+       shownN("neptune") === true && fold.every(k => shownN(k) === false) && atMid.every(v => Math.abs(v) < 1e-12) &&
+       dN.getElementById("sun-frame-cross").textContent === "In this view the lines cross at Neptune." &&
+       fold.every(k => !rowN(k).hidden),
+       "Centre on Neptune does not put Neptune at the middle on its symbol alone, every moon off, its fold open: " +
+       EN("viewMid.key") + " " + dN.getElementById("sun-trail").textContent + " at " + atMid.join(","));
+    const saidN = {};
+    for (const moon of ["triton", "galatea"].filter(s => nKids.indexOf(s) >= 0)) {
+      await clk(rowN(moon).querySelector(".pick"));
+      await clk(rowN(moon).querySelector(".go"));
+      const mk = EN("sunPlotDiv.data").find(t => t.legendgroup === moon && t.mode === "markers" &&
+                                              t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
+      const box = String((mk.text || [""])[0]).replace(/<br soft>/g, " ");
+      const lines = box.split(/<br[^>]*>/);
+      const items = mk.meta.source_items || [];
+      const accItems = items.filter(i => i.label === "JPL's published accuracy");
+      const desc = String(cbN[moon].description || "");
+      const saysDesc = desc.length > 0 && lines.some(l => l.replace(/^&#8226; /, "") === desc);
+      ok(EN("sunLabelGroup") === idxN(moon) && lines[0] === cbN[moon].name &&
+         box.indexOf(" million km from Neptune (") >= 0 && accItems.length === 0 && !cbN[moon].accuracy && saysDesc,
+         "Go To " + moon + " does not open its own box, its distance from Neptune, its served description whole, " +
+         "its panel citing no accuracy row: " + lines.join(" | ").slice(0, 400) +
+         " / " + items.map(i => i.label).join(", "));
+      saidN[moon] = ((/([\d.,]+) million km from Neptune \(/.exec(box) || [0, "?"])[1]) + " million km, " +
+                    (accItems.length ? "cites a row" : "no row cited") +
+                    (/Retrograde/.test(desc) ? ", its retrograde sentence" : "");
+    }
+    console.log("  37c: Neptune's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Neptune at the middle, moons off, " +
+                "its fold open; Go To Triton " + saidN.triton + ", Go To Galatea " + saidN.galatea);
+  }
   // 38. L-514 session 2, Tony's rulings of 2026-11-15: every frame fits
   // across the picture's narrow side with 10 percent to spare. jsdom lays
   // out no picture, so the page keeps its frames there; this section hands

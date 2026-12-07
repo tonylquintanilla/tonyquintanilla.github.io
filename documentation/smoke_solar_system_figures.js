@@ -186,6 +186,9 @@
 // L-558, Uranus's fold, Part 4: CHILD_ROW holds Uranus's seven moons, the
 // five large ones to their URA182 rows, Portia and Mab to none. Updated
 // December 5, 2026 with Anthropic's Claude Opus 5.5.
+//
+// L-558, Neptune's fold, Part 4: CHILD_ROW holds Neptune's six moons, each
+// to no row. Updated December 7, 2026 with Anthropic's Claude Opus 5.5.
 
 "use strict";
 const fs = require("fs");
@@ -1554,7 +1557,13 @@ const CHILD_ROW = {
   ariel: "constants_new.py::URA182_ARIEL_POSITION_PLACE_KM",
   umbriel: "constants_new.py::URA182_UMBRIEL_POSITION_PLACE_KM",
   titania: "constants_new.py::URA182_TITANIA_POSITION_PLACE_KM",
-  oberon: "constants_new.py::URA182_OBERON_POSITION_PLACE_KM"
+  oberon: "constants_new.py::URA182_OBERON_POSITION_PLACE_KM",
+  // L-558, Neptune's fold, Part 4 (Dec 7): Neptune's six. No source for
+  // their accuracy is read (the design record's Decision 3), so each
+  // takes the fallback, four figures with its sentence, to be revisited
+  // in the second pass.
+  despina: null, galatea: null, larissa: null, proteus: null,
+  triton: null, nereid: null
 };
 // L-558 Part 4: the three ring moons serve the orrery's prediction block,
 // and no other body does.

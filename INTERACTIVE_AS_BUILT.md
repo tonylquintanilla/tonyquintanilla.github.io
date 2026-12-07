@@ -2291,6 +2291,27 @@ seven held to their rows), and the drawer walk's section 37b (the fold
 nearest first, Centre on Uranus on its symbol alone, Ariel's and
 Portia's boxes and panels).
 
+NEPTUNE'S FOLD (L-558 Part 4, Dec 7, 2026; the orrery's
+`documentation/DESIGN_L558_neptune_fold_20261206.md`). The config holds
+Neptune's six moons, Despina, Galatea, Larissa, Proteus, Triton and
+Nereid, each with `center_slug` "neptune", so the drawer folds them
+under Neptune's row, nearest first, with no drawer or page code; Neptune
+serves no feature, so its fold is its moons alone. Its opening, written
+with `add_arrival`, is its symbol alone, no moon ticked, as Uranus's;
+`viewCentreFrameR` frames it on the whole orbits of its fold, so
+Nereid's far end sets it. No accuracy source is read for any of the six
+(the design record's Decision 3), so each serves no
+`position_accuracy` and its box takes the fallback, as Portia's and
+Mab's. Despina and Galatea are served several orbits a day (12 hours
+apart on Dec 7, worst slips 0.77 and 0.40 degrees), the other four one
+orbit a night. Triton's served description ends with the orrery's
+retrograde sentence, which the box prints as served. The builder knows
+Neptune as a centre since this build (`CENTER_SLUG_MAP`, the cache
+builder's as-built page). Checked by the Solar System figures row (the
+six held to no row), and the drawer walk's section 37c (the fold nearest
+first, Centre on Neptune on its symbol alone, Triton's and Galatea's
+boxes and panels).
+
 RIDING ALONG. The drawer's fold arrows are 18 px, one size for a group's,
 a body's and the saved pictures' (`--fold-arrow`, L-565); the Mode 5
 knob `?arrows=b` shows 22 px for Tony's pick. The shared link carries

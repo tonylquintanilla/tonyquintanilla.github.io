@@ -241,6 +241,12 @@ ELEMS = {
     '712': (4.422e-4, 0.003), '726': (6.536e-4, 0.006), '705': (8.681e-4, 0.002),
     '701': (1.276e-3, 0.000), '702': (1.778e-3, 0.004), '703': (2.917e-3, 0.002),
     '704': (3.900e-3, 0.001),
+    # L-558, Neptune's fold, Part 4, 2026-12-07: Neptune's six moons, by
+    # the ids the orrery's export serves; a and e rounded from the orrery's
+    # cache of JPL's elements around Neptune (data/osculating_cache.json at
+    # orrery 54c6493e). Test values, used only by the mocks; never served.
+    '805': (3.515e-4, 0.001), '806': (4.145e-4, 0.001), '807': (4.919e-4, 0.001),
+    '808': (7.866e-4, 0.001), '801': (2.371e-3, 0.000), '802': (3.683e-2, 0.746),
     '99942': (0.922, 0.191), '90000091': (2.215, 0.848),
     # L-395, 2026-10-01: Apophis under the orrery's id, which the
     # objects mirror writes into the config. The old key stays so the
