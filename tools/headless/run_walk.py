@@ -31,7 +31,9 @@ WHAT ONE RUN DOES
        folder outside the repository, at the run's own minute (UTC); the
        clock walk also at the served window's last whole minute, read from
        data/solar-system/coverage_index.json, in both rooms it walks
-       (solar-system and earth). No saved scene (L-551).
+       (solar-system and earth), by the page's own rule (last_minute_of:
+       0.6 s back from the end, then the whole minute). No saved scene
+       (L-551).
     3. Walks the real page. It must pass.
     4. Walks a planted copy of the page, one line changed, which must
        fail on the check named. A fault that cannot be planted (its line
@@ -81,10 +83,15 @@ Domain: gallery
 
 Written November 26, 2026 with Anthropic's Claude Opus 5.5 (L-545, the
 walks in the website's maintenance run).
+Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-485, the
+nightly run: the window's last minute by the page's rule; the night of
+Dec 8, 17:50 UTC, was red when the page froze at 17:08 and this built
+its scene at 17:09).
 """
 
 import datetime
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -105,6 +112,11 @@ EXIT_UNREACHABLE = 3
 EXIT_NOT_RUN = 4
 WALK_TIMEOUT_SECONDS = 600
 UNIX_JD = 2440587.5
+# The page's step back from the window's end, in minutes, before it takes
+# the whole minute (gallery/scene_moment.js, END_MARGIN_MIN, 0.6 s). The
+# Scene moment check holds last_minute_of to the page's lastMinuteMs for
+# ends across and around a minute (L-485, Dec 8, 2026).
+END_MARGIN_MIN = 0.01
 
 # What each walk is, its planted fault, and what must catch it.
 WALKS = {
@@ -197,16 +209,25 @@ def minute_now():
     return now.strftime("%Y-%m-%dT%H:%M:00Z")
 
 
-def last_minute(root):
-    """The served window's last whole minute, at or before its end, as the
-    clock walk wants it (its frozen step)."""
-    with open(os.path.join(root, "data", "solar-system", "coverage_index.json"),
-              encoding="utf-8") as f:
-        end_jd = json.load(f)["served_window"]["end_jd"]
-    minutes = int(((end_jd - UNIX_JD) * 1440.0) // 1)
+def last_minute_of(end_jd, margin_min=END_MARGIN_MIN):
+    """The minute the page freezes at for a window ending at end_jd: the
+    last whole minute at least 0.6 s before the end, worked out in the
+    page's own steps (scene_moment.js, lastMinuteMs), so the two agree to
+    the bit. Before Dec 8 this floored with no step back, and an end in a
+    minute's first 0.6 s named the minute after the page's."""
+    minutes = math.floor((end_jd - UNIX_JD) * 86400000.0 / 60000.0 - margin_min)
     when = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc) + \
         datetime.timedelta(minutes=minutes)
     return when.strftime("%Y-%m-%dT%H:%M:00Z")
+
+
+def last_minute(root):
+    """The served window's last whole minute, as the page freezes at it,
+    which the clock walk wants for its frozen step."""
+    with open(os.path.join(root, "data", "solar-system", "coverage_index.json"),
+              encoding="utf-8") as f:
+        end_jd = json.load(f)["served_window"]["end_jd"]
+    return last_minute_of(end_jd)
 
 
 def shown(iso):

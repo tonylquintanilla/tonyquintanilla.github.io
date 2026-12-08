@@ -37,6 +37,12 @@
 //      under the title and at the top of the i panel, and passes the
 //      frozen flag to both sentences; on an upright phone the title fit
 //      tries the broken line beside the arrows before moving it below.
+//   5. THE CLOCK WALK'S RUNNER NAMES THE PAGE'S MINUTE (L-485): for 58
+//      window ends, across and around a minute's first second, the red
+//      night's of Dec 8 (0.3 s past 17:09) and the served window's, the
+//      minute tools/headless/run_walk.py builds its frozen scene at
+//      (last_minute_of, and last_minute on the served cache) is the
+//      minute this file freezes the page at.
 //
 // WHAT MAKES IT FAIL
 //   Any of the above, each named. A SELF-TEST runs first and breaks the
@@ -45,6 +51,8 @@
 //   "today" swap turned off, the day fetched dropped from the comet's
 //   sentence, a word lost from the line broken for a phone, and the ring
 //   moons' swap taken out -- so a green run has shown it can go red.
+//   Part 5 runs the runner's old rule (no step back) beside its own, and
+//   fails unless that rule disagrees with the page at 0.3 s past 17:09.
 //
 // Written November 7, 2026 with Anthropic's Claude Opus 5.5.
 // Updated November 7, 2026, night, with Anthropic's Claude Opus 5.5 (the
@@ -56,6 +64,10 @@
 // the three ring moons' prediction sentences, read as served from
 // data/objects_config.json, take "on the day shown" when frozen; Tony,
 // 2026-12-04: "Yes, on the day shown"; a wiring point, a sixth break).
+// Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-485: part
+// 5, the clock walk's runner held to the page's minute; the night of Dec
+// 8, 17:50 UTC, was red when the page froze at 17:08 and the runner built
+// at 17:09).
 
 "use strict";
 const fs = require("fs");
@@ -274,6 +286,66 @@ if (!win || typeof win.end_jd !== "number") {
     if (!frozen.frozen) { failures.push("a clock a day past the served window did not freeze"); }
     if (!got.frozen.ok) { failures.push("the real resolver refused the frozen moment " + frozen.iso + ": " + got.frozen.why); }
     if (got.asked.ok) { failures.push("the real resolver accepted " + asked + ", past the window: the gate the freeze steps around is not live"); }
+  }
+}
+
+// ---- the clock walk's runner names the page's minute (L-485, Dec 8) ----
+// The night of Dec 8, 17:50 UTC, was red because the page froze at 17:08
+// and the runner (tools/headless/run_walk.py) built its scene at 17:09:
+// the page steps 0.6 s back from the window's end before it takes the
+// whole minute, and the runner did not. Ends are swept across and around
+// a minute's first second, with the red night's own and the served
+// window's; each the page names (askFor, a clock past the end) is held to
+// run_walk.last_minute_of. The runner's old rule (no step back) is run
+// too, and must disagree: so this part is shown able to go red.
+{
+  const offsets = [0, 0.001, 0.1, 0.3, 0.5, 0.599, 0.6, 0.601, 0.9, 1, 30, 59.4, 59.9, 59.999];
+  const bases = ["2027-03-06T17:09:00Z", "2027-02-03T22:10:00Z", "2026-12-31T23:59:00Z", "2027-01-01T00:00:00Z"];
+  const ends = [];
+  for (const b of bases) { for (const o of offsets) { ends.push(Date.parse(b) / 86400000 + UNIX_JD + o / 86400); } }
+  const redNight = (Date.parse("2027-03-06T17:09:00Z") + 300) / 86400000 + UNIX_JD;   // 0.3 s past
+  ends.push(redNight);
+  if (win && typeof win.end_jd === "number") { ends.push(win.end_jd); }
+  const pageMinute = (e) => SM.askFor(msOf(e + 1), { end_jd: e }, true).iso;
+  const pyRunner = [
+    "import json, sys",
+    "sys.path.insert(0, 'tools/headless')",
+    "import run_walk",
+    "ends = json.loads(sys.argv[1])",
+    "print(json.dumps({'fixed': [run_walk.last_minute_of(e) for e in ends],",
+    "                  'old': [run_walk.last_minute_of(e, 0.0) for e in ends],",
+    "                  'served': run_walk.last_minute('.')}))"
+  ].join("\n");
+  const tries = [process.env.PO_PYTHON, "python", "python3"].filter(Boolean);
+  let res = null, used = null;
+  for (const exe of tries) {
+    const p = childProcess.spawnSync(exe, ["-c", pyRunner, JSON.stringify(ends)], { cwd: ROOT, encoding: "utf8" });
+    if (p.error) { continue; }
+    res = p; used = exe;
+    if (p.status === 0) { break; }
+  }
+  if (!res) {
+    failures.push("no Python started (tried " + tries.join(", ") + "), so the clock walk's runner was not asked -- not a pass");
+  } else if (res.status !== 0) {
+    failures.push("the clock walk's runner could not be asked under " + used + ": " + (res.stderr || res.stdout).trim().split("\n").slice(-3).join(" | "));
+  } else {
+    const got = JSON.parse(res.stdout.trim().split("\n").pop());
+    const differ = [], oldDiffer = [];
+    ends.forEach(function (e, i) {
+      const pg = pageMinute(e);
+      if (got.fixed[i] !== pg) { differ.push("end JD " + e + ": the page " + pg + ", the runner " + got.fixed[i]); }
+      if (got.old[i] !== pg) { oldDiffer.push(e); }
+    });
+    for (const d of differ) { failures.push("the clock walk's runner and the page name different minutes -- " + d); }
+    const oldRed = oldDiffer.indexOf(redNight) >= 0;
+    if (!oldRed) { failures.push("self-test: the runner's old rule (no step back) was not caught at 0.3 s past 17:09"); }
+    if (win && typeof win.end_jd === "number" && got.served !== pageMinute(win.end_jd)) {
+      failures.push("on the served window the runner builds at " + got.served + " and the page freezes at " + pageMinute(win.end_jd));
+    }
+    console.log("The clock walk's runner, under " + used + ": " + (ends.length - differ.length) + " of " + ends.length +
+                " ends name the page's minute (0.3 s past 17:09: page " + pageMinute(redNight) + ", runner " +
+                got.fixed[ends.indexOf(redNight)] + "); on the served window both " + got.served +
+                "; the old rule, planted, differs on " + oldDiffer.length + (oldRed ? ", caught." : ", NOT caught."));
   }
 }
 

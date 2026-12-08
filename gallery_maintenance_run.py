@@ -874,7 +874,9 @@ OFFLINE_CHECKERS = [
     # the second refused), holds the two sentences that say "today", and
     # checks the page asks the file for EPOCH_ISO and says so under the
     # title and in the i panel. Its self-test breaks the real file three
-    # ways first. Gates.
+    # ways first. Since Dec 8 (L-485) it also holds the clock walk's
+    # runner (run_walk.last_minute_of) to the page's frozen minute for 58
+    # window ends, its old rule planted beside it. Gates.
     ("Scene moment", "node",
      ["documentation/smoke_scene_moment.js"], ".", "===", False),
 

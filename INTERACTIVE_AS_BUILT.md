@@ -57,7 +57,7 @@ the new exhibit brings its own.
 | Frame HUD: camera-following triad, Aries glyph with the frame note and its source, the ruler. A tap or hover anywhere on the triad opens the frame note, not on the Aries glyph alone; a tap on the ruler opens a note on what an AU is, its kilometres the served KM_PER_AU (IAU 2012 Resolution B2), its words resting on the IAU's Measuring the Universe page, both linked (v1.27, L-495). Since v1.29 (L-502) the HUD is a ROW across the bottom of every room (`.sun-hud`), 48 px above it, just clear of the drawer button, whose top was measured at 46.4 px on a 375 px page: the triad in its centre, drawn at three quarters (78 by 90 px over its 104 by 120 viewBox, its letters still printing at 11 px), the ruler at its right end. Since v1.30 (L-505, Tony's rulings of 2026-10-31) that end is a RULER, not a chip: its two x marks key the x marks on the three origin axis lines, a small x at every grid step and one twice the size at every second step, in the axis hue (Plotly's symbol "x"), with no hover and no drawer row, installed and restyled with the lines; its labels carry a thin dark halo. An x means nothing in the scene: circles are bodies, crosses are hover points (Tony, 2026-10-31, 20:43: "X is simply a graphical marker with no render significance"). Plotly's edge numbers are off in every room (`showticklabels: false`); the Explorer keeps its own. Mode 5 knobs, read once at load: `?tick=<minor>,<major>` (pixels, 3,6), `?ruler=<px>` (the line, 56), `?halo=<px>` (2, 0 for none); Tony kept all three as built (2026-11-02). The headless walk reads the spacing from the ruler's `data-spacing`. It is centred by `text-align`, because `body.sun-exhibit .sun-chrome` sets `display: block` and outweighs a flex rule on the HUD; the count line keeps to the triad's left (below) | `sunHud*`, `sunAuNote*`, `#sun-au-note`; `.sun-hud`, `.sun-triad`; the ruler `sunRulerX` | shared; reads the camera, never calls Plotly |
 | Consent gate and Pyodide load | `loadPyodideRuntime`, `CONSENT_KEY` | shared |
 | Back link: "Gallery" steps back in history when the gallery is behind it | BACK TO THE GALLERY block | shared |
-| Visitor counting (Dec 7, 2026): the Google Analytics tag of index.html, the same property, sits in the head, so each room opened is a page view; before this the rooms were not counted. No events are sent from inside a room. | the head's Google Analytics script | shared |
+| Visitor counting (Dec 7, 2026): the Google Analytics tag of index.html, the same property, sits in the head, so each room opened is a page view; before this the rooms were not counted. No events are sent from inside a room. The opening gate says so (Dec 8, 2026, Tony's ruling on L-578): "The orbital calculations run on your device. This site counts page visits with Google Analytics.", replacing "No data leaves your device.", which the tag had made untrue. | the head's Google Analytics script | shared |
 
 ## Provenance is part of the build
 The exhibit renders only what the served entry carries, and every
@@ -2683,7 +2683,12 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      package by package; makes its scenes fresh with `run_room_driver.py`
      in a temporary folder outside the repository, at the run's own
      minute (the clock walk also at the served window's last whole
-     minute, in the solar-system and earth rooms); walks the real page,
+     minute, in the solar-system and earth rooms, by the page's own rule:
+     `last_minute_of` steps 0.6 s back from the end, as `lastMinuteMs`
+     does, and the Scene moment check holds the two together for 58
+     ends, the runner's old rule planted beside it; until Dec 8 the
+     runner took no step back, and an end in a minute's first 0.6 s, one
+     build in a hundred, turned the night red, L-485); walks the real page,
      which must pass; then walks a planted copy of the page with one line
      changed, which must fail on the check named: for the drawer walk an
      ended mission's last day one day early (`solarSystemMissionEndDay`,
