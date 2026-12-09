@@ -228,6 +228,11 @@
 // what it checks is unchanged.)
 // Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558,
 // Neptune's fold, Part 4): section 37c walks Neptune's fold (Build A).
+// Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+// Pluto's fold, Part 4): section 37d walks the Pluto system's fold, its
+// opening with Pluto and Charon ticked (Tony's ruling 2), its frame, its
+// box and the distance words ruled Dec 8; section 35's cross line says
+// "the center of mass of Pluto and Charon".
 // Build B, the ONE FRAMING RULE (Tony's "A" of Dec 6, "yes" to no ceiling
 // of Dec 7): every frame a tick, Home or the opening sets is now checked
 // against each body's whole drawn orbit or path (radius = wholeR), as Go
@@ -2301,7 +2306,7 @@ async function pathCut(root, payload, page) {
        "the address does not carry the view centred on Jupiter: " + w.location.search);
     // The Pluto system: the lines cross at the barycentre.
     await click(inl("pluto_barycenter").querySelector("a.enter"));
-    ok(mid() === "pluto_barycenter" && cross() === "In this view the lines cross at the Pluto-Charon barycenter.",
+    ok(mid() === "pluto_barycenter" && cross() === "In this view the lines cross at the center of mass of Pluto and Charon.",
        "Center on Pluto does not cross at the barycentre: " + cross());
     // Home and Reset return to the Sun's view.
     await E("navHome()"); await h.done(); await h.done();
@@ -2742,6 +2747,116 @@ async function pathCut(root, payload, page) {
     }
     console.log("  37c: Neptune's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Neptune at the middle, moons off, " +
                 "its fold open; Go To Triton " + saidN.triton + ", Go To Galatea " + saidN.galatea);
+  }
+  // 37d. L-558, Pluto's fold, Part 4 (Dec 8, 2026), on a fresh page. The
+  // Pluto system's fold lists every body served around the center of mass
+  // of Pluto and Charon, nearest first, shut on opening. Centre on the
+  // Pluto system puts its open white square at the middle with Pluto and
+  // Charon ticked and the four small moons not (Tony's ruling 2, the
+  // opening's `children`), framed on Charon's whole orbit at the room's 20
+  // percent, not on Hydra's (the one framing rule); its box carries the
+  // orrery's served words, the "tipped over" sentence, and not the old
+  // typed one. Every distance in the fold reads "from the center of mass
+  // of Pluto and Charon" (Tony's "Yes" of Dec 8). Go To Styx opens its
+  // box: no accuracy row (ruling 10), so four figures with the fallback's
+  // sentence, or fewer with the drift sentence where the night's measured
+  // miss sets them (L-557; three on Dec 8), its served description whole,
+  // its period as served. Ticking Hydra frames on Hydra's whole
+  // orbit. Find "Pluto" opens the whole fold. Walked whenever a small moon
+  // of Pluto is served; the names come from the payload.
+  const pKids = Object.keys(data.child_bodies || {}).filter(s => data.child_bodies[s].parent === "pluto_barycenter");
+  const PSMALL = ["styx", "nix", "kerberos", "hydra"];
+  if (pKids.some(s => PSMALL.indexOf(s) >= 0)) {
+    const wP = await h.boot(root, "solar-system", payload);
+    const dP = wP.document, EP = (s) => wP.eval(s);
+    const clk = async (el) => { el.dispatchEvent(new wP.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
+    const idxP = (k) => EP("ssIndex(" + JSON.stringify(k) + ")");
+    const rowP = (k) => dP.querySelector('#sun-drawer-list .sun-row[data-k="' + idxP(k) + '"]');
+    const shownP = (k) => EP("sunGroups[" + idxP(k) + "].shown");
+    const cbP = data.child_bodies;
+    const nearP = (s) => cbP[s].a_au * (1 - (cbP[s].e || 0));
+    const wantP = pKids.slice().sort((a, b) => nearP(a) - nearP(b));
+    const foldP = EP("ssDrawer.rows.filter(r => r.under === 'pluto_barycenter').map(r => r.key)");
+    ok(foldP.join(",") === wantP.join(",") && foldP.every(k => rowP(k).hidden) &&
+       rowP("pluto_barycenter").querySelector(".bfold").textContent === "\u25b8",
+       "the Pluto system's fold does not list its bodies nearest first, folded shut on opening: " +
+       foldP.join(",") + " (served: " + wantP.join(",") + ")");
+    await clk(rowP("pluto_barycenter").querySelector("a.enter"));
+    const onP = ["pluto", "charon"];
+    const offP = foldP.filter(k => onP.indexOf(k) < 0);
+    const mkB = EP("sunPlotDiv.data").find(t => t.legendgroup === "pluto_barycenter" && t.meta && t.meta.label_target) ||
+      { x: [NaN], y: [NaN], z: [NaN], marker: {}, text: [""] };
+    const atB = [mkB.x[0], mkB.y[0], mkB.z[0]];
+    ok(EP("viewMid.key") === "pluto_barycenter" &&
+       dP.getElementById("sun-trail").textContent === "Solar system > Pluto system" &&
+       shownP("pluto_barycenter") === true && onP.every(k => shownP(k) === true) &&
+       offP.every(k => shownP(k) === false) && atB.every(v => Math.abs(v) < 1e-12) &&
+       (mkB.marker || {}).symbol === "square-open" && (mkB.marker || {}).color === "white" &&
+       dP.getElementById("sun-frame-cross").textContent ===
+         "In this view the lines cross at the center of mass of Pluto and Charon." &&
+       foldP.every(k => !rowP(k).hidden),
+       "Centre on the Pluto system does not put its open white square at the middle with Pluto and Charon " +
+       "ticked and the small moons off, its fold open: " + EP("viewMid.key") + " " +
+       dP.getElementById("sun-trail").textContent + "; on " + foldP.filter(k => shownP(k)).join(",") +
+       "; cross " + dP.getElementById("sun-frame-cross").textContent);
+    const rangeP = () => EP("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const wholeP = (k) => EP("sunGroupRadius(ssIndex(" + JSON.stringify(k) + ")) * sunFrameMargin()");
+    const KM = EP("GalleryFeatures._KM_PER_AU");
+    const rOpen = rangeP(), rCharon = wholeP("charon"), rHydra = wholeP("hydra");
+    ok(Math.abs(rOpen - rCharon) <= 1e-6 * rCharon && rOpen < rHydra,
+       "the Pluto system's opening is not framed on Charon's whole orbit plus 20 percent: " +
+       Math.round(rOpen * KM) + " km against Charon's " + Math.round(rCharon * KM) + " and Hydra's " +
+       Math.round(rHydra * KM));
+    const boxB = String((mkB.text || [""])[0]).replace(/<br soft>/g, " ");
+    ok(boxB.indexOf("The Pluto system is tipped over: Pluto and Charon circle their center of mass backward") >= 0 &&
+       boxB.indexOf("gravitational center") < 0,
+       "the Pluto system's box does not carry the orrery's tipped-over sentence: " + boxB.slice(0, 300));
+    const FROM = " million km from the center of mass of Pluto and Charon (";
+    const linesOf = (k) => {
+      const mk = EP("sunPlotDiv.data").find(t => t.legendgroup === k && t.mode === "markers" &&
+                                            t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
+      return { mk: mk, box: String((mk.text || [""])[0]).replace(/<br soft>/g, " ") };
+    };
+    const saidP = {};
+    foldP.forEach(function (k) {
+      const box = linesOf(k).box;
+      saidP[k] = (new RegExp("([\\d.,]+)" + FROM.replace(/[()]/g, "\\$&")).exec(box) || [0, "?"])[1];
+      ok(box.indexOf(FROM) >= 0, k + "'s box does not give its distance from the center of mass of Pluto and Charon: " +
+         box.slice(0, 240));
+    });
+    if (pKids.indexOf("styx") >= 0) {
+      await clk(rowP("styx").querySelector(".pick"));
+      await clk(rowP("styx").querySelector(".go"));
+      const got = linesOf("styx");
+      const lines = got.box.split(/<br[^>]*>/).map(l => l.replace(/^&#8226; /, ""));
+      const digits = String(saidP.styx).replace(/[^\d]/g, "").replace(/^0+/, "").length;
+      const per = (((cbP.styx.period || {}).once_around || {}).days || {}).text;
+      const unread = EP("SolarSystemFigures.WORDS_UNREAD");
+      const drift = EP("SolarSystemFigures.WORDS_DRIFT");
+      const figuresOk = (digits === 4 && lines.indexOf(unread) >= 0) ||
+                        (digits >= 1 && digits < 4 && lines.indexOf(drift) >= 0);
+      ok(EP("sunLabelGroup") === idxP("styx") && lines[0] === cbP.styx.name && figuresOk &&
+         lines.indexOf(String(cbP.styx.description || "")) >= 0 &&
+         typeof per === "string" && got.box.indexOf(per + " days") >= 0 &&
+         !(got.mk.meta.source_items || []).some(i => i.label === "JPL's published accuracy"),
+         "Go To Styx does not open its box with four figures and the fallback's sentence (or fewer with the " +
+         "drift sentence), its description and " +
+         "its period as served (" + per + "): " + lines.join(" | ").slice(0, 500));
+    }
+    if (pKids.indexOf("hydra") >= 0) {
+      await clk(rowP("hydra").querySelector(".pick"));
+      ok(Math.abs(rangeP() - rHydra) <= 1e-6 * rHydra && EP("viewMid.key") === "pluto_barycenter",
+         "ticking Hydra does not frame on Hydra's whole orbit plus 20 percent: " + Math.round(rangeP() * KM) +
+         " km against " + Math.round(rHydra * KM));
+    }
+    const findP = dP.getElementById("sun-find-input");
+    findP.value = "Pluto"; findP.dispatchEvent(new wP.Event("input", { bubbles: true }));
+    for (let i = 0; i < 4; i++) { await h.done(); }
+    ok(!rowP("pluto_barycenter").hidden && foldP.every(k => !rowP(k).hidden),
+       "Find 'Pluto' does not bring the Pluto system's whole fold: " + foldP.filter(k => rowP(k).hidden).join(",") + " hidden");
+    console.log("  37d: the Pluto system's fold " + foldP.join(", ") + "; Centre on it, Pluto and Charon on, framed " +
+                Math.round(rOpen * KM) + " km (Hydra ticked " + Math.round(rHydra * KM) + "); distances " +
+                foldP.map(k => k + " " + saidP[k]).join(", ") + " million km from the center of mass");
   }
   // 38. L-514 session 2, Tony's rulings of 2026-11-15: every frame fits
   // across the picture's narrow side with 10 percent to spare. jsdom lays

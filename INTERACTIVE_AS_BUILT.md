@@ -442,8 +442,10 @@ be a GROUP row, `group` and `label`, and a body row names its group in
 WORDS a visitor sees for it: `label`, the name shown when it is not the
 served name; `about`, a sentence for the text box and the panel; and
 `source_note`, what the Horizons id in the source line is. Pluto's row
-is the case: label "Pluto", Tony's barycentre sentence, and "the
-Pluto-Charon barycenter". The page reads this section directly, so a
+is the case: label "Pluto system" and "the center of mass of Pluto and
+Charon" (Tony's "Yes" of Dec 8, 2026, L-558, Pluto's fold); its typed
+sentence was removed that day, the box printing the orrery's served
+words for the point instead, and Orcus's row keeps one. The page reads this section directly, so a
 change reaches a visitor on the push alone. The cache builder and the
 assembler read only `"objects"` and ignore it -- checked before the
 section was added, and the reason it could be added without touching
@@ -855,7 +857,7 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   (`SolarSystemFigures.SPAN_WORDS`, Tony's words of 2026-11-10, on the
   Typed facts check's ALLOWED); its period. A parent row that
   says what its Horizons id is names the parent (Pluto's: "the
-  Pluto-Charon barycenter"). Go To on a moon opens the moon's own box
+  center of mass of Pluto and Charon", since Dec 8, 2026). Go To on a moon opens the moon's own box
   (L-514 ruling 4): its marker is the row's label target, and the Earth
   room's Moon is marked so too. A moon the orrery does not key yet (Io,
   Titan, Pluto, Charon at 2b) has no words, link or period; the box says
@@ -917,8 +919,12 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   of JPL. It opens the centre's OWN served opening (`openingKeys`): the
   centre's row, each shell its arrival block names and, with them, its
   frame elements, and what circles it only where the block serves `moon`
-  true; nothing is unticked, and the count line counts what lies outside.
-  Every centre opens on its symbol alone, never a shell (L-535, Tony's
+  true, or the children its `children` names (L-558, Pluto's fold, Tony's
+  ruling 2 of Dec 7, 2026: the Pluto system ticks Pluto and Charon, and
+  `viewCentreFrameR` frames the opening on those, each by its whole
+  orbit, as a tick frames); nothing is unticked, and the count line counts
+  what lies outside. Every centre opens on its symbol alone, never a
+  shell, the Pluto system with its two (L-535, Tony's
   ruling of 2026-11-15: "the crust view is a legacy default. we should
   remove it"; a shell's view is the visitor's to choose, tick it, then Go
   To): the Sun's and Earth's arrival blocks were set to `drawn` [] by the
@@ -1016,13 +1022,17 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   Earth keeps `?exhibit=earth` (L-519's leftover 1). The Earth room's
   Sun line is not drawn in the root.
 - **The Pluto system** (ruling 19). Its row reads "Pluto system" (served,
-  the row's `label`), Pluto and Charon in its fold; Find still finds it by
+  the row's `label`), Pluto, Charon and, since Dec 8, 2026, Styx, Nix,
+  Kerberos and Hydra in its fold; Find still finds it by
   "Pluto"; a barycentre's row -- JPL's own name for it ends "Barycenter" --
   also answers to the names of the bodies folded under it, so a plan's
   flyby of Pluto still ticks it. Its marker is the drawing code's
   barycentre mark, the open white square (`render_objects.build_center_marker`),
   in the Sun's view and as the middle of a view centred on it (the
-  coordinator's lean, not ruled: for the phone look).
+  coordinator's lean, ruled Dec 7, 2026: Pluto's fold, ruling 3). Its box
+  prints the orrery's served description of the point, which carries the
+  "tipped over" sentence (ruling 9): a barycentre whose row types no
+  sentence prints its served description (`baryOf`).
 - **Places and scenes.** The moons' rows (by slug) and a fold's shell rows
   (by "<centre>.<key>") are places; the gallery editor's tree
   (`tools/drawer_places.py`, `FOLD_CENTRES`, `fold_shells`) and the New
@@ -1945,7 +1955,7 @@ Plotly.
 Part 4, Build B, Dec 7, 2026; "i don't always remember our rules. the
 simpler approach would be one rule, including the orbit"; and his "yes"
 of 2026-12-07 to no ceiling). A ticked body is framed by its whole
-drawn orbit or path, by its far end, plus 20 percent, as the orrery
+drawn orbit or path, along its widest side, plus 20 percent, as the orrery
 frames, in every room, the Solar System room included: the opening, a
 tick, Home, Reset, Center on and Go To all measure it the same way.
 `sunGroupRadius` measures a group whole, the widest coordinate of its
@@ -2133,7 +2143,16 @@ rooms-section row's own words (`label`, `about`, `source_note`) are still
 not the writer's: the Pluto row's "Pluto system" (ruling 19) was written as
 one string replaced in place with the shared scanner (`parse_with_spans`),
 the file read back whole and nothing else moved -- the targeted edit this
-section's rule names for them.
+section's rule names for them. SOME OF A CENTRE'S CHILDREN (L-558,
+Pluto's fold, Part 4, Dec 8, 2026; Tony's ruling 2 of Dec 7 and his "Yes"
+of Dec 8 to a separate setting): `add_arrival` takes `children`, the
+slugs folded under the centre that Centre on ticks, written after `moon`
+only when given and refused when it names anything that is not one of
+the centre's children (`child_slugs`); `moon` true still ticks them all.
+It is not on the allow list, so the exhibit store editor does not show
+it. The Pluto system's block was written so, `children` Pluto and Charon;
+its row's `about` was removed and its `source_note` changed by the same
+targeted edit as its label.
 
 ## One text box
 
@@ -2326,6 +2345,37 @@ builder's as-built page). Checked by the Solar System figures row (the
 six held to no row), and the drawer walk's section 37c (the fold nearest
 first, Centre on Neptune on its symbol alone, Triton's and Galatea's
 boxes and panels).
+
+PLUTO'S FOLD (L-558 Part 4, Dec 8, 2026; the orrery's
+`documentation/DESIGN_L558_pluto_fold_20261207.md`). The config holds
+Pluto's four small moons, Styx, Nix, Kerberos and Hydra, beside Pluto
+and Charon, each with `center_slug` "pluto_barycenter", so the drawer
+folds all six under the Pluto system's row, nearest first; their facts
+are the objects mirror's, from the export. The Pluto system's opening,
+written with `add_arrival`, ticks Pluto and Charon and not the four
+(`children`, Tony's ruling 2 of Dec 7 and his "Yes" of Dec 8 to a
+separate setting), and `viewCentreFrameR` frames it on those two, each by
+its whole orbit at 20 percent: Charon's sets it, 19,307 km on Dec 8;
+ticking Hydra frames 72,320 km. Every distance in the fold reads "from
+the center of mass of Pluto and Charon", the Pluto system row's
+`source_note` (Tony's "Yes" of Dec 8), and so do the axis lines' cross
+note and the moons' source lines. The Pluto system's box prints the
+orrery's served description, its "tipped over" sentence (ruling 9).
+Pluto and Charon print by the PLU060 row (10 km); the four small moons
+serve no `position_accuracy` (ruling 10), so each takes the fallback,
+and the night's measured miss in distance (35 to 283 km on Dec 8) sets
+their figures below four, with `WORDS_DRIFT`, as Portia's: Styx,
+Kerberos and Hydra three, Nix two, that night. Each period prints as
+served, at the 2024 paper's digits (ruling 11). All six are served one
+orbit a night (worst slip 0.26 degrees, Nix's). The builder already
+knew '@9' (`CENTER_SLUG_MAP`). Checked by the Solar System figures row
+(the four held to no row), the centre check (`openingKeys` with
+`children`, and a stray child reported), and the drawer walk's section
+37d (the fold nearest first; Centre on the Pluto system with Pluto and
+Charon ticked and the four not, framed on Charon's orbit; its box; the
+six distance lines; Styx's box; Hydra ticked; Find "Pluto"), which
+failed on a page planted to ignore `children` and on one planted with
+the opening's old frame.
 
 RIDING ALONG. The drawer's fold arrows are 18 px, one size for a group's,
 a body's and the saved pictures' (`--fold-arrow`, L-565); the Mode 5

@@ -168,6 +168,17 @@ centre does not draw, and anything plan()'s finished-text checks would
 refuse. Once added, the block's drawn and moon are on the allow list
 like any other, so the exhibit store editor edits them. Updated November
 10, 2026 with Anthropic's Claude Opus 5.5.
+
+A CENTRE'S OPENING MAY NAME SOME OF ITS CHILDREN (L-558, Pluto's fold,
+Part 4; Tony's ruling 2 of Dec 7, 2026, "the system's view opens on the
+barycentre's mark with Pluto and Charon ticked; the four small moons
+unticked", and his "Yes" of Dec 8 to a separate setting for it).
+add_arrival() takes `children`, a list of the slugs folded under the
+centre that Centre on ticks; `moon` true still ticks them all. It is
+written after `moon` only when given, and refused when it names anything
+that is not one of the centre's children. It is not on the allow list:
+the exhibit store editor does not show it, and a change to it is a
+targeted edit. Updated December 8, 2026 with Anthropic's Claude Opus 5.5.
 """
 
 import json
@@ -772,9 +783,20 @@ def is_centre(config_value, slug):
                 and own[0]["features"])
 
 
-def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED):
+def child_slugs(config_value, slug):
+    """The slugs of the objects fetched around `slug`: what folds under
+    its row, and what an opening's `children` may name."""
+    return [o.get("slug") for o in config_value.get("objects", [])
+            if isinstance(o, dict) and o.get("center_slug") == slug
+            and o.get("slug") != slug]
+
+
+def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED,
+                children=None):
     """The config text with an arrival block added to a centre that has
-    none, or WriteRefused. Nothing else in the text moves."""
+    none, or WriteRefused. Nothing else in the text moves. children
+    (L-558, Pluto's fold): the children Centre on ticks, by slug, written
+    only when given."""
     node = parse_with_spans(text)
     config_value = node.value
     index = object_index(config_value, slug)
@@ -794,6 +816,13 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED):
     if unknown:
         raise WriteRefused("%s's opening names %s, which %s does not draw"
                            % (slug, ", ".join(repr(u) for u in unknown), slug))
+    if children is not None:
+        _check_string_list(children, "/objects/%d/arrival/children" % index)
+        strays = sorted(set(children) - set(child_slugs(config_value, slug)))
+        if strays:
+            raise WriteRefused("%s's opening ticks %s, which is not one of "
+                               "its children" % (slug, ", ".join(
+                                   repr(s) for s in strays)))
     objects_node = node.members["objects"][0]
     obj = objects_node.items[index]
     if "trace_policy" not in obj.members:
@@ -806,7 +835,9 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED):
     piece = (sep + '"arrival": {\n' +
              inner + '"_declared": ' + render(declared) + ",\n" +
              inner + '"drawn": ' + render(list(drawn)) + ",\n" +
-             inner + '"moon": ' + render(bool(moon)) + "\n" +
+             inner + '"moon": ' + render(bool(moon)) +
+             ((",\n" + inner + '"children": ' + render(list(children)))
+              if children is not None else "") + "\n" +
              indent + "}")
     out = text[:anchor.end] + piece + text[anchor.end:]
     try:
@@ -814,7 +845,10 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED):
     except ValueError as err:
         raise WriteRefused("the result would not parse as JSON: %s" % err)
     got = reread["objects"][index].get("arrival")
-    if got != {"_declared": declared, "drawn": list(drawn), "moon": bool(moon)}:
+    want = {"_declared": declared, "drawn": list(drawn), "moon": bool(moon)}
+    if children is not None:
+        want["children"] = list(children)
+    if got != want:
         raise WriteRefused("%s's arrival block reads back as %r" % (slug, got))
     before = json.loads(text)
     before["objects"][index]["arrival"] = got

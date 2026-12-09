@@ -587,6 +587,11 @@ are not changed by it.
   build against JPL served Despina (5.1 degrees in two days on one
   orbit) and Galatea (2.9) orbits every 12 hours, worst slips 0.77 and
   0.40 degrees; neither nears the ceiling.
+- PLUTO'S SIX, Dec 8, 2026 (L-558, Pluto's fold, Part 4): the first
+  build against JPL with Styx, Nix, Kerberos and Hydra (run
+  20261208T225548Z, 149 objects, nothing held) served all six around
+  '@9' one orbit a night; the worst slips in two days, Nix 0.26 degrees
+  and Styx 0.25, far under the limit.
 - THE CEILING. A body still over the limit at one hour is served at one
   hour and listed in the index's `orbit_ceiling`; `daily_run.py`'s
   `served_ceiling` reads it and `held_title` names it in the night's

@@ -73,6 +73,9 @@
 // are float32 rounding errors whose sizes fall by the luck of the date,
 // so the ratio failed by chance, on the Moon, every run on 27 November
 // UTC. Dropped; the rule is FINEST_KM alone, shown both ways.)
+// Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+// Pluto's fold, Part 4: an opening's `children` ticks the children it
+// names, and a name that is none of them is reported, Tony's ruling 2).
 
 "use strict";
 const fs = require("fs");
@@ -129,6 +132,18 @@ function cases(VC) {
        "Center on Jupiter does not open on its symbol alone: " + jup.keys.join());
   const moons = VC.openingKeys("jupiter", { drawn: [], moon: true }, [], ["io"]);
   want(moons.keys.join() === "jupiter,io", "an opening serving moon true does not tick what circles it");
+  // L-558, Pluto's fold (ruling 2): the Pluto system opens with Pluto and
+  // Charon ticked and the four small moons not; a stray name is reported.
+  const plutoKids = ["pluto", "charon", "styx", "nix", "kerberos", "hydra"];
+  const two = VC.openingKeys("pluto_barycenter", { drawn: [], moon: false, children: ["pluto", "charon"] },
+                             [], plutoKids);
+  want(two.keys.join() === "pluto_barycenter,pluto,charon" && two.unknown.length === 0 &&
+       two.focus === "pluto_barycenter",
+       "the Pluto system's opening does not tick Pluto and Charon alone: " + two.keys.join());
+  const stray = VC.openingKeys("pluto_barycenter", { drawn: [], moon: false, children: ["io", "charon"] },
+                               [], plutoKids);
+  want(stray.unknown.join() === "io" && stray.keys.join() === "pluto_barycenter,charon",
+       "an opening's child that is not folded under the centre is not reported: " + stray.unknown.join());
   const bad = VC.openingKeys("center", { drawn: ["nosuch"] }, shells, []);
   // A name that is no shell row is reported; the frame elements still come
   // with an opening that names any, as ?exhibit=sun draws them.

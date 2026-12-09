@@ -4612,7 +4612,7 @@ const EXHIBITS = {
                         b.parent_name || row.under;
                     const parentRow = rows.filter(function (r) { return r.slug === row.under; })[0];
                     // A parent row that says what its Horizons id is (Pluto's
-                    // row: "the Pluto-Charon barycenter") is named by those
+                    // row: "the center of mass of Pluto and Charon") is named by those
                     // words, since the child circles that point, not a body.
                     const parentNote = (parentRow && typeof parentRow.source_note === "string" &&
                                         parentRow.source_note) ? parentRow.source_note : null;
@@ -4748,6 +4748,13 @@ const EXHIBITS = {
                     }
                     if (typeof row.about === "string" && row.about) {
                         lines.push(bullet(solarSystemSoftWrap(row.about, 60)));
+                    } else if (baryOf(b) && typeof b.description === "string" && b.description) {
+                        // L-558, Pluto's fold, Part 4 (Tony's ruling 9 of
+                        // Dec 7): a barycentre's box carries the orrery's
+                        // own words for the point, served by the export
+                        // (the Pluto system's "tipped over" sentence), in
+                        // place of the room row's old typed sentence.
+                        lines.push(bullet(solarSystemSoftWrap(b.description, 60)));
                     }
                     // L-525 (hold the bad data): a body the cache builder
                     // holds at its last good build says so, first, in one
@@ -4947,8 +4954,9 @@ const EXHIBITS = {
                                       b.source.center + ", not the Sun");
                     }
                     // The panel's words: the row's own sentence where the
-                    // room has one (Pluto's barycentre), otherwise the
-                    // orrery's description. The link is the orrery's
+                    // room has one (Orcus's; the Pluto system's until L-558,
+                    // Pluto's fold, Dec 8), otherwise the orrery's
+                    // description. The link is the orrery's
                     // (L-395, Tony's rulings of 2026-10-01).
                     if (typeof row.about === "string" && row.about) { extra.about = row.about; }
                     else if (typeof b.description === "string" && b.description) { extra.about = b.description; }
@@ -6170,7 +6178,7 @@ function viewMarkerAbs(key) {
 
 // What the axis lines cross at, in a visitor's words: the Sun, a body by
 // its row's name, a row that says what its Horizons id is by those words
-// (Pluto's: "the Pluto-Charon barycenter").
+// (Pluto's: "the center of mass of Pluto and Charon").
 function viewNameOf(key) {
     if (key === window.SolarSystemDrawer.SUN_KEY) { return "the Sun"; }
     const raw = ssDrawer && ssDrawer.rawByKey ? ssDrawer.rawByKey[key] : null;
@@ -6240,18 +6248,28 @@ function viewFrame(r, opening) {
 // each whole: the shells, a link's moon, or the orbits of what circles it.
 // cam is the camera the frame is seen from: the opening camera from
 // Center on, the visitor's own when a tick in the fold returns here.
+// L-558, Pluto's fold, Part 4 (Tony's ruling 2 of Dec 7, and the one
+// framing rule): an opening that ticks some of its children (`children`,
+// ViewCentre.openingKeys) is framed on those, each by its whole orbit at
+// the room's 20 percent, as a tick frames: the Pluto system on Charon's
+// orbit, not Hydra's, until Hydra is ticked.
 function viewCentreFrameR(centreKey, keys, anyRow, cam) {
     const SSD = window.SolarSystemDrawer;
     let r = 0;
     const framed = [];
+    // The bodies that circle it (its fold's rows that are no shell), which
+    // an opening may tick by name; a frame element is none of them.
+    const circling = SSD.foldChildren(ssDrawer.rows, centreKey)
+        .filter(function (c) { return !SSD.isShell(c); }).map(function (c) { return c.key; });
     keys.forEach(function (key) {
         const i = ssIndex(key);
         if (i < 0 || key === centreKey) { return; }
         if (sunGroupIsShell(i)) {
             r = Math.max(r, sunGroupRadius(i) * SHELL_FRAME_MARGIN);
             framed.push(i);
-        } else if (anyRow) {
-            // A link's moon, whole orbit, at the room's margin.
+        } else if (anyRow || circling.indexOf(key) >= 0) {
+            // A link's moon, or a child the opening ticks: whole orbit, at
+            // the room's margin.
             r = Math.max(r, sunGroupRadius(i) * sunFrameMargin());
             framed.push(i);
         }

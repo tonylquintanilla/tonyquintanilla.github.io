@@ -41,7 +41,9 @@
 // drawn line so a centred orbit runs through its body). Updated November
 // 15, 2026 with Anthropic's Claude Opus 5.5 (L-514 session 2: fitAcross, a
 // frame fitted across the picture's narrow side, in every place a frame is
-// set).
+// set). Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-558,
+// Pluto's fold, Part 4: openingKeys ticks the children an opening's
+// `children` names).
 
 (function (global) {
   "use strict";
@@ -142,7 +144,10 @@
   // the Sun's is fixed and always drawn), each of its shells its opening
   // names, its frame elements (the Sun's rotation axis, drawn with its
   // opening as ?exhibit=sun draws it), and, where its opening serves moon
-  // true, what circles it. Nothing is unticked: what was ticked stays
+  // true, what circles it; where it serves `children` instead (L-558,
+  // Pluto's fold, Tony's ruling 2 of Dec 7: Pluto and Charon ticked, the
+  // four small moons not), the children it names, and a name that is none
+  // of them goes in unknown. Nothing is unticked: what was ticked stays
   // ticked. rows: the drawer's rows; arrival: the centre's served block or
   // null; shellsOf: [{key, shellKey, frameElement}] for the centre's shell
   // rows; children: the row keys folded under it. Returns {keys, focus,
@@ -166,6 +171,11 @@
     }
     if (arrival && arrival.moon === true) {
       (children || []).forEach(function (c) { if (keys.indexOf(c) < 0) { keys.push(c); } });
+    } else if (arrival && Array.isArray(arrival.children)) {
+      arrival.children.forEach(function (c) {
+        if ((children || []).indexOf(c) < 0) { unknown.push(c); return; }
+        if (keys.indexOf(c) < 0) { keys.push(c); }
+      });
     }
     return { keys: keys, focus: focus || centre, unknown: unknown };
   }

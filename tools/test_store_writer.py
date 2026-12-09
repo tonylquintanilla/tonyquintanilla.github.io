@@ -568,6 +568,20 @@ def fixture_checks():
             expect_in="does not draw")
     refuses("12: a moon flag that is not true or false is refused",
             lambda: W.add_arrival(ctext, "giant", [], 0))
+    # L-558, Pluto's fold, Part 4 (Tony's ruling 2, Dec 7, and his "Yes"
+    # of Dec 8): an opening that names some of the centre's children.
+    two = W.add_arrival(ctext, "giant", [], False, children=["littlemoon"])
+    got2 = json.loads(two)["objects"][0].get("arrival")
+    check("12: an opening naming a child writes children, and it reads back",
+          got2 == {"_declared": W.CENTRE_ARRIVAL_DECLARED, "drawn": [],
+                   "moon": False, "children": ["littlemoon"]}, repr(got2))
+    check("12: with children left out, no children member is written",
+          "children" not in (got or {}))
+    refuses("12: children naming a body not folded under the centre is refused",
+            lambda: W.add_arrival(ctext, "giant", [], False, children=["rock"]),
+            expect_in="not one of its children")
+    refuses("12: children that is not a list of names is refused",
+            lambda: W.add_arrival(ctext, "giant", [], False, children="littlemoon"))
 
     # Nothing above touched the fixture text itself.
     check("the fixture text is unchanged by all of that", text == FIXTURE)

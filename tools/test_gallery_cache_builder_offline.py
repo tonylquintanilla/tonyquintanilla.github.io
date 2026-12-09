@@ -247,6 +247,13 @@ ELEMS = {
     # orrery 54c6493e). Test values, used only by the mocks; never served.
     '805': (3.515e-4, 0.001), '806': (4.145e-4, 0.001), '807': (4.919e-4, 0.001),
     '808': (7.866e-4, 0.001), '801': (2.371e-3, 0.000), '802': (3.683e-2, 0.746),
+    # L-558, Pluto's fold, Part 4, 2026-12-08: Pluto's four small moons, by
+    # the ids the orrery's export serves; a and e rounded from the elements
+    # around the Pluto-Charon barycentre ('@9') in its period records
+    # (data/objects_export.json, pinned at orrery 3bff6b9f). Test values,
+    # used only by the mocks; never served.
+    '905': (2.894e-4, 0.026), '902': (3.268e-4, 0.009), '904': (3.886e-4, 0.005),
+    '903': (4.343e-4, 0.002),
     '99942': (0.922, 0.191), '90000091': (2.215, 0.848),
     # L-395, 2026-10-01: Apophis under the orrery's id, which the
     # objects mirror writes into the config. The old key stays so the

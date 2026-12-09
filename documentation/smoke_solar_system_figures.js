@@ -189,6 +189,12 @@
 //
 // L-558, Neptune's fold, Part 4: CHILD_ROW holds Neptune's six moons, each
 // to no row. Updated December 7, 2026 with Anthropic's Claude Opus 5.5.
+//
+// L-558, Pluto's fold, Part 4: CHILD_ROW holds Pluto's four small moons,
+// each to no row (ruling 10: four figures with the sentence), and the
+// worked case of Pluto's line says "the center of mass of Pluto and
+// Charon" (Tony's "Yes", Dec 8). Updated December 8, 2026 with
+// Anthropic's Claude Opus 5.5.
 
 "use strict";
 const fs = require("fs");
@@ -509,9 +515,9 @@ function ruleWorked(lib) {
   same("Io with 600 km of drift, sentence 6, not 8", note(r), S6);
   // Pluto from its barycentre by PLU060's 10 km place: three figures.
   r = lib.distanceLine({ x: 2130 / K, y: 0, z: 0 }, STILL, 2461314.5,
-                       { value: 10.0, unit: "km" }, K, null, "the Pluto-Charon barycenter", "Pluto");
+                       { value: 10.0, unit: "km" }, K, null, "the center of mass of Pluto and Charon", "Pluto");
   same("Pluto from its barycentre by PLU060", line(r),
-       "0.00213 million km from the Pluto-Charon barycenter (0.0000142 au)");
+       "0.00213 million km from the center of mass of Pluto and Charon (0.0000142 au)");
   same("Pluto from its barycentre by PLU060, no sentence", note(r), null);
   // The Moon by its row: the whole kilometre; and with 241 km of drift.
   r = lib.distanceLine({ x: 0.00257, y: 0, z: 0 }, STILL, 2461314.5,
@@ -1563,7 +1569,11 @@ const CHILD_ROW = {
   // takes the fallback, four figures with its sentence, to be revisited
   // in the second pass.
   despina: null, galatea: null, larissa: null, proteus: null,
-  triton: null, nereid: null
+  triton: null, nereid: null,
+  // L-558, Pluto's fold, Part 4 (Dec 8): the four small moons. The 2024
+  // paper states no position uncertainty in km (ruling 10), so each takes
+  // the fallback, four figures with its sentence.
+  styx: null, nix: null, kerberos: null, hydra: null
 };
 // L-558 Part 4: the three ring moons serve the orrery's prediction block,
 // and no other body does.

@@ -2200,6 +2200,12 @@
       "category": "dwarf_planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none",
+      "arrival": {
+        "_declared": "Drawing choices for what Centre on opens, not measurements, so there is no orrery_constant link. drawn lists this centre's own served shells ticked when the view is centred on it, by key; moon true would tick everything that circles it; children names, by slug, the bodies circling it that are ticked. What was ticked stays ticked. Tony's ruling 2 of 2026-12-07 (L-558, Pluto's fold): the Pluto system opens on its mark with Pluto and Charon ticked and its four small moons not.",
+        "drawn": [],
+        "moon": false,
+        "children": ["pluto", "charon"]
+      },
       "_comment": "The shared centre of Pluto and Charon, about the Sun: where the Solar System room draws Pluto (L-363, 2026-09-30). The orrery's barycentre rule draws the shared centre when it lies outside the bigger body, and names Pluto-Charon as such a pair (orrery-coding-conventions). The pluto entry below is measured FROM this centre and cannot join a Sun-centred scene, because the assembler never translates between centres; it stays for a future Pluto room. Name and horizons_id as in the orrery's dictionary, OBJECT_DEFINITIONS in celestial_objects.py at orrery 10012821. category names the system; the builder's trust cap reads it (one orbital period, as for any dwarf planet).",
       "position_accuracy": {
         "_comment": "How well JPL knows where this body is: the place its distance prints to at the finest, for its group in JPL's 2014 ephemeris report. The value is written by tools/mirror_constants.py from the orrery row named below, never by hand. The Solar System room prints by the larger of this and the measured drift (L-398, Tony's ruling of 2026-10-01).",
@@ -2245,6 +2251,46 @@
         "orrery_constant": "constants_new.py::PLU060_PLUTO_CHARON_POSITION_PLACE_KM",
         "source": "Brozovic, M. & Jacobson, R. A. (2024), \"Post-New Horizons Orbits and Masses for the Satellites of Pluto\", AJ 167:256, https://doi.org/10.3847/1538-3881/ad39f0 -- Section 3.2, p. 7: \"we scaled the solution uncertainties by a factor of two: ... the ratio of Charon's and Pluto's masses is mc/mp = 0.1220 +/- 0.0003.\""
       }, "features": {}
+    },
+    {
+      "slug": "styx", "name": "Styx", "horizons_id": "905", "id_type": "majorbody",
+      "description": "NASA: \"Styx was discovered on June 26, 2012 by a large team led by Mark Showalter using the Hubble Space Telescope.\"",
+      "info_url": "https://science.nasa.gov/dwarf-planets/pluto/moons/styx/",
+      "period": {"kind": "fetched", "typed": false, "center": "@9", "center_label": "the center of mass of Pluto and Charon", "target": "905", "target_label": null, "open_orbit": false, "fetched": "2026-12-08", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 20.1619, "figures": 6, "text": "20.1619"}, "error_days": 3.387657904596608e-05, "plane": "the plane of Charon's orbit, JPL's PLU060 pole", "axis_stray_deg": 0.05938029618679293, "halves": [20.16194984792719, 20.161915971348144], "trips": 82, "measured": "2026-12-08", "sentence": "20.1619 days. This is how long Styx takes to go once around the center of mass of Pluto and Charon. We measured it by following where JPL places Styx through 82 trips around the center of mass of Pluto and Charon."}, "days_only": true, "years": null, "days": {"value": 21.0, "figures": 2, "text": "21"}},
+      "horizons_name": "Styx",
+      "category": "moon", "availability": "analytic", "parent": "pluto_barycenter",
+      "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "nix", "name": "Nix", "horizons_id": "902", "id_type": "majorbody",
+      "description": "NASA: \"Nix is the inner of the two moons discovered orbiting Pluto in 2005.\"",
+      "info_url": "https://science.nasa.gov/dwarf-planets/pluto/moons/nix/",
+      "period": {"kind": "fetched", "typed": false, "center": "@9", "center_label": "the center of mass of Pluto and Charon", "target": "902", "target_label": null, "open_orbit": false, "fetched": "2026-12-08", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 24.8547, "figures": 6, "text": "24.8547"}, "error_days": 1.7069056429619422e-05, "plane": "the plane of Charon's orbit, JPL's PLU060 pole", "axis_stray_deg": 0.02502350526710436, "halves": [24.854719006290495, 24.854701937234065], "trips": 80, "measured": "2026-12-08", "sentence": "24.8547 days. This is how long Nix takes to go once around the center of mass of Pluto and Charon. We measured it by following where JPL places Nix through 80 trips around the center of mass of Pluto and Charon."}, "days_only": true, "years": null, "days": {"value": 25.0, "figures": 2, "text": "25"}},
+      "horizons_name": "Nix",
+      "category": "moon", "availability": "analytic", "parent": "pluto_barycenter",
+      "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "kerberos", "name": "Kerberos", "horizons_id": "904", "id_type": "majorbody",
+      "description": "NASA: \"Kerberos was discovered on June 28, 2011 by a large team led by Mark Showalter using the Hubble Space Telescope.\"",
+      "info_url": "https://science.nasa.gov/dwarf-planets/pluto/moons/kerberos/",
+      "period": {"kind": "fetched", "typed": false, "center": "@9", "center_label": "the center of mass of Pluto and Charon", "target": "904", "target_label": null, "open_orbit": false, "fetched": "2026-12-08", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 32.168, "figures": 6, "text": "32.1680"}, "error_days": 6.837566909467796e-05, "plane": "the plane of Charon's orbit, JPL's PLU060 pole", "axis_stray_deg": 0.5072528687549084, "halves": [32.167976113423876, 32.16790773775478], "trips": 81, "measured": "2026-12-08", "sentence": "32.1680 days. This is how long Kerberos takes to go once around the center of mass of Pluto and Charon. We measured it by following where JPL places Kerberos through 81 trips around the center of mass of Pluto and Charon."}, "days_only": true, "years": null, "days": {"value": 32.6, "figures": 3, "text": "32.6"}},
+      "horizons_name": "Kerberos",
+      "category": "moon", "availability": "analytic", "parent": "pluto_barycenter",
+      "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
+    },
+    {
+      "slug": "hydra", "name": "Hydra", "horizons_id": "903", "id_type": "majorbody",
+      "description": "NASA: \"Hydra is the outer of the two moons discovered orbiting Pluto in 2005.\"",
+      "info_url": "https://science.nasa.gov/dwarf-planets/pluto/moons/hydra/",
+      "period": {"kind": "fetched", "typed": false, "center": "@9", "center_label": "the center of mass of Pluto and Charon", "target": "903", "target_label": null, "open_orbit": false, "fetched": "2026-12-08", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": {"days": {"value": 38.202, "figures": 6, "text": "38.2020"}, "error_days": 7.515217825471154e-05, "plane": "the plane of Charon's orbit, JPL's PLU060 pole", "axis_stray_deg": 0.3517196190627317, "halves": [38.202065472376006, 38.20199032019775], "trips": 81, "measured": "2026-12-08", "sentence": "38.2020 days. This is how long Hydra takes to go once around the center of mass of Pluto and Charon. We measured it by following where JPL places Hydra through 81 trips around the center of mass of Pluto and Charon."}, "days_only": true, "years": null, "days": {"value": 38.6, "figures": 3, "text": "38.6"}},
+      "horizons_name": "Hydra",
+      "category": "moon", "availability": "analytic", "parent": "pluto_barycenter",
+      "canonical_center": "@9", "center_slug": "pluto_barycenter", "canonical_frame": "barycenter-relative",
+      "trajectory_of": null, "trace_policy": "none", "features": {}
     },
     {
       "slug": "apophis", "name": "Apophis", "horizons_id": "2004 MN4", "id_type": "smallbody",
@@ -3352,8 +3398,7 @@
           { "slug": "uranus", "find": ["planet"] },
           { "slug": "neptune", "find": ["planet"] },
           { "slug": "pluto_barycenter", "label": "Pluto system",
-            "about": "The symbol marks the gravitational center (barycenter) that Pluto and its moon Charon orbit together. It lies outside Pluto itself.",
-            "source_note": "the Pluto-Charon barycenter" },
+            "source_note": "the center of mass of Pluto and Charon" },
           { "group": "tno", "find": ["TNO", "Kuiper belt"], "label": "Trans-Neptunian objects", "order": "a", "about": "Trans-Neptunian: a body whose orbit lies beyond Neptune's." },
           { "slug": "orcus", "in": "tno",
             "about": "The symbol marks the center of mass (barycenter) that Orcus and its moon Vanth orbit together. It lies outside Orcus itself." },
