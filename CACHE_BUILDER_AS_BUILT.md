@@ -329,6 +329,26 @@ build's summary prints `second_try_line` every build, zero included:
 "the cap refused N more" when it did; the run record keeps the counts
 (`second_tries`). The clock's questions ride it like any other.
 
+AN ANSWER WHOSE POSITIONS ARE NOT NUMBERS IS A FAILED ANSWER (L-581,
+2026-12-10). Every reader of JPL's positions (`fetch_vectors_range`, both
+forms; `fetch_vectors_series`; `fetch_point_vectors`) passes JPL's table
+through `positions_checked` inside the call `ask_jpl` makes. A row whose
+x, y or z is not a finite number, or that sits at exactly 0, 0, 0 from a
+centre that is not the body itself, raises `JplPositionsNotNumbers`,
+saying how many rows and their days ("JPL answered with positions that
+are not numbers for -96, 2026-12-03 00:01 to 2026-12-12 00:01: 10 of 10
+rows at 0, 0, 0, 2026-12-03 to 2026-12-12"). It is an answer JPL gave,
+so it gets NO second try: `jpl_did_not_answer` is false for it, `ask_jpl`
+raises it at once, and the body is held (below). L-553's rule, a second
+try only for a request JPL did not answer, stands (Tony's correction of
+Dec 10). A body asked around itself is not checked for 0, 0, 0. The case:
+JPL's Parker file revised Dec 8, 2026 placed the craft at the Sun's
+centre from Nov 22 17:00 to Apr 5, 2027 00:00 (its predicted
+piece named od270); the guard warned and kept the
+zeros, the page read a distance of zero as not a number, and nights 100
+to 102 went red with no hold. Nothing is saved from a failed answer, so
+the raw archive keeps the last good points.
+
 ## A Body That Fails Its Test Is Held
 
 Built 2026-11-11 (L-525; Tony: "Hold the bad data and report, then
@@ -391,6 +411,21 @@ continue."). Before, one failed test cut the site's window to 0.3 days.
   BUILT: L-508's quiet half (a ledger handle on the line); it stays loud.
 - THE CLOCK IS NOT A BODY: JPL not answering the clock or its witness
   still stops the build (L-541), after its second try.
+- THE THIRD TRIGGER: POSITIONS THAT ARE NOT NUMBERS (L-581, Dec 10). A
+  fetch that raises `JplPositionsNotNumbers` holds the body at once, with
+  no second try, by the same branch as a fetch JPL did not answer, any
+  body, kind
+  `not_a_number`, its why JPL's answer in words (`fetch_failure`): an
+  orbit at its last good build, a path served last-good, a point on its
+  saved days. Its end reads "JPL's positions were numbers again". An
+  accuracy test whose answer was not numbers is held as untested, in
+  those words (`untested_words`). The room's held sentence for an orbit
+  says "JPL's answers since gave positions that are not numbers"
+  (`HELD_WORDS.not_a_number`, gallery/solar_system_figures.js).
+  CHECKED: `night_hold_checks` case 12, Voyager 1's path and Chariklo
+  answered at 0, 0, 0: held, no second try made (17 checks in all
+  since); the
+  figures check's worked case and planted break for the sentence.
 
 ## A Capture Craft's Box Never Claims Less Than Its Miss
 

@@ -3031,6 +3031,12 @@ def night_hold_checks(cfg, check):
         whole, Curve error's capture half green, the title "HELD Deimos,
         Chariklo, Juno -- ";
     11. one more held than HOLD_LIMIT: a failed build, no swap, as today;
+    12. L-581: a path and a Sun-centred body answered with positions that
+        are not numbers (0, 0, 0, as JPL's Parker file of Dec 8 gave):
+        held at once, no second try (an answer JPL gave; L-553's rule
+        stands, Tony's correction of Dec 10), kind not_a_number, the
+        figures check green naming both, the night's title naming both;
+        with the path's hold taken off, red;
     and the second try: a first try timed out and a second answered, the
     body not held, the count printed; the cap reached, no more second tries.
     """
@@ -3050,13 +3056,14 @@ def night_hold_checks(cfg, check):
     tries = getattr(b, 'SECOND_TRIES', {})
 
     def plant(tests=(), test_once=(), elements=(), paths=(), points=(),
-              captures=(), no_n=()):
+              captures=(), no_n=(), zeros=()):
         """Install a planted JPL: `tests` -- hids whose accuracy test times
         out on every try; `test_once` -- on the first try only; `elements`
         -- hids whose elements fetch meets JPL's 503; `paths` -- path hids
         whose fetch fails; `points` -- point hids; `captures` -- slugs
         whose capture questions time out; `no_n` -- hids served no mean
-        motion (a test that cannot apply)."""
+        motion (a test that cannot apply); `zeros` -- hids whose positions
+        JPL answers at 0, 0, 0, read by the builder's own check (L-581)."""
         first = set()
 
         def fv(hid, *a, **k):
@@ -3072,6 +3079,13 @@ def night_hold_checks(cfg, check):
                 return ask(once, 'the test of %s' % hid)
             if k.get('epoch_jds') is None and hid in paths:
                 return ask(lambda: _raise(_no_answer(hid)), 'the path of %s' % hid)
+            if k.get('epoch_jds') is None and hid in zeros:
+                got = _fv(hid, *a, **k)
+                flat = dict((day, dict(pt, x=0.0, y=0.0, z=0.0))
+                            for day, pt in got.items())
+                ctr = a[1] if len(a) > 1 else k.get('center')
+                return ask(lambda: b.positions_checked(
+                    flat, 'for %s' % hid, hid, ctr), 'the positions of %s' % hid)
             return _fv(hid, *a, **k)
 
         def fe(hid, *a, **k):
@@ -3291,6 +3305,48 @@ def night_hold_checks(cfg, check):
                   "L-553 (9, path F): Earth held; Artifact 1's T1 names the "
                   "hold (%s); planted -- its hold taken off, T1 FAILs"
                   % line9[:110])
+
+        # ---- L-581: positions that are not numbers, a path and an orbit.
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / 'data' / 'solar-system'
+            out.mkdir(parents=True)
+            build(out, 'first-build')
+            build(out, 'nightly')
+            rm, said = build(out, 'nightly', day=1, zeros={'-31', '1997 CU26'})
+            n = index(out)
+            o = n['objects']
+            v1, ch = o.get('voyager_1') or {}, o.get('chariklo') or {}
+            hv, hc = v1.get('hold') or {}, ch.get('hold') or {}
+            words = getattr(b, 'NOT_A_NUMBER_WORDS', 'no words')
+            code, acc, fails = figures(out)
+            ttl = title(out)
+            check(rm['structural_validation'] == 'pass'
+                  and hv.get('kind') == 'not_a_number' and words in hv.get('why', '')
+                  and hc.get('kind') == 'not_a_number' and words in hc.get('why', '')
+                  and v1.get('as_of_today') is None
+                  and sorted(held_of(n)) == ['chariklo', 'voyager_1']
+                  and tries.get('made') == 0 and words not in
+                  ' '.join(x for x in said.splitlines() if '[SECOND TRY]' in x)
+                  and code == 0 and 'voyager_1 (not_a_number' in acc
+                  and 'chariklo (not_a_number' in acc
+                  and ttl.startswith('HELD ') and 'Voyager 1' in ttl
+                  and 'Chariklo' in ttl,
+                  "L-581 (12): Voyager 1's path and Chariklo answered at 0, 0, 0; "
+                  "no second try (an answer JPL gave); both HELD at once "
+                  "by name (%s), the night's title %r, the figures check "
+                  "green (exit %d): %s%s"
+                  % (hv.get('why', 'not held')[:90], ttl, code, acc,
+                     ('; ' + '; '.join(fails[:3])) if fails else ''))
+            back = strip_hold(out, 'voyager_1')
+            try:
+                code2, _acc2, fails2 = figures(out)
+            finally:
+                back()
+            check(code2 != 0 and any('voyager_1' in f for f in fails2),
+                  "L-581 (12), planted: Voyager 1's hold taken off its served "
+                  "entry, the figures check red, naming it (exit %d): %s"
+                  % (code2, '; '.join(f for f in fails2 if 'voyager_1' in f)[:140]
+                     or 'no FAIL line'))
 
         # ---- the second try, the cap, a test that cannot apply, the limit.
         with tempfile.TemporaryDirectory() as td:

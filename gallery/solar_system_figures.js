@@ -948,6 +948,13 @@
         "clock, the last one this page could check against JPL; JPL has not " +
         "answered since.";
     },
+    // L-581 (Dec 10, 2026): JPL answered, with positions that are not
+    // numbers (Parker at the Sun's centre in its file of Dec 8).
+    not_a_number: function (who, dated) {
+      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
+        "clock, the last one this page could check against JPL; JPL's " +
+        "answers since gave positions that are not numbers.";
+    },
     unchecked: function (who, dated) {
       return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
         "clock, the last one this page served; it has not passed this page's " +
@@ -970,6 +977,7 @@
                                 "from is not served, so the sentence is not shown" };
     }
     var kind = hold.passed_before === false ? "unchecked"
+             : hold.kind === "not_a_number" ? "not_a_number"
              : (hold.kind === "failed" ? "failed" : "unanswered");
     return { line: HELD_WORDS[kind](subject(name), dated), why: null };
   }

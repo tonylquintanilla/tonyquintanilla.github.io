@@ -625,6 +625,68 @@ def jpl_did_not_answer(exc):
 QUESTIONS = {'asked': 0}
 
 
+# L-581 (Dec 10, 2026: JPL's Parker file of Dec 8 placed the craft at the
+# Sun's centre, X = Y = Z = 0, from Nov 22 to Apr 5, 2027, and nights 100
+# to 102 went red on it): an answer whose positions are not numbers -- not
+# finite, or exactly 0, 0, 0 from a centre that is not the body itself --
+# is a failed answer, and the body is held at once, named in the night's
+# title. It is an answer JPL gave, so it gets NO second try: L-553's rule,
+# a second try only for a request JPL did not answer, stands (Tony's
+# correction of Dec 10). The check runs inside the call ask_jpl makes, and
+# jpl_did_not_answer is false for it, so ask_jpl raises it on the spot.
+class JplPositionsNotNumbers(ValueError):
+    """JPL answered, and its positions are not numbers (L-581)."""
+
+
+NOT_A_NUMBER_WORDS = "JPL answered with positions that are not numbers"
+
+
+def _row_value(row, key):
+    try:
+        return row[key]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+def positions_checked(rows, what, horizons_id=None, center=None):
+    """L-581: rows (JPL's vectors table, or a list or dict of points with
+    'x', 'y', 'z') returned whole when every position is a number; else
+    JplPositionsNotNumbers, naming how many rows and their days. A row at
+    exactly 0, 0, 0 is not a position unless the centre is the body
+    itself."""
+    own = (horizons_id is not None and center is not None and
+           str(center).lstrip('@').split('@')[-1] == str(horizons_id))
+    seq = list(rows.values()) if isinstance(rows, dict) else list(rows)
+    bad, zero, days = 0, 0, []
+    for row in seq:
+        try:
+            v = [float(_row_value(row, k)) for k in ('x', 'y', 'z')]
+        except (TypeError, ValueError):
+            v = [float('nan')] * 3
+        fine = all(math.isfinite(c) for c in v)
+        at_centre = fine and not own and v[0] == 0.0 and v[1] == 0.0 and v[2] == 0.0
+        if fine and not at_centre:
+            continue
+        bad += 1
+        zero += 1 if at_centre else 0
+        jd = _row_value(row, 'datetime_jd')
+        if jd is None:
+            jd = _row_value(row, 'jd')
+        try:
+            days.append(_jd_to_dt(float(jd)).strftime('%Y-%m-%d'))
+        except (TypeError, ValueError, OverflowError):
+            pass
+    if not bad:
+        return rows
+    how = ('at 0, 0, 0' if zero == bad else 'not finite' if not zero
+           else '%d at 0, 0, 0' % zero)
+    span = ((', %s' % days[0]) if days and days[0] == days[-1]
+            else (', %s to %s' % (days[0], days[-1])) if days else '')
+    raise JplPositionsNotNumbers('%s %s: %d of %d rows %s%s'
+                                 % (NOT_A_NUMBER_WORDS, what, bad, len(seq),
+                                    how, span))
+
+
 def ask_jpl(call, what='a question'):
     """L-553: call() once; if JPL gave no answer, once more after the
     pause, while the build's cap allows. A second miss raises as the first
@@ -695,10 +757,10 @@ def fetch_vectors_range(horizons_id, id_type, center, start_dt, stop_dt, step='1
     if epoch_jds is not None:
         obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type),
                        location=location, epochs=list(epoch_jds))
-        eph = ask_jpl(lambda: obj.vectors(refplane='ecliptic',
-                                          cache=HORIZONS_CACHE,
-                                          **(hkwargs or {})),
-                      'for %s at %d epochs' % (horizons_id, len(epoch_jds)))
+        said = 'for %s at %d epochs' % (horizons_id, len(epoch_jds))
+        eph = ask_jpl(lambda: positions_checked(
+            obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
+                        **(hkwargs or {})), said, horizons_id, location), said)
         return {i: {'jd': float(row['datetime_jd']), 'x': float(row['x']),
                     'y': float(row['y']), 'z': float(row['z'])}
                 for i, row in enumerate(eph)}
@@ -708,9 +770,10 @@ def fetch_vectors_range(horizons_id, id_type, center, start_dt, stop_dt, step='1
         'step': step,
     }
     obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type), location=location, epochs=epochs)
-    eph = ask_jpl(lambda: obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
-                                      **(hkwargs or {})),
-                  'for %s, %s to %s' % (horizons_id, epochs['start'], epochs['stop']))
+    said = 'for %s, %s to %s' % (horizons_id, epochs['start'], epochs['stop'])
+    eph = ask_jpl(lambda: positions_checked(
+        obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
+                    **(hkwargs or {})), said, horizons_id, location), said)
     out = {}
     for row in eph:
         jd = float(row['datetime_jd'])
@@ -824,10 +887,11 @@ def fetch_vectors_series(horizons_id, id_type, center, start_jd, stop_jd,
               'step': step}
     obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type),
                    location=location, epochs=epochs)
-    eph = ask_jpl(lambda: obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
-                                      **(hkwargs or {})),
-                  'for %s every %s, %s to %s' % (horizons_id, step,
-                                                 epochs['start'], epochs['stop']))
+    said = 'for %s every %s, %s to %s' % (horizons_id, step,
+                                          epochs['start'], epochs['stop'])
+    eph = ask_jpl(lambda: positions_checked(
+        obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE,
+                    **(hkwargs or {})), said, horizons_id, location), said)
     return sorted(({'jd': float(row['datetime_jd']), 'x': float(row['x']),
                     'y': float(row['y']), 'z': float(row['z'])} for row in eph),
                   key=lambda p: p['jd'])
@@ -1671,6 +1735,16 @@ def _days_words(days):
     return ('%.1f' % abs(float(days))).rstrip('0').rstrip('.')
 
 
+def untested_words(trust):
+    """Why a body's accuracy test could not be made, in words. L-581: when
+    its check's answer gave positions that are not numbers, that is said,
+    not that JPL did not answer."""
+    err = (trust or {}).get('error') or ''
+    if NOT_A_NUMBER_WORDS in err:
+        return "its accuracy test's answer was not numbers (%s)" % err
+    return 'JPL did not answer its accuracy test (%s)' % (err or 'no measurement')
+
+
 def trust_verdict(trust):
     """L-525: None when a body's accuracy test passed; otherwise (kind,
     words). 'failed': either sample is more than TRUST_TOLERANCE_DEG from
@@ -1681,8 +1755,7 @@ def trust_verdict(trust):
     if not trust or trust.get('method') != 'two_body_rate_v1':
         return None
     if trust.get('window_days') is None:
-        return ('untested', 'JPL did not answer its accuracy test (%s)'
-                % (trust.get('error') or 'no measurement'))
+        return ('untested', untested_words(trust))
     samples = trust.get('samples') or []
     if not samples:
         return None
@@ -1706,8 +1779,7 @@ def trust_held(obj, trust):
         return trust_verdict(trust)
     if (trust or {}).get('method') == 'two_body_rate_v1' and \
             (trust or {}).get('window_days') is None and trust.get('unanswered'):
-        return ('untested', 'JPL did not answer its accuracy test (%s)'
-                % (trust.get('error') or 'no measurement'))
+        return ('untested', untested_words(trust))
     return None
 
 
@@ -1781,6 +1853,8 @@ def hold_entry(obj, hold, served=True):
 def ended_entry(obj, ended):
     """L-525: a hold this build ended, as the index lists it."""
     how = ('JPL answered its fetch' if ended.get('kind') == 'unanswered'
+           else "JPL's positions were numbers again"
+           if ended.get('kind') == 'not_a_number'
            else 'its fine layer was built' if ended.get('kind') == 'capture'
            else 'its accuracy test passed')
     return {'slug': obj['slug'], 'name': obj['name'], 'since': ended.get('since'),
@@ -1801,6 +1875,15 @@ def last_good_hold(obj, prior_index, kind, why, today, source):
             'first_why': (ph.get('first_why') or ph.get('why')) if ph else why,
             'from_generated': (prior_index or {}).get('generated'),
             'passed_before': True, 'source': source}
+
+
+def fetch_failure(exc):
+    """L-581: (kind, why) of the hold a failed fetch puts a body under:
+    'not_a_number' when JPL answered with positions that are not numbers,
+    in its own words; otherwise 'unanswered', JPL did not answer."""
+    if isinstance(exc, JplPositionsNotNumbers):
+        return 'not_a_number', str(exc)
+    return 'unanswered', 'JPL did not answer its fetch (%s)' % exc
 
 
 def print_holds(holds):
@@ -2917,8 +3000,10 @@ def fetch_point_vectors(horizons_id, id_type, center, start_dt, stop_dt,
               'step': step}
     obj = Horizons(id=horizons_id, id_type=_norm_id_type(id_type),
                    location=_normalize_center(center), epochs=epochs)
-    eph = ask_jpl(lambda: obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE),
-                  'for the point %s' % horizons_id)
+    said = 'for the point %s' % horizons_id
+    eph = ask_jpl(lambda: positions_checked(
+        obj.vectors(refplane='ecliptic', cache=HORIZONS_CACHE), said,
+        horizons_id, _normalize_center(center)), said)
     out = {}
     for row in eph:
         jd = float(row['datetime_jd'])
@@ -5246,9 +5331,9 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
             # its own span and leaves the site's window to the bodies that
             # passed. A path keeps A-3's last-good positions below.
             held = None
+            fk, fw = fetch_failure(e)     # L-581: why it failed, by kind
             if not is_path_body(obj):
-                held = hold_from_prior(obj, prior_index, 'unanswered',
-                                       'JPL did not answer its fetch (%s)' % e, today)
+                held = hold_from_prior(obj, prior_index, fk, fw, today)
             if held is not None:
                 results.append(held)
                 holds['held'].append(hold_entry(obj, held['hold']))
@@ -5265,8 +5350,8 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
                 # archive with no measured error, which no box could print.
                 ph = prior_hold(prior_index, obj['slug'])
                 holds['held'].append(hold_entry(obj, {
-                    'since': ph['since'] if ph else today, 'kind': 'unanswered',
-                    'why': 'JPL did not answer its fetch (%s)' % e},
+                    'since': ph['since'] if ph else today, 'kind': fk,
+                    'why': fw},
                     served=False))
                 warn("%s: FETCH FAILED (%s); HELD, not served: no good build "
                      "to hold at" % (obj['slug'], e))
@@ -5281,8 +5366,7 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
                 # L-553 (D): a path served last-good is HELD by name, so the
                 # night's title names it and HOLD_LIMIT counts it.
                 stale['hold'] = last_good_hold(
-                    obj, prior_index, 'unanswered',
-                    'JPL did not answer its fetch (%s)' % e, today,
+                    obj, prior_index, fk, fw, today,
                     'drawn from the last path JPL gave it')
                 holds['held'].append(hold_entry(obj, stale['hold']))
                 results.append(stale)
@@ -5340,9 +5424,9 @@ def run_build(config, out_dir, mode, only_slug=None, dry_run=False, do_commit=Fa
                 run_manifest['objects'][obj['slug']] = (
                     'failed: %s (served last-good)' % e)
                 # L-553 (E): a point served its saved days is HELD by name.
+                fk, fw = fetch_failure(e)     # L-581
                 r['hold'] = last_good_hold(
-                    obj, prior_index, 'unanswered',
-                    'JPL did not answer its fetch (%s)' % e, today,
+                    obj, prior_index, fk, fw, today,
                     'placed from its saved days')
                 holds['held'].append(hold_entry(obj, r['hold']))
             else:

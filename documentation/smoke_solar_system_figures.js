@@ -1137,6 +1137,10 @@ function heldWorked(lib) {
   const untested = lib.heldLine({ kind: "untested", passed_before: true }, trust, "Ceres");
   want(/the last one this page could check against JPL; JPL has not answered since\.$/.test(untested.line || ""),
        "a test JPL did not answer does not take the unanswered words: " + untested.line);
+  // L-581: JPL answered with positions that are not numbers.
+  const nan = lib.heldLine({ kind: "not_a_number", passed_before: true }, trust, "Vesta");
+  want(/the last one this page could check against JPL; JPL's answers since gave positions that are not numbers\.$/.test(nan.line || ""),
+       "a body held for positions that are not numbers does not say so: " + nan.line);
   const unchecked = lib.heldLine({ kind: "failed", passed_before: false }, trust, "Encke");
   want(/the last one this page served; it has not passed this page's check against JPL\.$/.test(unchecked.line || ""),
        "a hold at a build that had not passed either does not say so: " + unchecked.line);
@@ -1410,13 +1414,15 @@ RULE_PLANTS.forEach(function (fault) {
     selfFailures.push(fault[0] + " passed the moon box's worked cases");
   }
 });
-// L-525: a held body's sentence, four breaks.
+// L-525: a held body's sentence, four breaks; L-581, a fifth.
 [
   ["a hold never printed",
    "if (!hold || typeof hold !== \"object\") { return { line: null, why: null }; }",
    "return { line: null, why: null };"],
   ["a failed test given the unanswered words",
    "(hold.kind === \"failed\" ? \"failed\" : \"unanswered\")", "\"unanswered\""],
+  ["positions that are not numbers given the unanswered words",
+   ": hold.kind === \"not_a_number\" ? \"not_a_number\"", ": false ? \"not_a_number\""],
   ["the ?hold= address ignored",
    "if ((knob || []).indexOf(slug) >= 0) {", "if (false) {"],
   ["a held moon's box silent",
@@ -1454,6 +1460,7 @@ if (selfFailures.length) {
             "its span, on it never printed, and on the distance taken from " +
             "where the moon is drawn rather than from its parent; and a held " +
             "body's sentence on a hold never printed, on a failed test given " +
+            "the unanswered words, on positions that are not numbers given " +
             "the unanswered words, on the ?hold= address ignored, and on a " +
             "held moon's box silent; and a spacecraft's loiter on the " +
             "flyby that ends it left out, on its launch ignored, on its " +

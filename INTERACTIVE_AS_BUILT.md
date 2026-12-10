@@ -2138,6 +2138,17 @@ drawn it reaches past the crust. It sets no frame and is never the row
 the handle names (`sunOutermostShown` passes over it). Its cross sits
 on the view's edge when the Sun lies along a grid axis, at an equinox
 or a solstice: recorded on L-515, not chased.
+BEHIND THE PILOT LINK, IN WORLD (L-578, Tony's phone look of Dec 9:
+"extend beyond the Moon's orbit and not just beyond it"; his choice of
+Dec 10 between previews at 1.3 and 1.5): in the room's opening view the
+line reaches 1.3 times the farthest drawn (`SUN_LINE_PAST_PILOT`,
+`sunLinePast`, `roomViewIsOpening`), and the opening frames its cross
+(`roomViewLineR`: the line's length plus the room's 20 percent, fitted
+on the phone by `viewFitPoints`), the one place the line sets a frame.
+Measured on Dec 10: inside the Moon's frame the cross was cut at the
+picture's edge from 1.15, the Sun lying almost flat across the screen.
+Measured and Everything, judged right on Dec 9, keep 1.1 and their own
+frames; without the link the room keeps 1.1.
 
 ## A room's three views (the pilot)
 
@@ -2162,7 +2173,17 @@ Dec 9: the same 807 traces, 21 drawn, the same rows and camera).
 - THE CONTROL, `#room-views`, three buttons with the served labels,
   centred above the HUD row, hidden with the drawer open. The room opens
   on the first step (`roomViewsOpen`, after boot's Centre on Earth),
-  framed on its shells. A step (`roomViewSet`) unticks or ticks Earth's
+  framed by the room's one rule, the farthest thing drawn plus 20
+  percent: its shells, and the Moon's whole orbit when the step draws the
+  Moon (Dec 10, Tony's phone look of Dec 9: World had framed the crust
+  alone, the Moon's orbit was stowed outside the view, and "1 ticked body
+  is outside this view" showed), then the Sun line's cross in World (the
+  Sun line section). Measured on Dec 10, phone upright: World's half-range
+  1.74 times the Moon's orbit's far reach. The card seen over the room in
+  the Dec 9 browser look was the i note (L-494), shown once on any first
+  visit where the guide does not run, not the guide, which runs only in
+  the Solar System room; it stays under the pilot link, so the friends'
+  test sees the room as a real first visitor does (Tony, Dec 10). A step (`roomViewSet`) unticks or ticks Earth's
   fold rows and the Moon, never removing a row (a body folded under Earth
   that is not the Moon is the visitor's); restyles; fits the Sun line;
   shows or hides the grid, the coloured axis lines and their ticks, and

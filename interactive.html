@@ -5832,12 +5832,41 @@ function roomViewSet(key, opening) {
         .then(function () {
             if (!opening) { return null; }
             ssDrawer.trailFocus = "earth";
-            return viewFrame(viewCentreFrameR("earth", shells, false), true);
+            // L-578, Tony's phone look of Dec 9: the opening frames by the
+            // room's one rule, the farthest thing drawn plus 20 percent, so
+            // a step that draws the Moon frames its whole orbit (World), and
+            // nothing ticked is left outside the view; then the Sun line's
+            // cross, which the frame also holds (roomViewLineR).
+            const keys = step.moon ? shells.concat(["moon"]) : shells;
+            const r = viewCentreFrameR("earth", keys, false);
+            return viewFrame(Math.max(r, roomViewLineR()), true);
         })
         .then(function () {
             renderSunDrawer();
             sceneAddressWrite();
         });
+}
+
+// L-578 (Dec 10): the frame an opening needs to hold the Sun line's cross,
+// fitted on the phone as every frame is (viewFitPoints): the line's
+// length plus the room's 20 percent, then widened until the cross lies
+// inside the picture's narrow side. Otherwise the line sets no frame
+// (L-515), and with the line at 1.3 the cross fell outside the Moon's
+// frame (measured Dec 10: cut at the picture's edge from 1.15). 0 when
+// no line is drawn.
+function roomViewLineR() {
+    if (!roomViewIsOpening() || !sunLineTraces.length || !(sunLineLen > 0) ||
+        !sunPlotDiv) { return 0; }
+    const pts = [];
+    sunLineTraces.forEach(function (ti) {
+        const t = sunPlotDiv.data[ti];
+        if (!t || /lines/.test(t.mode || "") || !Array.isArray(t.x) ||
+            t.visible === false || t.visible === SUN_HIDDEN) { return; }
+        pts.push([t.x[0], t.y[0], t.z[0]]);
+    });
+    if (!pts.length) { return 0; }
+    return viewFitPoints(sunPlotDiv, sunLineLen * sunFrameMargin(), pts,
+                         NAV_SUN_CAMERA);
 }
 
 // The room's opening behind the pilot: the steps read, the control
@@ -6175,6 +6204,20 @@ function sunFrameOn(k, whole) {
 // line sets no frame and is never the outermost row (sunOutermostShown),
 // or, reaching past everything, it always would be.
 const SUN_LINE_PAST = 1.1;
+// L-578, Tony's phone look of Dec 9 ("extend beyond the Moon's orbit and
+// not just beyond it") and his choice of Dec 10, 1.3 of two previews (1.3
+// and 1.5): behind ?views=pilot, in the room's opening view (World), the
+// line reaches 30 percent past the farthest shell or orbit drawn, and the
+// opening frames its cross (roomViewLineR). Measured and Everything, which
+// he judged right on Dec 9, keep 1.1, as does the room without the link.
+const SUN_LINE_PAST_PILOT = 1.3;
+function roomViewIsOpening() {
+    return !!(ROOM_VIEWS_PILOT && roomViews && roomViews.steps.length &&
+              roomViewKey === roomViews.steps[0].key);
+}
+function sunLinePast() {
+    return roomViewIsOpening() ? SUN_LINE_PAST_PILOT : SUN_LINE_PAST;
+}
 
 function sunLineOf(t) {
     return (t && t.meta && t.meta.sun_line) ? t.meta.sun_line : null;
@@ -6222,7 +6265,7 @@ function sunLinePlan(traces, shown, extents) {
     }
     const base = reach > 0 ? reach : (line.crust > 0 ? line.crust : 0);
     if (!(base > 0)) { return null; }
-    const len = SUN_LINE_PAST * base;
+    const len = sunLinePast() * base;
     const c = origin || line.centre, d = line.dir;
     const tip = [c[0] + d[0] * len, c[1] + d[1] * len, c[2] + d[2] * len];
     const out = { indices: idx, x: [], y: [], z: [], len: len };
