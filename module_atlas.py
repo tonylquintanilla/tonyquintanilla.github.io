@@ -56,6 +56,12 @@ gallery copy of the orrery's module_atlas.py; SCAN_PATHS covers the repo
 root plus the four module packages, and the ROLE_MAP mirror starts empty
 and regenerates from the gallery's own docstring tags).
 
+Module updated: December 9, 2026 with Anthropic's Claude Opus 5.5: both
+outputs are opened with newline set to LF, so a run on Windows writes LF and
+leaves the files unmarked when only the date would change (safe-file-editing
+1.16, "Line Endings Are Not Content"; Tony, Dec 9: "this should be in the
+skill").
+
 Role: devtool
 Domain: dev_tools
 """
@@ -843,7 +849,7 @@ def generate_atlas(modules, output_path):
 
     # Write output
     content = '\n'.join(lines)
-    with open(output_path, 'w', encoding='utf-8') as f:
+    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 
     print(f"Atlas written to {output_path}")
@@ -945,7 +951,7 @@ def generate_index(modules, output_path):
     lines.append("")
 
     content = '\n'.join(lines)
-    with open(output_path, 'w', encoding='utf-8') as f:
+    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 
     print(f"Index written to {output_path}")

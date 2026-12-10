@@ -680,6 +680,8 @@
          the minute shown (L-518). Its own file so that a check can
          require it. -->
     <script src="gallery/scene_address.js"></script>
+    <!-- L-578: a room's three views, the pilot (?views=pilot only). -->
+    <script src="gallery/room_views.js"></script>
     <!-- Is a finger's plotly_hover its tap? (L-523). Its own file so that
          a check can require it. -->
     <script src="gallery/tap_hover.js"></script>
@@ -1060,6 +1062,33 @@
             color: var(--text-primary); letter-spacing: 0.3px; white-space: normal;
         }
         .ss-outside[hidden] { display: none; }
+        /* L-578: a room's three views, the pilot. One control, three
+           steps, centred just above the HUD row (the triad is about 90 px
+           tall over the row's 48 px), page chrome by L-289. Hidden with
+           the HUD while the drawer is open. In a view with no grid the
+           HUD (the triad and the spacing chip) is hidden too. MODE-5
+           KNOBS: the bottom offset and the button height. */
+        .room-views {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            bottom: calc(148px + env(safe-area-inset-bottom));
+            z-index: 6; display: flex; gap: 2px; white-space: nowrap;
+            background: rgba(17,24,39,0.94); border: 1px solid var(--border);
+            border-radius: 20px; padding: 3px;
+        }
+        .room-views[hidden] { display: none; }
+        body.sun-exhibit.sun-drawer-open .room-views { display: none; }
+        .room-views button {
+            min-height: 36px; padding: 0 14px; border: 1px solid transparent;
+            border-radius: 17px; background: transparent;
+            color: var(--text-secondary); cursor: pointer;
+            font: 500 13px 'DM Sans', system-ui, sans-serif;
+            touch-action: manipulation;
+        }
+        .room-views button[aria-pressed="true"] {
+            color: var(--text-primary); border-color: var(--accent);
+            background: rgba(31,38,52,0.94);
+        }
+        body.room-view-bare .sun-hud { visibility: hidden; }
         /* Must outrank body.sun-exhibit .sun-chrome, or hidden loses, as
            the frame note's rule says below: until 2026-10-29 a hidden
            count line showed in every room as an empty pill at the lower
@@ -1991,6 +2020,11 @@
                      aria-label="Axis directions x, y, z: about this frame"></svg>
                 <div class="sun-grid-chip" id="sun-grid-chip"></div>
             </div>
+            <!-- L-578: a room's three views, the pilot. Filled by
+                 roomViewsMount from Earth's served steps; shown only
+                 behind ?exhibit=earth&views=pilot. -->
+            <div class="room-views sun-chrome" id="room-views" role="group"
+                 aria-label="Views" hidden></div>
             <!-- L-472: filled by ssOutsideUpdate, Solar System room only.
                  L-478 (Tony, 2026-10-24): at the lower left, above the
                  drawer's handle, out of the HUD on the right. -->
@@ -3128,6 +3162,15 @@ const EXHIBIT_ASKED = ENCOUNTER_ASKED ? "encounter" :
      .get("exhibit") || "solar-system").toLowerCase();
 const EXHIBIT = EXHIBIT_ADDRESSES.hasOwnProperty(EXHIBIT_ASKED)
     ? EXHIBIT_ADDRESSES[EXHIBIT_ASKED] : EXHIBIT_ASKED;
+// L-578: the pilot of a room's three views (World, Measured, Everything),
+// in the Earth room behind ?exhibit=earth&views=pilot only (Tony's rulings
+// of Dec 9, 2026). Without the parameter nothing below that reads it runs,
+// and the room is unchanged. The steps are Earth's served `views` block;
+// the logic that needs no browser is gallery/room_views.js.
+const ROOM_VIEWS_PILOT = EXHIBIT_ASKED === "earth" && !!window.RoomViews &&
+    window.RoomViews.asked(window.location.search);
+let roomViews = null;      // the served steps, read when the room opens
+let roomViewKey = null;    // the step shown
 
 // Half-range of the arrival view, in AU.  Tony's ruling, 2026-08-29:
 // core through outer corona (0.2325 AU), with the whole streamer belt
@@ -5681,6 +5724,8 @@ async function ssFoldsAtOpening() {
     }
     if (EXHIBIT_ASKED === "earth") {
         await ssCentreOn(ssIndex("earth"), !!(st && st.show));
+        // L-578: behind the pilot link the room opens on its first view.
+        if (ROOM_VIEWS_PILOT) { await roomViewsOpen(); }
     } else if (st && st.centre) {
         // L-515's leftover 3: a shared link centred on a body (Jupiter,
         // Saturn, the Pluto system) opens centred there, its rows kept.
@@ -5691,6 +5736,139 @@ async function ssFoldsAtOpening() {
                          st.centre + "\", which is no row of this room");
         }
     }
+}
+
+// ====================================================================
+// L-578: A ROOM'S THREE VIEWS, THE PILOT (Tony's rulings of Dec 9, 2026;
+// the orrery's BRIEF_L578_earth_views_pilot_20261209.md). Behind
+// ?exhibit=earth&views=pilot only. One control, three served steps, each
+// choosing what Earth's fold draws and how far a tapped box goes
+// (gallery/room_views.js). A row outside the step is unticked, never
+// removed from the drawer, and the visitor may tick any row in any step.
+// Changing step keeps the camera and the zoom (Tony: "I'll judge the
+// framing on my phone"); Reset returns to the step's own opening, centred
+// on Earth and framed on the step's shells.
+// ====================================================================
+
+// Earth's fold rows the steps decide: its own shells and guides (traces
+// carrying child_of "earth") and the Moon. A body folded under Earth that
+// is not the Moon (an Earth-Moon Lagrange point) is the visitor's.
+function roomViewRow(r) {
+    const i = ssIndex(r.key);
+    if (i < 0 || !window.SolarSystemDrawer.tickable(r.key)) { return null; }
+    if (r.key === "moon") { return { i: i, key: r.key, shellKey: null, isMoon: true }; }
+    const data = (sunPlotDiv && sunPlotDiv.data) || [];
+    let own = false, shellKey = null;
+    sunGroups[i].indices.forEach(function (ti) {
+        const m = data[ti] && data[ti].meta;
+        if (m && m.child_of === "earth") { own = true; }
+        if (m && typeof m.shell_key === "string") { shellKey = m.shell_key; }
+    });
+    if (!own) { return null; }
+    return { i: i, key: sunGroups[i].key, shellKey: shellKey, isMoon: false };
+}
+
+function roomViewsMount() {
+    const el = document.getElementById("room-views");
+    if (!el || !roomViews) { return; }
+    el.textContent = "";
+    roomViews.steps.forEach(function (s) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = s.label;
+        b.dataset.view = s.key;
+        b.setAttribute("aria-pressed", s.key === roomViewKey ? "true" : "false");
+        // A tap is answered after the event, never inside it (L-278).
+        b.addEventListener("click", function () {
+            setTimeout(function () { roomViewSet(s.key, false); }, 0);
+        });
+        el.appendChild(b);
+    });
+    el.hidden = false;
+}
+
+// The grid, the axis lines and the HUD, on or off. The camera is carried
+// (a scene relayout must carry the live camera, interactive-exhibit). The
+// coloured axis lines and their ticks are traces (sunOriginAxesInstall),
+// which no tick reaches, so they are shown or hidden here with the grid.
+function roomViewGrid(on) {
+    document.body.classList.toggle("room-view-bare", !on);
+    if (!sunPlotDiv || !window.Plotly) { return Promise.resolve(); }
+    const frame = [].concat(sunOriginAxisIdx || [], sunOriginTickIdx || []);
+    return Plotly.relayout(sunPlotDiv, sunKeepCamera(sunPlotDiv, {
+        "scene.xaxis.visible": on, "scene.yaxis.visible": on,
+        "scene.zaxis.visible": on
+    })).then(function () {
+        return frame.length ? Plotly.restyle(sunPlotDiv, { visible: on }, frame) : null;
+    }).then(sunHudUpdate);
+}
+
+// Show a step. opening: framed on the step's own opening (the room's
+// first view, Reset); otherwise the camera and the zoom are kept.
+function roomViewSet(key, opening) {
+    const RV = window.RoomViews, SSD = window.SolarSystemDrawer;
+    const step = RV.stepOf(roomViews, key);
+    if (!step || !ssDrawer) { return Promise.resolve(); }
+    roomViewKey = key;
+    const shells = [];
+    SSD.foldChildren(ssDrawer.rows, "earth").forEach(function (r) {
+        const row = roomViewRow(r);
+        if (!row) { return; }
+        const want = RV.draws(step, row, window.SceneAddress.rowKey);
+        if (want === null) { return; }
+        sunGroups[row.i].shown = want;
+        ssDrawer.order = want ? SSD.orderAdd(ssDrawer.order, row.key)
+                              : SSD.orderRemove(ssDrawer.order, row.key);
+        if (want && row.shellKey) { shells.push(row.key); }
+    });
+    roomViewsMount();
+    const shown = sunShownRestyle();
+    return sunLabelClose()
+        .then(function () { return roomViewGrid(step.grid); })
+        .then(function () {
+            return shown ? Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx) : null;
+        })
+        .then(sunLineFit)
+        .then(function () {
+            if (!opening) { return null; }
+            ssDrawer.trailFocus = "earth";
+            return viewFrame(viewCentreFrameR("earth", shells, false), true);
+        })
+        .then(function () {
+            renderSunDrawer();
+            sceneAddressWrite();
+        });
+}
+
+// The room's opening behind the pilot: the steps read, the control
+// mounted, the first step shown and framed.
+function roomViewsOpen() {
+    roomViews = window.RoomViews.read(ssFoldCfgText, "earth");
+    if (!roomViews || !roomViews.steps.length) {
+        console.warn("earth exhibit: ?views=pilot, but Earth serves no views to show");
+        return Promise.resolve();
+    }
+    roomViews.problems.forEach(function (p) {
+        console.warn("earth exhibit: a served view could not be read -- " + p);
+    });
+    return roomViewSet(roomViews.steps[0].key, true);
+}
+
+// Reset behind the pilot: Earth again, the step's own opening.
+function roomViewReset() {
+    return ssCentreOn(ssIndex("earth"))
+        .then(function () { return roomViewSet(roomViewKey, true); });
+}
+
+// The words a tapped box shows: behind the pilot, a feature of Earth's
+// fold is cut to the step's depth (RoomViews.boxText); anything else, and
+// every box without the pilot, is the trace's own text.
+function roomViewBoxText(m) {
+    const text = m.text[0];
+    if (!ROOM_VIEWS_PILOT || !roomViews || !roomViewKey) { return text; }
+    if (!m.meta || m.meta.child_of !== "earth") { return text; }
+    const step = window.RoomViews.stepOf(roomViews, roomViewKey);
+    return step ? window.RoomViews.boxText(text, m.meta, step.box) : text;
 }
 
 // A drawn group's served shell key, read off its traces.
@@ -6002,21 +6180,40 @@ function sunLineOf(t) {
     return (t && t.meta && t.meta.sun_line) ? t.meta.sun_line : null;
 }
 
-function sunLineCounts(t) {
+// L-578 (the pilot of a room's three views; Tony, Dec 9: the Sun line is
+// drawn again in Earth's fold, behind ?views=pilot only): a line drawn in a
+// centre's fold (meta.child_of) counts only that fold's shells and the
+// Moon, not every shell in the root (the Sun's own would set its length).
+function sunLineCounts(t, owner) {
     if (!t || sunLineOf(t)) { return false; }
+    if (owner && t.legendgroup !== "moon" &&
+        !(t.meta && t.meta.child_of === owner)) { return false; }
     return !!(t.meta && typeof t.meta.shell_key === "string") ||
         t.legendgroup === "moon";
 }
 
 // The line's new coordinates: { indices, x, y, z, len }, or null in a room
 // with no Sun line. shown(i) says whether trace i is drawn. Pure.
+// L-578: the line starts where it is drawn now (its first point), so a
+// fold's line, moved with the view's middle, keeps its place; the served
+// centre is the fallback, and the same point in the Earth room of old.
 function sunLinePlan(traces, shown, extents) {
     const idx = [];
-    let line = null, reach = 0;
+    let line = null, reach = 0, origin = null, owner = null;
     for (let i = 0; i < traces.length; i++) {
         const sl = sunLineOf(traces[i]);
-        if (sl) { idx.push(i); line = sl; continue; }
-        if (shown(i) && sunLineCounts(traces[i]) && extents[i] > reach) {
+        if (!sl) { continue; }
+        idx.push(i);
+        line = sl;
+        const t = traces[i];
+        if (t.meta && typeof t.meta.child_of === "string") { owner = t.meta.child_of; }
+        if (/lines/.test(t.mode || "") && Array.isArray(t.x) && t.x.length &&
+            Array.isArray(t.y) && Array.isArray(t.z)) {
+            origin = [t.x[0], t.y[0], t.z[0]];
+        }
+    }
+    for (let i = 0; i < traces.length; i++) {
+        if (shown(i) && sunLineCounts(traces[i], owner) && extents[i] > reach) {
             reach = extents[i];
         }
     }
@@ -6026,7 +6223,7 @@ function sunLinePlan(traces, shown, extents) {
     const base = reach > 0 ? reach : (line.crust > 0 ? line.crust : 0);
     if (!(base > 0)) { return null; }
     const len = SUN_LINE_PAST * base;
-    const c = line.centre, d = line.dir;
+    const c = origin || line.centre, d = line.dir;
     const tip = [c[0] + d[0] * len, c[1] + d[1] * len, c[2] + d[2] * len];
     const out = { indices: idx, x: [], y: [], z: [], len: len };
     idx.forEach(function (i) {
@@ -6055,6 +6252,15 @@ function sunLineFit() {
     sunLineLen = p.len;
     p.indices.forEach(function (ti, j) {
         sunExtents[ti] = sunTraceExtentAu({ x: p.x[j], y: p.y[j], z: p.z[j] });
+        // L-578: a fold's line keeps its new length when the view's middle
+        // moves (viewShiftTo puts traces back from viewAbs).
+        if (viewAbs && viewAbs[ti]) {
+            viewAbs[ti] = {
+                x: p.x[j].map(function (v) { return v + viewMid.at[0]; }),
+                y: p.y[j].map(function (v) { return v + viewMid.at[1]; }),
+                z: p.z[j].map(function (v) { return v + viewMid.at[2]; })
+            };
+        }
     });
     const boxOnLine = sunLabelGroup >= 0 && sunGroups[sunLabelGroup] &&
         sunGroups[sunLabelGroup].indices.some(function (ti) {
@@ -6144,7 +6350,10 @@ function viewOwnedElsewhere(i, t) {
         (Array.isArray(sunOriginAxisIdx) && sunOriginAxisIdx.indexOf(i) >= 0) ||
         (Array.isArray(sunOriginTickIdx) && sunOriginTickIdx.indexOf(i) >= 0) ||
         (sunFarServed && sunFarServed.hasOwnProperty(i)) ||
-        sunLineTraces.indexOf(i) >= 0;
+        // L-578: a Sun line drawn in a centre's fold (the pilot) moves with
+        // the view's middle like the rest of its fold; sunLineFit then
+        // writes its length where it is drawn and keeps viewAbs in step.
+        (sunLineTraces.indexOf(i) >= 0 && !(t.meta && t.meta.child_of));
 }
 
 function viewAbsCapture() {
@@ -8212,8 +8421,9 @@ function sunLabelRefresh() {
     sunLabelApplied = key;
     const color = grp.color || "rgb(200, 200, 200)";
     // L-497: one sentence to a bullet, the title bold (gallery/text_box.js).
+    // L-578: behind the pilot, cut to the view's depth (roomViewBoxText).
     const words = window.GalleryTextBox
-        ? window.GalleryTextBox.bullets(m.text[0]) : m.text[0];
+        ? window.GalleryTextBox.bullets(roomViewBoxText(m)) : roomViewBoxText(m);
     const box = {
         text: sunLabelWrap(words, SUN_LABEL_WRAP_CHARS),
         // Fully opaque (Tony, 2026-11-07, night): the axes drawn behind
@@ -9352,10 +9562,15 @@ function ssFoldTraces(key, at, data, kids) {
         epochIso: stamp || "the scene epoch"
     });
     // The Earth room's own centre marker and Moon are the root's already;
-    // its Sun line is not drawn here (METHOD, above).
+    // its Sun line is not drawn here (METHOD, above), except behind the
+    // pilot of a room's three views (L-578; Tony, Dec 9: "under the pilot
+    // link, Earth's fold draws the Sun line again, in all three views",
+    // reversing his Nov 10 "leave it out" for the pilot only).
     const dropGroups = { center: true, moon: true };
     built.traces.forEach(function (t) {
-        if (t && t.meta && t.meta.sun_line) { dropGroups[t.legendgroup] = true; }
+        if (!ROOM_VIEWS_PILOT && t && t.meta && t.meta.sun_line) {
+            dropGroups[t.legendgroup] = true;
+        }
     });
     const traces = built.traces.filter(function (t) {
         return t && t.legendgroup && !dropGroups[t.legendgroup];
@@ -9462,6 +9677,13 @@ async function ssFoldBuild(key) {
     await sunLabelClose();
     await Plotly.addTraces(sunPlotDiv, plotT);
     plotT.forEach(function (t, j) { sunExtents[n0 + j] = sunTraceExtentAu(t); });
+    // L-578: behind the pilot, Earth's Sun line is drawn in its fold; it
+    // follows the ticks as the Earth room's did (sunLineFit).
+    if (ROOM_VIEWS_PILOT && key === "earth") {
+        sunLineTraces = [];
+        sunPlotDiv.data.forEach(function (t, i) { if (sunLineOf(t)) { sunLineTraces.push(i); } });
+        sunLineLen = null;
+    }
     ssDrawer.raw = ssFoldSplice(ssDrawer.raw, key, f.rows);
     const made = ssDrawerRows(ssDrawer.raw);
     ssDrawer.rows = made.rows; ssDrawer.byKey = made.byKey; ssDrawer.rawByKey = made.rawByKey;
@@ -10635,6 +10857,8 @@ function wireSunDrawer() {
         // Reset, in every room (L-477; L-482, Tony, 2026-10-24). The Solar
         // System room's puts back its served opening and folds its groups;
         // the Sun's and Earth's put back their arrival.
+        // L-578: behind the pilot, Reset returns to the view's own opening.
+        if (ssDrawer && ROOM_VIEWS_PILOT && roomViews) { roomViewReset(); return; }
         if (ssDrawer) { ssReset(); return; }
         sunReset();
     };

@@ -26,6 +26,7 @@ names" row) holds every code name below in backticks to the code.
 - The Solar System room's drawer: bodies, not shells
 - A room's drawer lists its shells where each begins
 - The Earth room's Sun line
+- A room's three views (the pilot)
 - A centre gets its opening
 - One text box
 - A box rounds to the night's miss; several orbits a day
@@ -2113,7 +2114,17 @@ gallery `documentation/DRAWER_ORDER_L460_20261021.md`.
 THE EARTH ROOM'S SUN LINE (since v1.40 the Earth room is obsolete, and
 the root's fold of Earth does not draw the line: it stood for a Sun the
 room could not draw, and the root draws the Sun at its true place, the
-day-night line showing which side faces it -- method, the brief's)
+day-night line showing which side faces it -- method, the brief's.
+EXCEPT BEHIND THE PILOT LINK, L-578, Dec 9, 2026: under
+`?exhibit=earth&views=pilot` Earth's fold draws the line again, in all
+three views, Tony reversing his Nov 10 "leave it out" for the pilot only.
+`ssFoldTraces` keeps the `sun_line` groups then; `ssFoldBuild` registers
+the line in `sunLineTraces`; the line counts only its own fold's shells
+and the Moon (`sunLineCounts`, by `meta.child_of`), starts where it is
+drawn (its first point), and moves with the view's middle like the rest
+of the fold (`viewOwnedElsewhere` passes over a line that carries
+`child_of`). The day-night line's words name a Sun line, which is drawn
+only under the pilot link for now.)
 FOLLOWS THE TICKS (v1.34, L-515; Tony's phone
 look of 2026-11-07: "Make it reach about 10 percent past the farthest
 orbit or shell currently drawn. It should grow and shrink as rows are
@@ -2127,6 +2138,53 @@ drawn it reaches past the crust. It sets no frame and is never the row
 the handle names (`sunOutermostShown` passes over it). Its cross sits
 on the view's edge when the Sun lies along a grid axis, at an equinox
 or a solstice: recorded on L-515, not chased.
+
+## A room's three views (the pilot)
+
+A ROOM'S THREE VIEWS, THE PILOT (L-578, Dec 9, 2026; Tony's rulings of
+that day on the brief BRIEF_L578_earth_views_pilot_20261209.md, the
+orrery's design record DESIGN_L578_rooms_in_the_tree_20261208.md, "A
+room's three views"). BEHIND `?exhibit=earth&views=pilot` ONLY
+(`ROOM_VIEWS_PILOT`): without the parameter nothing below runs, and the
+room opens as before (read in a browser against the page as committed,
+Dec 9: the same 807 traces, 21 drawn, the same rows and camera).
+- SERVED STEPS. Earth's `views` block in `data/objects_config.json`, after
+  its arrival block, written by `store_writer.add_views`; each step's
+  `label`, `drawn`, `guides`, `moon`, `grid` and `box` are on the allow
+  list. World draws the crust, the day-night line and the Sun line and the
+  Moon, no grid; Measured the measured shells (crust out to the belts and
+  the magnetotail), the same guides, the grid; Everything every shell and
+  guide. A shell is named by its served key, a guide by the key a shared
+  link gives its row (`SceneAddress.rowKey`). Each step sits inside the
+  next.
+- THE LOGIC with no browser is `gallery/room_views.js` (`RoomViews`:
+  `asked`, `read`, `stepOf`, `draws`, `boxText`), by L-338.
+- THE CONTROL, `#room-views`, three buttons with the served labels,
+  centred above the HUD row, hidden with the drawer open. The room opens
+  on the first step (`roomViewsOpen`, after boot's Centre on Earth),
+  framed on its shells. A step (`roomViewSet`) unticks or ticks Earth's
+  fold rows and the Moon, never removing a row (a body folded under Earth
+  that is not the Moon is the visitor's); restyles; fits the Sun line;
+  shows or hides the grid, the coloured axis lines and their ticks, and
+  the HUD (`roomViewGrid`, body class `room-view-bare`); closes an open
+  box; and writes the address. THE CAMERA AND THE ZOOM ARE KEPT (Tony:
+  "I'll judge the framing on my phone"). Reset behind the pilot
+  (`roomViewReset`) centres on Earth again and frames the step's own
+  opening.
+- THE BOX AT THREE DEPTHS (option A). Each of Earth's shell boxes carries
+  `meta.box_cut` (`markBox`, `feature_renderers.js`): where it may be cut
+  after its name and description, and after the lines that print its
+  numbers. `sunLabelRefresh` prints `roomViewBoxText(m)`: the marker's
+  own text, cut to the step's `box` for a feature of Earth's fold behind
+  the pilot. World shows the name and the description; Measured adds the
+  figures; Everything the box whole. A guide's box, the Moon's and every
+  box without the pilot are whole.
+- CHECKS. `smoke_arrival.js`'s views section (every name against the
+  real Earth scene, the nesting, the cuts, the pilot read only with the
+  parameter, two planted breaks); `smoke_hover_budget.js` (the box goes
+  through `roomViewBoxText`, the marker's own text without the pilot);
+  `test_store_writer.py` check 13 (`add_views`, the allow list, the
+  refusals).
 
 ## A centre gets its opening
 

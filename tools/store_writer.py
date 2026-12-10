@@ -179,6 +179,26 @@ written after `moon` only when given, and refused when it names anything
 that is not one of the centre's children. It is not on the allow list:
 the exhibit store editor does not show it, and a change to it is a
 targeted edit. Updated December 8, 2026 with Anthropic's Claude Opus 5.5.
+
+A ROOM'S THREE VIEWS, A PILOT (L-578; Tony's rulings of Dec 9, 2026: the
+brief BRIEF_L578_earth_views_pilot_20261209.md, its survey approved with
+option A for the Measured box, and the Sun line drawn in all three views).
+add_views() gives a room that has an arrival block a `views` block, after
+that block: `_declared` and `steps`, each step a `key`, the `label` a
+visitor reads on the control, the shells it draws (`drawn`, by key, as an
+arrival block names them), the guides the page builds that it draws
+(`guides`, by the key a shared link gives their rows: the row's name in
+lower case with dashes, "earth-terminator-day-night-line"), whether the
+Moon is drawn (`moon`), whether the grid and the frame's arrows and chip
+are shown (`grid`), and how far a tapped feature's box goes (`box`: one
+of VIEW_BOXES). The page reads it only behind ?views=pilot. Once added,
+each step's label, drawn, guides, moon, grid and box are on the allow
+list; a `drawn` naming a shell the room does not draw, a guide key that
+is not such a key, or a box that is not one of VIEW_BOXES is refused.
+Which guides the room draws is not in this file (the page builds them),
+so the Arrival check (documentation/smoke_arrival.js) holds each guide
+key to the room's real rows. Updated December 9, 2026 with Anthropic's
+Claude Opus 5.5.
 """
 
 import json
@@ -285,6 +305,29 @@ TREE_FIELD = "parent"
 # A word that must not be emptied: the shell list is keyed off it, and
 # the renderers fall back to the raw key without it.
 REQUIRED_WORDS = ("name",)
+
+# L-578, the pilot of a room's three views (above): the block's name, a
+# step's members in the order they are written, and how far a box goes.
+# description: the name and the description; figures: and the lines that
+# print the feature's numbers; whole: the box as it is without the pilot.
+VIEWS = "views"
+VIEW_STEP_FIELDS = ("key", "label", "drawn", "guides", "moon", "grid", "box")
+VIEW_BOXES = ("description", "figures", "whole")
+# A guide's key: its row's name as a shared link writes it
+# (gallery/scene_address.js, slugOf): lower case, digits and dashes.
+GUIDE_KEY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789-"
+VIEWS_DECLARED = (
+    "Drawing choices for the pilot of a room's three views (L-578), read "
+    "by the page only behind ?views=pilot, not measurements, so there is no "
+    "orrery_constant link. Each step names the served shells it draws, by "
+    "key; the guides the page builds that it draws, by the key a shared "
+    "link gives their rows; whether the Moon is drawn; whether the grid and "
+    "the frame's arrows and spacing chip are shown; and how far a tapped "
+    "feature's box goes: description (its name and description), figures "
+    "(and the lines that print its numbers) or whole (the box as it is "
+    "without the pilot). The label is the control's word for the step, a "
+    "draft. Tony's rulings of 2026-12-09 (the design record's section A "
+    "room's three views, and the pilot brief).")
 
 
 class WriteRefused(Exception):
@@ -412,6 +455,19 @@ def editable_paths(config_value):
             out[base + "/arrival/drawn"] = "string_list"
         if isinstance(arrival.get("moon"), bool):
             out[base + "/arrival/moon"] = "flag"
+        # L-578: a views block's steps, each member by its kind.
+        views = entry.get(VIEWS)
+        steps = views.get("steps") if isinstance(views, dict) else None
+        for at, step in enumerate(steps if isinstance(steps, list) else []):
+            if not isinstance(step, dict):
+                continue
+            here = "%s/%s/steps/%d/" % (base, VIEWS, at)
+            for field, kind in (("label", "string"), ("box", "string"),
+                                ("drawn", "string_list"),
+                                ("guides", "string_list"),
+                                ("moon", "flag"), ("grid", "flag")):
+                if field in step:
+                    out[here + field] = kind
         features = entry.get("features") or {}
         for group, params in features.items():
             if group == "orientation" and isinstance(params, dict):
@@ -546,7 +602,11 @@ def plan(text, changes):
                 raise WriteRefused(
                     "%s cannot be emptied: the shell list and the drawer "
                     "row are keyed off the name" % path)
-        if kind == "string_list":
+        if len(steps) > 3 and steps[2] == VIEWS:
+            # L-578: a view's guides, box and label have rules of their
+            # own; its drawn is held to the room's shells just below.
+            _check_view_value(field, new, path)
+        if kind == "string_list" and field == "drawn":
             room = _slug_at(config_value, steps)
             unknown = sorted(set(new) - drawable_keys(config_value, room))
             if unknown and steps[0] == ROOMS:
@@ -602,6 +662,27 @@ def plan(text, changes):
     return planned
 
 
+def _check_view_value(field, new, path):
+    """L-578: the rules a view step's own members keep. A guide key is
+    the key a shared link gives a guide's row; a box is one of
+    VIEW_BOXES; a label is a word a visitor reads, so it is not empty."""
+    if field == "guides":
+        for item in new:
+            if (not item or item.startswith("-") or item.endswith("-")
+                    or any(c not in GUIDE_KEY_CHARS for c in item)):
+                raise WriteRefused(
+                    "%s names %r, which is not a guide's key: a guide is "
+                    "named as a shared link names its row, its name in lower "
+                    "case with dashes (\"earth-terminator-day-night-line\")"
+                    % (path, item))
+    if field == "box" and new not in VIEW_BOXES:
+        raise WriteRefused("%s must be one of %s, not %r"
+                           % (path, ", ".join(VIEW_BOXES), new))
+    if field == "label" and not new.strip():
+        raise WriteRefused("%s cannot be emptied: it is the control's word "
+                           "for the step" % path)
+
+
 def _slug_at(config_value, steps):
     """The room a path belongs to: the slug for /objects/<index>/...,
     the key for /rooms/<key>/..."""
@@ -631,7 +712,8 @@ def _not_editable(path, field):
                 % path)
     return ("%s is not something this editor changes. It writes a served "
             "shell's words (%s), a belt's parallel words, an arrival "
-            "block's drawn and moon, a room's highlight, and an object's "
+            "block's drawn and moon, a room's highlight, a view step's "
+            "label, drawn, guides, moon, grid and box, and an object's "
             "parent, as its fetched centre. Everything "
             "else in this file -- "
             "slugs, colours, opacities, point counts, numbers and their "
@@ -854,6 +936,90 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED,
     before["objects"][index]["arrival"] = got
     if reread != before:
         raise WriteRefused("adding %s's arrival block moved something else" % slug)
+    try:
+        out.encode("ascii")
+    except UnicodeEncodeError as err:
+        raise WriteRefused(
+            "the result would put a non-ASCII byte in the file: %s" % err)
+    return out
+
+
+def add_views(text, slug, steps, declared=VIEWS_DECLARED):
+    """The config text with a `views` block added after a room's arrival
+    block, or WriteRefused (L-578, the pilot of a room's three views).
+    steps: a list of dicts, each holding exactly VIEW_STEP_FIELDS. Nothing
+    else in the text moves."""
+    node = parse_with_spans(text)
+    config_value = node.value
+    index = object_index(config_value, slug)
+    if index is None:
+        raise WriteRefused("no object %r in the config" % slug)
+    entry = config_value["objects"][index]
+    if not isinstance(entry.get("arrival"), dict):
+        raise WriteRefused("%s has no arrival block, so it is no room to "
+                           "give views to" % slug)
+    if VIEWS in entry:
+        raise WriteRefused("%s already has a views block; change its steps "
+                           "through plan()" % slug)
+    if not isinstance(steps, list) or not steps:
+        raise WriteRefused("%s's views need at least one step" % slug)
+    shells = drawable_keys(config_value, slug)
+    seen = []
+    for at, step in enumerate(steps):
+        where = "/objects/%d/%s/steps/%d" % (index, VIEWS, at)
+        if not isinstance(step, dict) or set(step) != set(VIEW_STEP_FIELDS):
+            raise WriteRefused("%s must hold exactly %s" % (
+                where, ", ".join(VIEW_STEP_FIELDS)))
+        key = step["key"]
+        if (not isinstance(key, str) or not key or key in seen
+                or any(c not in "abcdefghijklmnopqrstuvwxyz" for c in key)):
+            raise WriteRefused("%s/key must be a new word in lower-case "
+                               "letters, not %r" % (where, key))
+        seen.append(key)
+        _check_string(step["label"], where + "/label")
+        _check_string(step["box"], where + "/box")
+        _check_string_list(step["drawn"], where + "/drawn")
+        _check_string_list(step["guides"], where + "/guides")
+        _check_flag(step["moon"], where + "/moon")
+        _check_flag(step["grid"], where + "/grid")
+        for field in ("label", "box", "guides"):
+            _check_view_value(field, step[field], where + "/" + field)
+        unknown = sorted(set(step["drawn"]) - shells)
+        if unknown:
+            raise WriteRefused("%s/drawn names %s, which %s does not draw"
+                               % (where, ", ".join(repr(u) for u in unknown),
+                                  slug))
+    objects_node = node.members["objects"][0]
+    obj = objects_node.items[index]
+    anchor = obj.members["arrival"][0]
+    sep = _separator(text, anchor.end)
+    indent = sep.split("\n")[-1] if "\n" in sep else ""
+    inner = indent + "  "
+    rows = []
+    for step in steps:
+        rows.append(inner + "  {" + ", ".join(
+            '"%s": %s' % (field, render(step[field]))
+            for field in VIEW_STEP_FIELDS) + "}")
+    piece = (sep + '"%s": {\n' % VIEWS +
+             inner + '"_declared": ' + render(declared) + ",\n" +
+             inner + '"steps": [\n' + ",\n".join(rows) + "\n" +
+             inner + "]\n" +
+             indent + "}")
+    out = text[:anchor.end] + piece + text[anchor.end:]
+    try:
+        reread = json.loads(out)
+    except ValueError as err:
+        raise WriteRefused("the result would not parse as JSON: %s" % err)
+    got = reread["objects"][index].get(VIEWS)
+    want = {"_declared": declared,
+            "steps": [dict((f, s[f]) for f in VIEW_STEP_FIELDS) for s in steps]}
+    if got != want:
+        raise WriteRefused("%s's views block reads back as %r" % (slug, got))
+    before = json.loads(text)
+    before["objects"][index][VIEWS] = got
+    if reread != before:
+        raise WriteRefused("adding %s's views block moved something else"
+                           % slug)
     try:
         out.encode("ascii")
     except UnicodeEncodeError as err:

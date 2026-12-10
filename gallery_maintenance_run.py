@@ -1051,6 +1051,9 @@ SERVED_FILES = [
     # card's package is not listed here.
     "gallery/encounter.js",
     "data/encounters/escapade_earth_2026.json",
+    # L-578 (2026-12-09): the page loads it with a script tag, a room's
+    # three views behind ?views=pilot (gallery/room_views.js).
+    "gallery/room_views.js",
     # The positions files are not typed here (L-423, 2026-11-06).
     # positions_files() below reads them from the config. The typed list
     # had kept piece C of C/2025 K1's file after the comet became an

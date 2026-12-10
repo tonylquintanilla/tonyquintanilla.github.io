@@ -52,6 +52,13 @@ editor manifest's section 6.
      word. A shell with no link keeps `source` as an ordinary word.
      Fails if the linked shell's source can be written, or if the
      refusal does not say where the words go.
+ 13. A room's three views, the pilot (L-578). add_views() adds a views
+     block after the arrival block and nothing else; each step's label,
+     drawn, guides, moon, grid and box are then on the allow list and
+     write. Fails if a step naming a shell the room does not draw, a
+     guide key that is not a row's key, a box that is not one of the
+     three, an empty label, a second block, a body with no arrival block,
+     a step missing a member or two steps with one key gets through.
 
   THE REAL CONFIG is then read, if it is there, and checks 1, 2 and 5
   run against it as well; every linked shell's `source` is tried and
@@ -71,6 +78,8 @@ removing any other word, or a note not served, is refused.)
 Updated November 7, 2026 with Anthropic's Claude Opus 5.5 (L-515 step 1:
 check 11, an object's parent written only as its fetched centre; the
 real config's "nothing outside a room" sweep sets the tree field aside.)
+Updated December 9, 2026 with Anthropic's Claude Opus 5.5 (L-578: check
+13, a room's views block for the pilot of its three views.)
 """
 
 import difflib
@@ -582,6 +591,65 @@ def fixture_checks():
             expect_in="not one of its children")
     refuses("12: children that is not a list of names is refused",
             lambda: W.add_arrival(ctext, "giant", [], False, children="littlemoon"))
+
+    # 13. A room's three views, the pilot (L-578, Tony's rulings of Dec 9).
+    steps = [
+        {"key": "world", "label": "World", "drawn": ["crust"],
+         "guides": ["testbody-terminator"], "moon": True, "grid": False,
+         "box": "description"},
+        {"key": "everything", "label": "Everything",
+         "drawn": ["crust", "mantle", "belts"], "guides": [],
+         "moon": True, "grid": True, "box": "whole"}]
+    vout = W.add_views(text, "testbody", steps)
+    vgot = json.loads(vout)["objects"][0].get(W.VIEWS)
+    check("13: a room is given its views, and they read back",
+          vgot == {"_declared": W.VIEWS_DECLARED, "steps": steps}, repr(vgot))
+    vbefore = json.loads(text)
+    vafter = json.loads(vout)
+    del vafter["objects"][0][W.VIEWS]
+    check("13: only the views block is added", vafter == vbefore)
+    check("13: the block sits right after the arrival block",
+          vout.index('"%s"' % W.VIEWS) > vout.index('"arrival"') and
+          vout.index('"%s"' % W.VIEWS) < vout.index('"features"'))
+    vallowed = W.editable_paths(json.loads(vout))
+    check("13: each step's members are then on the allow list",
+          all("/objects/0/views/steps/%d/%s" % (i, f) in vallowed
+              for i in (0, 1)
+              for f in ("label", "drawn", "guides", "moon", "grid", "box")))
+    check("13: a step's key is not on the allow list",
+          "/objects/0/views/steps/0/key" not in vallowed)
+    moved = W.edit(vout, [("/objects/0/views/steps/0/drawn", ["crust", "belts"]),
+                          ("/objects/0/views/steps/0/box", "figures")])
+    check("13: a step's drawn and box write, and read back",
+          json.loads(moved)["objects"][0]["views"]["steps"][0]["drawn"] ==
+          ["crust", "belts"] and
+          json.loads(moved)["objects"][0]["views"]["steps"][0]["box"] == "figures")
+    refuses("13: a step naming a shell the room does not draw is refused",
+            lambda: W.edit(vout, [("/objects/0/views/steps/0/drawn", ["rings"])]),
+            expect_in="does not draw")
+    refuses("13: a guide key that is not a row's key is refused",
+            lambda: W.edit(vout, [("/objects/0/views/steps/0/guides",
+                                   ["Earth: Terminator"])]),
+            expect_in="not a guide's key")
+    refuses("13: a box that is not one of the three is refused",
+            lambda: W.edit(vout, [("/objects/0/views/steps/0/box", "half")]),
+            expect_in="must be one of")
+    refuses("13: an empty label is refused",
+            lambda: W.edit(vout, [("/objects/0/views/steps/0/label", " ")]))
+    refuses("13: a room that has views is refused a second block",
+            lambda: W.add_views(vout, "testbody", steps), expect_in="already has")
+    refuses("13: a body with no arrival block is refused",
+            lambda: W.add_views(text, "farbody", steps), expect_in="no arrival")
+    refuses("13: a step missing a member is refused",
+            lambda: W.add_views(text, "testbody", [dict(
+                (k, v) for k, v in steps[0].items() if k != "grid")]),
+            expect_in="exactly")
+    refuses("13: two steps with one key are refused",
+            lambda: W.add_views(text, "testbody", [steps[0], steps[0]]))
+    refuses("13: a step's drawn naming a shell the room does not draw is "
+            "refused on adding",
+            lambda: W.add_views(text, "testbody", [dict(steps[0], drawn=["rings"])]),
+            expect_in="does not draw")
 
     # Nothing above touched the fixture text itself.
     check("the fixture text is unchanged by all of that", text == FIXTURE)

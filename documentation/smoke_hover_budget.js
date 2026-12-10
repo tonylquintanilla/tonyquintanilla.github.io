@@ -68,6 +68,9 @@
 // rooms' clock: the recorded Earth scene's date is the driver's
 // moment_utc_jd, the date line's minute on UTC, since the old epochJd is
 // gone.)
+// Updated December 9, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// pilot of a room's three views: the page prints the box through
+// roomViewBoxText, which is the marker's own text without ?views=pilot.)
 
 "use strict";
 
@@ -448,8 +451,18 @@ if (pagePath) {
           "and bullets the one text box",
           page.indexOf('<script src="gallery/text_box.js"></script>') >= 0 &&
           /hovermode:\s*false/.test(page) &&
-          page.indexOf("window.GalleryTextBox.bullets(m.text[0])") >= 0 &&
+          page.indexOf("window.GalleryTextBox.bullets(roomViewBoxText(m))") >= 0 &&
           page.indexOf("sunLabelShow(k, ti)") >= 0,
+          pagePath);
+    // L-578 (the pilot of a room's three views): the box's words pass
+    // through roomViewBoxText, which gives the marker's own text unless
+    // the pilot is asked for, and then cuts only a feature of Earth's fold.
+    // A cut box is a part of the whole one, so the ceiling above still
+    // holds every box; where each cut lands is smoke_arrival.js's views
+    // section.
+    check("without the pilot the box's words are the marker's own text " +
+          "(roomViewBoxText)",
+          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!ROOM_VIEWS_PILOT \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page),
           pagePath);
     const boxCases = textBoxCases(global.GalleryTextBox);
     check("the box's words: title bold, one sentence to a bullet, a '=' line " +

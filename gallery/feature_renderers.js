@@ -248,6 +248,11 @@
  *   distances and its two heights print their kilometres as the orrery
  *   prints them, "1.67 AU (about 250 million km)", from the export's
  *   served "in" km entries, never converted here.)
+ * Module updated: December 9, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-578, the pilot of a room's three views: each of Earth's shell
+ *   boxes carries meta.box_cut (markBox), where it may be cut after its
+ *   description and after its figures, for gallery/room_views.js behind
+ *   ?views=pilot. No word or number a box prints changed.)
  */
 
 (function (global) {
@@ -1743,6 +1748,9 @@
       // tilt served (Jupiter's) keeps its plane sentence in the hover.
       var planeInPanel = (tilt !== null);
       var planeText = planeInPanel ? planeSentence : "";
+      // L-578: the box's first cut; the lines below mix the measured
+      // extent with how it is drawn, so the second cut is the box whole.
+      var beltCut = (label + "<br><br>" + descLine({description: descs[i]})).length;
       var hover = label + "<br><br>" + descLine({description: descs[i]}) +
         ringsLine +
         drawnLines +
@@ -1778,6 +1786,7 @@
                                   Array.isArray(params.info_borders)
                                     ? params.info_borders[i] : undefined);
       if (beltBeyond) beltMarker.visible = "legendonly";
+      markBox([beltMarker], beltCut, hover.length);
       // L-291 step 3: the belt's link and source ride in meta for the
       // i-panel, as every shell's do. Before this the panel read "No link
       // on file" for both Earth belts while the served row carried one.
@@ -2866,6 +2875,11 @@
                     typeof traceList[i].meta === "object" &&
                     typeof traceList[i].meta.shell_key === "string")
           ? traceList[i].meta.shell_key : null;
+        // L-578: the box's cuts (markBox) are carried across the same way.
+        var keepCut = (traceList[i].meta &&
+                       typeof traceList[i].meta === "object" &&
+                       isDict(traceList[i].meta.box_cut))
+          ? traceList[i].meta.box_cut : null;
         var own = {};
         for (var mk in meta) {
           if (Object.prototype.hasOwnProperty.call(meta, mk)) {
@@ -2873,6 +2887,7 @@
           }
         }
         if (keep !== null) { own.shell_key = keep; }
+        if (keepCut !== null) { own.box_cut = keepCut; }
         traceList[i].meta = own;
       }
     }
@@ -2935,6 +2950,38 @@
     return fallback;
   }
 
+  /*
+   * L-578 (the pilot of a room's three views; Tony's rulings of Dec 9,
+   * 2026, option A for the Measured box): where a shell's box may be cut,
+   * as offsets into its hover text. description: after the name and the
+   * description; figures: after the lines that print the shell's numbers,
+   * before its served sentences on how it is drawn. The text is built
+   * once and only ever appended to afterwards (withTail), so the offsets
+   * hold. gallery/room_views.js cuts the box by them, behind the pilot
+   * link only; without it nothing reads them. Carried across stampLink as
+   * the shell key is, and copied by stampShell like every member.
+   */
+  function markBox(traceList, description, figures) {
+    if (typeof description !== "number" || typeof figures !== "number") {
+      return traceList;
+    }
+    for (var i = 0; i < traceList.length; i++) {
+      var t = traceList[i];
+      if (!t || typeof t !== "object") { continue; }
+      var meta = {};
+      if (t.meta && typeof t.meta === "object") {
+        for (var k in t.meta) {
+          if (Object.prototype.hasOwnProperty.call(t.meta, k)) {
+            meta[k] = t.meta[k];
+          }
+        }
+      }
+      meta.box_cut = { description: description, figures: figures };
+      t.meta = meta;
+    }
+    return traceList;
+  }
+
   function stampShell(traceList, shellKey) {
     if (typeof shellKey !== "string" || !shellKey) { return traceList; }
     for (var i = 0; i < traceList.length; i++) {
@@ -2987,6 +3034,7 @@
     // 42,164.17 km minus Earth's radius, not 5.610735 radii times it.
     var km = shellKmLines(cfg, radiusAu, starRadiusKm, starRadiusFigures);
     var hover = label + "<br><br>" + descLine(cfg);
+    var cutDescription = hover.length;     // L-578: the box's first cut
     if (cfg.radius.unit === "r_earth") {
       // L-322 Stage D, gallery patch 4: the crust's exact 1 prints as "1",
       // and one of anything is singular (Tony, 2026-09-27).
@@ -3001,15 +3049,17 @@
     }
     hover += "= " + (km ? (km.radiusText ||
                            kmAndAu(km.radiusKm, km.radiusFigures))
-                        : kmAndAu(radiusAu * KM_PER_AU)) + "<br>" +
-             // L-421: the ring's served hover words.
-             servedHover(cfg.hover, {}, where, warn);
+                        : kmAndAu(radiusAu * KM_PER_AU)) + "<br>";
+    var cutFigures = hover.length;         // L-578: after the numbers
+    // L-421: the ring's served hover words.
+    hover += servedHover(cfg.hover, {}, where, warn);
     hover = withTail(hover);
     // Info marker on the ring itself, at the ascending node (index 0):
     // the equatorial plane is clear of the shells' polar markers.
     var marker = infoMarker(built.x[0], built.y[0], built.z[0], color, hover, label,
                             cfg.info_border);
     if (beyondFrame) marker.visible = "legendonly";
+    markBox([marker], cutDescription, cutFigures);
     return stampLink([built.trace, marker], cfg);
   }
 
@@ -3152,12 +3202,15 @@
     }
     var built = geometryTrace(pts, center, dotBasis, label, colors, 1, sizes);
 
-    var hover, vals = null;
+    // L-578: where the box's first cut falls; the edges' sentences carry
+    // the numbers, so the second cut is the box whole.
+    var hover, vals = null, fadeCut = null;
     if (typeof cfg.hover === "string") {
       // L-410 (2026-10-19): the Sun's fades serve their hover whole, in
       // the approved words, its numbers in braces from the entry's own
       // linked rows.
       vals = fadeVals(cfg);
+      fadeCut = (label + "<br><br>").length;
       hover = label + "<br><br>" +
         servedHover(cfg.hover, vals, where + "/hover", warn);
     } else {
@@ -3167,6 +3220,7 @@
         return { value: servedText(node), km: inText(node, "km"),
                  au: auServed(inEntry(node, "au")) };
       };
+      fadeCut = (label + "<br><br>" + descLine(cfg)).length;
       hover = label + "<br><br>" + descLine(cfg) +
         servedHover(isDict(cfg.inner_radius) ? cfg.inner_radius.hover_line : null,
                     edge(cfg.inner_radius), where + "/inner_radius/hover_line",
@@ -3189,6 +3243,7 @@
     var marker = infoMarker(center[0] + p[0], center[1] + p[1],
                             center[2] + p[2], color, hover, label,
                             cfg.info_border);
+    markBox([marker], fadeCut, hover.length);
     var traces = [built.trace, marker];
     if (typeof halfRangeAu === "number" && halfRangeAu > 0 &&
         outerAu > halfRangeAu) {
@@ -3701,6 +3756,7 @@
       // `radius` above; only what the hover SAYS changes here.
       var km = shellKmLines(cfg, radiusAu, starRadiusKm, starRadiusFigures);
       var hover = label + "<br><br>" + descLine(cfg);
+      var cutDescription = hover.length;   // L-578: the box's first cut
       if (cfg.radius.unit === "r_sun") {
         // L-345: a served count prints by it (the chromosphere's 1.003);
         // with none the value prints exactly as it always has, never to a
@@ -3748,6 +3804,7 @@
                        : km ? (km.radiusText ||
                                kmAndAu(km.radiusKm, km.radiusFigures))
                             : kmAndAu(radiusAu * KM_PER_AU));
+      var cutFigures = hover.length;       // L-578: after the numbers
       // L-345: a served sentence under the radius, where the number needs
       // one to be read rightly -- the crust at the mean radius, a little
       // less than one Earth radius (Tony's approved words, 2026-09-28).
@@ -3768,6 +3825,7 @@
       }
       stampLink([marker], cfg);
       stampShell([marker], key);
+      markBox([marker], cutDescription, cutFigures);
       traces.push(marker);
       drawn += 1;
     }
@@ -4005,16 +4063,19 @@
         pressure: fmtServed(dp, servedFigures(mpS.pressure), 1),
         cut_angle: fmtServed(mpCut, servedFigures(mpS.cut_angle), 0)
       };
-      var mpHover = mpLabel + "<br><br>" + descLine(mp) +
+      var mpHover = mpLabel + "<br><br>" + descLine(mp);
+      var mpCuts = [mpHover.length];       // L-578: the box's cuts
+      mpHover +=
         "Sunward standoff: " + fmtServed(r0, servedFigures(mp.standoff), 2) +
         " Earth radii<br>" +
         standoffLines(mp, r0 * radiusKm,
                       figProduct([[r0, servedFigureField(mp.standoff)],
                                   [radiusKm, radiusFigures]]),
-                      where + "/magnetopause", "boundary", warn) +
-        // L-421: the paper, its conditions and its limits are the
-        // magnetopause's served hover words; the numbers are its rows.
-        servedHover(mp.hover, mpVals, where + "/magnetopause", warn);
+                      where + "/magnetopause", "boundary", warn);
+      mpCuts.push(mpHover.length);
+      // L-421: the paper, its conditions and its limits are the
+      // magnetopause's served hover words; the numbers are its rows.
+      mpHover += servedHover(mp.hover, mpVals, where + "/magnetopause", warn);
       mpHover = withTail(mpHover);
 
       var mpMk = magMarkerPoint(function (th) {
@@ -4026,6 +4087,7 @@
                                 mpLabel, mp.info_border);
       if (mpBeyond) mpMarker.visible = "legendonly";
       stampShell([mpBuilt.trace, mpMarker], "magnetopause");
+      markBox([mpMarker], mpCuts[0], mpCuts[1]);
       traces.push(mpMarker);
       // L-455 (2026-10-18): the about and the note may name the entry's
       // linked numbers in braces, each citation beside them.
@@ -4147,6 +4209,7 @@
           var tlSaid = servedSentence(
             isDict(tl.flare_end) ? tl.flare_end.hover_line : null, tlVals,
             where + "/magnetotail/flare_end/hover_line", warn);
+          var tlCuts = [(tlLabel + "<br><br>" + descLine(tl)).length];
           var tlHover = tlLabel + "<br><br>" + descLine(tl) +
             (tlSaid === null ? "" : wrapHover(tlSaid) + "<br>") +
             // L-345: the kilometres and AU are the two rows' served "in",
@@ -4161,9 +4224,10 @@
                kmAndAu(tailWidth * radiusKm,
                        figProduct([[tailWidth, widthFig],
                                    [radiusKm, radiusFigures]]))) +
-              ".") + "<br>" +
-            // L-421: the tail's served hover words.
-            servedHover(tl.hover, {
+              ".") + "<br>";
+          tlCuts.push(tlHover.length);     // L-578: after the numbers
+          // L-421: the tail's served hover words.
+          tlHover += servedHover(tl.hover, {
               observed_extent: fmtServed(tailReach,
                                          servedFigures(tl.observed_extent), 0)
             }, where + "/magnetotail", warn);
@@ -4175,6 +4239,7 @@
                                     tlHover, tlLabel, tl.info_border);
           if (tlBeyond) tlMarker.visible = "legendonly";
           stampShell([tlTrace, tlMarker], "magnetotail");
+          markBox([tlMarker], tlCuts[0], tlCuts[1]);
           traces.push(tlMarker);
           // L-455 (2026-10-18): the about and the note may name the
           // tail's linked numbers in braces, as a plain shell's words do.
@@ -4235,16 +4300,19 @@
         pressure: fmtServed(bsP, servedFigures(bsS.pressure), 1),
         cut_angle: fmtServed(bsCut, servedFigures(bsS.cut_angle), 0)
       };
-      var bsHover = bsLabel + "<br><br>" + descLine(bs) +
+      var bsHover = bsLabel + "<br><br>" + descLine(bs);
+      var bsCuts = [bsHover.length];       // L-578: the box's cuts
+      bsHover +=
         "Sunward standoff: " +
         (bsStand !== null ? fmtServed(bsStand, servedFigures(bs.standoff), 2)
                           : S.toFixed(2)) + " Earth radii<br>" +
         standoffLines(bs, S * radiusKm, null, where + "/bow_shock", "shock",
-                      warn) +
-        // L-421: the bow shock's served hover words. (The three-line
-        // comparison with the magnetopause that once sat here is in the
-        // served note, which the i-panel shows in full.)
-        servedHover(bs.hover, bsVals, where + "/bow_shock", warn);
+                      warn);
+      bsCuts.push(bsHover.length);
+      // L-421: the bow shock's served hover words. (The three-line
+      // comparison with the magnetopause that once sat here is in the
+      // served note, which the i-panel shows in full.)
+      bsHover += servedHover(bs.hover, bsVals, where + "/bow_shock", warn);
       bsHover = withTail(bsHover);
 
       var bsMk = magMarkerPoint(function (th) {
@@ -4257,6 +4325,7 @@
                                 bsLabel, bs.info_border);
       if (bsBeyond) bsMarker.visible = "legendonly";
       stampShell([bsBuilt.trace, bsMarker], "bow_shock");
+      markBox([bsMarker], bsCuts[0], bsCuts[1]);
       traces.push(bsMarker);
       stampLink([bsBuilt.trace, bsMarker],
                 { info_url: bs.info_url, source: bs.source,
