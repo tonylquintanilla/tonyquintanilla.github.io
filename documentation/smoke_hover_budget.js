@@ -74,6 +74,9 @@
 // Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // lobby build's first push: the pilot's switch is ROOM_VIEWS_ON, on every
 // ?exhibit=earth; the box is the marker's own text outside that room.)
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push: the Sun's room has views too; outside the
+// two rooms the box is the marker's own text.)
 
 "use strict";
 
@@ -459,12 +462,14 @@ if (pagePath) {
           pagePath);
     // L-578 (a room's three views): the box's words pass through
     // roomViewBoxText, which gives the marker's own text outside the Earth
-    // room or with no view pressed, and then cuts only a feature of
-    // Earth's fold (the pilot's switch became ROOM_VIEWS_ON on Dec 11).
+    // and Sun rooms or with no view pressed, and then cuts only the room's
+    // own features, Earth's fold or the Sun's shells (roomViewOwnTrace; the
+    // pilot's switch became ROOM_VIEWS_ON on Dec 11, the Sun's views the
+    // same day).
     // A cut box is a part of the whole one, so the ceiling above still
     // holds every box; where each cut lands is smoke_arrival.js's views
     // section.
-    check("outside the Earth room the box's words are the marker's own text " +
+    check("outside the Earth and Sun rooms the box's words are the marker's own text " +
           "(roomViewBoxText)",
           /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!ROOM_VIEWS_ON \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page),
           pagePath);

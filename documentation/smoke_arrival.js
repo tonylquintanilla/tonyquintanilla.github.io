@@ -51,6 +51,11 @@
 // lobby build's first push: the views are read on every ?exhibit=earth,
 // with or without the old ?views=pilot, and nowhere else; a shared scene
 // keeps its rows, the control mounted with no view pressed.)
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push: the views section checks the Sun's served
+// steps as it checks Earth's, against the real Sun scene, with a planted
+// misspelt Sun key; ?exhibit=sun opens on the Sun's views; a view's
+// opening frames what the step draws plus 20 percent, roomViewFrameR.)
 
 "use strict";
 const fs = require("fs");
@@ -424,20 +429,24 @@ room("earth", earthTraces);
 
 // ---------------------------------------------------------------------
 // L-578: a room's three views (Tony's rulings of Dec 9, 2026; the pilot
-// became the Earth room on Dec 11). Earth serves a `views` block; the page
-// reads it on every ?exhibit=earth and nowhere else (gallery/room_views.js,
-// shown). What makes this section fail:
+// became the Earth room on Dec 11; the Sun's views, Tony's rulings of Dec
+// 11, the lobby build's second push). Earth and the Sun each serve a
+// `views` block; the page reads Earth's on every ?exhibit=earth and the
+// Sun's on every ?exhibit=sun, and nowhere else (gallery/room_views.js,
+// bodyOf). What makes this section fail, for each room:
 //   - a step that does not read, or not three steps
-//   - a step naming a shell the Earth scene does not draw, or a guide no
+//   - a step naming a shell the room's scene does not draw, or a guide no
 //     row of the scene carries (by the key a shared link gives the row)
 //   - a step that does not sit inside the next (drawn, guides, box depth)
 //   - a shell a step draws whose box carries no cut, or a cut that does
 //     not fall inside its text after the name
-//   - the views not read on an Earth room address, or read on another
-//     room's, an encounter's or a centred link's; the page reading them
-//     outside the Earth room, or opening World over a shared scene
-// Planted: a misspelled guide key, and a step's shell list with one key
-// changed, must both be caught, so a green run has shown it can go red.
+// and for both: the views not read on a room's address, or read on
+// another room's, an encounter's or a centred link's; the page reading
+// them outside the two rooms, or opening the first view over a shared
+// scene.
+// Planted: a misspelled guide key and a step's shell list with one key
+// changed (Earth), and a misspelt Sun key (the Sun), must each be caught
+// by name, so a green run has shown it can go red.
 // ---------------------------------------------------------------------
 require(path.join(root, "gallery", "scene_address.js"));
 require(path.join(root, "gallery", "room_views.js"));
@@ -445,120 +454,151 @@ require(path.join(root, "gallery", "room_views.js"));
   const RV = global.RoomViews, SA = global.SceneAddress;
   console.log("");
   if (!RV || !SA) { fail("views: gallery/room_views.js or scene_address.js did not attach"); return; }
-  const views = RV.read(cfgText, "earth");
-  if (!views) { fail("views: Earth serves no views block"); return; }
-  views.problems.forEach(function (p) { fail("views: a step does not read -- " + p); });
-  if (views.steps.length !== 3) { fail("views: " + views.steps.length + " steps, not 3"); }
 
-  const scene = earthTraces();
-  const shellKeys = {}, guideKeys = {};
-  scene.forEach(function (t) {
-    if (t.meta && typeof t.meta.shell_key === "string") { shellKeys[t.meta.shell_key] = true; }
-    else if (typeof t.legendgroup === "string" && t.legendgroup !== "moon" &&
-             t.legendgroup !== "center") {
-      guideKeys[SA.rowKey(t.legendgroup, null)] = true;
-    }
-  });
-  function unknownIn(step) {
-    const bad = [];
-    step.drawn.forEach(function (k) { if (!shellKeys[k]) { bad.push("shell " + k); } });
-    step.guides.forEach(function (k) { if (!guideKeys[k]) { bad.push("guide " + k); } });
-    return bad;
-  }
-  views.steps.forEach(function (s) {
-    unknownIn(s).forEach(function (u) {
-      fail("views: " + s.key + " names " + u + ", which the Earth scene does not draw");
-    });
-    console.log("  views: " + s.label + " draws " + s.drawn.length + " shell(s) (" +
-                s.drawn.join(", ") + "), " + s.guides.length + " guide(s) (" +
-                s.guides.join(", ") + "), the Moon " + (s.moon ? "yes" : "no") +
-                ", the grid " + (s.grid ? "yes" : "no") + ", the box to " + s.box);
-  });
-  console.log("      guide keys the scene carries: " + Object.keys(guideKeys).sort().join(", "));
+  // One room's steps against its real scene. Returns unknownIn, for the
+  // planted breaks, or null if the room serves no views.
+  function checkRoom(slug, label, scene, shellOnly) {
+    const views = RV.read(cfgText, slug);
+    if (!views) { fail("views: " + label + " serves no views block"); return null; }
+    views.problems.forEach(function (p) { fail("views: " + label + "'s step does not read -- " + p); });
+    if (views.steps.length !== 3) { fail("views: " + label + " has " + views.steps.length + " steps, not 3"); }
 
-  // Each step inside the next.
-  function inside(a, b) { return a.every(function (k) { return b.indexOf(k) >= 0; }); }
-  for (let n = 1; n < views.steps.length; n++) {
-    const a = views.steps[n - 1], b = views.steps[n];
-    if (!inside(a.drawn, b.drawn)) { fail("views: " + a.key + " draws a shell " + b.key + " does not"); }
-    if (!inside(a.guides, b.guides)) { fail("views: " + a.key + " draws a guide " + b.key + " does not"); }
-    if (RV.BOXES.indexOf(a.box) > RV.BOXES.indexOf(b.box)) {
-      fail("views: " + a.key + "'s box goes deeper than " + b.key + "'s");
-    }
-  }
-
-  // The box's cuts: every shell any step draws carries them, and each cut
-  // falls inside its text, after its name, the first before the second.
-  const markers = {};
-  earthShellTraces().forEach(function (t) {
-    if (t.meta && t.meta.box_cut && Array.isArray(t.text) && t.meta.shell_key) {
-      markers[t.meta.shell_key] = t;
-    }
-  });
-  const anyDrawn = {};
-  views.steps.forEach(function (s) { s.drawn.forEach(function (k) { anyDrawn[k] = true; }); });
-  let longest = { description: null, figures: null };
-  Object.keys(anyDrawn).sort().forEach(function (k) {
-    const m = markers[k];
-    if (!m) { fail("views: the shell " + k + " has no box cut, so its box shows whole in every view"); return; }
-    const t = String(m.text[0]), c = m.meta.box_cut, name = t.split("<br>")[0];
-    if (!(c.description > name.length && c.description <= c.figures && c.figures <= t.length)) {
-      fail("views: " + k + "'s box cuts fall outside its text (" + c.description + ", " +
-           c.figures + " of " + t.length + ")");
-      return;
-    }
-    ["description", "figures"].forEach(function (box) {
-      const cut = RV.boxText(t, m.meta, box);
-      if (t.indexOf(cut) !== 0 || cut.length <= name.length) {
-        fail("views: " + k + "'s " + box + " box is not the start of its whole box");
+    const shellKeys = {}, guideKeys = {};
+    scene.forEach(function (t) {
+      if (t.meta && typeof t.meta.shell_key === "string") { shellKeys[t.meta.shell_key] = true; }
+      else if (typeof t.legendgroup === "string" && t.legendgroup !== "moon" &&
+               t.legendgroup !== "center") {
+        guideKeys[SA.rowKey(t.legendgroup, null)] = true;
       }
-      const lines = cut.split(/<br[^>]*>/).length;
-      if (!longest[box] || lines > longest[box].lines) { longest[box] = { key: k, lines: lines }; }
     });
-  });
-  console.log("  views: " + Object.keys(anyDrawn).length + " shell box(es) carry their cuts; " +
-              "the tallest description box " + (longest.description ? longest.description.lines +
-              " lines (" + longest.description.key + ")" : "none") + ", the tallest figures box " +
-              (longest.figures ? longest.figures.lines + " lines (" + longest.figures.key + ")" : "none"));
+    function unknownIn(step) {
+      const bad = [];
+      step.drawn.forEach(function (k) { if (!shellKeys[k]) { bad.push("shell " + k); } });
+      step.guides.forEach(function (k) { if (!guideKeys[k]) { bad.push("guide " + k); } });
+      return bad;
+    }
+    views.steps.forEach(function (s) {
+      unknownIn(s).forEach(function (u) {
+        fail("views: " + label + "'s " + s.key + " names " + u + ", which the " + label +
+             " scene does not draw");
+      });
+      console.log("  views, " + label + ": " + s.label + " draws " + s.drawn.length + " shell(s) (" +
+                  s.drawn.join(", ") + "), " + s.guides.length + " guide(s) (" +
+                  s.guides.join(", ") + "), the Moon " + (s.moon ? "yes" : "no") +
+                  ", the grid " + (s.grid ? "yes" : "no") + ", the box to " + s.box);
+    });
+    console.log("      guide keys the " + label + " scene carries: " + Object.keys(guideKeys).sort().join(", "));
 
-  // Which addresses open on the views: every Earth room address, and
-  // nothing else.
-  [["?exhibit=earth", true], ["?exhibit=EARTH", true],
-   ["?exhibit=earth&views=pilot", true], ["?exhibit=earth&show=crust,moon", true],
-   ["?exhibit=solar-system", false], ["", false], ["?exhibit=sun", false],
-   ["?centre=earth", false], ["?exhibit=earth&encounter=escapade-earth-2026", false]
+    // Each step inside the next.
+    function inside(a, b) { return a.every(function (k) { return b.indexOf(k) >= 0; }); }
+    for (let n = 1; n < views.steps.length; n++) {
+      const a = views.steps[n - 1], b = views.steps[n];
+      if (!inside(a.drawn, b.drawn)) { fail("views: " + label + "'s " + a.key + " draws a shell " + b.key + " does not"); }
+      if (!inside(a.guides, b.guides)) { fail("views: " + label + "'s " + a.key + " draws a guide " + b.key + " does not"); }
+      if (RV.BOXES.indexOf(a.box) > RV.BOXES.indexOf(b.box)) {
+        fail("views: " + label + "'s " + a.key + "'s box goes deeper than " + b.key + "'s");
+      }
+    }
+
+    // The box's cuts: every shell any step draws carries them, and each cut
+    // falls inside its text, after its name, the first before the second.
+    const markers = {};
+    shellOnly.forEach(function (t) {
+      if (t.meta && t.meta.box_cut && Array.isArray(t.text) && t.meta.shell_key) {
+        markers[t.meta.shell_key] = t;
+      }
+    });
+    const anyDrawn = {};
+    views.steps.forEach(function (s) { s.drawn.forEach(function (k) { anyDrawn[k] = true; }); });
+    let longest = { description: null, figures: null };
+    Object.keys(anyDrawn).sort().forEach(function (k) {
+      const m = markers[k];
+      if (!m) { fail("views: " + label + "'s shell " + k + " has no box cut, so its box shows whole in every view"); return; }
+      const t = String(m.text[0]), c = m.meta.box_cut, name = t.split("<br>")[0];
+      if (!(c.description > name.length && c.description <= c.figures && c.figures <= t.length)) {
+        fail("views: " + label + "'s " + k + "'s box cuts fall outside its text (" + c.description + ", " +
+             c.figures + " of " + t.length + ")");
+        return;
+      }
+      ["description", "figures"].forEach(function (box) {
+        const cut = RV.boxText(t, m.meta, box);
+        if (t.indexOf(cut) !== 0 || cut.length <= name.length) {
+          fail("views: " + label + "'s " + k + "'s " + box + " box is not the start of its whole box");
+        }
+        const lines = cut.split(/<br[^>]*>/).length;
+        if (!longest[box] || lines > longest[box].lines) { longest[box] = { key: k, lines: lines }; }
+      });
+    });
+    console.log("  views, " + label + ": " + Object.keys(anyDrawn).length + " shell box(es) carry their cuts; " +
+                "the tallest description box " + (longest.description ? longest.description.lines +
+                " lines (" + longest.description.key + ")" : "none") + ", the tallest figures box " +
+                (longest.figures ? longest.figures.lines + " lines (" + longest.figures.key + ")" : "none"));
+    return { views: views, unknownIn: unknownIn };
+  }
+
+  const earth = checkRoom("earth", "Earth", earthTraces(), earthShellTraces());
+  const sun = checkRoom("sun", "Sun", sunTraces(), sunShellTraces());
+
+  // Which addresses open on whose views: every Earth room address on
+  // Earth's, every ?exhibit=sun on the Sun's, and nothing else.
+  [["?exhibit=earth", "earth"], ["?exhibit=EARTH", "earth"],
+   ["?exhibit=earth&views=pilot", "earth"], ["?exhibit=earth&show=crust,moon", "earth"],
+   ["?exhibit=sun", "sun"], ["?exhibit=SUN", "sun"],
+   ["?exhibit=sun&show=photosphere,sun-rotation-axis", "sun"],
+   ["?exhibit=solar-system", null], ["", null], ["?centre=earth", null],
+   ["?exhibit=earth&encounter=escapade-earth-2026", null],
+   ["?exhibit=sun&encounter=escapade-earth-2026", null],
+   ["?exhibit=jupiter", null]
   ].forEach(function (c) {
-    if (RV.shown(c[0]) !== c[1]) {
-      fail("views: " + (c[0] || "a bare address") + (c[1] ? " does not open" : " opens") +
-           " on the views");
+    if (RV.bodyOf(c[0]) !== c[1] || RV.shown(c[0]) !== (c[1] !== null)) {
+      fail("views: " + (c[0] || "a bare address") + " opens on " + RV.bodyOf(c[0]) +
+           "'s views, not " + c[1] + "'s");
     }
   });
   if (RV.boxText("A<br><br>B", null, "description") !== "A<br><br>B") {
     fail("views: a box with no cut was changed");
   }
-  if (!/const ROOM_VIEWS_ON = EXHIBIT_ASKED === "earth" && !!window\.RoomViews &&\s*window\.RoomViews\.shown\(window\.location\.search\);/.test(page) ||
+  if (!/const ROOM_VIEWS_BODY = \(EXHIBIT_ASKED === "earth" \|\| EXHIBIT_ASKED === "sun"\) &&\s*window\.RoomViews \? window\.RoomViews\.bodyOf\(window\.location\.search\) : null;/.test(page) ||
+      !/const ROOM_VIEWS_ON = !!ROOM_VIEWS_BODY &&\s*window\.RoomViews\.shown\(window\.location\.search\);/.test(page) ||
       page.indexOf("if (ROOM_VIEWS_ON) { await roomViewsOpen(!!(st && st.show)); }") < 0 ||
+      !/if \(ROOM_VIEWS_BODY === "sun"\) \{\s*await roomViewsOpen\(!!\(st && \(st\.show \|\| st\.centre\)\)\);/.test(page) ||
       page.indexOf('<script src="gallery/room_views.js"></script>') < 0) {
-    fail("views: the page does not load room_views.js, or opens the views outside the Earth room");
+    fail("views: the page does not load room_views.js, or opens the views outside the Earth and Sun rooms");
   }
   if (/ROOM_VIEWS_PILOT\s*(&&|\)|=)/.test(page)) { fail("views: the page still reads the pilot's old switch"); }
   const opener = /function roomViewsOpen\(linkRows\) \{[\s\S]*?\n\}/.exec(page);
-  if (!opener || !/if \(linkRows\) \{\s*roomViewKey = null;\s*roomViewsMount\(\);\s*return Promise\.resolve\(\);\s*\}/.test(opener[0])) {
-    fail("views: a shared Earth scene is not kept (roomViewsOpen must mount the control with no view pressed)");
+  if (!opener || !/if \(linkRows\) \{\s*roomViewKey = null;\s*roomViewsMount\(\);\s*return Promise\.resolve\(\);\s*\}/.test(opener[0]) ||
+      !/RoomViews\.read\(ssFoldCfgText, body\)/.test(opener[0])) {
+    fail("views: a shared scene is not kept, or the room's own block is not read (roomViewsOpen)");
   }
   const reads = page.split("RoomViews.read(").length - 1;
   if (reads !== 1) { fail("views: the page reads the views " + reads + " times, not once (roomViewsOpen)"); }
+  // Decision D (Tony, Dec 11, his ruling of Dec 9 and 10): a view's
+  // opening frames the farthest thing the step draws plus 20 percent.
+  const framer = /function roomViewFrameR\(keys\) \{[\s\S]*?\n\}/.exec(page);
+  if (!framer || !/sunGroupRadius\(i\) \* sunFrameMargin\(\)/.test(framer[0]) ||
+      page.indexOf("const r = roomViewFrameR(keys) || viewCentreFrameR(centre, keys, false);") < 0) {
+    fail("views: a view's opening is not framed on what the step draws plus the room's 20 percent (roomViewFrameR)");
+  }
 
   // Planted.
-  const s0 = views.steps[0];
-  const planted = [
-    { label: "a misspelled guide key", step: Object.assign({}, s0, { guides: ["earth-sun-directoin"] }) },
-    { label: "a shell key changed", step: Object.assign({}, s0, { drawn: ["crsut"] }) }
-  ];
-  planted.forEach(function (p) {
-    if (unknownIn(p.step).length === 0) { fail("views planted: " + p.label + " was not caught"); }
-  });
-  console.log("  views planted: a misspelled guide key and a changed shell key are both caught");
+  if (earth) {
+    const s0 = earth.views.steps[0];
+    [{ label: "a misspelled guide key", step: Object.assign({}, s0, { guides: ["earth-sun-directoin"] }) },
+     { label: "a shell key changed", step: Object.assign({}, s0, { drawn: ["crsut"] }) }
+    ].forEach(function (p) {
+      if (earth.unknownIn(p.step).length === 0) { fail("views planted: " + p.label + " was not caught"); }
+    });
+  }
+  if (sun) {
+    const t0 = sun.views.steps[0];
+    const caught = sun.unknownIn(Object.assign({}, t0, { drawn: ["photospere"] }));
+    if (caught.indexOf("shell photospere") < 0) {
+      fail("views planted: a misspelt Sun key (photospere) was not caught by name");
+    }
+  }
+  console.log("  views planted: Earth's misspelled guide key and changed shell key, and the Sun's " +
+              "misspelt photospere, are each caught");
 })();
 
 console.log("");

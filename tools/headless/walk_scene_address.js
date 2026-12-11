@@ -36,6 +36,15 @@
 //      back to the plain opening's frame.
 //   8. A tap on "Tap to update." asks the browser to go to the address
 //      without its minute.
+//  10. The Sun's room (L-578, the lobby build's second push, Dec 11): a
+//      plain ?exhibit=sun opens on its first served view (World), centred
+//      on the Sun, no body ticked, framed on World's shells plus 20
+//      percent; a shared Sun link whose rows name a guide (the photosphere
+//      and the Sun's rotation axis, Tony's addition of Dec 11) opens with
+//      exactly those rows, no view pressed, and no "no longer shows" note,
+//      and its address read back opens the same with no note; Measured
+//      pressed writes the axis into the address, which reads back with no
+//      note; Reset after the link puts back World at its own frame.
 // Given a planted copy of the page as its fourth argument it walks that
 // page and must fail.
 //
@@ -51,6 +60,10 @@
 // Step 7 holds a plain visit to the first served view, read here from
 // data/objects_config.json; a shared link to its own rows with no view
 // pressed, framed on the Moon's orbit; and Reset to World at its frame.)
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push: step 10, the Sun's views, and a Sun link
+// naming a guide read back with no note. A planted page whose shared link
+// cannot tick the Sun's rotation axis must fail step 10.)
 "use strict";
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
@@ -72,6 +85,9 @@ const OPENING = cfg.rooms["solar-system"].arrival.drawn;
 const HIGHLIGHT = cfg.rooms["solar-system"].arrival.highlight;
 // Earth's first served view (L-578), what a plain ?exhibit=earth opens on.
 const EARTH_WORLD = ((cfg.objects.filter((o) => o.name === "Earth")[0] || {}).views || { steps: [{}] }).steps[0];
+// The Sun's served steps (L-578, Dec 11), what a plain ?exhibit=sun opens on.
+const SUN_STEPS = ((cfg.objects.filter((o) => o.slug === "sun")[0] || {}).views || { steps: [{}] }).steps;
+const SUN_WORLD = SUN_STEPS[0];
 const OPENING_ORDER = OPENING.filter((k) => k !== HIGHLIGHT).concat(OPENING.indexOf(HIGHLIGHT) >= 0 ? [HIGHLIGHT] : []);
 
 const fails = [];
@@ -240,6 +256,70 @@ const same = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.sli
      same(ticked(w), ticked(plain)) && Math.abs(frameR(w) - ownR) <= 1e-6 * ownR,
      "7: Earth's Reset after a link does not put back World at its own frame: " + w.eval("roomViewKey") +
      " | " + ticked(w) + " | " + frameR(w) + " vs " + ownR);
+
+  // 10. The Sun's room (L-578, Dec 11).
+  {
+    const sunOf = (ww) => (key) => ww.eval("(function(){var g=sunGroups.filter(function(x){return x.key===" +
+      JSON.stringify(key) + "})[0];return g?SceneAddress.rowKey(g.key, sceneShellKeyOf(g)):null;})()");
+    const sunPlain = await h.boot(ROOT, "sun", P_ROOT, PAGE);
+    await settle();
+    const addrOf = sunOf(sunPlain);
+    const onKeys = ticked(sunPlain).map(addrOf).sort();
+    const reach = sunPlain.eval("(function(){var r=0;sunGroups.forEach(function(g,i){var k=SceneAddress.rowKey(g.key,sceneShellKeyOf(g));" +
+      "if(" + JSON.stringify(SUN_WORLD.drawn || []) + ".indexOf(k)>=0){r=Math.max(r,sunGroupRadius(i));}});return r;})()");
+    const sunR = frameR(sunPlain);
+    ok(sunPlain.eval("viewMid.key") === "center" && sunPlain.eval("roomViewKey") === SUN_WORLD.key &&
+       same(onKeys, (SUN_WORLD.drawn || []).concat(SUN_WORLD.guides || []).slice().sort()) &&
+       ticked(sunPlain).every((k) => /^Sun: /.test(k)) && q(sunPlain).get("exhibit") === "sun",
+       "10: a plain ?exhibit=sun does not open on the Sun's first view (" + SUN_WORLD.key + "), its rows alone: " +
+       sunPlain.eval("roomViewKey") + " | " + onKeys);
+    ok(reach > 0 && sunR >= reach * 1.2 * (1 - 1e-9) && sunR < reach * 1.2 * 3,
+       "10: the Sun's World is not framed on its shells plus 20 percent: " + sunR + " vs " + reach * 1.2);
+    // Tony's addition 1: a Sun link whose rows name a guide.
+    const LINK = ["photosphere", "sun-rotation-axis"];
+    w = await h.boot(ROOT, "sun", P_ROOT, Object.assign({
+      query: "&show=" + LINK.join(",") + "&at=" + atOf(shared) }, PAGE));
+    await settle();
+    const linkKeys = ticked(w).map(sunOf(w)).sort();
+    ok(same(linkKeys, LINK.slice().sort()) && note(w) === null && !/no longer shows/.test(panelNote(w) || ""),
+       "10: the Sun link naming the rotation axis does not open with exactly its rows and no note: " +
+       linkKeys + " | " + note(w));
+    ok(w.eval("roomViewKey") === null && !w.document.getElementById("room-views").hidden &&
+       !w.document.querySelector('#room-views [aria-pressed="true"]'),
+       "10: the Sun link does not keep its rows with no view pressed: " + w.eval("roomViewKey"));
+    const written = q(w).get("show") || "";
+    ok(same(written.split(",").sort(), LINK.slice().sort()), "10: the Sun link's address is not its rows: " + written);
+    const again = await h.boot(ROOT, "sun", P_ROOT, Object.assign({
+      query: "&show=" + written + "&at=" + atOf(shared) }, PAGE));
+    await settle();
+    ok(same(ticked(again).map(sunOf(again)).sort(), LINK.slice().sort()) && note(again) === null,
+       "10: the Sun link's address, read back, does not open the same rows with no note: " + note(again));
+    // Reset after the link: World at its own frame.
+    await reset(w);
+    await settle();
+    ok(w.eval("roomViewKey") === SUN_WORLD.key && same(ticked(w).map(sunOf(w)).sort(), onKeys) &&
+       Math.abs(frameR(w) - sunR) <= 1e-6 * sunR,
+       "10: the Sun's Reset after a link does not put back World at its own frame: " + w.eval("roomViewKey") +
+       " | " + ticked(w) + " | " + frameR(w) + " vs " + sunR);
+    // Measured pressed: its rows, the axis among them, written to the
+    // address, which reads back with no note.
+    const meas = SUN_STEPS[1];
+    const btn = sunPlain.document.querySelector('#room-views [data-view="' + meas.key + '"]');
+    ok(!!btn, "10: no " + meas.label + " button in the Sun's room");
+    if (btn) {
+      await click(sunPlain, btn);
+      await settle();
+      const mShow = (q(sunPlain).get("show") || "").split(",").sort();
+      ok(sunPlain.eval("roomViewKey") === meas.key &&
+         same(mShow, meas.drawn.concat(meas.guides).slice().sort()),
+         "10: " + meas.label + " does not write its rows, the axis among them, to the address: " + mShow);
+      const back = await h.boot(ROOT, "sun", P_ROOT, Object.assign({
+        query: "&show=" + mShow.join(",") + "&at=" + atOf(shared) }, PAGE));
+      await settle();
+      ok(same(ticked(back).map(sunOf(back)).sort(), mShow) && note(back) === null,
+         "10: " + meas.label + "'s address, read back, does not open the same rows with no note: " + note(back));
+    }
+  }
 
   // 9. The Solar System room's Reset frame.
   const rootPlain = await h.boot(ROOT, "solar-system", P_ROOT, PAGE);

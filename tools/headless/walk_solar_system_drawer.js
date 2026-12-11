@@ -253,6 +253,12 @@
 // so section 34 holds a plain Earth visit to Earth's first served view
 // (World, read from data/objects_config.json) in place of Earth's symbol
 // alone; Centre on Earth from the Solar System view is unchanged.
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push): the Sun's three views on every ?exhibit=sun,
+// so section 27 holds a plain Sun visit to the Sun's first served view
+// (World, read from data/objects_config.json), its rows alone, centred on
+// the Sun and framed on its shells plus 20 percent, in place of the Solar
+// System view; Centre on the Sun is still Home.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -1973,25 +1979,34 @@ async function pathCut(root, payload, page) {
     await click(d.getElementById("sun-drawer-all"));
     ok(shellKeys.every(k => !shown(k)) && E("sunLabelGroup") === -1,
        "Reset does not untick the Sun's shells and close the box");
-    // ?exhibit=sun: since L-535 (Tony's "Yes, like Home" of 2026-11-15),
-    // the Solar System view itself: the same rows ticked and the same frame
-    // as a fresh ?exhibit=solar-system, the Sun at the middle, no shell.
+    // ?exhibit=sun: since L-578's second push (Tony's rulings of Dec 11,
+    // 2026), the Sun's own views: its first served view (World), its rows
+    // alone ticked and no body, centred on the Sun, the trail "Solar
+    // system", framed on World's shells plus 20 percent (decision D), the
+    // root's kept ticks not taken. From L-535 (Nov 15) until then it was
+    // the Solar System view itself.
+    const sunCfg = JSON.parse(require("fs").readFileSync(require("path").join(root, "data", "objects_config.json"), "utf8"));
+    const SUN_WORLD = ((sunCfg.objects.filter((o) => o.slug === "sun")[0] || {}).views || { steps: [{}] }).steps[0];
     const w3 = await h.boot(root, "sun", given);
+    for (let i = 0; i < 6; i++) { await h.done(); }
     const E3 = (s) => w3.eval(s);
     ok(w3.document.getElementById("loading-status").textContent === "Ready" && h.errors.length === 0,
        "?exhibit=sun did not open: " + h.errors.join("; "));
-    const w0 = await h.boot(root, "solar-system", given);
-    const E0 = (s) => w0.eval(s);
-    const onOf = (EV) => EV("sunGroups.filter(g => g.shown).map(g => g.key)").sort();
-    const isOn = onOf(E3), rootOn = onOf(E0);
-    const frame3 = E3("sunPlotDiv.layout.scene.xaxis.range[1]"), frame0 = E0("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const isOn = E3("sunGroups.filter(g => g.shown && g.key !== 'center').map(g => SceneAddress.rowKey(g.key, sceneShellKeyOf(g)))").sort();
+    const want3 = (SUN_WORLD.drawn || []).concat(SUN_WORLD.guides || []).slice().sort();
+    const reach3 = E3("Math.max.apply(null, sunGroups.map((g, i) => " + JSON.stringify(SUN_WORLD.drawn || []) +
+      ".indexOf(SceneAddress.rowKey(g.key, sceneShellKeyOf(g))) >= 0 ? sunGroupRadius(i) : 0))");
+    const frame3 = E3("sunPlotDiv.layout.scene.xaxis.range[1]");
     ok(E3("EXHIBIT") === "solar-system" && E3("viewMid.key") === "center" &&
+       E3("roomViewKey") === SUN_WORLD.key &&
        w3.document.getElementById("sun-trail").textContent === "Solar system" &&
-       isOn.join("|") === rootOn.join("|") && !isOn.some(k => /^Sun: /.test(k)) && near(frame3, frame0),
-       "?exhibit=sun does not open as the Solar System view: " + isOn.join(", ") + " at " + frame3 +
-       " vs " + rootOn.join(", ") + " at " + frame0);
-    console.log("  27: shells " + shellKeys.length + "; ?exhibit=sun opens as the Solar System view on " +
-                isOn.join(", ") + " at +/-" + frame3.toPrecision(4) + " AU");
+       isOn.join("|") === want3.join("|") &&
+       !w3.document.getElementById("room-views").hidden &&
+       frame3 >= reach3 * 1.2 * (1 - 1e-9) && frame3 < reach3 * 1.2 * 3,
+       "?exhibit=sun does not open on the Sun's first view (" + SUN_WORLD.key + "): " + E3("roomViewKey") +
+       " | " + isOn.join(", ") + " at " + frame3 + " vs " + reach3 * 1.2);
+    console.log("  27: shells " + shellKeys.length + "; ?exhibit=sun opens on the Sun's " + SUN_WORLD.key +
+                " view, " + isOn.join(", ") + " at +/-" + frame3.toPrecision(4) + " AU");
   }
   // 28. Tony, 2026-11-07, night: one group over the groups that sit
   // together -- Comets over the six comet groups, Spacecraft over Active

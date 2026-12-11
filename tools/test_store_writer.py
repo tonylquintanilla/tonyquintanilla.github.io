@@ -59,9 +59,15 @@ editor manifest's section 6.
      guide key that is not a row's key, a box that is not one of the
      three, an empty label, a second block, a body with no arrival block,
      a step missing a member or two steps with one key gets through.
+ 14. A views block's record restated (L-578, Dec 11, 2026). restate_views()
+     replaces the block's `_declared` and nothing else, and it reads back.
+     Fails if a room with no views block, an empty or non-string record
+     or an unknown room gets through, if a non-ASCII record puts a
+     non-ASCII byte in the file, or if anything else in the file moves.
 
   THE REAL CONFIG is then read, if it is there, and checks 1, 2 and 5
-  run against it as well; every linked shell's `source` is tried and
+  run against it as well, and 13 and 14 for the Sun's views and Earth's
+  record (L-578, Dec 11, 2026); every linked shell's `source` is tried and
   must refuse with check 10's sentence. If it is missing, that is REPORTED and the
   run fails rather than passing quietly on the fixtures alone.
 
@@ -651,6 +657,32 @@ def fixture_checks():
             lambda: W.add_views(text, "testbody", [dict(steps[0], drawn=["rings"])]),
             expect_in="does not draw")
 
+    # 14. A views block's record restated (L-578, Dec 11, 2026).
+    rout = W.restate_views(vout, "testbody", "A new record.")
+    rgot = json.loads(rout)["objects"][0][W.VIEWS]
+    check("14: a views block's _declared is restated, and it reads back",
+          rgot == {"_declared": "A new record.", "steps": steps}, repr(rgot))
+    rbefore = json.loads(vout)
+    rafter = json.loads(rout)
+    rafter["objects"][0][W.VIEWS]["_declared"] = W.VIEWS_DECLARED
+    check("14: only the _declared changes", rafter == rbefore)
+    check("14: the rest of the text is byte for byte the same",
+          rout.replace('"A new record."', W.render(W.VIEWS_DECLARED)) == vout)
+    refuses("14: a room with no views block is refused",
+            lambda: W.restate_views(text, "testbody", "x"), expect_in="no views block")
+    refuses("14: an unknown room is refused",
+            lambda: W.restate_views(vout, "nosuch", "x"), expect_in="no object")
+    refuses("14: an empty record is refused",
+            lambda: W.restate_views(vout, "testbody", "  "), expect_in="emptied")
+    refuses("14: a record that is not a string is refused",
+            lambda: W.restate_views(vout, "testbody", ["x"]))
+    eout = W.restate_views(vout, "testbody", "caf\u00e9")
+    check("14: a non-ASCII record is written escaped, the file ASCII",
+          all(ord(c) < 128 for c in eout) and
+          json.loads(eout)["objects"][0][W.VIEWS]["_declared"] == "caf\u00e9")
+    refuses("14: edit() still refuses a _declared",
+            lambda: W.edit(vout, [("/objects/0/views/_declared", "x")]))
+
     # Nothing above touched the fixture text itself.
     check("the fixture text is unchanged by all of that", text == FIXTURE)
 
@@ -671,6 +703,38 @@ def real_config_checks():
     text = raw.decode("utf-8").replace("\r\n", "\n")
 
     check("real config: no edit, no change", W.edit(text, []) == text)
+
+    # 13 and 14 on the real file (L-578, Dec 11, 2026): the Sun's views
+    # block is exactly what add_views writes from its own steps on the file
+    # without it, a Sun step naming Earth's crust is refused, and Earth's
+    # record is the restated one.
+    node = W.parse_with_spans(text)
+    sun_i = W.object_index(node.value, "sun")
+    sun = node.value["objects"][sun_i] if sun_i is not None else {}
+    if not isinstance(sun.get(W.VIEWS), dict):
+        FAILURES.append("real config: the Sun serves no views block (L-578)")
+    else:
+        obj = node.members["objects"][0].items[sun_i]
+        cut_from = obj.members["arrival"][0].end
+        cut_to = obj.members[W.VIEWS][0].end
+        without = text[:cut_from] + text[cut_to:]
+        sun_steps = sun[W.VIEWS]["steps"]
+        check("real config: add_views writes the Sun's block byte for byte "
+              "from its own steps",
+              W.add_views(without, "sun", sun_steps,
+                          sun[W.VIEWS]["_declared"]) == text)
+        check("real config: the Sun's record is SUN_VIEWS_DECLARED",
+              sun[W.VIEWS]["_declared"] == W.SUN_VIEWS_DECLARED)
+        refuses("real config: a Sun step naming Earth's crust is refused",
+                lambda: W.add_views(without, "sun", [dict(sun_steps[0],
+                                                          drawn=["crust"])]),
+                expect_in="does not draw")
+    earth_i = W.object_index(node.value, "earth")
+    earth_views = (node.value["objects"][earth_i].get(W.VIEWS)
+                   if earth_i is not None else None) or {}
+    check("real config: Earth's views record is the restated one, not the "
+          "pilot's", earth_views.get("_declared") == W.EARTH_VIEWS_DECLARED,
+          repr(earth_views.get("_declared"))[:120])
 
     cfg = json.loads(text)
     # A ROOM is an object with an arrival block: the exhibits the editor

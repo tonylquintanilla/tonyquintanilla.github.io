@@ -1,5 +1,6 @@
 // gallery/room_views.js -- a room's three views (L-578): Earth's, since
-// Dec 11, 2026 for every visitor.
+// Dec 11, 2026 for every visitor, and the Sun's, since the lobby build's
+// second push of the same day.
 //
 // WHAT IT IS. Tony's rulings of December 9, 2026 (the orrery's design
 // record DESIGN_L578_rooms_in_the_tree_20261208.md, its section "A room's
@@ -11,10 +12,13 @@
 // behind ?exhibit=earth&views=pilot only; Tony's phone look of Dec 10
 // passed it ("looks right"), and his ruling of that day ("connect the
 // three views to the earth room", the lobby brief's amendment B) puts
-// them on every ?exhibit=earth from Dec 11 (shown). Elsewhere nothing
-// here is read.
+// them on every ?exhibit=earth from Dec 11 (shown). The Sun's three views
+// (Tony's rulings of Dec 11, 10:10 to 10:29, BRIEF_L578_sun_views_20261211.md:
+// what we can see, what we can measure, what we infer of the Sun's own
+// structure) are on every ?exhibit=sun (bodyOf). Elsewhere nothing here is
+// read.
 //
-// WHAT A STEP IS. Served, never typed: Earth's `views` block in
+// WHAT A STEP IS. Served, never typed: the room's `views` block in
 // data/objects_config.json, written by tools/store_writer.py (add_views).
 // Each step names the shells it draws by key, as an arrival block does;
 // the guides the page builds by the key a shared link gives their rows
@@ -31,6 +35,9 @@
 // Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // lobby build's first push: asked, the pilot's ?views=pilot, is replaced
 // by shown, every Earth room address; the old parameter changes nothing).
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push: bodyOf names the room whose views an address
+// opens, Earth's or the Sun's; shown is true for both).
 
 (function (global) {
   "use strict";
@@ -38,16 +45,24 @@
   var BOXES = ["description", "figures", "whole"];
   var STEP_FIELDS = ["key", "label", "drawn", "guides", "moon", "grid", "box"];
 
-  // Does this address open on the views? Every Earth room address
-  // (?exhibit=earth, any case), with or without the pilot's old
-  // ?views=pilot; an encounter's address never does, and no other room
-  // serves views yet.
-  function shown(search) {
+  // The rooms that serve views, by the address's exhibit key; the served
+  // block is read from the body of the same slug.
+  var ROOMS = ["earth", "sun"];
+
+  // Whose views does this address open on? "earth" on every Earth room
+  // address (?exhibit=earth, any case, with or without the pilot's old
+  // ?views=pilot), "sun" on every ?exhibit=sun; null for an encounter's
+  // address, the Solar System room's and any other.
+  function bodyOf(search) {
     var s = String(search || "");
     var p = new URLSearchParams(s.charAt(0) === "?" ? s.slice(1) : s);
-    if (p.has("encounter")) { return false; }
-    return String(p.get("exhibit") || "").toLowerCase() === "earth";
+    if (p.has("encounter")) { return null; }
+    var ex = String(p.get("exhibit") || "").toLowerCase();
+    return ROOMS.indexOf(ex) >= 0 ? ex : null;
   }
+
+  // Does this address open on the views?
+  function shown(search) { return bodyOf(search) !== null; }
 
   function isStringList(v) {
     return Array.isArray(v) && v.every(function (x) { return typeof x === "string"; });
@@ -126,8 +141,8 @@
   }
 
   global.RoomViews = {
-    BOXES: BOXES, STEP_FIELDS: STEP_FIELDS,
-    shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText
+    BOXES: BOXES, STEP_FIELDS: STEP_FIELDS, ROOMS: ROOMS,
+    bodyOf: bodyOf, shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText
   };
 
 })(typeof window !== "undefined" ? window : globalThis);

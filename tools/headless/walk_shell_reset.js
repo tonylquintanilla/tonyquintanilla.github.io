@@ -29,17 +29,21 @@
 // saying so, rather than holding it to a rule it no longer has.
 //
 // Written October 24, 2026 with Anthropic's Claude Opus 5.5.
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push): "sun" and "earth" are the addresses
+// ?exhibit=sun and ?exhibit=earth, each the Solar System room opened on its
+// first view (the Solar System room's payload for both); Reset puts back
+// that view's opening, the visitor's other ticks unticked and the drawer
+// closed. The two paragraphs above describe the rooms before then.
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
 function ok(c, m) { n++; if (!c) { fails.push(m); } }
 (async () => {
   const [root, room, payload] = process.argv.slice(2);
-  if (room === "earth") {
-    console.log("earth: ?exhibit=earth opens the root centred on Earth since L-515 step 2b, part 3; " +
-                "its Reset returns to the Sun's view. Walked by walk_scene_address.js (7) and " +
-                "walk_solar_system_drawer.js (34), not here.");
-    process.exit(2);
-  }
+  // L-578 (Dec 11): ?exhibit=earth and ?exhibit=sun open on their first
+  // view and Reset returns to it, so both are walked here again, on the
+  // Solar System room's payload; the opening's frame is the view's own,
+  // read from the plot, not navArrivalR.
   const w = await h.boot(root, room, payload);
   const d = w.document, E = (s) => w.eval(s);
   const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await h.done(); };
@@ -67,7 +71,7 @@ function ok(c, m) { n++; if (!c) { fails.push(m); } }
   const shown0 = E("sunGroups.map(g => g.key)").map(k => byGroup[k] ? 1 : 0).join("");
   ok(groupsShown() === shown0, "the drawer's ticks at opening disagree with the traces drawn");
   ok(shown0.indexOf("0") >= 0 && shown0.indexOf("1") >= 0, "the room opened with every shell or none ticked, so Reset is not tested: " + shown0);
-  const R0 = E("navArrivalR");
+  const R0 = E("ROOM_VIEWS_ON") ? range("xaxis")[1] : E("navArrivalR");
   ok(near(range("xaxis")[1], R0), "opening frame " + range("xaxis")[1] + " vs " + R0);
   const eye0 = eye(), count0 = d.getElementById("sun-drawer-count").textContent;
   const handle0 = d.getElementById("sun-drawer-label").textContent;

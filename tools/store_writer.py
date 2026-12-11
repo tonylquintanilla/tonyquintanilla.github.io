@@ -191,7 +191,9 @@ arrival block names them), the guides the page builds that it draws
 lower case with dashes, "earth-terminator-day-night-line"), whether the
 Moon is drawn (`moon`), whether the grid and the frame's arrows and chip
 are shown (`grid`), and how far a tapped feature's box goes (`box`: one
-of VIEW_BOXES). The page reads it only behind ?views=pilot. Once added,
+of VIEW_BOXES). The page read it only behind ?views=pilot until Dec 11,
+2026; since then on every ?exhibit=earth, and the Sun's on every
+?exhibit=sun (restate_views, below). Once added,
 each step's label, drawn, guides, moon, grid and box are on the allow
 list; a `drawn` naming a shell the room does not draw, a guide key that
 is not such a key, or a box that is not one of VIEW_BOXES is refused.
@@ -199,6 +201,11 @@ Which guides the room draws is not in this file (the page builds them),
 so the Arrival check (documentation/smoke_arrival.js) holds each guide
 key to the room's real rows. Updated December 9, 2026 with Anthropic's
 Claude Opus 5.5.
+Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+lobby build's second push, the Sun's three views): restate_views() writes
+a views block's `_declared` and nothing else, the one `_declared` this
+writer changes; EARTH_VIEWS_DECLARED and SUN_VIEWS_DECLARED are the two
+rooms' records.
 """
 
 import json
@@ -317,17 +324,38 @@ VIEW_BOXES = ("description", "figures", "whole")
 # (gallery/scene_address.js, slugOf): lower case, digits and dashes.
 GUIDE_KEY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789-"
 VIEWS_DECLARED = (
-    "Drawing choices for the pilot of a room's three views (L-578), read "
-    "by the page only behind ?views=pilot, not measurements, so there is no "
-    "orrery_constant link. Each step names the served shells it draws, by "
-    "key; the guides the page builds that it draws, by the key a shared "
-    "link gives their rows; whether the Moon is drawn; whether the grid and "
-    "the frame's arrows and spacing chip are shown; and how far a tapped "
-    "feature's box goes: description (its name and description), figures "
-    "(and the lines that print its numbers) or whole (the box as it is "
-    "without the pilot). The label is the control's word for the step, a "
-    "draft. Tony's rulings of 2026-12-09 (the design record's section A "
-    "room's three views, and the pilot brief).")
+    "Drawing choices for a room's three views (L-578), not measurements, "
+    "so there is no orrery_constant link. Each step names the served "
+    "shells it draws, by key; the guides the page builds that it draws, by "
+    "the key a shared link gives their rows; whether the Moon is drawn; "
+    "whether the grid and the frame's arrows and spacing chip are shown; "
+    "and how far a tapped feature's box goes: description (its name and "
+    "description), figures (and the lines that print its numbers) or whole "
+    "(the box as it is with no view chosen). The label is the control's "
+    "word for the step.")
+# L-578, the lobby build's second push (Dec 11, 2026): each room's own
+# record, the general one above with where it is read and whose rulings
+# it carries. Earth's replaced the pilot's sentence, "read by the page
+# only behind ?views=pilot", through restate_views(); the Sun's was
+# written with its block by add_views().
+EARTH_VIEWS_DECLARED = (
+    "Drawing choices for Earth's three views (L-578), read by the page on "
+    "every ?exhibit=earth since 2026-12-11 (a pilot behind ?views=pilot "
+    "from 2026-12-09), not measurements, so there is no orrery_constant "
+    "link. " + VIEWS_DECLARED.split("link. ", 1)[1] + " Tony's rulings of "
+    "2026-12-09 (the design record's section A room's three views, and "
+    "the pilot brief) and 2026-12-10 (the three views on every Earth room "
+    "address, the lobby brief's amendment B).")
+SUN_VIEWS_DECLARED = (
+    "Drawing choices for the Sun's three views (L-578), read by the page "
+    "on every ?exhibit=sun since 2026-12-11, not measurements, so there is "
+    "no orrery_constant link. " + VIEWS_DECLARED.split("link. ", 1)[1] +
+    " World is what we can see of the Sun, Measured what we can measure, "
+    "Everything what we infer of its structure and all the rest. Tony's "
+    "rulings of 2026-12-11 (10:10, 10:22 and 10:29, the cut; and his "
+    "approval of the survey, which placed the rotation axis in Measured "
+    "and Everything and the galactic plane in Everything) and the brief "
+    "BRIEF_L578_sun_views_20261211.md.")
 
 
 class WriteRefused(Exception):
@@ -1020,6 +1048,46 @@ def add_views(text, slug, steps, declared=VIEWS_DECLARED):
     if reread != before:
         raise WriteRefused("adding %s's views block moved something else"
                            % slug)
+    try:
+        out.encode("ascii")
+    except UnicodeEncodeError as err:
+        raise WriteRefused(
+            "the result would put a non-ASCII byte in the file: %s" % err)
+    return out
+
+
+def restate_views(text, slug, declared):
+    """The config text with a room's views block's `_declared` replaced,
+    or WriteRefused (L-578, Dec 11, 2026). The one way this writer changes
+    a `_declared`: the views block's own record of where the page reads it
+    went stale when the pilot became the Earth room (push 1), and no other
+    tool may write that block. Nothing else in the text moves."""
+    node = parse_with_spans(text)
+    config_value = node.value
+    index = object_index(config_value, slug)
+    if index is None:
+        raise WriteRefused("no object %r in the config" % slug)
+    views = config_value["objects"][index].get(VIEWS)
+    if not isinstance(views, dict) or "_declared" not in views:
+        raise WriteRefused("%s has no views block with a _declared to "
+                           "restate" % slug)
+    where = "/objects/%d/%s/_declared" % (index, VIEWS)
+    _check_string(declared, where)
+    if not declared.strip():
+        raise WriteRefused("%s must not be emptied" % where)
+    target = resolve(node, where)
+    out = text[:target.start] + render(declared) + text[target.end:]
+    try:
+        reread = json.loads(out)
+    except ValueError as err:
+        raise WriteRefused("the result would not parse as JSON: %s" % err)
+    got = reread["objects"][index][VIEWS].get("_declared")
+    if got != declared:
+        raise WriteRefused("%s reads back as %r" % (where, got))
+    before = json.loads(text)
+    before["objects"][index][VIEWS]["_declared"] = declared
+    if reread != before:
+        raise WriteRefused("restating %s moved something else" % where)
     try:
         out.encode("ascii")
     except UnicodeEncodeError as err:

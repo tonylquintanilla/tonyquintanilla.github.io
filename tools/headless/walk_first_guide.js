@@ -9,9 +9,15 @@
 // real served files, the real Plotly 2.35.2 (served from the npm package
 // plotly.js-dist-min@2.35.2 in place of the CDN), and the room's real
 // driver payload from run_room_driver.py handed over in place of Pyodide,
-// as page_harness.js does. In a scratch folder:
-//   npm install playwright@1.48.2 plotly.js-dist-min@2.35.2
-// then, from the gallery root, with NODE_PATH=<scratch>/node_modules:
+// as page_harness.js does. Its library has its own folder in the home
+// folder, palomas_orrery_guide_walk (never palomas_orrery_walks, the
+// jsdom walks' folder), pinned by tools/headless/guide_walk_library/
+// (L-578, Dec 11, 2026, Tony's addition). Once, in PowerShell:
+//   cd $HOME\palomas_orrery_guide_walk   (copy the two files there first)
+//   $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"; npm ci
+// then, from the gallery root, with
+// NODE_PATH=<home>/palomas_orrery_guide_walk/node_modules and
+// WALK_CHANNEL=chrome (the computer's Chrome; no browser is downloaded):
 //   node tools/headless/walk_first_guide.js . <payload.json> [planted page]
 // Given a planted copy of interactive.html as its third argument it walks
 // that page instead; a copy that does not tell the guide a box opened
@@ -37,6 +43,9 @@
 // going on.
 //
 // Written November 12, 2026 with Anthropic's Claude Opus 5.5 (L-527).
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's second push: the library's own folder and pinned list,
+// above; comments only).
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 

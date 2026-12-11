@@ -794,8 +794,10 @@ their own (Tony's ruling 14). The next section is the picture.
   `EXHIBIT_ADDRESSES` (`sun: "solar-system"`), which
   `tools/json_converter.py` reads so Studio still offers it; the Sun
   room's row in `EXHIBITS` is gone, and `SUN_DRIVER`, `SUN_INFO_HTML`
-  and `sunCentreWords` are marked OBSOLETE, kept until a talk rules. It
-  opens the root on the Sun's own arrival block, applied to the Sun's
+  and `sunCentreWords` are marked OBSOLETE, kept until a talk rules.
+  (Since Dec 11, 2026, L-578, it opens on the Sun's three views instead:
+  "A room's three views". What follows is the address from Nov 7 to Nov
+  15.) It opens the root on the Sun's own arrival block, applied to the Sun's
   shells by `GalleryArrival.applyArrival` as the Sun room applied it
   (the photosphere, with the rotation axis as a frame element), no body
   ticked, no row highlighted, at the Sun room's opening frame (1.1 times
@@ -943,7 +945,11 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   `?exhibit=solar-system` does, the root's served opening ticked and its
   kept ticks restored, so the Sun card and Center on Sun agree; the Sun's
   own opening on that address is retired (`openingOfSunObsolete`, kept
-  and marked). Walk sections 27 and 33 hold both. CENTER ON OPENS THE BODY'S
+  and marked). Walk sections 27 and 33 hold both. SINCE DEC 11, 2026
+  (L-578, the lobby build's second push) `?exhibit=sun` opens on the
+  Sun's first view, World, and takes no kept ticks ("A room's three
+  views"); Center on Sun is still Home, and walk section 27 holds the
+  new opening. CENTER ON OPENS THE BODY'S
   OWN FOLD (L-535, Tony, 2026-11-15), every body, beside `ssTickParent`'s
   rule: `ssCentreOn` opens the groups above the body's row
   (`ssPicShowRow`) and its fold, so after Center on Mars the drawer lists
@@ -2165,32 +2171,55 @@ frames; so does a shared Earth scene opened with no view pressed.
 A ROOM'S THREE VIEWS (L-578; Tony's rulings of Dec 9, 2026 on the brief
 BRIEF_L578_earth_views_pilot_20261209.md and the orrery's design record
 DESIGN_L578_rooms_in_the_tree_20261208.md, "A room's three views").
-EARTH'S, ON EVERY `?exhibit=earth` (`ROOM_VIEWS_ON`, `RoomViews.shown`):
-a pilot behind `?views=pilot` from Dec 9, passed on Tony's phone Dec 10
-("looks right"), the Earth room for every visitor from Dec 11 by his
-ruling of Dec 10 (the lobby brief's amendment B). The old `views=pilot`
-changes nothing; an encounter's address and Centre on Earth from the
-Solar System view never open the views.
-- SERVED STEPS. Earth's `views` block in `data/objects_config.json`, after
-  its arrival block, written by `store_writer.add_views`; each step's
-  `label`, `drawn`, `guides`, `moon`, `grid` and `box` are on the allow
-  list. World draws the crust, the day-night line and the Sun line and the
-  Moon, no grid; Measured the measured shells (crust out to the belts and
-  the magnetotail), the same guides, the grid; Everything every shell and
-  guide. A shell is named by its served key, a guide by the key a shared
-  link gives its row (`SceneAddress.rowKey`). Each step sits inside the
-  next.
+EARTH'S, ON EVERY `?exhibit=earth`: a pilot behind `?views=pilot` from
+Dec 9, passed on Tony's phone Dec 10 ("looks right"), the Earth room for
+every visitor from Dec 11 by his ruling of Dec 10 (the lobby brief's
+amendment B). The old `views=pilot` changes nothing. THE SUN'S, ON EVERY
+`?exhibit=sun`, from Dec 11 (the lobby build's second push; Tony's
+rulings of Dec 11, 10:10 to 10:29, and his approval of the survey,
+`documentation/SURVEY_L578_sun_views_20261211.md` in the orrery): what
+we can see of the Sun, what we can measure, what we infer of its own
+structure. `ROOM_VIEWS_BODY` ("earth" or "sun", `RoomViews.bodyOf`) names
+the room and `ROOM_VIEWS_ON` is either; what is Earth's alone (its Sun
+line) reads the body. An encounter's address, Centre on Earth and Centre
+on the Sun from the Solar System view never open the views.
+- SERVED STEPS. The room's `views` block in `data/objects_config.json`,
+  after its arrival block, written by `store_writer.add_views`; each
+  step's `label`, `drawn`, `guides`, `moon`, `grid` and `box` are on the
+  allow list, and the block's `_declared` is restated only by
+  `store_writer.restate_views` (Earth's, Dec 11, from the pilot's "only
+  behind ?views=pilot"). EARTH: World draws the crust, the day-night line
+  and the Sun line and the Moon, no grid; Measured the measured shells
+  (crust out to the belts and the magnetotail), the same guides, the
+  grid; Everything every shell and guide. THE SUN: World the photosphere
+  and the chromosphere, no guide, no grid; Measured adds the corona, the
+  Alfven surface and its usual range, the streamer belt, the termination
+  shock and the heliopause, the rotation axis (`sun-rotation-axis`, the
+  Sun's one guide), the grid; Everything adds the core, the radiative
+  zone, the Roche limit, the zodiacal dust, the Oort cloud's three shapes,
+  the galactic plane and the gravitational sphere. The Oort cloud and the
+  dust leave the Sun's fold on its second pass (Tony, Dec 11; L-558). A
+  shell is named by its served key, a guide by the key a shared link
+  gives its row (`SceneAddress.rowKey`). Each step sits inside the next.
 - THE LOGIC with no browser is `gallery/room_views.js` (`RoomViews`:
-  `shown`, `read`, `stepOf`, `draws`, `boxText`), by L-338.
+  `bodyOf`, `shown`, `read`, `stepOf`, `draws`, `boxText`), by L-338.
 - THE CONTROL, `#room-views`, three buttons with the served labels,
   centred above the HUD row, hidden with the drawer open. The room opens
-  on the first step (`roomViewsOpen`, after boot's Centre on Earth),
-  framed by the room's one rule, the farthest thing drawn plus 20
-  percent: its shells, and the Moon's whole orbit when the step draws the
-  Moon (Dec 10, Tony's phone look of Dec 9: World had framed the crust
+  on the first step (`roomViewsOpen`, after boot's Centre on Earth; on
+  `?exhibit=sun` at the end of `ssFoldsAtOpening`, the room having ticked
+  no body, `ownOpening`, and taken no kept ticks), framed by the room's
+  one rule, the farthest thing the step draws plus 20 percent
+  (`roomViewFrameR`, the room's margin `sunFrameMargin`): each shell by
+  its whole drawn shape, and the Moon's whole orbit when the step draws
+  the Moon (Dec 10, Tony's phone look of Dec 9: World had framed the crust
   alone, the Moon's orbit was stowed outside the view, and "1 ticked body
   is outside this view" showed), then the Sun line's cross in World (the
-  Sun line section). Measured on Dec 10, phone upright: World's half-range
+  Sun line section). A guide sets no frame. Shells were framed at 10
+  percent until Dec 11; Tony's decision D of that day ("my ruling of Dec
+  9 and 10") puts a view's opening and its Reset at 20 percent in both
+  rooms, while a tick or Go To on a shell in the Solar System room keeps
+  its 10 (`SHELL_FRAME_MARGIN`). Measured Dec 11 in jsdom: the Sun's World
+  at +/-0.005597 AU, 1.2 times the chromosphere. Measured on Dec 10, phone upright: World's half-range
   1.74 times the Moon's orbit's far reach. The card seen over the room in
   the Dec 9 browser look was the i note (L-494), shown once on any first
   visit where the guide does not run, not the guide, which runs only in
@@ -2201,29 +2230,48 @@ Solar System view never open the views.
   shows or hides the grid, the coloured axis lines and their ticks, and
   the HUD (`roomViewGrid`, body class `room-view-bare`); closes an open
   box; and writes the address. THE CAMERA AND THE ZOOM ARE KEPT (Tony:
-  "I'll judge the framing on my phone"). Reset in the Earth room
-  (`roomViewReset`) centres on Earth again and frames the step's own
-  opening.
-- A SHARED EARTH SCENE (`?exhibit=earth&show=...`, Dec 11) keeps its
-  rows: `roomViewsOpen(linkRows)` mounts the control with no step pressed
-  (`roomViewKey` null), so boxes are whole and the Sun line keeps 1.1,
-  until the visitor picks a view; Reset then opens World.
+  "I'll judge the framing on my phone"). The rows a step decides are the
+  room's own (`roomViewRows`, `roomViewOwnTrace`): Earth's fold and the
+  Moon; the Sun's shell rows and its axis, under no body. Reset
+  (`roomViewReset`) unticks every row the room did not open on (a body, a
+  planet's shell, a fold's child the visitor ticked; L-482's rule, Dec 11,
+  after the shell Reset walk found them kept), closes the drawer, puts
+  the room's body at the middle again (Centre on Earth; the Sun by
+  `viewShiftTo`) and frames the step's own opening.
+- A SHARED SCENE (`?exhibit=earth&show=...` or `?exhibit=sun&show=...`,
+  Dec 11) keeps its rows: `roomViewsOpen(linkRows)` mounts the control
+  with no step pressed (`roomViewKey` null), so boxes are whole and the
+  Sun line keeps 1.1, until the visitor picks a view; Reset then opens
+  World. A Sun link naming the axis (`show=photosphere,sun-rotation-axis`)
+  opens with exactly those rows and no "no longer shows" note, and its
+  address reads back the same (the scene-address walk, step 10).
 - THE BOX AT THREE DEPTHS (option A). Each of Earth's shell boxes carries
   `meta.box_cut` (`markBox`, `feature_renderers.js`): where it may be cut
   after its name and description, and after the lines that print its
   numbers. `sunLabelRefresh` prints `roomViewBoxText(m)`: the marker's
-  own text, cut to the step's `box` for a feature of Earth's fold in
-  the Earth room. World shows the name and the description; Measured adds
-  the figures; Everything the box whole. A guide's box, the Moon's, every
-  box with no step pressed and every box outside the Earth room are
-  whole.
-- CHECKS. `smoke_arrival.js`'s views section (every name against the
-  real Earth scene, the nesting, the cuts, the views read on every Earth
-  room address and no other, a shared scene kept, two planted breaks);
+  own text, cut to the step's `box` for a feature of the room's own
+  (`roomViewOwnTrace`). World shows the name and the description;
+  Measured adds the figures; Everything the box whole. A guide's box, the
+  Moon's, every box with no step pressed and every box outside the two
+  rooms are whole. The Sun's (Dec 11): the Hills cloud, the outer Oort
+  cloud and the galactic tide cut after their distance line; the
+  streamer belt's figures cut is the box whole, its figures and notes
+  interleaved; the corona, the zodiacal dust, the Alfven surface's usual
+  range and the galactic plane are whole at every depth, the first three
+  printing their numbers inside their description's sentences and the
+  plane none (Tony's decision E).
+- CHECKS. `smoke_arrival.js`'s views section, for both rooms (every name
+  against the real scene, the nesting, the cuts, the views read on every
+  Earth or Sun room address and no other, a shared scene kept, the
+  opening's 20 percent, planted breaks for each room, the Sun's a
+  misspelt key); `walk_scene_address.js` steps 7 and 10;
+  `walk_solar_system_drawer.js` sections 27 and 34;
+  `walk_shell_reset.js`, both rooms;
   `smoke_hover_budget.js` (the box goes through `roomViewBoxText`, the
   marker's own text outside the Earth room);
-  `test_store_writer.py` check 13 (`add_views`, the allow list, the
-  refusals).
+  `test_store_writer.py` checks 13 and 14 (`add_views`, the allow list,
+  the refusals; `restate_views`; on the real file, the Sun's block
+  rebuilt byte for byte and a Sun step naming Earth's crust refused).
 
 ## A centre gets its opening
 
@@ -2800,6 +2848,16 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
    puts jsdom 24.1.3 and the 62 packages it needs there with `npm ci`, each
    version pinned by `tools/headless/walks_library/package-lock.json`. A
    walk run by hand takes `NODE_PATH=<home>/palomas_orrery_walks/node_modules`.
+   The guide walk's library (L-578, Dec 11, Tony's addition) has its own
+   folder, `palomas_orrery_guide_walk` in the home folder, never the
+   walks' one: Playwright 1.48.2 and `plotly.js-dist-min` 2.35.2, pinned by
+   `tools/headless/guide_walk_library/package-lock.json`, beside the
+   walks' list, installed there by `npm ci` with
+   `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` (the walk runs in the computer's
+   Chrome, `WALK_CHANNEL=chrome`). npm's audit names Playwright below
+   1.55.1 for downloading browsers without checking the certificate; this
+   install downloads none. Run by hand with
+   `NODE_PATH=<home>/palomas_orrery_guide_walk/node_modules`.
    - `run_room_driver.py <DRIVER> <EPOCH> <out.json>` runs a room's REAL
      driver in plain CPython on the served cache, handing it the Solar
      System room's spacecraft positions files as the page does (v1.24). The driver is ordinary
@@ -2855,7 +2913,9 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      seconds to a run.
    - A walk in a REAL browser (L-527, 2026-11-12):
      `walk_first_guide.js . <payload.json> [planted page]`, with Playwright
-     and the npm package `plotly.js-dist-min@2.35.2` in the scratch folder.
+     and the npm package `plotly.js-dist-min@2.35.2` in the guide walk's own
+     folder (`palomas_orrery_guide_walk`, its pinned list
+     `tools/headless/guide_walk_library/`, above).
      It opens the real page in Chromium with WebGL, the CDN's Plotly served
      from that package and the driver's payload handed over in place of
      Pyodide, and does what a visitor does with the mouse: drags, taps the

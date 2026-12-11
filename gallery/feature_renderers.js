@@ -257,6 +257,17 @@
  *   (L-578, the lobby build's first push: comments only. The box cuts
  *   are read on every ?exhibit=earth now, the pilot having become the
  *   Earth room.)
+ * Module updated: December 11, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-578, the lobby build's second push, the Sun's three views: the
+ *   Sun's shapes that carried no cut carry one. The Hills cloud, the outer
+ *   Oort cloud and the galactic tide are cut after their description and
+ *   after their distance line; the streamer belt after its description,
+ *   its figures and notes interleaved, so its second cut is the box
+ *   whole. The corona, the zodiacal dust, the Alfven surface's usual
+ *   range and the galactic plane show their box whole at every depth:
+ *   the first three print their numbers inside their description's own
+ *   sentences, and the plane prints none (Tony's decision E, Dec 11). No
+ *   word or number a box prints changed.)
  */
 
 (function (global) {
@@ -2112,6 +2123,9 @@
     // its numbers from the served range.
     var cuspNote = (typeof cfg.cusp_note === "string" && cfg.cusp_note)
       ? fillNote(cfg.cusp_note, cfg, cfg.cusp_radius, where, warn) : null;
+    // L-578 (Dec 11): the box's first cut, after the description; its
+    // figures and notes interleave, so the second is the box whole.
+    var streamerCut = (label + "<br><br>" + descLine(cfg)).length;
     var hover = label + "<br><br>" + descLine(cfg) +
       "Cusp: " + (servedText(cfg.cusp_radius) || cuspR) + " solar radii<br>= " +
       (kmAndAuServed(cfg.cusp_radius) ||
@@ -2130,10 +2144,10 @@
     // panel through withGatheredSource() at the dispatcher; the hover
     // ends with the pointer line like every other hover has since L-231.
     hover = withTail(hover);
-    traces.push(infoMarker(center[0] + m[0], center[1] + m[1],
+    traces.push(markBox([infoMarker(center[0] + m[0], center[1] + m[1],
                            center[2] + m[2],
                            cfg.color || "rgb(255, 200, 80)", hover, label,
-                           cfg.info_border));
+                           cfg.info_border)], streamerCut, hover.length)[0]);
     return traces;
   }
 
@@ -2367,6 +2381,9 @@
     }
     var pts, marker, cone = [], label = bodyName + ": " + (cfg.name || shape);
     var hover = label + "<br><br>" + descLine(cfg);
+    // L-578 (Dec 11): the box's cuts, after the description and after the
+    // distance line (oortFig, set in each branch).
+    var oortDesc = hover.length, oortFig = null;
     if (shape === "served_dots") {
       // L-421 (2026-10-11): the Hills cloud, as the orrery draws it --
       // dots along orbits following Nesvorny et al. (2025), Fig. 3, full
@@ -2393,8 +2410,9 @@
           : "") +
         SOFT_BR + "to " + (fmtAuServed(cfg.thins_from) || fmtAu(mid)) + "," +
         SOFT_BR + "thinning out by " +
-        (fmtAuServed(cfg.outer_radius) || fmtAu(hi)) + ".<br>" +
-        servedHover(cfg.hover, {tilt: servedText(cfg.tilt),
+        (fmtAuServed(cfg.outer_radius) || fmtAu(hi)) + ".<br>";
+      oortFig = hover.length;
+      hover += servedHover(cfg.hover, {tilt: servedText(cfg.tilt),
                                 edge_low: servedText(cfg.inner_radius),
                                 edge_high: servedText(cfg.full_from)},
                     where, warn);
@@ -2412,8 +2430,9 @@
       pts = cdots;
       marker = [chi * 1.02, 0, 0];
       // L-434 (2026-10-22): the outer edge's range, served beside it.
-      hover += bandLine(cfg, clo, cfull, chi) +
-        servedHover(cfg.hover, {edge_low: servedText(cfg.outer_edge_low),
+      hover += bandLine(cfg, clo, cfull, chi);
+      oortFig = hover.length;
+      hover += servedHover(cfg.hover, {edge_low: servedText(cfg.outer_edge_low),
                                 edge_high: servedText(cfg.outer_edge_high)},
                     where, warn);
     } else {
@@ -2456,8 +2475,9 @@
              "the cone is not drawn");
       }
       marker = [thi * 1.02, 0, 0];
-      hover += bandLine(cfg, tlo, tfull, thi) +
-        servedHover(cfg.hover, {}, where, warn);
+      hover += bandLine(cfg, tlo, tfull, thi);
+      oortFig = hover.length;
+      hover += servedHover(cfg.hover, {}, where, warn);
     }
     // L-331 (2026-09-16): the citations that sat in these hovers reach the
     // i panel through withGatheredSource() at the dispatcher, and the
@@ -2481,11 +2501,11 @@
     return [
       cloudTrace(pts.x, pts.y, pts.z, center, label, color,
                  d.opacity, d.marker_size)
-    ].concat(cone, [
+    ].concat(cone, markBox([
       infoMarker(center[0] + marker[0], center[1] + marker[1],
                  center[2] + marker[2], color, hover, label,
                  cfg.info_border)
-    ]);
+    ], oortDesc, oortFig === null ? hover.length : oortFig));
   }
 
   /* The clumps' and the tide's distance line. L-421: where a far end of
@@ -2565,17 +2585,19 @@
       };
     }
     var m = applyBasis(basis, R * 1.02, 0, 0);
+    var planeText = withTail(label + "<br><br>" +
+                             descLine(cfg).replace(/(<br>)+$/, ""));
     var traces = [
       {
         type: "scatter3d", mode: "lines", x: xs, y: ys, z: zs,
         line: { color: lineColor, width: d.line_width },
         name: label, legendgroup: label, showlegend: true, hoverinfo: "skip"
       },
-      infoMarker(center[0] + m[0], center[1] + m[1], center[2] + m[2],
-                 color, withTail(label + "<br><br>" +
-                                 descLine(cfg).replace(/(<br>)+$/, "")),
-                 label,
-                 cfg.info_border),
+      // L-578 (Dec 11): its box prints no figures, so it is whole at
+      // every depth.
+      markBox([infoMarker(center[0] + m[0], center[1] + m[1], center[2] + m[2],
+                 color, planeText, label, cfg.info_border)],
+              planeText.length, planeText.length)[0],
       {
         type: "scatter3d", mode: "lines",
         x: [at(zb, -R)[0], at(zb, R)[0]], y: [at(zb, -R)[1], at(zb, R)[1]],
@@ -3233,6 +3255,11 @@
                     where + "/radius/hover_line", warn);
     }
     hover = withTail(hover);
+    // L-578 (Dec 11, decision E): a fade that serves its hover whole (the
+    // corona, the zodiacal dust) prints its numbers inside its
+    // description's own sentences, so its box is whole at every depth; the
+    // first cut had fallen after the name alone.
+    if (typeof cfg.hover === "string") { fadeCut = hover.length; }
     // One info marker at the outer edge: over the pole, where the
     // exosphere's sphere shell's sat until 2026-10-17, or stepped off it
     // by the drawing's served info_polar_deg (L-410: the corona's, so it
@@ -3355,9 +3382,11 @@
       servedHover(cfg.hover, vals, where, warn);
     hover = withTail(hover);
     var m = applyBasis(basis, lo * 1.05, 0, 0);
-    out.traces.push(infoMarker(center[0] + m[0], center[1] + m[1],
+    // L-578 (Dec 11): its numbers sit inside its description's sentences,
+    // so its box is whole at every depth.
+    out.traces.push(markBox([infoMarker(center[0] + m[0], center[1] + m[1],
                                center[2] + m[2], color, hover, label,
-                               cfg.info_border));
+                               cfg.info_border)], hover.length, hover.length)[0]);
     var words = {};
     for (var w in cfg) {
       if (Object.prototype.hasOwnProperty.call(cfg, w)) words[w] = cfg[w];
