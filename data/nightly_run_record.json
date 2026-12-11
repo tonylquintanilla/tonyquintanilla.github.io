@@ -1,10 +1,10 @@
 {
   "_comment": "Written by daily_run.py --night on a clean night only (L-485), so this is the website's last clean run. A red night writes nothing: its record is the run's log on GitHub.",
   "schema": 1,
-  "clean_run_utc": "2026-12-11T06:03:34.703608+00:00",
-  "started_utc": "2026-12-11T05:56:58.341731+00:00",
+  "clean_run_utc": "2026-12-11T19:43:26.744005+00:00",
+  "started_utc": "2026-12-11T19:35:25.856981+00:00",
   "where": "GitHub Actions",
-  "orrery_pulled": "2c99fca8e134b85097127088451c87d4dd24d3f3",
+  "orrery_pulled": "ed93aeaf978d2cda07e4f72aa1dd0bda9e46e702",
   "pulls_asked": "with the run's GITHUB_TOKEN",
   "swap_log_line": {
     "attempts": {
@@ -15,10 +15,10 @@
     "mode": "nightly",
     "outcome": "ok",
     "reached": "staging_to_live",
-    "run_id": "20261211T055704Z",
-    "time": "2026-12-11T06:00:20.727773+00:00"
+    "run_id": "20261211T193529Z",
+    "time": "2026-12-11T19:39:23.918140+00:00"
   },
-  "run_records": "Run records: carried 214 of 214, plus tonight's: 20261211T055704Z.json.",
+  "run_records": "Run records: carried 215 of 215, plus tonight's: 20261211T193529Z.json.",
   "served_files_changed": 152,
   "holds": [
     "HELD Parker since 2026-12-10: JPL answered with positions that are not numbers for -96, 2026-12-04 00:01 to 2026-12-13 00:01: 10 of 10 rows at 0, 0, 0, 2026-12-04 to 2026-12-13; drawn from the last path JPL gave it"
@@ -33,7 +33,7 @@
     {
       "step": "Pulls from the orrery",
       "result": "ok",
-      "seconds": 3.8
+      "seconds": 2.3
     },
     {
       "step": "Pull matches push (runner)",
@@ -43,7 +43,7 @@
     {
       "step": "Cache builder",
       "result": "exit 0",
-      "seconds": 198.4
+      "seconds": 235.7
     },
     {
       "step": "Run records",
@@ -53,7 +53,7 @@
     {
       "step": "Maintenance run, night pass",
       "result": "exit 0",
-      "seconds": 192.2
+      "seconds": 240.6
     }
   ],
   "rows": [
@@ -62,7 +62,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/constants_export.json, data/constants_export.sha",
-      "seconds": 0.6
+      "seconds": 0.4
     },
     {
       "row": "Config mirror",
@@ -76,7 +76,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/objects_export.json, data/objects_export.sha",
-      "seconds": 0.5
+      "seconds": 0.3
     },
     {
       "row": "Objects mirror",
@@ -90,14 +90,14 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/drawings/hills_cloud.json, data/drawings/van_allen_belts.json, data/drawings/earth_exosphere.json, data/drawings/pulled_at.sha",
-      "seconds": 0.9
+      "seconds": 0.5
     },
     {
       "row": "Cache builder suite",
       "kind": "checker",
       "verdict": "PASS",
       "note": "PASS (754 checks, 0 failures)",
-      "seconds": 65.2
+      "seconds": 85.3
     },
     {
       "row": "Pole of date",
@@ -118,7 +118,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "All 513 store-writer checks passed: an allow list that lets through only a shell's words, a belt's words and the arrival settings, the rooms section's included; a no-edit round trip; one line per change; empty words handled; a refused batch writing nothing; awkward text; and the shell list matching the cache check's rule.",
-      "seconds": 37.2
+      "seconds": 46.5
     },
     {
       "row": "Store editor suite",
@@ -132,7 +132,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "MIRROR OBJECTS SUITE: pass",
-      "seconds": 0.3
+      "seconds": 0.4
     },
     {
       "row": "Objects mirror check",
@@ -166,7 +166,7 @@
       "row": "Pointer join",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "Every link is accounted for: 206 link(s) against orrery 2c99fca8, 1 fallback named; read check: 66 of 66 measured rows reached carry a read.",
+      "note": "Every link is accounted for: 206 link(s) against orrery ed93aeaf, 1 fallback named; read check: 66 of 66 measured rows reached carry a read.",
       "seconds": 0.1
     },
     {
@@ -181,14 +181,14 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "The served cache holds the config's 149 object(s) and their features exactly: 4 object(s) with 34 named shell(s), in both cache files.",
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "row": "Drawn orbit",
       "kind": "checker",
       "verdict": "PASS",
       "note": "DRAWN ORBIT: pass -- 19 checks, every planted fault caught",
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "row": "Compose children",
@@ -202,21 +202,21 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "CURVE ERROR: ok -- 2897 points held out across 21 served files, and 2 capture craft held to JPL's own points, none missed by more than its printed error",
-      "seconds": 0.7
+      "seconds": 0.9
     },
     {
       "row": "Kepler solver",
       "kind": "checker",
       "verdict": "PASS",
       "note": "KEPLER SOLVER: pass -- every e below 1 and every M solved to 1e-09 rad, a solve that cannot finish raises",
-      "seconds": 4.7
+      "seconds": 5.7
     },
     {
       "row": "Drawings",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery 2c99fca8; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
-      "seconds": 0.6
+      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery ed93aeaf; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
+      "seconds": 0.7
     },
     {
       "row": "Collapsed features",
@@ -244,14 +244,14 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "ALL CHECKS PASSED",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     {
       "row": "Earth scene geometry",
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== ALL CHECKS PASSED ===",
-      "seconds": 0.1
+      "seconds": 0.2
     },
     {
       "row": "Hover budget",
@@ -293,7 +293,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the rule's 43 worked cases and 14 planted faults (L-560); 8 worked cases, 65 drawer rows matched to their accuracy rows, 64 served distances; Uranus, Neptune and Pluto print to JPL's ten-thousands place; 6 period cases and 64 served periods printed as the orrery printed them; 5 orbit-line cases and 64 served orbit lines; 3 path cases and 33 served paths, spacecraft and comets ===",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     {
       "row": "Far lines",
@@ -307,7 +307,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the arrows point the way the points run, sit ahead of the body, stay in the view, and the page places them ===",
-      "seconds": 0.0
+      "seconds": 0.1
     },
     {
       "row": "Solar System drawer",
@@ -335,7 +335,14 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== FIRST GUIDE: ok -- each card ends only on its own action; the setting and the address decide; the ring's sum is Plotly 2.35.2's own and the page loads 2.35.2; no card covers its target; the front page offers the ways in from the one setting",
-      "seconds": 0.3
+      "seconds": 0.4
+    },
+    {
+      "row": "Analytics",
+      "kind": "checker",
+      "verdict": "PASS",
+      "note": "=== PASS: a visit is counted unless this browser was marked with ?me; the word leaves the address; both pages load the one file ===",
+      "seconds": 0.0
     },
     {
       "row": "Picture folds",
@@ -349,7 +356,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: a shared link is cleaned to a scene's address, each thing taken off named; a link that cannot be a scene is refused; a key no row has is named; a link already on a card is refused; and every scene in the metadata is clean ===",
-      "seconds": 0.3
+      "seconds": 0.5
     },
     {
       "row": "Link cards",
@@ -363,7 +370,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== Encounters (L-529): the cards, their packages, the plan, the night ===",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     {
       "row": "Drawer places",
@@ -377,14 +384,14 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "AS-BUILT NAMES: ok -- every name examined on the 2 pages is in the code",
-      "seconds": 0.3
+      "seconds": 0.4
     },
     {
       "row": "Source list",
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the i panel's sources are a list, every address a link, and its words are one sentence to a bullet ===",
-      "seconds": 0.1
+      "seconds": 0.2
     },
     {
       "row": "Drawer order",
@@ -398,7 +405,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== DRAWN ENDS: every drawing starts and stops on a served row or a held end; self-test red three times",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     {
       "row": "Label words",
@@ -412,7 +419,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: past the served window a room asks for the window's last minute, the resolver accepts it and refuses the minute asked, and the page says so ===",
-      "seconds": 0.1
+      "seconds": 0.2
     },
     {
       "row": "Scene address",
@@ -432,15 +439,15 @@
       "row": "Drawer walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWER WALK: PASS -- 415 checks on the real page, the scene at 2026-12-11 06:02 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 66 red (67 s)",
-      "seconds": 66.9
+      "note": "DRAWER WALK: PASS -- 415 checks on the real page, the scene at 2026-12-11 19:41 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 66 red (82 s)",
+      "seconds": 81.7
     },
     {
       "row": "Clock walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-11 06:03 UTC and the window's last minute 2027-03-09 05:15 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (6 s)",
-      "seconds": 6.1
+      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-11 19:43 UTC and the window's last minute 2027-03-09 18:54 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (8 s)",
+      "seconds": 7.8
     },
     {
       "row": "Guest book",
@@ -468,7 +475,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "SERVED LIST: all 8 checks passed (the real list, the typed list free of positions files, and 6 planted faults caught)",
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "row": "Artifact 1 assembler",
@@ -495,5 +502,5 @@
       "why": "writes MODULE_ATLAS.md and MODULE_INDEX.md, which are documents; the night commits no page or word (Tony's R1, 2026-10-25)"
     }
   ],
-  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/48724384857"
+  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/48859620499"
 }
