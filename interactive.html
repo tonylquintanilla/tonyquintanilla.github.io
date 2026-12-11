@@ -605,6 +605,17 @@
        (L-554, BepiColombo's refit: comments only. BepiColombo's cut came
         off at JPL's refit; the cut's branch (solarSystemPathCut) stays
         for the next cut craft, with no flying craft using it.)
+     Updated: December 11, 2026 with Anthropic's Claude Opus 5.5
+       (L-578, the lobby build's first push. EARTH'S THREE VIEWS FOR
+        EVERY VISITOR: the pilot's switch, ROOM_VIEWS_PILOT, is now
+        ROOM_VIEWS_ON, true on every ?exhibit=earth (RoomViews.shown);
+        the old ?views=pilot still opens the same room. A shared Earth
+        scene (?exhibit=earth&show=...) keeps its rows and opens with no
+        view pressed; Reset then goes to World. Earth's Sun line is drawn
+        on every ?exhibit=earth. Google's tag is added by
+        gallery/analytics.js, which leaves out a browser marked with ?me.
+        INTERACTIVE_AS_BUILT.md, "A room's three views" and "The Earth
+        room's Sun line".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -615,15 +626,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Paloma's Orrery &mdash; Interactive Exhibits</title>
 
-    <!-- Google Analytics: the same property and tag as index.html (Dec 7, 2026).
-         Before this the rooms were not counted at all. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X7HYWBWNG8"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-X7HYWBWNG8');
-    </script>
+    <!-- Google Analytics: the same property as index.html (Dec 7, 2026).
+         Before this the rooms were not counted at all. Since Dec 11
+         (L-578) one shared file adds the tag, unless this browser was
+         marked with ?me, so Tony's own visits are not counted. -->
+    <script src="gallery/analytics.js"></script>
 
     <meta property="og:title" content="Paloma's Orrery &mdash; Interactive Exhibits">
     <meta property="og:description" content="Explore the solar system with real orbital mechanics, powered by Python in your browser.">
@@ -684,7 +691,7 @@
          the minute shown (L-518). Its own file so that a check can
          require it. -->
     <script src="gallery/scene_address.js"></script>
-    <!-- L-578: a room's three views, the pilot (?views=pilot only). -->
+    <!-- L-578: a room's three views, on every ?exhibit=earth (since Dec 11). -->
     <script src="gallery/room_views.js"></script>
     <!-- Is a finger's plotly_hover its tap? (L-523). Its own file so that
          a check can require it. -->
@@ -1066,7 +1073,7 @@
             color: var(--text-primary); letter-spacing: 0.3px; white-space: normal;
         }
         .ss-outside[hidden] { display: none; }
-        /* L-578: a room's three views, the pilot. One control, three
+        /* L-578: a room's three views (Earth's, every visitor). One control, three
            steps, centred just above the HUD row (the triad is about 90 px
            tall over the row's 48 px), page chrome by L-289. Hidden with
            the HUD while the drawer is open. In a view with no grid the
@@ -2024,9 +2031,9 @@
                      aria-label="Axis directions x, y, z: about this frame"></svg>
                 <div class="sun-grid-chip" id="sun-grid-chip"></div>
             </div>
-            <!-- L-578: a room's three views, the pilot. Filled by
+            <!-- L-578: a room's three views. Filled by
                  roomViewsMount from Earth's served steps; shown only
-                 behind ?exhibit=earth&views=pilot. -->
+                 on ?exhibit=earth. -->
             <div class="room-views sun-chrome" id="room-views" role="group"
                  aria-label="Views" hidden></div>
             <!-- L-472: filled by ssOutsideUpdate, Solar System room only.
@@ -3166,13 +3173,15 @@ const EXHIBIT_ASKED = ENCOUNTER_ASKED ? "encounter" :
      .get("exhibit") || "solar-system").toLowerCase();
 const EXHIBIT = EXHIBIT_ADDRESSES.hasOwnProperty(EXHIBIT_ASKED)
     ? EXHIBIT_ADDRESSES[EXHIBIT_ASKED] : EXHIBIT_ASKED;
-// L-578: the pilot of a room's three views (World, Measured, Everything),
-// in the Earth room behind ?exhibit=earth&views=pilot only (Tony's rulings
-// of Dec 9, 2026). Without the parameter nothing below that reads it runs,
-// and the room is unchanged. The steps are Earth's served `views` block;
-// the logic that needs no browser is gallery/room_views.js.
-const ROOM_VIEWS_PILOT = EXHIBIT_ASKED === "earth" && !!window.RoomViews &&
-    window.RoomViews.asked(window.location.search);
+// L-578: a room's three views (World, Measured, Everything), in the Earth
+// room (Tony's rulings of Dec 9, 2026). A pilot behind ?views=pilot until
+// Dec 11; since then on every ?exhibit=earth (Tony, Dec 10: "connect the
+// three views to the earth room"), the old parameter changing nothing.
+// Centre on Earth from the Solar System view does not open them. The steps
+// are Earth's served `views` block; the logic that needs no browser is
+// gallery/room_views.js (RoomViews.shown).
+const ROOM_VIEWS_ON = EXHIBIT_ASKED === "earth" && !!window.RoomViews &&
+    window.RoomViews.shown(window.location.search);
 let roomViews = null;      // the served steps, read when the room opens
 let roomViewKey = null;    // the step shown
 
@@ -5729,8 +5738,9 @@ async function ssFoldsAtOpening() {
     }
     if (EXHIBIT_ASKED === "earth") {
         await ssCentreOn(ssIndex("earth"), !!(st && st.show));
-        // L-578: behind the pilot link the room opens on its first view.
-        if (ROOM_VIEWS_PILOT) { await roomViewsOpen(); }
+        // L-578: the room opens on its first view; a shared scene keeps
+        // its rows and opens with no view pressed.
+        if (ROOM_VIEWS_ON) { await roomViewsOpen(!!(st && st.show)); }
     } else if (st && st.centre) {
         // L-515's leftover 3: a shared link centred on a body (Jupiter,
         // Saturn, the Pluto system) opens centred there, its rows kept.
@@ -5744,9 +5754,10 @@ async function ssFoldsAtOpening() {
 }
 
 // ====================================================================
-// L-578: A ROOM'S THREE VIEWS, THE PILOT (Tony's rulings of Dec 9, 2026;
-// the orrery's BRIEF_L578_earth_views_pilot_20261209.md). Behind
-// ?exhibit=earth&views=pilot only. One control, three served steps, each
+// L-578: A ROOM'S THREE VIEWS (Tony's rulings of Dec 9, 2026; the orrery's
+// BRIEF_L578_earth_views_pilot_20261209.md, and the lobby brief's
+// amendment B of Dec 10). On every ?exhibit=earth since Dec 11, a pilot
+// behind ?views=pilot before. One control, three served steps, each
 // choosing what Earth's fold draws and how far a tapped box goes
 // (gallery/room_views.js). A row outside the step is unticked, never
 // removed from the drawer, and the visitor may tick any row in any step.
@@ -5874,32 +5885,45 @@ function roomViewLineR() {
                          NAV_SUN_CAMERA);
 }
 
-// The room's opening behind the pilot: the steps read, the control
-// mounted, the first step shown and framed.
-function roomViewsOpen() {
+// The Earth room's opening: the steps read, the control mounted, the
+// first step shown and framed. linkRows: the address is a shared scene
+// (?show=), whose rows ssCentreOn has ticked and framed already, so they
+// are kept, as before the views: the control is mounted with no step
+// pressed and every box is whole until the visitor picks one (L-578,
+// Dec 11; the pilot had opened World over a shared scene's rows).
+function roomViewsOpen(linkRows) {
     roomViews = window.RoomViews.read(ssFoldCfgText, "earth");
     if (!roomViews || !roomViews.steps.length) {
-        console.warn("earth exhibit: ?views=pilot, but Earth serves no views to show");
+        console.warn("earth exhibit: Earth serves no views to show");
         return Promise.resolve();
     }
     roomViews.problems.forEach(function (p) {
         console.warn("earth exhibit: a served view could not be read -- " + p);
     });
+    if (linkRows) {
+        roomViewKey = null;
+        roomViewsMount();
+        return Promise.resolve();
+    }
     return roomViewSet(roomViews.steps[0].key, true);
 }
 
-// Reset behind the pilot: Earth again, the step's own opening.
+// Reset in the Earth room: Earth again, the step's own opening; after a
+// shared scene, with no step pressed, the first step's.
 function roomViewReset() {
     return ssCentreOn(ssIndex("earth"))
-        .then(function () { return roomViewSet(roomViewKey, true); });
+        .then(function () {
+            return roomViewSet(roomViewKey || roomViews.steps[0].key, true);
+        });
 }
 
-// The words a tapped box shows: behind the pilot, a feature of Earth's
+// The words a tapped box shows: in the Earth room, a feature of Earth's
 // fold is cut to the step's depth (RoomViews.boxText); anything else, and
-// every box without the pilot, is the trace's own text.
+// every box with no step pressed or outside the Earth room, is the
+// trace's own text.
 function roomViewBoxText(m) {
     const text = m.text[0];
-    if (!ROOM_VIEWS_PILOT || !roomViews || !roomViewKey) { return text; }
+    if (!ROOM_VIEWS_ON || !roomViews || !roomViewKey) { return text; }
     if (!m.meta || m.meta.child_of !== "earth") { return text; }
     const step = window.RoomViews.stepOf(roomViews, roomViewKey);
     return step ? window.RoomViews.boxText(text, m.meta, step.box) : text;
@@ -6211,25 +6235,25 @@ function sunFrameOn(k, whole) {
 const SUN_LINE_PAST = 1.1;
 // L-578, Tony's phone look of Dec 9 ("extend beyond the Moon's orbit and
 // not just beyond it") and his choice of Dec 10, 1.3 of two previews (1.3
-// and 1.5): behind ?views=pilot, in the room's opening view (World), the
+// and 1.5): in the Earth room's opening view (World), the
 // line reaches 30 percent past the farthest shell or orbit drawn, and the
 // opening frames its cross (roomViewLineR). Measured and Everything, which
 // he judged right on Dec 9, keep 1.1, as does the room without the link.
-const SUN_LINE_PAST_PILOT = 1.3;
+const SUN_LINE_PAST_WORLD = 1.3;
 function roomViewIsOpening() {
-    return !!(ROOM_VIEWS_PILOT && roomViews && roomViews.steps.length &&
+    return !!(ROOM_VIEWS_ON && roomViews && roomViews.steps.length &&
               roomViewKey === roomViews.steps[0].key);
 }
 function sunLinePast() {
-    return roomViewIsOpening() ? SUN_LINE_PAST_PILOT : SUN_LINE_PAST;
+    return roomViewIsOpening() ? SUN_LINE_PAST_WORLD : SUN_LINE_PAST;
 }
 
 function sunLineOf(t) {
     return (t && t.meta && t.meta.sun_line) ? t.meta.sun_line : null;
 }
 
-// L-578 (the pilot of a room's three views; Tony, Dec 9: the Sun line is
-// drawn again in Earth's fold, behind ?views=pilot only): a line drawn in a
+// L-578 (a room's three views; Tony, Dec 9: the Sun line is drawn again
+// in Earth's fold, on ?exhibit=earth since Dec 11): a line drawn in a
 // centre's fold (meta.child_of) counts only that fold's shells and the
 // Moon, not every shell in the root (the Sun's own would set its length).
 function sunLineCounts(t, owner) {
@@ -6398,7 +6422,7 @@ function viewOwnedElsewhere(i, t) {
         (Array.isArray(sunOriginAxisIdx) && sunOriginAxisIdx.indexOf(i) >= 0) ||
         (Array.isArray(sunOriginTickIdx) && sunOriginTickIdx.indexOf(i) >= 0) ||
         (sunFarServed && sunFarServed.hasOwnProperty(i)) ||
-        // L-578: a Sun line drawn in a centre's fold (the pilot) moves with
+        // L-578: a Sun line drawn in a centre's fold (Earth's) moves with
         // the view's middle like the rest of its fold; sunLineFit then
         // writes its length where it is drawn and keeps viewAbs in step.
         (sunLineTraces.indexOf(i) >= 0 && !(t.meta && t.meta.child_of));
@@ -8469,7 +8493,7 @@ function sunLabelRefresh() {
     sunLabelApplied = key;
     const color = grp.color || "rgb(200, 200, 200)";
     // L-497: one sentence to a bullet, the title bold (gallery/text_box.js).
-    // L-578: behind the pilot, cut to the view's depth (roomViewBoxText).
+    // L-578: in the Earth room, cut to the view's depth (roomViewBoxText).
     const words = window.GalleryTextBox
         ? window.GalleryTextBox.bullets(roomViewBoxText(m)) : roomViewBoxText(m);
     const box = {
@@ -9610,13 +9634,14 @@ function ssFoldTraces(key, at, data, kids) {
         epochIso: stamp || "the scene epoch"
     });
     // The Earth room's own centre marker and Moon are the root's already;
-    // its Sun line is not drawn here (METHOD, above), except behind the
-    // pilot of a room's three views (L-578; Tony, Dec 9: "under the pilot
-    // link, Earth's fold draws the Sun line again, in all three views",
-    // reversing his Nov 10 "leave it out" for the pilot only).
+    // its Sun line is not drawn here (METHOD, above), except in the Earth
+    // room, ?exhibit=earth (L-578; Tony, Dec 9: "under the pilot link,
+    // Earth's fold draws the Sun line again, in all three views",
+    // reversing his Nov 10 "leave it out"; the pilot became the room on
+    // Dec 11). Centre on Earth from the Solar System view still drops it.
     const dropGroups = { center: true, moon: true };
     built.traces.forEach(function (t) {
-        if (!ROOM_VIEWS_PILOT && t && t.meta && t.meta.sun_line) {
+        if (!ROOM_VIEWS_ON && t && t.meta && t.meta.sun_line) {
             dropGroups[t.legendgroup] = true;
         }
     });
@@ -9725,9 +9750,9 @@ async function ssFoldBuild(key) {
     await sunLabelClose();
     await Plotly.addTraces(sunPlotDiv, plotT);
     plotT.forEach(function (t, j) { sunExtents[n0 + j] = sunTraceExtentAu(t); });
-    // L-578: behind the pilot, Earth's Sun line is drawn in its fold; it
+    // L-578: in the Earth room, Earth's Sun line is drawn in its fold; it
     // follows the ticks as the Earth room's did (sunLineFit).
-    if (ROOM_VIEWS_PILOT && key === "earth") {
+    if (ROOM_VIEWS_ON && key === "earth") {
         sunLineTraces = [];
         sunPlotDiv.data.forEach(function (t, i) { if (sunLineOf(t)) { sunLineTraces.push(i); } });
         sunLineLen = null;
@@ -10905,8 +10930,8 @@ function wireSunDrawer() {
         // Reset, in every room (L-477; L-482, Tony, 2026-10-24). The Solar
         // System room's puts back its served opening and folds its groups;
         // the Sun's and Earth's put back their arrival.
-        // L-578: behind the pilot, Reset returns to the view's own opening.
-        if (ssDrawer && ROOM_VIEWS_PILOT && roomViews) { roomViewReset(); return; }
+        // L-578: in the Earth room, Reset returns to the view's own opening.
+        if (ssDrawer && ROOM_VIEWS_ON && roomViews) { roomViewReset(); return; }
         if (ssDrawer) { ssReset(); return; }
         sunReset();
     };

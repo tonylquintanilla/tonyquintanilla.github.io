@@ -253,6 +253,10 @@
  *   boxes carries meta.box_cut (markBox), where it may be cut after its
  *   description and after its figures, for gallery/room_views.js behind
  *   ?views=pilot. No word or number a box prints changed.)
+ * Module updated: December 11, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-578, the lobby build's first push: comments only. The box cuts
+ *   are read on every ?exhibit=earth now, the pilot having become the
+ *   Earth room.)
  */
 
 (function (global) {
@@ -2957,8 +2961,8 @@
    * description; figures: after the lines that print the shell's numbers,
    * before its served sentences on how it is drawn. The text is built
    * once and only ever appended to afterwards (withTail), so the offsets
-   * hold. gallery/room_views.js cuts the box by them, behind the pilot
-   * link only; without it nothing reads them. Carried across stampLink as
+   * hold. gallery/room_views.js cuts the box by them, in the Earth room
+   * (?exhibit=earth) only; elsewhere nothing reads them. Carried across stampLink as
    * the shell key is, and copied by stampShell like every member.
    */
   function markBox(traceList, description, figures) {

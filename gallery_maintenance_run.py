@@ -316,6 +316,12 @@ Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5
 (L-554, BepiColombo's refit: --pull's summary prints the Objects mirror's
 NOTES REMOVED line as the mirror wrote it, after the table, so the Daily
 Run can read it; a passing row's own output is otherwise not shown.)
+Module updated: December 11, 2026 with Anthropic's Claude Opus 5.5
+(L-578, the lobby build's first push: the "Analytics" checker runs
+documentation/smoke_analytics.js and gates -- a visit is counted unless
+the browser was marked with ?me, the word leaves the address, and both
+counted pages load the one file; gallery/analytics.js joins
+SERVED_FILES. Earth's three views are no longer behind a pilot link.)
 """
 
 import hashlib
@@ -753,6 +759,19 @@ OFFLINE_CHECKERS = [
     ("First guide", "node",
      ["documentation/smoke_first_guide.js"], ".", "===", False),
 
+    # L-578 (2026-12-11, the lobby build's first push): the visitor count
+    # with Tony's own visits left out. It requires the real
+    # gallery/analytics.js and works its cases against a stand-in window:
+    # a plain visit adds Google's script once, from the right address;
+    # ?me keeps the switch, adds no script and leaves the address; a later
+    # visit on that browser adds none; ?me=off clears it; a browser that
+    # keeps nothing is still counted. It checks that index.html and
+    # interactive.html load the file in their head and carry no inline
+    # tag, and that SERVED_FILES lists it. Its self-test breaks the real
+    # file three ways first. Gates.
+    ("Analytics", "node",
+     ["documentation/smoke_analytics.js"], ".", "===", False),
+
     # L-517 part 1 (2026-11-08): the saved Solar System pictures, each in a
     # fold beside its body's row in that drawer. It requires the real
     # gallery/picture_folds.js and solar_system_drawer.js, works which twin
@@ -1056,8 +1075,12 @@ SERVED_FILES = [
     "gallery/encounter.js",
     "data/encounters/escapade_earth_2026.json",
     # L-578 (2026-12-09): the page loads it with a script tag, a room's
-    # three views behind ?views=pilot (gallery/room_views.js).
+    # three views, on every ?exhibit=earth since Dec 11
+    # (gallery/room_views.js).
     "gallery/room_views.js",
+    # L-578 (2026-12-11): both counted pages load it with a script tag,
+    # the visitor count with Tony's visits left out (gallery/analytics.js).
+    "gallery/analytics.js",
     # The positions files are not typed here (L-423, 2026-11-06).
     # positions_files() below reads them from the config. The typed list
     # had kept piece C of C/2025 K1's file after the comet became an

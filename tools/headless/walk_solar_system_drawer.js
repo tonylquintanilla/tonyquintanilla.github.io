@@ -248,6 +248,11 @@
 // To's already were; 12b holds Go To and a tick to the same frame, wider
 // than Pluto where it is now; 19 ticks C/2025 K1-C past the zoom buttons'
 // 5,000 AU cap, where a zoom-out tap leaves the frame as it is.
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's first push): Earth's three views on every ?exhibit=earth,
+// so section 34 holds a plain Earth visit to Earth's first served view
+// (World, read from data/objects_config.json) in place of Earth's symbol
+// alone; Centre on Earth from the Solar System view is unchanged.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -2375,15 +2380,23 @@ async function pathCut(root, payload, page) {
     await clk(rowE("Earth: Crust").querySelector(".pick"));
     const addr = wE.location.search;
     ok(/[?&]show=[^&]*earth\.crust/.test(addr), "the address does not key Earth's crust earth.crust: " + addr);
-    // ?exhibit=earth: the root, centred on Earth, on Earth's opening.
+    // ?exhibit=earth: the root, centred on Earth, on Earth's first served
+    // view (L-578, Dec 11: the three views on every Earth room visit),
+    // read here from data/objects_config.json: World draws the crust and
+    // the Moon; the pressed view is its key.
+    const earthWorld = ((JSON.parse(require("fs").readFileSync(require("path").join(root, "data", "objects_config.json"), "utf8"))
+      .objects.filter(o => o.name === "Earth")[0] || {}).views || { steps: [{}] }).steps[0];
     const w2 = await h.boot(root, "earth", payload);
     for (let i = 0; i < 4; i++) { await h.done(); }
     const E2 = (s) => w2.eval(s);
+    const shown2 = E2("sunGroups.filter(g => g.shown).map(g => g.key)");
     ok(E2("EXHIBIT") === "solar-system" && E2("viewMid.key") === "earth" &&
        w2.document.getElementById("sun-trail").textContent === "Solar system > Earth" &&
-       E2("sunGroups.filter(g => g.shown).map(g => g.key)").indexOf("mercury") < 0 &&
-       E2("sunGroups.filter(g => g.shown).map(g => g.key)").indexOf("Earth: Crust") < 0,
-       "?exhibit=earth does not open the root centred on Earth, on its symbol alone");
+       shown2.indexOf("mercury") < 0 && E2("roomViewKey") === earthWorld.key &&
+       (shown2.indexOf("Earth: Crust") >= 0) === ((earthWorld.drawn || []).indexOf("crust") >= 0) &&
+       (shown2.indexOf("moon") >= 0) === !!earthWorld.moon,
+       "?exhibit=earth does not open the root centred on Earth, on its first view (" + earthWorld.key + "): " +
+       E2("roomViewKey") + " | " + shown2.join(","));
     // L-535 (Tony, 2026-11-15): Centre on opens the body's own fold, so the
     // drawer lists Earth's shells and the Moon, on a page that never
     // opened it.

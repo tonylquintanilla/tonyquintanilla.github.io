@@ -248,7 +248,13 @@
         have live links")
        - A card's source line makes every web address in it a link, not
          only a source that is all address; the cut is
-         gallery/source_list.js's, now loaded here too. -->
+         gallery/source_list.js's, now loaded here too.
+     Updated: December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578,
+       the lobby build's first push)
+       - Google's tag is added by gallery/analytics.js, shared with
+         interactive.html, in place of the inline tag: a browser marked
+         with ?me is not counted, ?me=off counts it again. Checked by
+         the gallery run's Analytics row. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -267,14 +273,10 @@
     <meta name="twitter:title" content="Paloma's Orrery">
     <meta name="twitter:description" content="The solar system, Earth and the nearby stars in 3D, from real science data.">
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X7HYWBWNG8"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-X7HYWBWNG8');
-    </script>
+    <!-- Google Analytics (L-578, Dec 11, 2026): one shared file adds
+         Google's tag, unless this browser was marked with ?me, so Tony's
+         own visits are not counted; ?me=off counts it again. -->
+    <script src="gallery/analytics.js"></script>
 
     <!-- Plotly.js from CDN -->
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>

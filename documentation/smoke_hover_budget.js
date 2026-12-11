@@ -71,6 +71,9 @@
 // Updated December 9, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // pilot of a room's three views: the page prints the box through
 // roomViewBoxText, which is the marker's own text without ?views=pilot.)
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's first push: the pilot's switch is ROOM_VIEWS_ON, on every
+// ?exhibit=earth; the box is the marker's own text outside that room.)
 
 "use strict";
 
@@ -454,15 +457,16 @@ if (pagePath) {
           page.indexOf("window.GalleryTextBox.bullets(roomViewBoxText(m))") >= 0 &&
           page.indexOf("sunLabelShow(k, ti)") >= 0,
           pagePath);
-    // L-578 (the pilot of a room's three views): the box's words pass
-    // through roomViewBoxText, which gives the marker's own text unless
-    // the pilot is asked for, and then cuts only a feature of Earth's fold.
+    // L-578 (a room's three views): the box's words pass through
+    // roomViewBoxText, which gives the marker's own text outside the Earth
+    // room or with no view pressed, and then cuts only a feature of
+    // Earth's fold (the pilot's switch became ROOM_VIEWS_ON on Dec 11).
     // A cut box is a part of the whole one, so the ceiling above still
     // holds every box; where each cut lands is smoke_arrival.js's views
     // section.
-    check("without the pilot the box's words are the marker's own text " +
+    check("outside the Earth room the box's words are the marker's own text " +
           "(roomViewBoxText)",
-          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!ROOM_VIEWS_PILOT \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page),
+          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!ROOM_VIEWS_ON \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page),
           pagePath);
     const boxCases = textBoxCases(global.GalleryTextBox);
     check("the box's words: title bold, one sentence to a bullet, a '=' line " +

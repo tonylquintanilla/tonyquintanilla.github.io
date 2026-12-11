@@ -47,6 +47,10 @@
 // pilot of a room's three views: a views section at the end checks Earth's
 // served steps against the real scene, their nesting, the box cuts, and
 // that the page reads them behind ?views=pilot only.)
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's first push: the views are read on every ?exhibit=earth,
+// with or without the old ?views=pilot, and nowhere else; a shared scene
+// keeps its rows, the control mounted with no view pressed.)
 
 "use strict";
 const fs = require("fs");
@@ -419,17 +423,19 @@ room("earth", earthTraces);
 })();
 
 // ---------------------------------------------------------------------
-// L-578: a room's three views, the pilot (Tony's rulings of Dec 9, 2026).
-// Earth serves a `views` block; the page reads it behind ?views=pilot
-// only (gallery/room_views.js). What makes this section fail:
+// L-578: a room's three views (Tony's rulings of Dec 9, 2026; the pilot
+// became the Earth room on Dec 11). Earth serves a `views` block; the page
+// reads it on every ?exhibit=earth and nowhere else (gallery/room_views.js,
+// shown). What makes this section fail:
 //   - a step that does not read, or not three steps
 //   - a step naming a shell the Earth scene does not draw, or a guide no
 //     row of the scene carries (by the key a shared link gives the row)
 //   - a step that does not sit inside the next (drawn, guides, box depth)
 //   - a shell a step draws whose box carries no cut, or a cut that does
 //     not fall inside its text after the name
-//   - the pilot read without the parameter, or the page reading the
-//     views outside the pilot
+//   - the views not read on an Earth room address, or read on another
+//     room's, an encounter's or a centred link's; the page reading them
+//     outside the Earth room, or opening World over a shared scene
 // Planted: a misspelled guide key, and a step's shell list with one key
 // changed, must both be caught, so a green run has shown it can go red.
 // ---------------------------------------------------------------------
@@ -515,16 +521,30 @@ require(path.join(root, "gallery", "room_views.js"));
               " lines (" + longest.description.key + ")" : "none") + ", the tallest figures box " +
               (longest.figures ? longest.figures.lines + " lines (" + longest.figures.key + ")" : "none"));
 
-  // The pilot, asked and not asked.
-  if (RV.asked("?exhibit=earth")) { fail("views: the pilot is read without ?views=pilot"); }
-  if (!RV.asked("?exhibit=earth&views=pilot")) { fail("views: ?views=pilot is not read as the pilot"); }
+  // Which addresses open on the views: every Earth room address, and
+  // nothing else.
+  [["?exhibit=earth", true], ["?exhibit=EARTH", true],
+   ["?exhibit=earth&views=pilot", true], ["?exhibit=earth&show=crust,moon", true],
+   ["?exhibit=solar-system", false], ["", false], ["?exhibit=sun", false],
+   ["?centre=earth", false], ["?exhibit=earth&encounter=escapade-earth-2026", false]
+  ].forEach(function (c) {
+    if (RV.shown(c[0]) !== c[1]) {
+      fail("views: " + (c[0] || "a bare address") + (c[1] ? " does not open" : " opens") +
+           " on the views");
+    }
+  });
   if (RV.boxText("A<br><br>B", null, "description") !== "A<br><br>B") {
     fail("views: a box with no cut was changed");
   }
-  if (!/const ROOM_VIEWS_PILOT = EXHIBIT_ASKED === "earth" && !!window\.RoomViews &&\s*window\.RoomViews\.asked\(window\.location\.search\);/.test(page) ||
-      page.indexOf("if (ROOM_VIEWS_PILOT) { await roomViewsOpen(); }") < 0 ||
+  if (!/const ROOM_VIEWS_ON = EXHIBIT_ASKED === "earth" && !!window\.RoomViews &&\s*window\.RoomViews\.shown\(window\.location\.search\);/.test(page) ||
+      page.indexOf("if (ROOM_VIEWS_ON) { await roomViewsOpen(!!(st && st.show)); }") < 0 ||
       page.indexOf('<script src="gallery/room_views.js"></script>') < 0) {
-    fail("views: the page does not load room_views.js, or opens the views outside the pilot");
+    fail("views: the page does not load room_views.js, or opens the views outside the Earth room");
+  }
+  if (/ROOM_VIEWS_PILOT\s*(&&|\)|=)/.test(page)) { fail("views: the page still reads the pilot's old switch"); }
+  const opener = /function roomViewsOpen\(linkRows\) \{[\s\S]*?\n\}/.exec(page);
+  if (!opener || !/if \(linkRows\) \{\s*roomViewKey = null;\s*roomViewsMount\(\);\s*return Promise\.resolve\(\);\s*\}/.test(opener[0])) {
+    fail("views: a shared Earth scene is not kept (roomViewsOpen must mount the control with no view pressed)");
   }
   const reads = page.split("RoomViews.read(").length - 1;
   if (reads !== 1) { fail("views: the page reads the views " + reads + " times, not once (roomViewsOpen)"); }

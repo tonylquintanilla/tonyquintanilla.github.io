@@ -26,9 +26,11 @@
 //      the freeze's words under the title, no "Tap to update.".
 //   6. A minute this tab wrote itself (a reload): now asked, not shared.
 //   7. Earth from a shared link (crust and the Moon): only those ticked,
-//      "Tap to update."; Reset puts back Earth's own opening, not the
-//      link's, AT ITS OWN FRAME (Tony's phone look of 2026-11-08, night:
-//      "the scene resets but the scale does not").
+//      "Tap to update.", no view pressed, framed on the Moon's orbit;
+//      a plain ?exhibit=earth opens on its first view (World); Reset puts
+//      back World, not the link's rows, AT WORLD'S OWN FRAME (Tony's phone
+//      look of 2026-11-08, night: "the scene resets but the scale does
+//      not"; the views on every Earth visit, L-578, Dec 11).
 //   9. The same in the Solar System room: from a link with Ikeya-Seki,
 //      and from the ticks kept on a return from Center on, Reset comes
 //      back to the plain opening's frame.
@@ -44,6 +46,11 @@
 // Updated November 15, 2026 with Anthropic's Claude Opus 5.5 (L-535: a
 // plain ?exhibit=earth opens on Earth's symbol alone, framed on the Moon's
 // whole orbit, as a link with the Moon is; step 7).
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's first push: Earth's three views on every ?exhibit=earth.
+// Step 7 holds a plain visit to the first served view, read here from
+// data/objects_config.json; a shared link to its own rows with no view
+// pressed, framed on the Moon's orbit; and Reset to World at its frame.)
 "use strict";
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
@@ -63,6 +70,8 @@ const OPENING = cfg.rooms["solar-system"].arrival.drawn;
 // The opening's tick order: the highlighted row is the last ticked, so the
 // closed drawer's handle names it (Home's order).
 const HIGHLIGHT = cfg.rooms["solar-system"].arrival.highlight;
+// Earth's first served view (L-578), what a plain ?exhibit=earth opens on.
+const EARTH_WORLD = ((cfg.objects.filter((o) => o.name === "Earth")[0] || {}).views || { steps: [{}] }).steps[0];
 const OPENING_ORDER = OPENING.filter((k) => k !== HIGHLIGHT).concat(OPENING.indexOf(HIGHLIGHT) >= 0 ? [HIGHLIGHT] : []);
 
 const fails = [];
@@ -195,27 +204,42 @@ const same = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.sli
   ok(!!upd(w), "7: Earth from a link offers no \"Tap to update.\"");
   ok(q(w).get("exhibit") === "earth" && same((q(w).get("show") || "").split(","), ["earth.crust", "moon", "earth"]),
      "7: Earth's address is not the shared scene, as the root keys it: " + w.location.search);
+  // The link keeps its rows: the views' control is there with no view
+  // pressed (L-578, Dec 11).
+  ok(w.eval("roomViewKey") === null && !w.document.getElementById("room-views").hidden &&
+     !w.document.querySelector('#room-views [aria-pressed="true"]'),
+     "7: Earth from a link does not keep its rows with no view pressed: " + w.eval("roomViewKey"));
   // Earth's own opening, read from a plain boot: centred on Earth, on its
-  // symbol alone since L-535 (Tony's ruling of 2026-11-15, "the crust view
-  // is a legacy default"), framed on the Moon's whole orbit as Mars's
-  // opening is on its moons'.
+  // first served view since L-578 (Dec 11), World: its shells, its guides
+  // and the Moon, as data/objects_config.json serves them.
   const plain = await h.boot(ROOT, "earth", P_ROOT, PAGE);
   await settle();
   const ownR = frameR(plain);
-  ok(plain.eval("viewMid.key") === "earth" && ticked(plain).indexOf("Earth: Crust") < 0 &&
-     ticked(plain).indexOf("earth") >= 0,
-     "7: a plain ?exhibit=earth does not open centred on Earth, on its symbol alone: " + ticked(plain));
+  const shellOfP = (key) => plain.eval("(function(){var g=sunGroups.filter(function(x){return x.key===" + JSON.stringify(key) +
+    "})[0];return g?sceneShellKeyOf(g):null;})()");
+  const plainShells = ticked(plain).map(shellOfP).filter((k) => k && k.indexOf("earth.") === 0);
+  const plainGuides = ticked(plain).filter((k) => /^Earth: /.test(k) && !shellOfP(k));
+  ok(plain.eval("viewMid.key") === "earth" && plain.eval("roomViewKey") === EARTH_WORLD.key &&
+     ticked(plain).indexOf("earth") >= 0 && (ticked(plain).indexOf("moon") >= 0) === !!EARTH_WORLD.moon &&
+     same(plainShells, (EARTH_WORLD.drawn || []).map((k) => "earth." + k)) &&
+     plainGuides.length === (EARTH_WORLD.guides || []).length &&
+     ticked(plain).indexOf("mercury") < 0,
+     "7: a plain ?exhibit=earth does not open centred on Earth, on its first view (" + EARTH_WORLD.key + "): " +
+     plain.eval("roomViewKey") + " | " + ticked(plain));
   w = await h.boot(ROOT, "earth", P_ROOT, Object.assign({
     query: "&show=crust,moon&at=" + atOf(shared) }, PAGE));
   await settle();
-  // The link ticks the Moon, so it frames on the Moon's whole orbit, which
-  // Earth's own opening frames too since L-535: the two agree, and both are
-  // far wider than the crust (Earth's radius, about 4.3e-5 AU).
-  ok(Math.abs(frameR(w) - ownR) <= 1e-6 * ownR && frameR(w) > 4.3e-5 * 10,
-     "7: Earth from a link with the Moon does not open framed on the Moon: " + frameR(w) + " vs " + ownR);
+  // The link ticks the Moon, so it frames on the Moon's whole orbit plus
+  // 20 percent: the Moon's distance runs about 0.0024 to 0.0027 AU, so the
+  // half-range over 1.2 lies between 0.0023 and 0.0028 AU. World frames
+  // wider (the Sun line's cross, L-578), the crust far narrower.
+  ok(frameR(w) / 1.2 > 0.0023 && frameR(w) / 1.2 < 0.0028,
+     "7: Earth from a link with the Moon does not open framed on the Moon: " + frameR(w));
   await reset(w);
-  ok(w.eval("viewMid.key") === "center" && same(ticked(w), OPENING),
-     "7: Earth's Reset does not return to the Sun's view on the root's opening: " + ticked(w));
+  ok(w.eval("viewMid.key") === "earth" && w.eval("roomViewKey") === EARTH_WORLD.key &&
+     same(ticked(w), ticked(plain)) && Math.abs(frameR(w) - ownR) <= 1e-6 * ownR,
+     "7: Earth's Reset after a link does not put back World at its own frame: " + w.eval("roomViewKey") +
+     " | " + ticked(w) + " | " + frameR(w) + " vs " + ownR);
 
   // 9. The Solar System room's Reset frame.
   const rootPlain = await h.boot(ROOT, "solar-system", P_ROOT, PAGE);

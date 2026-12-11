@@ -1,4 +1,5 @@
-// gallery/room_views.js -- a room's three views, the pilot (L-578).
+// gallery/room_views.js -- a room's three views (L-578): Earth's, since
+// Dec 11, 2026 for every visitor.
 //
 // WHAT IT IS. Tony's rulings of December 9, 2026 (the orrery's design
 // record DESIGN_L578_rooms_in_the_tree_20261208.md, its section "A room's
@@ -6,9 +7,12 @@
 // its survey approved with option A for the Measured box): a room can be
 // seen three ways, World, Measured and Everything, and one control moves
 // between them. Each step changes what is drawn and how far a tapped
-// feature's text box goes. The pilot puts them in the real Earth room,
-// behind ?exhibit=earth&views=pilot only; without that link nothing here
-// is read and the room is unchanged.
+// feature's text box goes. The pilot put them in the real Earth room,
+// behind ?exhibit=earth&views=pilot only; Tony's phone look of Dec 10
+// passed it ("looks right"), and his ruling of that day ("connect the
+// three views to the earth room", the lobby brief's amendment B) puts
+// them on every ?exhibit=earth from Dec 11 (shown). Elsewhere nothing
+// here is read.
 //
 // WHAT A STEP IS. Served, never typed: Earth's `views` block in
 // data/objects_config.json, written by tools/store_writer.py (add_views).
@@ -24,6 +28,9 @@
 // elements and no Plotly.
 //
 // Written December 9, 2026 with Anthropic's Claude Opus 5.5.
+// Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// lobby build's first push: asked, the pilot's ?views=pilot, is replaced
+// by shown, every Earth room address; the old parameter changes nothing).
 
 (function (global) {
   "use strict";
@@ -31,11 +38,15 @@
   var BOXES = ["description", "figures", "whole"];
   var STEP_FIELDS = ["key", "label", "drawn", "guides", "moon", "grid", "box"];
 
-  // Is the pilot asked for? ?views=pilot, in any room address.
-  function asked(search) {
+  // Does this address open on the views? Every Earth room address
+  // (?exhibit=earth, any case), with or without the pilot's old
+  // ?views=pilot; an encounter's address never does, and no other room
+  // serves views yet.
+  function shown(search) {
     var s = String(search || "");
     var p = new URLSearchParams(s.charAt(0) === "?" ? s.slice(1) : s);
-    return p.get("views") === "pilot";
+    if (p.has("encounter")) { return false; }
+    return String(p.get("exhibit") || "").toLowerCase() === "earth";
   }
 
   function isStringList(v) {
@@ -116,7 +127,7 @@
 
   global.RoomViews = {
     BOXES: BOXES, STEP_FIELDS: STEP_FIELDS,
-    asked: asked, read: read, stepOf: stepOf, draws: draws, boxText: boxText
+    shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText
   };
 
 })(typeof window !== "undefined" ? window : globalThis);
