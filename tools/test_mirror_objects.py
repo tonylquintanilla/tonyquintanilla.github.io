@@ -42,6 +42,11 @@ not refused; a body the config holds is never named.)
 Module updated: December 4, 2026 with Anthropic's Claude Opus 5.5 (L-558,
 Saturn's fold, Part 4: a ring moon's prediction is copied whole and
 written for no body without one; a mirror without the field is planted.)
+Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5 (L-554,
+BepiColombo's refit: an export that drops a spacecraft's end_note and
+cutoff_note has them removed and named; one that drops its description,
+or an asteroid's end_note, is still refused; three planted mirrors, each
+caught.)
 """
 
 import json
@@ -478,6 +483,119 @@ def side_cases():
           "wrote to it: %s" % failures)
 
 
+# L-554 (Tony, 2026-12-10): a spacecraft holding the two notes, and an
+# asteroid holding an end_note, as the real config lays entries out.
+CRAFT_CONFIG = """{
+  "objects": [
+    {
+      "slug": "craft", "name": "Craft", "horizons_id": "-999", "id_type": "id",
+      "end_note": "It entered orbit on 1 May 2030.",
+      "cutoff_note": "The path is drawn to 3 March 2030.",
+      "description": "A made-up craft.",
+      "category": "spacecraft", "availability": "spacecraft", "parent": "sun",
+      "features": {}
+    },
+    {
+      "slug": "rock", "name": "Rock", "horizons_id": "99999", "id_type": "smallbody",
+      "end_note": "A person's words about a rock.",
+      "description": "A made-up asteroid.",
+      "category": "asteroid", "features": {}
+    }
+  ],
+  "rooms": {"solar-system": {"drawer": {"rows": [{"slug": "craft"}, {"slug": "rock"}]}}}
+}
+"""
+
+
+def craft_export():
+    craft = obj("Craft", "-999", "id", "A made-up craft.")
+    craft["end_note"] = "It entered orbit on 1 May 2030."
+    craft["cutoff_note"] = "The path is drawn to 3 March 2030."
+    rock = obj("Rock", "99999", "smallbody", "A made-up asteroid.")
+    rock["end_note"] = "A person's words about a rock."
+    return export_of(craft=craft, rock=rock)
+
+
+def craft_problems(mirror_plan):
+    """L-554: what is wrong with this mirror on the three cases; empty
+    when it removes a spacecraft's two notes, named, and refuses the
+    rest."""
+    problems = []
+    base = craft_export()
+    edits, changes, failures, _l = mirror_plan(CRAFT_CONFIG, base)
+    if edits or changes or failures:
+        problems.append("the export as held moved or refused: %s %s"
+                        % (changes, failures))
+    # 1. The export drops both notes: removed, and named.
+    ex = json.loads(json.dumps(base))
+    ex["objects"]["craft"]["end_note"] = None
+    ex["objects"]["craft"]["cutoff_note"] = None
+    edits, changes, failures, _l = mirror_plan(CRAFT_CONFIG, ex)
+    out = mo.apply(CRAFT_CONFIG, edits)
+    craft = {o["slug"]: o for o in json.loads(out)["objects"]}["craft"]
+    names = mo.notes_removed(changes)
+    if failures or "end_note" in craft or "cutoff_note" in craft:
+        problems.append("dropped notes on a spacecraft were not removed: "
+                        "%s, the entry %s" % (failures, sorted(craft)))
+    if names != ["craft.end_note", "craft.cutoff_note"] or \
+            mo.notes_removed_line(names) != ("NOTES REMOVED (2): "
+                                             "craft.end_note, craft.cutoff_note"):
+        problems.append("the removal was not named: %r" % changes)
+    if craft.get("description") != "A made-up craft." or \
+            craft.get("category") != "spacecraft":
+        problems.append("a removal disturbed the rest of the entry: %s"
+                        % craft)
+    if mirror_plan(out, ex)[0]:
+        problems.append("a second run after the removal still moved")
+    # 2. The export drops the craft's description: refused, kept.
+    ex = json.loads(json.dumps(base))
+    ex["objects"]["craft"]["description"] = None
+    edits, changes, failures, _l = mirror_plan(CRAFT_CONFIG, ex)
+    kept = {o["slug"]: o for o in json.loads(
+        mo.apply(CRAFT_CONFIG, edits))["objects"]}["craft"]
+    if not any(f.startswith("craft.description: the export serves none")
+               for f in failures) or "description" not in kept:
+        problems.append("a dropped description was not refused: %s"
+                        % failures)
+    # 3. The export drops an asteroid's end_note: refused, kept.
+    ex = json.loads(json.dumps(base))
+    ex["objects"]["rock"]["end_note"] = None
+    edits, changes, failures, _l = mirror_plan(CRAFT_CONFIG, ex)
+    rock = {o["slug"]: o for o in json.loads(
+        mo.apply(CRAFT_CONFIG, edits))["objects"]}["rock"]
+    if not any(f.startswith("rock.end_note: the export serves none")
+               for f in failures) or "end_note" not in rock:
+        problems.append("a dropped end_note on an asteroid was not "
+                        "refused: %s" % failures)
+    return problems
+
+
+def craft_note_cases():
+    for p in craft_problems(mo.plan):
+        check(False, "L-554: " + p)
+
+    def planted(name, value):
+        def plan(text, ex, today=None):
+            keep = getattr(mo, name)
+            setattr(mo, name, value)
+            try:
+                return mo.plan(text, ex, today=today)
+            finally:
+                setattr(mo, name, keep)
+        return plan
+    for label, fault in (
+            ("the mirror before L-554, which refused the notes",
+             planted("CRAFT_NOTES", ())),
+            ("a mirror that removes any field a spacecraft's export drops",
+             planted("CRAFT_NOTES", mo.INSERTED)),
+            ("a mirror that removes the notes on any body",
+             planted("is_spacecraft", lambda members: True))):
+        caught = craft_problems(fault)
+        check(caught, "L-554: planted fault not caught: %s" % label)
+        print("Planted (L-554), %s: caught -- %s" % (label, caught[0][:90]
+                                                    if caught else "NOT CAUGHT"))
+
+
 def real():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(root, mo.EXPORT)
@@ -533,6 +651,7 @@ def real():
 def main():
     cases()
     side_cases()
+    craft_note_cases()
     real()
     if FAILS:
         print("MIRROR OBJECTS SUITE: FAIL")
@@ -559,7 +678,10 @@ def main():
           "and cutoff_note copied, and written for no body without them "
           "(L-507); a ring moon's prediction copied whole, written for no "
           "body without one, and a mirror without the field caught "
-          "(L-558, Saturn's fold).")
+          "(L-558, Saturn's fold); a spacecraft's end_note and "
+          "cutoff_note removed and named when the export drops them, its "
+          "description and an asteroid's end_note still refused, and three "
+          "planted mirrors caught (L-554).")
     print("MIRROR OBJECTS SUITE: pass")
     return 0
 

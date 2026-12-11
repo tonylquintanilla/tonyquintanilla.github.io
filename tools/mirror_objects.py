@@ -78,11 +78,14 @@ WHAT IT WRITES, PER LINKED OBJECT
                   box's end day saying where the path is drawn to and why
                   (L-507). Absent likewise; inserted likewise.
                   L-554 (2026-11-25): also a craft still flying whose path
-                  the orrery cuts (BepiColombo at JPL's fit date, 17
-                  November 2026, no mission_end): its cutoff_note opens
-                  the box past that day, and its end_note (the day it
-                  entered orbit) follows. Copied as before; only the page
-                  reads them differently
+                  the orrery cuts (BepiColombo's was the first, at JPL's
+                  fit date of 17 November 2026, no mission_end, taken
+                  off at JPL's refit, December 2026): its cutoff_note
+                  opens the box past its path's last day, and its
+                  end_note follows. Copied as before; only the page reads
+                  them differently. On a spacecraft's entry these two
+                  are REMOVED when the export stops carrying them (WHAT
+                  IT REMOVES, below)
     check         the check other astronomers made of JPL's place for a
                   body, where the orrery stores one (L-558: Morgado et al.
                   2022 for Io, Europa and Ganymede): the paper, its full
@@ -129,8 +132,9 @@ WHAT IT REFUSES (named, and the run exits 1)
     - a drawer row of the Solar System room whose slug has no key in the
       export: the room would show a body with no description or link
     - a field the export serves as null while the config holds one: the
-      tool does not delete a person's words, so a person decides. The one
-      exception is a side change, below
+      tool does not delete a person's words, so a person decides. Two
+      exceptions: a side change, below, and a spacecraft's end_note and
+      cutoff_note (WHAT IT REMOVES)
     - a side change whose entry does not hold the old side's
       availability, frame and trace: it was set by hand, so a person
       decides
@@ -139,6 +143,26 @@ WHAT IT REFUSES (named, and the run exits 1)
       export must be pulled again after the orrery has pushed (L-431)
     - a fetched period with no centre: it cannot be printed or drawn
       honestly, so it is refused rather than copied
+
+WHAT IT REMOVES (L-554; Tony, 2026-12-10: "Yes to the mirror rule, with
+these limits")
+
+    On an entry whose category is "spacecraft", and on no other, an
+    end_note or cutoff_note the config holds and the export no longer
+    serves is removed. Those words come from the orrery's list and
+    nowhere else (no other tool writes them), so taking them off there is
+    the person deciding. Every other field the export stops serving is
+    refused, as above, a description among them. Each removal is printed
+    as a change, "<slug>.<field>: removed, the orrery's export no longer
+    carries it (was ...)", and, when written, one line,
+
+        NOTES REMOVED (2): bepicolombo.end_note, bepicolombo.cutoff_note
+
+    (notes_removed_line, NOTES_REMOVED_WORDS), which the Daily Run reads
+    from the pulls, writes into the night's record as "notes_removed" and
+    on its pulls step, and puts in the night's commit title. The case:
+    BepiColombo's cut, taken off in the orrery at JPL's refit; the mirror
+    refused it on a throwaway night of 2026-12-10, red.
 
 WHAT IT NAMES AND DOES NOT REFUSE (L-558; Tony, 2026-12-01, 20:26: "yes")
 
@@ -226,6 +250,10 @@ Prometheus and Pandora, which JPL serves as a prediction past their data:
 the sentence, without its four-figures half, and its sources -- is copied
 to the entry as "prediction", for the box's line after its drawn-within
 number and for the i panel.)
+Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5 (L-554,
+BepiColombo's refit: on a spacecraft's entry an end_note or cutoff_note
+the export no longer carries is removed and named, NOTES REMOVED, where
+it was refused; every other field still is. Tony's ruling of Dec 10.)
 """
 
 import json
@@ -247,6 +275,11 @@ INSERTED = ("description", "info_url", "period", "path", "open_path",
             "prediction")   # L-558, Saturn's fold: JPL's prediction past
                             # its data, the sentence and its sources
 MIN_SCHEMA = 2
+# L-554 (Tony, 2026-12-10): the two fields removed from a spacecraft's
+# entry when the export stops carrying them; every other is refused.
+CRAFT_NOTES = ("end_note", "cutoff_note")
+NOTES_REMOVED_WORDS = "NOTES REMOVED"
+REMOVED_MARK = ": removed, the orrery's export no longer carries it"
 
 # L-443 build B: what the config holds of a spacecraft's path plan -- what
 # the cache builder fetches by and the room names -- and of each event,
@@ -384,6 +417,26 @@ def short(value):
     if isinstance(value, dict) and "kind" in value:
         return "a %s period" % value.get("kind")
     return render(value)
+
+
+def is_spacecraft(members):
+    """L-554: True for an entry whose category is "spacecraft"."""
+    cat = members.get("category")
+    return cat is not None and cat[0].value == "spacecraft"
+
+
+def notes_removed(changes):
+    """L-554: "slug.field" for each note a plan's changes remove, in
+    order."""
+    return [c.split(REMOVED_MARK, 1)[0] for c in changes if REMOVED_MARK in c]
+
+
+def notes_removed_line(names):
+    """L-554: "NOTES REMOVED (2): bepicolombo.end_note, ...", the count
+    first and every name after; empty when there are none."""
+    if not names:
+        return ""
+    return "%s (%d): %s" % (NOTES_REMOVED_WORDS, len(names), ", ".join(names))
 
 
 def drawer_group(root, slug):
@@ -558,6 +611,18 @@ def plan(config_text, export, today=None):
                     changes.append("%s.%s: removed (%s)" % (
                         slug, field, short(child.value)))
                     edits.append(gone)
+                elif (new is None and field in CRAFT_NOTES
+                      and is_spacecraft(members)):
+                    # L-554: the orrery took the note off; so does this.
+                    gone = removal(config_text, members, field)
+                    if gone is None:
+                        failures.append("%s.%s: the first member of its "
+                                        "entry, so it cannot be removed; a "
+                                        "person decides" % (slug, field))
+                        continue
+                    changes.append("%s.%s%s (was %s)" % (
+                        slug, field, REMOVED_MARK, render(child.value)))
+                    edits.append(gone)
                 elif new is None:
                     failures.append("%s.%s: the export serves none and the "
                                     "config holds %s; a person decides"
@@ -630,6 +695,9 @@ def run(root, write):
             return 1
         with open(config_path, "w", encoding="utf-8", newline="") as handle:
             handle.write(new_text)
+    # L-554: each note removed, on one line the Daily Run reads.
+    if write and edits and notes_removed(changes):
+        print(notes_removed_line(notes_removed(changes)))
     # L-558: the keys the website's list does not hold yet, named every
     # run while it is true, and not a refusal.
     for line in not_yet_lines(not_yet_held(text, export)):

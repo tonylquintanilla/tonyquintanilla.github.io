@@ -1482,39 +1482,45 @@ Plotly.
       `path_cutoff` stops the plan's span before JPL's data does, and the
       mirror copies its `cutoff_note` and `end_note`
       (`solarSystemPathCut`: ended, no `mission_end`, a `cutoff_note`).
-      BepiColombo's is cut at 17 November 2026, the last day JPL's path
-      is fitted to data (Tony, 14:41: "Stay with JPL and 11/17 until
-      refit."), so every visit after that day meets it. The box opens
-      with the `cutoff_note` as one bullet ("The path is drawn to 17
-      November 2026, the last day JPL's path is fitted to data, and the
-      marker is where it was that day. JPL calls its path after that day
-      a prediction, and it is not drawn. ESA reports that the entry burn
-      ended early and the craft is in a 75-hour orbit, not the planned
-      58-hour one; JPL's prediction still shows the planned orbit."); then
-      the `end_note` ("It entered orbit around Mercury on 21 November
-      2026."); its distance ends "on the last day drawn"
-      (`ENDED_EARLY_DISTANCE_WORDS`, Akatsuki's); then the note on JPL's
-      uncertainty; "Its path is solid all the way, since the day shown is
-      past the last day drawn, from <first day> to <last day>."
-      (`CUT_PATH_WORDS`); the dates sentence: six bullets. Its source line
-      ends "as far as JPL's data is fitted" (`CUT_SOURCE_WORDS`). The cut
-      and its words come off together, by a session, when JPL fits its
-      path past the arrival; the orrery's night says when. A day shown
-      before the cut (a shared minute from the served window) keeps a
-      flying craft's box, its dashed part ending on the cut day: words
-      not yet ruled (L-554).
+      No flying craft is cut now. BepiColombo's was the first, at JPL's
+      fit date of 17 November 2026, and came off at JPL's refit (fit
+      through 7 December 2026; Tony's go-ahead of 2026-12-10); its path
+      is served whole again, a flying craft's, dashed past today to 10
+      April 2027. The branch stays for the next cut. A cut craft's box
+      opens with its `cutoff_note` as one bullet (the entry's sentences,
+      which name its path's last day); then its `end_note`, if any; its
+      distance ends "on the last day drawn" (`ENDED_EARLY_DISTANCE_WORDS`,
+      Akatsuki's); then the note on JPL's uncertainty; "Its path is solid
+      all the way, since the day shown is past the last day drawn, from
+      <first day> to <last day>." (`CUT_PATH_WORDS`); the dates sentence.
+      Its source line ends "as far as JPL's data is fitted"
+      (`CUT_SOURCE_WORDS`). The cut and its notes come off together, in
+      the orrery, when JPL fits its path past the reason for the cut (the
+      orrery's night says JPL REFIT); the objects mirror then removes the
+      two notes from a spacecraft's entry by itself and names them,
+      NOTES REMOVED, in the night's record and its commit title
+      (`tools/mirror_objects.py`, WHAT IT REMOVES; Tony, 2026-12-10). A
+      day shown before a cut (a shared minute from the served window)
+      keeps a flying craft's box, its dashed part ending on the cut day:
+      words not yet ruled (L-554).
     - Checked by the walk's section 42 (no cut: a flying craft with no
       `cutoff_note`, planted past its path's last point, and every ended
-      mission's box as it was), section 43 (the cut: BepiColombo planted
-      as the night will serve it, or read as served, its seven sentences
-      in order, word for word), and the figures check (part 7's
-      `missionEndIssue` reads a `cutoff_note` with no `mission_end` as a
-      cut that must name its path's last day, an `end_note` only beside
-      one; the page's list holds both branches). Shown failing on the page
-      before each change (42a; 43), on a page planted to give every flying
-      craft the cut (42a), on one planted to read a `cutoff_note` before a
-      `mission_end` (42b, Akatsuki), on the page's list read against the
-      page before L-554, and on the check's own rule planted as before.
+      mission's box as it was), section 43 (a cut: read as served where
+      the payload serves one, else planted on a stand-in, the first craft
+      still flying with no cut, with two notes the walk writes itself,
+      "PLANTED BY THE WALK: ..."; either way the box is held to the notes
+      read back from the payload, then sentences 5 to 7 in order, word for
+      word), and the figures check (part 7's `missionEndIssue` reads a
+      `cutoff_note` with no `mission_end` as a cut that must name its
+      path's last day, an `end_note` only beside one; its worked cases a
+      made-up craft's, cut at 3 March 2031; the page's list holds both
+      branches). Shown failing on the page before each change (42a; 43),
+      on a page planted to give every flying craft the cut (42a), on one
+      planted to read a `cutoff_note` before a `mission_end` (42b,
+      Akatsuki), on pages planted to read no cut and to drop the
+      `end_note` (43, served and on the stand-in; 2026-12-10), on the
+      page's list read against the page before L-554, and on the check's
+      own rule planted as before.
   - Its companions by the same logic, unchanged: Galileo's plan names
     flybys of Venus and Earth and its arrival at Jupiter; Cassini's,
     Venus, Earth and Jupiter flybys and its arrival at Saturn.

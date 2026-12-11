@@ -703,6 +703,29 @@ title line shows it. `daily_run.py --check` runs the mirror whole on two
 planted faults (`not_yet_fixtures`): a key the list does not hold,
 named in the title with exit 0; a drawer row with no key, exit 1.
 
+A NOTE THE ORRERY TOOK OFF IS REMOVED AND NAMED (L-554; Tony,
+2026-12-10: "Yes to the mirror rule, with these limits"). On an entry
+whose category is "spacecraft", and on no other, an `end_note` or
+`cutoff_note` the config holds and the orrery's export no longer serves
+is removed by `tools/mirror_objects.py` (`CRAFT_NOTES`,
+`is_spacecraft`), printed as a change and, when written, as one line,
+"NOTES REMOVED (2): bepicolombo.end_note, bepicolombo.cutoff_note"
+(`notes_removed_line`, its one home). Every other field the export
+stops serving is still refused, a description among them. `--pull`'s
+summary prints that line as written (`summarize_pulls`); `daily_run.py`
+reads it there (`run_pulls`, `notes_removed_of`) and, on a clean night,
+writes it on the pulls step's result, on the Objects mirror's row and as
+`notes_removed` in `data/nightly_run_record.json`; the commit title ends
+with it, after NOT YET (`held_title`, read back by
+`notes_removed_tonight`). It shows on the night of the removal only.
+The case: BepiColombo's cut, taken off in the orrery at JPL's refit; a
+throwaway night of 2026-12-10 stopped red at the mirror before the rule.
+Checked by `tools/test_mirror_objects.py` (an export dropping a craft's
+two notes: removed and named; dropping its description, or an
+asteroid's `end_note`: refused; three planted mirrors caught) and
+`daily_run.py --check` (two title fixtures, the mirror's line read back,
+a planted title that leaves it out).
+
 A PULL THAT DOES NOT MATCH THE PUSH IS A FAILED PULL (L-461; Tony,
 2026-10-25: "stop. confirmed."). After the pulls, `daily_run.py`
 compares each pull's recorded orrery commit (`data/constants_export.sha`,

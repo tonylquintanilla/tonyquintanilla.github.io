@@ -195,6 +195,11 @@
 // worked case of Pluto's line says "the center of mass of Pluto and
 // Charon" (Tony's "Yes", Dec 8). Updated December 8, 2026 with
 // Anthropic's Claude Opus 5.5.
+//
+// L-554, BepiColombo's refit: its cut came off at JPL's refit (December
+// 2026), so the worked cases of a cut craft are a made-up craft's, cut at
+// 3 March 2031, no longer BepiColombo's day and sentence; the rules are
+// unchanged. Updated December 10, 2026 with Anthropic's Claude Opus 5.5.
 
 "use strict";
 const fs = require("fs");
@@ -1920,7 +1925,8 @@ function missionEndIssue(o, span) {
   const me = o.mission_end;
   if (me === undefined) {
     // L-554: a craft still flying whose path the orrery cuts (its entry's
-    // path_cutoff; BepiColombo's at JPL's fit date, 17 November 2026): its
+    // path_cutoff; BepiColombo's at JPL's fit date, 17 November 2026, the
+    // first, until JPL's refit of December 2026): its
     // cutoff_note names its path's last day as the room prints it, and its
     // end_note, if any, is a sentence. Read as "cut".
     if (o.cutoff_note !== undefined) {
@@ -1975,12 +1981,12 @@ if (!missionEndIssue({ mission_end: "2003-09-21" }, { end: "2003-09-30" })[0] ||
     missionEndIssue({ mission_end: "2025-09-18", end_note: "Lost." },
                     { end: "2025-08-23" }).join() !== ",true" ||
     // L-554: a cut on a craft still flying, naming another day, fails;
-    // BepiColombo's, naming its path's last day, is read as cut.
-    !missionEndIssue({ cutoff_note: "The path is drawn to 18 November 2026." },
-                     { end: "2026-11-17" })[0] ||
-    missionEndIssue({ cutoff_note: "The path is drawn to 17 November 2026.",
-                      end_note: "It entered orbit around Mercury on 21 November 2026." },
-                    { end: "2026-11-17" }).join() !== ",cut") {
+    // one naming its path's last day is read as cut (a made-up craft's).
+    !missionEndIssue({ cutoff_note: "The path is drawn to 4 March 2031." },
+                     { end: "2031-03-03" })[0] ||
+    missionEndIssue({ cutoff_note: "The path is drawn to 3 March 2031.",
+                      end_note: "It entered orbit on 5 March 2031." },
+                    { end: "2031-03-03" }).join() !== ",cut") {
   failures.push("the mission_end check cannot fail, or fails a right one (L-507)");
 }
 // L-554 (the cut in the suite's pretend nights): a craft's last day is its
@@ -1991,7 +1997,8 @@ if (!missionEndIssue({ mission_end: "2003-09-21" }, { end: "2003-09-30" })[0] ||
 // Returns the sentence that says so, or null: no window, no dated last
 // day, or a last day inside the window, and the notes are the fault they
 // were. (The cache builder's suite builds its nights at 2026-07-09 from
-// the live list, where BepiColombo is cut at 17 November 2026.)
+// the live list, where BepiColombo was cut at 17 November 2026 until
+// JPL's refit of December 2026.)
 function endsAfterWindow(o, span, windowLast) {
   const last = o.mission_end !== undefined ? o.mission_end :
                o.cutoff_note !== undefined ? span.end : undefined;
@@ -1999,19 +2006,19 @@ function endsAfterWindow(o, span, windowLast) {
   return last > windowLast ? "its last day, " + last + ", lies after the served window's, " +
                              windowLast + ": still flying here" : null;
 }
-// Shown both ways: BepiColombo's cut on a night whose window ends before
-// it (green), and on one whose window holds it (red); a mission_end after
-// the window (green) and inside it (red); an end_note alone, and a folder
-// with no window, never excused.
-if (!endsAfterWindow({ cutoff_note: "The path is drawn to 17 November 2026." },
-                     { end: "2026-11-17" }, "2026-10-05") ||
-    endsAfterWindow({ cutoff_note: "The path is drawn to 17 November 2026." },
-                    { end: "2026-11-17" }, "2027-02-21") ||
+// Shown both ways: a made-up craft's cut on a night whose window ends
+// before it (green), and on one whose window holds it (red); a mission_end
+// after the window (green) and inside it (red); an end_note alone, and a
+// folder with no window, never excused.
+if (!endsAfterWindow({ cutoff_note: "The path is drawn to 3 March 2031." },
+                     { end: "2031-03-03" }, "2030-12-05") ||
+    endsAfterWindow({ cutoff_note: "The path is drawn to 3 March 2031." },
+                    { end: "2031-03-03" }, "2031-06-21") ||
     !endsAfterWindow({ mission_end: "2017-09-15" }, { end: "2017-09-15" }, "2017-06-30") ||
     endsAfterWindow({ mission_end: "2017-09-15" }, { end: "2017-09-15" }, "2017-12-31") ||
-    endsAfterWindow({ end_note: "Still flying." }, { end: "2026-11-17" }, "2026-10-05") ||
-    endsAfterWindow({ cutoff_note: "The path is drawn to 17 November 2026." },
-                    { end: "2026-11-17" }, null)) {
+    endsAfterWindow({ end_note: "Still flying." }, { end: "2031-03-03" }, "2030-12-05") ||
+    endsAfterWindow({ cutoff_note: "The path is drawn to 3 March 2031." },
+                    { end: "2031-03-03" }, null)) {
   failures.push("the still-flying check cannot fail, or fails a right one (L-554)");
 }
 const servedWindowLast = (cov.served_window || {}).end_jd ?

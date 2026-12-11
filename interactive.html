@@ -601,6 +601,10 @@
         Reset and Go To alike. The Solar System room's frameOnPosition
         and sunPositionRadius are gone; a shell keeps its own measure.
         INTERACTIVE_AS_BUILT.md, "One framing rule".)
+     Updated: December 10, 2026 with Anthropic's Claude Opus 5.5
+       (L-554, BepiColombo's refit: comments only. BepiColombo's cut came
+        off at JPL's refit; the cut's branch (solarSystemPathCut) stays
+        for the next cut craft, with no flying craft using it.)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -4141,9 +4145,10 @@ const PAST_PATH_WORDS = "Its path is solid all the way, since the day " +
 // L-554 (JPL's sentence when a path is a prediction): a craft still
 // flying whose path the orrery cuts short of JPL's (path_cutoff on its
 // entry, which the page sees as a cutoff_note with no mission_end),
-// shown after its path's last point. BepiColombo's is cut at JPL's fit
-// date, 17 November 2026 (Tony, 2026-11-25, 14:41: "Stay with JPL and
-// 11/17 until refit."). Its cutoff_note opens the box and its end_note
+// shown after its path's last point. BepiColombo's was the first, cut at
+// JPL's fit date, 17 November 2026 (Tony, 2026-11-25, 14:41: "Stay with
+// JPL and 11/17 until refit."), and came off at JPL's refit of December
+// 2026; no flying craft is cut now. Its cutoff_note opens the box and its end_note
 // follows, the entry's own sentences; these are the rest, for any such
 // craft, from Tony's seven approved sentences of that day
 // (documentation/WORDS_L554_path_cut_20261125.md in the orrery). Its
@@ -4851,7 +4856,7 @@ const EXHIBITS = {
                         // 2026-11-25 (PAST_PATH_OPENING).
                         const pastPath = ended && !solarSystemMissionEndDay(b);
                         // L-554: such a craft whose path the orrery cut
-                        // (BepiColombo's, at JPL's fit date): its
+                        // (BepiColombo's was the first, until JPL's refit): its
                         // cutoff_note opens the box, its end_note follows,
                         // Tony's words of 2026-11-25 (solarSystemPathCut).
                         const cut = pastPath && solarSystemPathCut(b, sc);

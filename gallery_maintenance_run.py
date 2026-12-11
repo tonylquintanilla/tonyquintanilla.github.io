@@ -312,6 +312,10 @@ Module updated: November 26, 2026 with Anthropic's Claude Opus 5.5
 and "Clock walk" checkers run tools/headless/run_walk.py and gate, by
 day and at night; the runner kind "walk", whose exit 3 is UNREACHABLE
 and exit 4 NOT RUN, reported and not red at night, Tony's ruling B.)
+Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5
+(L-554, BepiColombo's refit: --pull's summary prints the Objects mirror's
+NOTES REMOVED line as the mirror wrote it, after the table, so the Daily
+Run can read it; a passing row's own output is otherwise not shown.)
 """
 
 import hashlib
@@ -1870,6 +1874,17 @@ def summarize_pulls(results):
     every row that failed; daily_run.py quotes it."""
     failed = failed_generators(results)
     print("=" * 70)
+    # L-554: a note the Objects mirror removed is printed as the mirror
+    # wrote its line, unwrapped, for daily_run.py's run_pulls to read.
+    tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from mirror_objects import NOTES_REMOVED_WORDS
+    for row in results:
+        if row[0] == "PASS" and row[4]:
+            for line in row[4].splitlines():
+                if line.startswith(NOTES_REMOVED_WORDS + " ("):
+                    print(line)
     for row in results:
         if row[0] != "FAIL" or not row[4]:
             continue

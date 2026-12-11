@@ -233,6 +233,15 @@
 // opening with Pluto and Charon ticked (Tony's ruling 2), its frame, its
 // box and the distance words ruled Dec 8; section 35's cross line says
 // "the center of mass of Pluto and Charon".
+// Updated December 10, 2026 with Anthropic's Claude Opus 5.5 (L-554,
+// BepiColombo's refit): BepiColombo's cut came off at JPL's refit, so
+// section 43 no longer plants BepiColombo with its seven sentences as
+// literals on a fixed 17 November. It reads a served cut where there is
+// one, and otherwise plants one on a stand-in (the first craft still
+// flying with no cut), with two notes the walk writes itself; either way
+// the box is held to the notes read back from the payload, and to
+// sentences 5 to 7, the page's own for any cut. Shown failing on a page
+// planted to read no cut.
 // Build B, the ONE FRAMING RULE (Tony's "A" of Dec 6, "yes" to no ceiling
 // of Dec 7): every frame a tick, Home or the opening sets is now checked
 // against each body's whole drawn orbit or path (radius = wholeR), as Go
@@ -754,30 +763,27 @@ async function pastPathEnd(root, payload, page) {
               "; ended missions' words kept, " + kept.length + " of " + ended.length + ": " + kept.join(", "));
 }
 
-// 43. L-554 (JPL's sentence when a path is a prediction): BepiColombo's
-// path cut at JPL's fit date, 17 November 2026, shown past that day, in
-// Tony's seven approved sentences of 2026-11-25
+// 43. L-554 (JPL's sentence when a path is a prediction): a craft still
+// flying whose path the orrery cuts (a cutoff_note, no mission_end), shown
+// past its path's last point. Its cutoff_note opens the box and its
+// end_note follows, the entry's own sentences; the rest are the page's
+// own for any cut craft, Tony's approved sentences 5 to 7 of 2026-11-25
 // (documentation/WORDS_L554_path_cut_20261125.md in the orrery), in their
-// order, word for word. Where the served payload already carries the cut
-// (a craft with a cutoff_note and no mission_end, its marker past its
-// last point) it is read as served. Until the night serves it, a copy is
-// planted: BepiColombo given the entry's two sentences as the mirror
-// copies them, its marker's path dates those of a path ending on 17
-// November 2026 at 00:01 UTC (the builder's last-day pair, on JPL's clock
-// from the payload's own), its whole line solid, its marker on its last
-// point, its meta ended with no error. The planted line keeps its uncut
-// shape: this section holds the words, not the geometry. With a planted
-// page as the walk's third argument this section runs too, and must fail.
-const CUT_SENTENCES = [
-  "The path is drawn to 17 November 2026, the last day JPL's path is fitted to data, and " +
-    "the marker is where it was that day.",
-  "JPL calls its path after that day a prediction, and it is not drawn.",
-  "ESA reports that the entry burn ended early and the craft is in a 75-hour orbit, not the " +
-    "planned 58-hour one; JPL's prediction still shows the planned orbit.",
-  "It entered orbit around Mercury on 21 November 2026.",
+// order, word for word. BepiColombo's cut was the first, and came off at
+// JPL's refit (December 2026); Akatsuki's cut follows its end day, an
+// ended mission's (42b). Where the payload serves a cut, that craft is
+// read as served. Where it serves none, a STAND-IN is planted: the first
+// craft still flying with no cut that has a flown and a predicted part,
+// given two notes the walk writes itself ("PLANTED BY THE WALK: ...", the
+// walk's own test text, not Tony's words), its whole line solid, its
+// marker and name on its last point, its meta ended with no error, its
+// path's dates its own. Either way the box is held to the notes READ BACK
+// FROM THE PAYLOAD (data.bodies[slug]) by the same code, so no branch is
+// left that nothing runs (Tony, 2026-12-10). With a planted page as the
+// walk's third argument this section runs too.
+const CUT_WORDS = [
   " on the last day drawn",
-  "Its path is solid all the way, since the day shown is past the last day drawn, from " +
-    "21 October 2018 to 17 November 2026.",
+  "Its path is solid all the way, since the day shown is past the last day drawn, from ",
   ", as far as JPL's data is fitted"];
 async function pathCut(root, payload, page) {
   const fs = require("fs"), os = require("os"), path = require("path");
@@ -787,35 +793,35 @@ async function pathCut(root, payload, page) {
     Math.round(((jd - 2440587.5) * 86400 - clockS) / 60) * 60 / 86400);
   const tr = data.figure.data;
   const marker = (s) => tr.find(t => t.legendgroup === s && t.meta && t.meta.spacecraft === true);
-  const servedCut = Object.keys(data.bodies).find(s => (data.bodies[s] || {}).kind === "spacecraft" &&
-    !data.bodies[s].mission_end && !!data.bodies[s].cutoff_note &&
-    (marker(s) || {}).meta && marker(s).meta.ended === true);
-  const slug = servedCut || "bepicolombo";
+  const part = (s, p) => tr.find(t => t.legendgroup === s && t.meta && t.meta.path_part === p);
+  const craft = (s) => (data.bodies[s] || {}).kind === "spacecraft";
+  const servedCut = Object.keys(data.bodies).find(s => craft(s) && !data.bodies[s].mission_end &&
+    !!data.bodies[s].cutoff_note && (marker(s) || {}).meta && marker(s).meta.ended === true);
+  const slug = servedCut || Object.keys(data.bodies).find(s => craft(s) && !data.bodies[s].mission_end &&
+    !data.bodies[s].cutoff_note && !!part(s, "flown") && !!part(s, "predicted") && !!marker(s));
+  ok(!!slug && typeof clockS === "number",
+     "43: the payload serves no cut and no craft still flying to plant one on, or no clock");
+  if (!slug) { return; }
   let how = "as served";
   if (!servedCut) {
-    how = "planted";
+    how = "planted on a stand-in";
     const b = data.bodies[slug];
-    ok(!!b && typeof clockS === "number", "43: the payload serves no BepiColombo or no clock to plant");
-    if (!b) { return; }
-    b.cutoff_note = CUT_SENTENCES.slice(0, 3).join(" ");
-    b.end_note = CUT_SENTENCES[3];
-    b.mission_end = null;
-    const part = (p) => tr.find(t => t.legendgroup === slug && t.meta && t.meta.path_part === p);
-    const flown = part("flown"), ahead = part("predicted");
+    const flown = part(slug, "flown"), ahead = part(slug, "predicted");
     const mk = marker(slug);
     const label = tr.find(t => t.legendgroup === slug && t.mode === "text");
-    if (flown && ahead) {
-      ["x", "y", "z"].forEach(a => { flown[a] = flown[a].slice(0, -1).concat(ahead[a].slice(1)); });
-      data.figure.data = tr.filter(t => t !== ahead);
-    }
-    const k = flown ? flown.x.length - 1 : -1;
-    [mk, label].forEach(t => { if (t && k >= 0) { ["x", "y", "z"].forEach(a => { t[a] = [flown[a][k]]; }); } });
-    ok(!!(flown && mk && label), "43: " + slug + "'s path, marker or name is not in the payload to plant");
-    if (!(flown && mk)) { return; }
-    // 17 November 2026, 00:01 UTC, on JPL's clock (TDB), as a Julian date.
-    const endJd = 2440587.5 + (Date.UTC(2026, 10, 17, 0, 1) / 1000 + clockS) / 86400;
-    mk.meta = Object.assign({}, mk.meta, { ended: true, interp_err_km: 0.0, path_end_jd: endJd });
+    ["x", "y", "z"].forEach(a => { flown[a] = flown[a].slice(0, -1).concat(ahead[a].slice(1)); });
+    data.figure.data = tr.filter(t => t !== ahead);
+    const k = flown.x.length - 1;
+    [mk, label].forEach(t => { if (t) { ["x", "y", "z"].forEach(a => { t[a] = [flown[a][k]]; }); } });
+    ok(!!label, "43: " + slug + "'s name is not in the payload to plant");
+    mk.meta = Object.assign({}, mk.meta, { ended: true, interp_err_km: 0.0 });
+    b.mission_end = null;
+    b.cutoff_note = "PLANTED BY THE WALK: the path is drawn to " + day(mk.meta.path_end_jd) +
+      ", and the marker is where it was that day.";
+    b.end_note = "PLANTED BY THE WALK: a second note, read back from the payload.";
   }
+  const want = data.bodies[slug];
+  const notes = [want.cutoff_note].concat(want.end_note ? [want.end_note] : []);
   const copy = path.join(os.tmpdir(), "walk_path_cut_payload.json");
   fs.writeFileSync(copy, JSON.stringify(data));
   const w = await h.boot(root, "solar-system", copy, page ? { page: page } : undefined);
@@ -825,27 +831,27 @@ async function pathCut(root, payload, page) {
   const source = m ? (m.meta.source || "") : "";
   const bullets = ls.filter(l => l.indexOf("&#8226; ") === 0).length;
   const ends = m ? day(m.meta.path_end_jd) : "?", starts = m ? day(m.meta.path_start_jd) : "?";
-  const S = CUT_SENTENCES, before = fails.length;
-  // In order: sentences 1 to 3 one bullet, 4 the next, the distance with
-  // 5, then 6, then the mission's dates.
-  const at = [joined.indexOf("&#8226; " + S[0] + " " + S[1] + " " + S[2] + " &#8226; " + S[3] + " &#8226; "),
+  const W = CUT_WORDS, before = fails.length;
+  // In order: the entry's notes, a bullet each; the distance with
+  // sentence 5; then 6 with the path's own dates; then the mission's dates.
+  const at = [joined.indexOf(notes.map(s => "&#8226; " + s + " ").join("") + "&#8226; "),
               joined.search(/ au from the Sun \([0-9.,]+ million km\) on the last day drawn &#8226; /),
-              joined.indexOf("&#8226; " + S[5]), joined.indexOf(DATES_WORDS)];
+              joined.indexOf("&#8226; " + W[1] + starts + " to " + ends + "."), joined.indexOf(DATES_WORDS)];
   const inOrder = at.every(i => i >= 0) && at.every((i, j) => j === 0 || i > at[j - 1]);
-  ok(!!m && bullets === 6 && inOrder && ends === "17 November 2026" && starts === "21 October 2018" &&
+  ok(!!m && bullets === notes.length + 4 && inOrder && ends !== "?" && starts !== "?" &&
      joined.indexOf("Taken from JPL's path and shown to four figures. JPL states no uncertainty for this distance.") >= 0 &&
      ["This mission ended", "JPL's published path for this craft stops on", "The marker is where that path ends.",
       " on the last day of JPL's path", "past the end of JPL's path", "all of it was flown", " on its last day",
       "dashed"].every(p => joined.indexOf(p) < 0),
-     "43: " + slug + ", cut at JPL's fit date and shown past it (" + how + "), does not read the seven " +
-     "approved sentences in order: " + joined.slice(0, 760));
-  ok(source.indexOf(" UTC to 17 November 2026 UTC" + S[6] + ", retrieved ") > 0 &&
+     "43: " + slug + ", its path cut and shown past its last point (" + how + "), does not read its " +
+     notes.length + " note(s) and sentences 5 to 7 in order: " + joined.slice(0, 760));
+  ok(source.indexOf(" UTC to " + ends + " UTC" + W[2] + ", retrieved ") > 0 &&
      source.indexOf("as far as JPL's data runs") < 0 && source.indexOf("to the last day drawn") < 0 &&
      source.indexOf("to the day the mission ended") < 0,
-     "43: " + slug + "'s source line does not end its dates \"" + S[6].slice(2) + "\": " + source.slice(0, 300));
+     "43: " + slug + "'s source line does not end its dates \"" + W[2].slice(2) + "\": " + source.slice(0, 300));
   console.log("  43: " + slug + " cut at " + ends + " (" + how + "), from " + starts +
-              "; its box reads the seven sentences in order: " +
-              (fails.length > before ? "no, see below" : "yes"));
+              "; its box reads its " + notes.length + " note(s), read back from the payload, and sentences " +
+              "5 to 7 in order: " + (fails.length > before ? "no, see below" : "yes"));
 }
 
 (async () => {
@@ -3003,7 +3009,8 @@ async function pathCut(root, payload, page) {
   // 42. L-533: a craft still flying past its path's end, on a planted copy
   // of the payload, and every ended mission's box as it was.
   await pastPathEnd(root, payload, null);
-  // 43. L-554: BepiColombo's path cut at JPL's fit date, shown past it.
+  // 43. L-554: a cut path shown past its last point, served or planted
+  // on a stand-in, its notes read back from the payload.
   await pathCut(root, payload, null);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);

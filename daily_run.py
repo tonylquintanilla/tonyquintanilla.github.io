@@ -182,6 +182,19 @@ A BODY STILL OFF AT AN ORBIT AN HOUR IS NAMED, NOT RED (L-567; Tony,
     CEILING_WORDS. --check runs the title on two more made-up nights and
     a planted fault that leaves the body out.
 
+A NOTE THE ORRERY TOOK OFF IS NAMED WHERE TONY READS (L-554; Tony,
+2026-12-10)
+    When the orrery takes a spacecraft's end_note or cutoff_note off its
+    list (BepiColombo's cut, at JPL's refit), the Objects mirror removes
+    it from the config and prints one line, "NOTES REMOVED (2):
+    bepicolombo.end_note, bepicolombo.cutoff_note". The night reads that
+    line from the pulls (run_pulls), writes it on the pulls step's result,
+    on the Objects mirror's row and as "notes_removed" in the night's
+    record, and the commit title
+    ends with it, after NOT YET (notes_removed_tonight). It is there on
+    the night of the removal only: the next clean night's record has
+    none. The words have one home, the mirror (notes_removed_line).
+
 HOW TO RUN IT
     From the dashboard: Daily Run, at the top of the Daily Run group.
     From VS Code: open this file and press Run. Answer questions in the
@@ -200,9 +213,11 @@ HOW TO RUN IT
                                   "OVER 2.4 DEGREES AT AN ORBIT AN HOUR:
                                   ..." for a body the builder could not
                                   keep inside the limit (L-567);
-                                  "NOT YET ON THE WEBSITE (n): ..." last,
+                                  "NOT YET ON THE WEBSITE (n): ..."
                                   while the website lacks a body the
-                                  orrery lists (L-558).
+                                  orrery lists (L-558); "NOTES REMOVED
+                                  (n): ..." last, on the night the
+                                  mirror removed a craft's note (L-554).
     python daily_run.py --held-lines   the HELD lines, one a body, for the
                                   commit's second paragraph (L-525); then
                                   the NOT YET line and its sentence (L-558).
@@ -268,6 +283,13 @@ several orbits a day for fast moons: --held-title names a body still over
 2.4 degrees at one orbit an hour, read from the served index's
 orbit_ceiling by served_ceiling(); --check runs two more title fixtures, a
 planted fault, and the served index's list as the commit step reads it.)
+Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5 (L-554,
+BepiColombo's refit, Tony's ruling of Dec 10: the Objects mirror removes a
+spacecraft's end_note and cutoff_note when the export stops carrying them;
+the night reads its NOTES REMOVED line from the pulls, writes it on the
+pulls step and as "notes_removed" in the night's record, and --held-title
+ends with it, read by notes_removed_tonight(); --check runs two more title
+fixtures and a planted fault.)
 """
 
 import datetime
@@ -522,6 +544,19 @@ def walks_not_run(root):
             if r.get("verdict") == "NOT RUN"], None
 
 
+def notes_removed_tonight(root):
+    """L-554: (names, None), the notes the Objects mirror removed on the
+    night whose record a clean night has just written ("notes_removed");
+    (None, why) when the record cannot be read, never "none removed"."""
+    path = os.path.join(root, NIGHT_RECORD)
+    try:
+        with open(path, encoding="utf-8") as f:
+            record = json.load(f)
+    except (OSError, ValueError) as exc:
+        return None, "could not read %s (%s)" % (_slash(NIGHT_RECORD), exc)
+    return list(record.get("notes_removed") or []), None
+
+
 def _mirror():
     """L-558: the Objects mirror (tools/mirror_objects.py), the one home of
     the NOT YET ON THE WEBSITE line and its sentence."""
@@ -550,7 +585,8 @@ def not_yet_on_website(root):
             _slash(mo.CONFIG), _slash(mo.EXPORT), exc)
 
 
-def held_title(held, ended, walks=False, not_yet=None, ceiling=None):
+def held_title(held, ended, walks=False, not_yet=None, ceiling=None,
+               removed=None):
     """L-525: the words the night's commit title starts with, empty when
     nothing is held and no hold ended. A hold is not red; it is announced
     where Tony reads without being asked to, the title of the night's
@@ -563,7 +599,9 @@ def held_title(held, ended, walks=False, not_yet=None, ceiling=None):
     them all, the count first and every name after, the Objects mirror's
     own line (Tony, Dec 1, 2026: after HELD and WALKS NOT RUN).
     L-567: ceiling, the bodies still over 2.4 degrees at one orbit an hour,
-    after the holds and before not_yet, every one named."""
+    after the holds and before not_yet, every one named.
+    L-554: removed, the notes the Objects mirror removed tonight, last,
+    the mirror's own line."""
     parts = [WALKS_NOT_RUN_WORDS] if walks else []
     if held:
         names = ", ".join(h["name"] for h in held)
@@ -576,6 +614,8 @@ def held_title(held, ended, walks=False, not_yet=None, ceiling=None):
                                  ", ".join(c["name"] for c in ceiling)))
     if not_yet:
         parts.append(_mirror().not_yet_line(not_yet))
+    if removed:
+        parts.append(_mirror().notes_removed_line(removed))
     return ("; ".join(parts) + " -- ") if parts else ""
 
 
@@ -688,6 +728,39 @@ def held_fixtures():
                  "limit out): %s" % ("caught on %d of %d nights"
                                      % (caught, len(ceiling_cases))
                                      if caught else "NOT CAUGHT"))
+    # L-554: the notes the mirror removed, alone and last after the rest,
+    # read back from the mirror's own line as the pulls read it; and a
+    # planted fault that leaves them out.
+    gone = ["bepicolombo.end_note", "bepicolombo.cutoff_note"]
+    said = _mirror().notes_removed_line(gone)
+    removed_cases = [
+        ([], [], "NOTES REMOVED (2): bepicolombo.end_note, "
+         "bepicolombo.cutoff_note -- ", False, None, None, gone),
+        ([h("Halley")], [], "HELD Halley; NOT YET ON THE WEBSITE (1): "
+         "thebe; NOTES REMOVED (2): bepicolombo.end_note, "
+         "bepicolombo.cutoff_note -- ", False, ["thebe"], None, gone),
+    ]
+    got = [held_title(*k[:2], walks=k[3], not_yet=k[4], ceiling=k[5],
+                      removed=k[6]) for k in removed_cases]
+    ok = (got == [k[2] for k in removed_cases]
+          and notes_removed_of(said) == gone
+          and notes_removed_of("  " + said) is None
+          and notes_removed_of("NOT YET ON THE WEBSITE (1): metis") is None)
+    total += 1
+    passed += ok
+    lines.append("  held title, notes the mirror removed: %s"
+                 % ("2 of 2 made-up nights read as they should, the "
+                    "mirror's line read back" if ok
+                    else "WRONG: %r" % got))
+    left_out = [held_title(*k[:2], walks=k[3], not_yet=k[4], ceiling=k[5])
+                for k in removed_cases]
+    caught = sum(1 for g, k in zip(left_out, removed_cases) if g != k[2])
+    total += 1
+    passed += caught == len(removed_cases)
+    lines.append("  held title, planted fault (leaves the removed notes "
+                 "out): %s" % ("caught on %d of %d nights"
+                              % (caught, len(removed_cases))
+                              if caught else "NOT CAUGHT"))
     return passed, total, lines
 
 
@@ -855,16 +928,27 @@ def run_step(n, label, script, args):
     return "ok" if code == 0 else "reported a problem (exit %d)" % code
 
 
+def notes_removed_of(line):
+    """L-554: the names in the mirror's NOTES REMOVED line, or None when
+    the line is not that line."""
+    words = _mirror().NOTES_REMOVED_WORDS + " ("
+    if not line.startswith(words) or ": " not in line:
+        return None
+    return [s.strip() for s in line.split(": ", 1)[1].split(",") if s.strip()]
+
+
 def run_pulls(n, label, script, args):
     """Step 2, the pulls. Its output is shown as it arrives and also
     read, so the summary can quote the line naming any pull that
-    failed. Returns (result, that line or None)."""
+    failed. Returns (result, that line or None, removed): removed, the
+    notes the Objects mirror removed (L-554), a list, empty for none."""
     print("")
     print(LINE)
     print("  DAILY RUN step %d of %d: %s" % (n, len(STEPS), label))
     print(LINE)
     sys.stdout.flush()
     named = None
+    removed = []
     try:
         process = subprocess.Popen(
             [sys.executable, "-u", script] + list(args), cwd=ROOT,
@@ -874,13 +958,19 @@ def run_pulls(n, label, script, args):
             print(line)
             if line.startswith(PULLS_LINE):
                 named = line[len(PULLS_LINE):].strip()
+            # L-554: --pull's summary prints the Objects mirror's own line
+            # as the mirror wrote it (gallery_maintenance_run's
+            # summarize_pulls).
+            got = notes_removed_of(line.strip())
+            if got:
+                removed.extend(got)
         code = process.wait()
     except OSError as exc:
         print("Could not start %s: %s" % (script, exc))
-        return "could not start", None
+        return "could not start", None, removed
     if code == 0:
-        return "ok", named
-    return "reported a problem (exit %d)" % code, named
+        return "ok", named, removed
+    return "reported a problem (exit %d)" % code, named, removed
 
 
 def _run_record_names(folder):
@@ -1362,8 +1452,10 @@ def night_main():
     print("")
     print("The pulls ask GitHub's interface %s." % asked)
     t0 = time.time()
-    pulled, named = run_pulls(2, *STEPS[PULLS_STEP])
-    steps.append(("Pulls from the orrery", pulled, time.time() - t0))
+    pulled, named, removed = run_pulls(2, *STEPS[PULLS_STEP])
+    steps.append(("Pulls from the orrery", pulled + (
+        "; " + _mirror().notes_removed_line(removed) if removed else ""),
+        time.time() - t0))
     if pulled != "ok":
         return night_red(["a pull from the orrery failed: %s"
                           % (named or "scroll up")], steps, started)
@@ -1470,10 +1562,18 @@ def night_main():
         "run_records": report[0],
         "served_files_changed": len(served),
         "holds": held_lines(*served_holds(ROOT)[:2]),
+        # L-554: the notes the Objects mirror removed tonight, by name;
+        # --held-title ends with them.
+        "notes_removed": removed,
         "steps": [{"step": label, "result": said, "seconds": round(sec, 1)}
                   for label, said, sec in steps],
+        # L-554: the Objects mirror's row says what it removed at the
+        # pulls, since its run in the night pass finds nothing left to do.
         "rows": [{"row": row[1], "kind": "checker" if row[6] else "generator",
-                  "verdict": row[0], "note": row[3],
+                  "verdict": row[0], "note": row[3] + (
+                      "; at the pulls tonight: %s"
+                      % _mirror().notes_removed_line(removed)
+                      if removed and row[1] == "Objects mirror" else ""),
                   "seconds": round(row[2], 1)} for row in mrows],
         "skipped": ([{"row": "Guest book updater", "why": GUEST_BOOK_SKIP}]
                     + [{"row": label, "why": why} for label, why in skipped]),
@@ -1533,7 +1633,7 @@ def main():
     # yesterday's export. (The Horizons check was step 2 until
     # 2026-10-14, L-431 build 3; it runs in the orrery now, before the
     # export these pulls bring.)
-    pulled, named = run_pulls(2, *STEPS[PULLS_STEP])
+    pulled, named, _removed = run_pulls(2, *STEPS[PULLS_STEP])
     results.append(("Pulls from the orrery", pulled))
     stopped = pulled != "ok"
     # L-461 (Tony, 2026-10-25: "stop. confirmed."): the orrery the pulls
@@ -1702,8 +1802,13 @@ if __name__ == "__main__":
             if _cerr:
                 print("HELD LINE: %s" % _cerr, file=sys.stderr)
                 sys.exit(1)
+            # L-554: and the notes the Objects mirror removed tonight.
+            _removed, _rerr = notes_removed_tonight(ROOT)
+            if _rerr:
+                print("HELD LINE: %s" % _rerr, file=sys.stderr)
+                sys.exit(1)
             sys.stdout.write(held_title(_held, _ended, bool(_walks), _not_yet,
-                                        _ceiling))
+                                        _ceiling, _removed))
         else:
             print("\n".join(held_lines(_held, _ended)
                             + _mirror().not_yet_lines(_not_yet)))
