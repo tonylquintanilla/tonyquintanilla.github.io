@@ -1025,6 +1025,17 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   "<centre>.<shell key>" in the root ("earth.crust",
   `meta.place_key`), for a place and a shared link, since the Sun's Hill
   sphere and Earth's would otherwise be one key; its guides by name.
+  READ BACK BY NAME TOO (L-578 part K, Dec 12, 2026; Tony's phone, Dec
+  11): a guide has no shell key, so the root writes it by its name with
+  dashes ("earth-rotation-axis-and-equator"), and until Dec 12 it could
+  not read that back on `?exhibit=solar-system` and said the row was "no
+  longer shown". A missing key "<centre>-..." whose centre has a fold
+  (`ssFoldPayload.fold_features`) now waits for that fold like
+  "<centre>.<key>" (`sceneFoldCentreOf`, `sceneFoldKeyMaybe`), and
+  `ssFoldsAtOpening` builds it and ticks the row; a key it still cannot
+  meet is warned and named in the note as before. Walked by
+  `walk_scene_address.js` step 11, with a planted copy that must show
+  the note.
 - **?exhibit=earth** opens the root centred on Earth, on Earth's opening,
   no body of the root's served opening ticked; an Earth room link's bare
   keys (`&show=crust,moon`) are read as Earth's; a scene made centred on
@@ -1279,6 +1290,41 @@ Plotly.
   and Reset, visibility, the plan, Find, a shell's place; four planted
   breaks; each served sub-group's parent; the page's wiring) and walked
   (section 28).
+- **A group beside a body** (L-578 part F; Tony, Dec 10, 21:54, "yes" to
+  Earth, Spacecraft (Active, Historical), Encounters, then the Earth-Sun
+  Lagrange Points). A served group row whose `in` names a body the room
+  serves, not a group, sits BESIDE that body: `rowsFromServed` gives it
+  `at` (the body's key) and no parent; `groupAt` names the body for it
+  and its sub-groups. It is listed right under the body's row, its
+  sub-groups and bodies with it, then the body's folds (Scenes,
+  Encounters, Links, Saved pictures), then the body's own rows (the
+  Moon, its layers): `listOrder` moves the block and leaves a
+  `{foldsOf}` marker, which `rowPlan` turns into a "folds" entry, the
+  body's entry marked `foldsLater` so `drawerBuildRows` draws the folds
+  there. It is indented one step (`depthOf` adds one; the head's
+  `member` class, `inset` in `ssGroupHead`), its sub-groups two and their
+  bodies three (`deeper`, 84 px), and it is always listed, as every
+  top-level group is, never hidden behind the body's arrow. Today one:
+  Spacecraft (`spacecraft_all`, `in: "earth"`), its served `about`
+  "Spacecraft launched from Earth, wherever they are now." (Tony's
+  approval, Dec 11), moved in `data/objects_config.json` with its rows
+  to just after Earth's. Checked by the drawer check's section 14 (three
+  planted breaks) and its served-row checks, and walked (sections 20,
+  21, 28, 29b and 32, and section 45 for `open=spacecraft_all`).
+- **The list opened by the address** (L-578 part C, Dec 12, 2026): the
+  front page's belts, Comets and Spacecraft open the room at their group
+  (`?open=belt`, `tno`, `comets_all`, `spacecraft_all`), and
+  "Everything in the orrery" with the list alone (`?open=list`). The
+  word is read once as the page loads (`OPEN_ASKED`, lower case, only
+  `a-z`, `0-9` and `_`) and taken out of the address at once, so a link
+  copied later never carries it. When the room is ready, in place of the
+  i note (`ssOpenAsked`): a group the list holds is unfolded with every
+  group above it, the list opened and the group's head scrolled to the
+  top; `list` opens it alone; any other name opens the list alone and
+  says so in the console. Nothing is ticked beyond the plain opening, and
+  the guide does not run (`plain()` refuses `open`, finding A). Walked by
+  the drawer walk's section 45, with a planted page that opens the list
+  without unfolding the group.
 - **A drawing row** (v1.29, L-503; Tony's ruling of 2026-10-29: "a
   tickable row named "The belt's cloud", first inside the Main-belt
   asteroids group, ticked and reset like a body, Go To fitting the
@@ -1323,6 +1369,32 @@ Plotly.
   48 px, and keeps to the left of the triad in the bottom centre,
   wrapping where it must: its width is `calc(50% - 59px)`, half the
   page less the triad's half (39 px) and two 10 px gaps.
+  IT SAYS WHICH, AND LISTS THEM (L-578 part J, Dec 12, 2026; Tony's
+  option A of Dec 11, 17:38, changing his ruling of Oct 23, "never
+  which"). The line also counts the ticked LAYERS that reach past the
+  view: a row with a served shell trace (`meta.shell_key`) whose drawn
+  reach from the view's middle (`sunGroupRadius`, the measure every frame
+  takes) is more than the view's half-range (`SolarSystemDrawer.layersPast`).
+  A body is a row of a served object (it has a slug) and is counted by
+  its marker, as before (`outsideKeys`); a guide, the Sun's axis and the
+  Sun line are neither. The words, Tony's of Dec 11 (`WORDS.outside(n, m,
+  tap)`): "2 ticked bodies are outside this view; 3 layers reach past
+  this view. Tap to list them.", each part alone when the other is 0.
+  The line takes the pointer (`ssOutsideWire`, a `role="button"`); a tap
+  (`ssOutsideList`) opens the list showing those rows alone, drawn as a
+  search is (`ssDrawer.only`, `SolarSystemDrawer.listHits`, the shape of
+  `searchHits`): each row with its Go To, the groups above it open, under
+  the line's words without the tap in the Find box's count line. Find's
+  clear button, a search typed, or the list closed (`setSunDrawer`) brings
+  the whole list back; Go To closes the list, so it ends there too. The
+  frame stays still between views (Tony, Dec 11), so the Sun's Everything
+  view pressed after World names its layers past the view. Checked by the
+  drawer walk's section 44 (the Solar System room's served opening and
+  the Sun's World view show no line, Tony's addition of Dec 11;
+  Everything names its 13 layers, the tap lists them alone, Go To on the
+  farthest quiets the line; a page that counts no layers fails 4 of its
+  9) and `smoke_solar_system_drawer.js` (the words, `outsideKeys`,
+  `layersPast`, `listHits`, the wiring).
 - **The orbit line** (v1.22, L-479; Tony, 2026-10-24: "It would also
   give an intuitive sense of the eccentricity," then "Yes" to one short
   line). Every body on a closed orbit ends its hover with "Orbit:
@@ -2577,7 +2649,12 @@ address carries the setting's own value; "Show me around" writes `on`,
 "Explore on my own" `off`; and a Tutorial switch under Featured turns
 the setting. Every way in carries the choice in the address, so a
 browser that keeps nothing opens the room as its front page showed it
-(`GalleryGuide.FRONT`, `frontView`, `keeps`, `roomAddress`).
+(`GalleryGuide.FRONT`, `frontView`, `keeps`, `roomAddress`). Since Dec
+12, 2026 (L-578, design A3): no start card; a first visit's "Show me
+around" with its note, then "Everything in the orrery" (`open=list`,
+`guide=0`, keeping nothing) for every visit; "Explore on my own" is
+gone with A3, and the Tutorial row, under the ways in, shows only once a
+choice is kept.
 
 - **What it is.** On the room's plain opening, five steps (Tony's phone
   look of 2026-11-12, evening: Halley a step of its own), each a card in
@@ -2600,7 +2677,10 @@ browser that keeps nothing opens the room as its front page showed it
 - **When it runs** (`GalleryGuide.shouldRun`, read once as the page loads,
   `GUIDE_RUN`): only on the plain opening -- the Solar System room by its
   own address, no `show` or `at`, so never on a shared link, a scene,
-  `?exhibit=earth` or `?exhibit=sun`; then `?guide=1` runs it whatever the
+  `?exhibit=earth` or `?exhibit=sun`; since Dec 12, 2026 (L-578, finding
+  A) not with `centre` or `open` either, so a world's row on the front
+  page and "Everything in the orrery" open with no guide on a first
+  visit; then `?guide=1` runs it whatever the
   setting (the front page's "Show me around" and the test address,
   `interactive.html?guide=1`, beside which `&freeze=1` still works),
   `?guide=0` never, and otherwise the visitor's setting decides. `guide=`
@@ -2840,8 +2920,10 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
    gallery repo. Two of its walks are checks of the gallery run since
    L-545 (2026-11-26, Tony: "Option 3 and add it to the dashboard"), at
    night on GitHub and on Tony's computer, each with its dashboard button
-   (the walk bullet below); the rest are a session's to run when its work
-   touches them. jsdom is not in the gallery. Its one place is the folder
+   (the walk bullet below), and three more since Dec 12, 2026 (L-578 part
+   H: the shell Reset, held-body and encounter walks, their dashboard
+   buttons owed in the orrery, L-550); the rest are a session's to run
+   when its work touches them. jsdom is not in the gallery. Its one place is the folder
    `palomas_orrery_walks` in the home folder (`WALKS_LIBRARY` in
    `run_walk.py`), outside OneDrive and both repositories on Tony's
    computer and outside the checkout on GitHub; `run_walk.py --install`
@@ -2850,13 +2932,16 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
    walk run by hand takes `NODE_PATH=<home>/palomas_orrery_walks/node_modules`.
    The guide walk's library (L-578, Dec 11, Tony's addition) has its own
    folder, `palomas_orrery_guide_walk` in the home folder, never the
-   walks' one: Playwright 1.48.2 and `plotly.js-dist-min` 2.35.2, pinned by
+   walks' one: Playwright 1.55.1 (1.48.2 until Dec 12, the lobby build's
+   part I; 1.66.0 was tried first and passed 4 runs in 7, each failure at
+   step 2, the ring's pin; 1.55.1 passed 5 in 5) and `plotly.js-dist-min`
+   2.35.2, pinned by
    `tools/headless/guide_walk_library/package-lock.json`, beside the
    walks' list, installed there by `npm ci` with
    `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` (the walk runs in the computer's
    Chrome, `WALK_CHANNEL=chrome`). npm's audit names Playwright below
-   1.55.1 for downloading browsers without checking the certificate; this
-   install downloads none. Run by hand with
+   1.55.1 for downloading browsers without checking the certificate
+   (CVE-2025-59288); this install downloads none. Run by hand with
    `NODE_PATH=<home>/palomas_orrery_guide_walk/node_modules`.
    - `run_room_driver.py <DRIVER> <EPOCH> <out.json>` runs a room's REAL
      driver in plain CPython on the served cache, handing it the Solar
@@ -2872,7 +2957,7 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      twice, Home -- and require the two to be identical. "Both rooms are Mode 5 targets"
      (One chrome, many rooms) still holds; this makes the first pass
      cheap and exact.
-   - `walk_shell_reset.js <root> <sun|earth> <payload>` (L-482): reads
+   - `walk_shell_reset.js <root> <sun|earth> <payload> [planted page]` (L-482): reads
      what the room opened on from the traces as first plotted, moves
      every tick, the frame, the camera and the text box away from it,
      presses Reset twice, and holds each result to that opening. Run
@@ -2911,6 +2996,22 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      against the page's two figures, recorded on L-545); the run's minute
      is a day or two after the night's build. The two add about 75
      seconds to a run.
+     THREE MORE ROWS (L-578 part H, Dec 12, 2026; Tony, Dec 11, 16:14:
+     "Agree."; on Dec 11 push 1 broke Earth's Reset under a green night
+     and only a hand run caught it): "Reset walk", "Held walk" and
+     "Encounter walk" run `run_walk.py reset`, `held` and `encounter`
+     (`WALKS[...]["cases"]`, `_walk_cases`): one scene, the Solar System
+     room's at the run's minute; each case walked on the real page, which
+     must pass; then the planted case on a planted page, which must fail
+     with a red line holding the walk's words. The planted faults: Reset
+     that leaves the visitor's ticks (`roomViewReset` unticks nothing),
+     walked in earth, 6 of 33 red; the held sentence handed no hold
+     (`SolarSystemFigures.heldLine(null, ...)`), 4 of 10 red; "Back to
+     Earth" without its room's address (`encBackMount`), 1 of 29 red. The
+     held row's line is "HELD-BODY WALK:", since the walk prints its own
+     "HELD WALK:" line. A walk's lines outside ASCII (the encounter walk's
+     triangle) print as their escapes. Measured Dec 12 on Tony's
+     computer: 82, 13 and 17 s, about 2 minutes on a run.
    - A walk in a REAL browser (L-527, 2026-11-12):
      `walk_first_guide.js . <payload.json> [planted page]`, with Playwright
      and the npm package `plotly.js-dist-min@2.35.2` in the guide walk's own
@@ -2930,10 +3031,14 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      goes on. After Take me there it measures the swing: the camera
      straight down on Halley's drawn orbit, and the whole orbit on screen
      by Plotly's own camera, Halley above the Sun, clear of the card.
-     Then the front page (Part 3): a first visitor's two lines,
-     card and ways in; "Show me around" into the room with the guide;
-     Skip and Back to the returning button; the Tutorial switch deciding
-     what that button opens; "Explore on my own"; the picture's tap; a
+     Then the front page (Part 3; A3 since Dec 12, 2026): a first
+     visitor's two lines and "Also here", "Show me around" and
+     "Everything in the orrery" with their notes, 44 px or taller, no
+     Tutorial row, A3's order and ten worlds; "Show me around" into the
+     room with the guide; Skip and Back to the returning button and the
+     Tutorial row; the switch deciding what that button opens;
+     "Everything in the orrery" opening the list with no guide; Mars's
+     row on a first visit opening on Mars with no guide (finding A); a
      browser that keeps nothing (`WALK_ONLY=front` walks this part alone).
      Its report names each step passed and whether the ring was
      drawn. A ring tap that opens nothing is tried again 4 px off, up to

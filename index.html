@@ -254,7 +254,22 @@
        - Google's tag is added by gallery/analytics.js, shared with
          interactive.html, in place of the inline tag: a browser marked
          with ?me is not counted, ?me=off counts it again. Checked by
-         the gallery run's Analytics row. -->
+         the gallery run's Analytics row.
+     Updated: December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578,
+       the lobby build's third push: the front page, design A3)
+       - The lobby is A3 (Tony's design of Dec 9 and his approval of the
+         words, Dec 11): "Also here" and the line about Paloma under the
+         two lines; "Show me around" and its note on a first visit, or
+         "Explore the solar system" and the Tutorial row on a return;
+         "Everything in the orrery" (the list, open=list); "What to
+         expect inside"; the lineup of worlds, each row a room's link,
+         the belts and the comets and spacecraft opening the list at
+         their group (open=); Sources. Featured and the start card left
+         the lobby; "Explore on my own" went with A3.
+       - Its words are served: gallery_config.json's "lobby" block, and
+         each world's line its room's "sentence" with its "source". A
+         "{n}" is a count read from data/objects_config.json, fetched
+         after the first screen is drawn. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1340,6 +1355,103 @@
         .lobby-switch[aria-checked="true"]::after { left: 25px; background: #0a0a0f; }
         .lobby-switch:focus-visible { outline: 2px solid #f1efe9; outline-offset: 2px; }
         .lobby-tutorial-line { font-size: 0.88rem; line-height: 1.45; color: #d6d4d0; margin-top: 4px; }
+        /* ---- The front page, design A3 (L-578, Dec 12, 2026) ----
+           "Also here" under the two lines; the ways in (the gold button,
+           its note, "Everything in the orrery" outlined in gold with the
+           list mark); "What to expect inside"; the lineup of worlds, a
+           dot, a name, a line and the chevron (opens a room) per row, the
+           belts and the travellers with the list mark (opens the list);
+           Sources. Small captions keep the soft dark shadow where they
+           cross the doves. */
+        .lobby-also { margin-top: 10px; font-size: 0.9rem; color: #9fb4cc; }
+        .lobby-ways { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 22px; }
+        .lobby-way-note, .lobby-also, .lobby-lineup-note, .lobby-far, .lobby-sources summary {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7);
+        }
+        .lobby-way-note { text-align: center; font-size: 0.84rem; color: #d6d4d0; margin-bottom: 4px; }
+        .lobby-start-all {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; min-height: 50px; margin-top: 6px;
+            border: 1px solid var(--accent); border-radius: 10px;
+            background: rgba(9, 20, 38, 0.6); color: #f1efe9;
+            font: inherit; font-size: 1.02rem; cursor: pointer;
+        }
+        .lobby-start-all:hover { background: rgba(201, 168, 76, 0.12); }
+        .lobby-start-all:focus-visible { outline: 2px solid #f1efe9; outline-offset: 2px; }
+        .lobby-start-all .lobby-list-mark { color: var(--accent); }
+        .lobby-list-mark { flex: 0 0 auto; color: #8a8a96; }
+        .lobby-expect {
+            margin: 0 0 28px; padding: 18px 18px 6px;
+            background: rgba(9, 20, 38, 0.78); border: 1px solid var(--border); border-radius: 12px;
+        }
+        .lobby-expect-title, .lobby-lineup-title {
+            margin: 0 0 12px; font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600; font-size: 1.5rem; line-height: 1.1; color: #f1efe9;
+        }
+        .lobby-expect-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; color: var(--accent); }
+        .lobby-expect-item svg { flex: 0 0 auto; }
+        .lobby-expect-item p { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.5; color: #d6d4d0; }
+        .lobby-lineup-title { font-size: 1.85rem; margin-bottom: 2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+        .lobby-lineup-note { font-size: 0.78rem; color: #b8b6b2; margin-bottom: 8px; }
+        .lobby-lineup { position: relative; display: flex; flex-direction: column; }
+        .lobby-lineup::before {
+            content: ''; position: absolute; left: 31px; top: 36px; bottom: 36px;
+            width: 1px; background: #3a3a4c;
+        }
+        .lobby-world, .lobby-band, .lobby-traveller {
+            position: relative; display: flex; align-items: center; gap: 14px;
+            min-height: 58px; padding: 6px 8px; color: #f1efe9; text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .lobby-world:hover .lobby-world-name, .lobby-band:hover .lobby-band-name,
+        .lobby-traveller:hover .lobby-traveller-name { color: var(--accent); }
+        .lobby-world:focus-visible, .lobby-band:focus-visible, .lobby-traveller:focus-visible {
+            outline: 2px solid #f1efe9; outline-offset: 2px; border-radius: 10px;
+        }
+        .lobby-here { background: rgba(9, 20, 38, 0.78); border: 1px solid var(--border); border-radius: 12px; }
+        .lobby-dot-slot {
+            position: relative; width: 46px; flex: 0 0 46px;
+            display: flex; align-items: center; justify-content: center; gap: 3px;
+        }
+        .lobby-dot { display: block; border-radius: 50%; flex: 0 0 auto; }
+        .lobby-ringed { position: relative; }
+        .lobby-ringed::after {
+            content: ''; position: absolute; left: -2px; right: -2px; top: 50%;
+            height: 12px; margin-top: -7px; border: 2px solid #b9a774; border-radius: 50%;
+            transform: rotate(-18deg);
+        }
+        .lobby-belt {
+            display: block; width: 46px; height: 14px; border-radius: 3px; background-color: #0a0a0f;
+            background-image: radial-gradient(circle, #7a7a86 1.2px, transparent 1.6px);
+            background-size: 7px 7px;
+        }
+        .lobby-world-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .lobby-world-name, .lobby-traveller-name {
+            font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; line-height: 1.15;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+        .lobby-band-name { font-size: 0.86rem; font-style: italic; color: #c8c6c2; }
+        .lobby-here-tag {
+            font-family: 'DM Sans', sans-serif; font-size: 0.66rem; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--accent); vertical-align: middle;
+        }
+        .lobby-world-line {
+            font-size: 0.82rem; line-height: 1.4; color: #c8c6c2;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        .lobby-world .lobby-door-chevron { color: #8a8a96; font-size: 0.8rem; }
+        .lobby-kuiper { border-top: 1px dashed #3a3a4c; border-bottom: 1px dashed #3a3a4c; margin-top: 4px; }
+        .lobby-far { margin: 10px 0 0 68px; font-size: 0.84rem; font-style: italic; color: #b8b6b2; }
+        .lobby-traveller {
+            margin-top: 12px; padding: 12px 14px;
+            border: 1px solid var(--border); border-radius: 12px; background: rgba(9, 20, 38, 0.6);
+        }
+        .lobby-traveller-name { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; }
+        .lobby-sources { margin: 14px 0 8px; font-size: 0.82rem; color: #b8b6b2; }
+        .lobby-sources summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+        .lobby-sources ul { margin: 0; padding: 0 0 0 18px; }
+        .lobby-sources li { margin: 4px 0; }
+        .lobby-sources a { color: var(--accent); }
         .lobby-row {
             display: flex;
             align-items: center;
@@ -2920,7 +3032,7 @@
                     ROOM_ORDER[path] = roomSeq++;
                     ROOM_LABELS[path] = r.label || r.key;
                     ROOM_NODES[path] = { node: r, parent: prefix || null };
-                    if (r.sentence) ROOM_SENTENCES[path] = r.sentence;
+                    if (r.sentence) ROOM_SENTENCES[path] = r.sentence;   // "{n}": roomSentenceFilled
                     if (r.rooms) walk(r.rooms, path);
                 }
             }
@@ -3287,9 +3399,10 @@
         // then, once either is chosen, one button, "Explore the solar
         // system". LOBBY_START_BUTTON is the one button only when
         // first_guide.js has not loaded.
+        // L-578 (design A3, Dec 12, 2026): the card is gone from the lobby,
+        // with its kicker and title; LOBBY_START_ID still names the room
+        // the ways in open (its served "live" address).
         var LOBBY_START_ID = 'solar_system';
-        var LOBBY_START_KICKER = 'Solar System';
-        var LOBBY_START_TITLE = 'Today\'s solar system';
         var LOBBY_START_BUTTON = 'Explore';
         var LOBBY_ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
                  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -3316,21 +3429,28 @@
             guideMemory = value;
             G.write(guideStore(), value);
         }
-        // The start card's ways in, for what the setting holds.
+        // The ways in, for what the setting holds (A3, L-578): a first
+        // visit's "Show me around" with its note, or a return's "Explore
+        // the solar system"; then, for both, "Everything in the orrery"
+        // with its line (the list opened, no guide).
         function startWaysHtml() {
             var G = window.GalleryGuide;
             if (!G) {
                 return '<button type="button" class="lobby-start-enter" data-way="plain">' +
                        escapeHtml(LOBBY_START_BUTTON) + ' ' + LOBBY_ARROW + '</button>';
             }
+            var h;
             if (G.frontView(guideValue()) === 'first') {
-                return '<button type="button" class="lobby-start-enter" data-way="show">' +
-                       escapeHtml(G.FRONT.show) + ' ' + LOBBY_ARROW + '</button>' +
-                       '<button type="button" class="lobby-start-alone" data-way="alone">' +
-                       escapeHtml(G.FRONT.alone) + '</button>';
+                h = '<button type="button" class="lobby-start-enter" data-way="show">' +
+                    escapeHtml(G.FRONT.show) + ' ' + LOBBY_ARROW + '</button>' +
+                    '<div class="lobby-way-note">' + escapeHtml(G.FRONT.showNote) + '</div>';
+            } else {
+                h = '<button type="button" class="lobby-start-enter" data-way="again">' +
+                    escapeHtml(G.FRONT.again) + ' ' + LOBBY_ARROW + '</button>';
             }
-            return '<button type="button" class="lobby-start-enter" data-way="again">' +
-                   escapeHtml(G.FRONT.again) + ' ' + LOBBY_ARROW + '</button>';
+            return h + '<button type="button" class="lobby-start-all" data-way="all">' + LOBBY_LIST_MARK +
+                   escapeHtml(G.FRONT.all) + '</button>' +
+                   '<div class="lobby-way-note">' + escapeHtml(G.FRONT.allNote) + '</div>';
         }
         // Into the room by one way: what it keeps, then the room's address
         // with the choice in it. Back comes back here, as a live card's
@@ -3345,11 +3465,12 @@
             try { sessionStorage.setItem('po_gallery_from', window.location.hash); } catch (e) {}
             window.location.href = G.roomAddress(item.live, way, guideValue());
         }
-        // The Tutorial row: the same setting, a switch and its line.
+        // The Tutorial row: the same setting, a switch and its line; shown
+        // to a returning visitor only (A3), by guideViewsRefresh.
         function tutorialHtml() {
             var G = window.GalleryGuide;
             if (!G) return '';
-            return '<div class="lobby-tutorial">' +
+            return '<div class="lobby-tutorial" id="lobby-tutorial-box" hidden>' +
                    '<div class="lobby-tutorial-row"><span class="lobby-tutorial-word" id="lobby-tutorial-word">' +
                    escapeHtml(G.FRONT.tutorial) + '</span>' +
                    '<button type="button" class="lobby-switch" id="lobby-tutorial" role="switch" ' +
@@ -3366,6 +3487,8 @@
             if (ways) ways.innerHTML = startWaysHtml();
             var sw = document.getElementById('lobby-tutorial');
             var line = document.getElementById('lobby-tutorial-line');
+            var box = document.getElementById('lobby-tutorial-box');
+            if (G && box) box.hidden = G.frontView(guideValue()) === 'first';
             if (G && sw && line) {
                 var on = G.isOn(guideValue());
                 sw.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -3373,56 +3496,272 @@
             }
         }
         window.addEventListener('pageshow', guideViewsRefresh);
-        function startCardHtml(item) {
-            var h = '<div class="lobby-start" data-viz-id="' + escapeHtml(item.id) + '">';
-            if (item.picture) {
-                h += '<img class="lobby-start-picture" src="' + escapeHtml(item.picture) +
-                     '" alt="' + escapeHtml(item.picture_alt || '') +
-                     '" onerror="this.style.display=\'none\'">';
+        // ---- The front page, design A3 (L-578, Dec 12, 2026) ----
+        // Tony's design A3 (Dec 9) and his approval of the words, Dec 11,
+        // with his changes. Top to bottom: the name with About; the two
+        // served lines and "Also here"; the line about Paloma, moved up;
+        // the ways in (GalleryGuide.FRONT: "Show me around" and its note
+        // on a first visit, "Explore the solar system" and the Tutorial
+        // row on a return; "Everything in the orrery" for both); "What to
+        // expect inside"; the lineup of worlds; the comets and the
+        // spacecraft; Sources; More to explore; the guest book. Featured
+        // left the lobby (brief point 4): each card is in its own hall,
+        // and the flag still puts it first on its door's page.
+        // Every word but the buttons' is served from gallery_config.json:
+        // its "lobby" block, and each world's line its Solar System room's
+        // "sentence", with its "source" (provenance-discipline: a claim a
+        // visitor reads keeps a visible citation, so the lineup ends with
+        // Sources, one link each). A "{n}" in a line is a count read from
+        // the served data/objects_config.json, fetched only after the
+        // first screen is drawn (brief K), never typed: a world's moons,
+        // its objects of category "moon" around it; a group's bodies, its
+        // rows in the room's list. Until the counts arrive a line with a
+        // "{n}" is not shown.
+        var LOBBY_LIST_MARK = '<svg class="lobby-list-mark" width="18" height="18" viewBox="0 0 20 20" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
+            '<path d="M6 5h11M6 10h11M6 15h11"/><circle cx="2.5" cy="5" r="1" fill="currentColor"/>' +
+            '<circle cx="2.5" cy="10" r="1" fill="currentColor"/><circle cx="2.5" cy="15" r="1" fill="currentColor"/></svg>';
+        // The lineup's dots: their colours and sizes are the design's
+        // (A3), not data; "not to scale", as the lineup says.
+        var LOBBY_DOTS = {
+            sun: [46, '#f6c945'], mercury: [10, '#a3a09a'], venus: [17, '#efe3bd'],
+            earth: [18, '#3b82f6'], mars: [13, '#c1440e'], jupiter: [38, '#d9a066'],
+            saturn: [32, '#e3cf8f'], uranus: [24, '#a8d8e0'], neptune: [23, '#3f5fe0'],
+            pluto: [9, '#c9a0dc']
+        };
+        var LOBBY_EXPECT_ICONS = [
+            '<path d="M8 28V6h16v22M5 28h22"/><circle cx="20" cy="17" r="1" fill="currentColor"/>',
+            '<path d="M6 16a10 4 0 0 0 20 0"/><path d="M23 13l3 3-3 3"/><circle cx="16" cy="12" r="5"/>',
+            '<circle cx="7" cy="16" r="3"/><circle cx="27" cy="16" r="1.5"/><path d="M11 16h3M17 16h3M23 16h1"/>',
+            '<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>'
+        ];
+        // The counts, once data/objects_config.json has arrived (null
+        // before): {moons: {slug: n}, members: {group: n}, about: {group:
+        // sentence}}.
+        var lobbyCounts = null;
+        var lobbyCountsAsked = false;
+        function lobbyBlock() {
+            return (window.__galleryConfig && window.__galleryConfig.lobby) || null;
+        }
+        // The body a lineup row opens on, read from its own address: its
+        // centre=, else its exhibit=, else the room's key.
+        function lobbyCentreOf(entry) {
+            var a = String(entry.address || '');
+            var q = a.indexOf('?') < 0 ? '' : a.slice(a.indexOf('?') + 1);
+            var p = new URLSearchParams(q);
+            return p.get('centre') || p.get('exhibit') || entry.room || '';
+        }
+        function lobbyRoomNode(key) {
+            var n = ROOM_NODES['solar_system/' + key];
+            return n ? n.node : null;
+        }
+        // A line with its "{n}" (and a group's "{about}") filled, or ''
+        // while a count it needs has not arrived.
+        function lobbyFill(text, n, about) {
+            var s = String(text || '');
+            if (s.indexOf('{n}') >= 0) {
+                if (typeof n !== 'number') return '';
+                s = s.split('{n}').join(String(n));
             }
-            h += '<div class="lobby-start-body">';
-            h += '<div class="lobby-start-kicker">' + escapeHtml(LOBBY_START_KICKER) + '</div>';
-            h += '<div class="lobby-start-title">' + escapeHtml(LOBBY_START_TITLE) + '</div>';
-            if (item.description) {
-                h += '<div class="lobby-start-desc">' + escapeHtml(item.description) + '</div>';
+            if (s.indexOf('{about}') >= 0) {
+                if (!about) return '';
+                s = s.split('{about}').join(about);
             }
-            h += '<div class="lobby-start-ways" id="lobby-start-ways">' + startWaysHtml() + '</div>';
-            h += '</div></div>';
+            return s;
+        }
+        // A world's room sentence, its "{n}" filled with the moons shown
+        // around it; the category header and the room page print it too.
+        function roomSentenceFilled(path) {
+            var s = ROOM_SENTENCES[path];
+            if (!s || s.indexOf('{n}') < 0) return s || '';
+            var key = path.split('/').pop();
+            var B = lobbyBlock();
+            var entry = null;
+            ((B && B.lineup) || []).forEach(function (e) { if (e.room === key) entry = e; });
+            var slug = entry ? lobbyCentreOf(entry) : key;
+            if (!lobbyCounts) { lobbyCountsLoad(); return ''; }
+            return lobbyFill(s, lobbyCounts.moons[slug] || 0);
+        }
+        // A group's sentence as the lineup's band shows it: the served
+        // "about" after its class name ("Main belt: asteroids whose ...").
+        function lobbyBandLine(about) {
+            var s = String(about || '');
+            var i = s.indexOf(': ');
+            if (i >= 0) s = s.slice(i + 2);
+            return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+        }
+        function lobbyCountsLoad() {
+            if (lobbyCountsAsked) return;
+            lobbyCountsAsked = true;
+            fetch('data/objects_config.json').then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (cfg) {
+                var objs = cfg.objects || [];
+                var bySlug = {};
+                var moons = {};
+                objs.forEach(function (o) {
+                    if (!o || typeof o.slug !== 'string') return;
+                    bySlug[o.slug] = o;
+                    if (o.category === 'moon' && o.center_slug) {
+                        moons[o.center_slug] = (moons[o.center_slug] || 0) + 1;
+                    }
+                });
+                var rows = (((cfg.rooms || {})['solar-system'] || {}).drawer || {}).rows || [];
+                var parentOf = {}, about = {};
+                rows.forEach(function (r) {
+                    if (r && r.group) {
+                        parentOf[r.group] = r['in'] || null;
+                        if (r.about) about[r.group] = r.about;
+                    }
+                });
+                var within = function (g, top) {
+                    for (var hop = 0; g && hop < 20; hop++) {
+                        if (g === top) return true;
+                        g = parentOf[g];
+                    }
+                    return false;
+                };
+                var members = {};
+                Object.keys(parentOf).forEach(function (top) {
+                    members[top] = rows.filter(function (r) {
+                        if (!r || !r.slug || !r['in'] || !within(r['in'], top)) return false;
+                        // The comets' line counts only what JPL classes as a
+                        // comet (Tony, Dec 11): an object designated "A/"
+                        // is an asteroid by its designation ('Oumuamua,
+                        // A/2017 U1; JPL's class HYA, read live Dec 11).
+                        var o = bySlug[r.slug] || {};
+                        return !(top === 'comets_all' && /^A\//.test(String(o.horizons_id || '')));
+                    }).length;
+                });
+                lobbyCounts = { moons: moons, members: members, about: about };
+                var box = document.getElementById('lobby-lineup');
+                if (box) box.innerHTML = lobbyLineupHtml();
+            }).catch(function (e) {
+                // A blind spot announces: the lines with a count stay
+                // unshown, and the console says why.
+                console.warn('Front page: the counts could not be read (' + e.message + ')');
+            });
+        }
+        function lobbyWorldHtml(entry, B) {
+            var node = lobbyRoomNode(entry.room) || {};
+            var name = entry.name || node.label || entry.room;
+            var dot = LOBBY_DOTS[entry.room] || [12, '#9a9a9a'];
+            var line = lobbyFill(node.sentence || '',
+                                 lobbyCounts ? (lobbyCounts.moons[lobbyCentreOf(entry)] || 0) : null);
+            var h = '<a class="lobby-world' + (entry.here ? ' lobby-here' : '') + '" href="' +
+                    escapeHtml(entry.address) + '" data-room="' + escapeHtml(entry.room) + '">';
+            h += '<span class="lobby-dot-slot"><span class="lobby-dot' + (entry.room === 'saturn' ? ' lobby-ringed' : '') +
+                 '" style="width:' + dot[0] + 'px;height:' + dot[0] + 'px;background:' + dot[1] + ';"></span>' +
+                 (entry.room === 'pluto' ? '<span class="lobby-dot" style="width:5px;height:5px;background:#9a9aa6;"></span>' : '') +
+                 '</span>';
+            h += '<span class="lobby-world-words"><span class="lobby-world-name">' + escapeHtml(name) +
+                 (entry.here && B.here ? ' <span class="lobby-here-tag">' + escapeHtml(B.here) + '</span>' : '') + '</span>';
+            if (line) h += '<span class="lobby-world-line">' + escapeHtml(line) + '</span>';
+            h += '</span><span class="lobby-door-chevron" aria-hidden="true">&#9654;</span></a>';
             return h;
+        }
+        function lobbyBandHtml(entry) {
+            var about = lobbyCounts ? lobbyBandLine(lobbyCounts.about[entry.band]) : '';
+            var h = '<a class="lobby-band" href="' + escapeHtml(entry.address) + '" data-band="' +
+                    escapeHtml(entry.band) + '"><span class="lobby-dot-slot"><span class="lobby-belt"></span></span>';
+            h += '<span class="lobby-world-words"><span class="lobby-band-name">' + escapeHtml(entry.label) + '</span>';
+            if (about) h += '<span class="lobby-world-line">' + escapeHtml(about) + '</span>';
+            h += '</span>' + LOBBY_LIST_MARK + '</a>';
+            return h;
+        }
+        function lobbyLineupHtml() {
+            var B = lobbyBlock();
+            if (!B) return '';
+            var h = '<h2 class="lobby-lineup-title">' + escapeHtml(B.lineup_title || '') + '</h2>';
+            if (B.lineup_note) h += '<div class="lobby-lineup-note">' + escapeHtml(B.lineup_note) + '</div>';
+            h += '<nav class="lobby-lineup" aria-label="' + escapeHtml(B.lineup_title || '') + '">';
+            var inKuiper = false;
+            (B.lineup || []).forEach(function (e) {
+                if (e.band === 'tno') { h += '<div class="lobby-kuiper">'; inKuiper = true; }
+                if (e.far) {
+                    if (inKuiper) { h += '</div>'; inKuiper = false; }
+                    h += '<p class="lobby-far">' + escapeHtml(e.far) + '</p>';
+                    return;
+                }
+                if (e.band) h += lobbyBandHtml(e);
+                else if (e.room) h += lobbyWorldHtml(e, B);
+            });
+            if (inKuiper) h += '</div>';
+            h += '</nav>';
+            (B.travellers || []).forEach(function (tr) {
+                var n = lobbyCounts ? lobbyCounts.members[tr.group] : null;
+                var line = lobbyFill(tr.line, n, lobbyCounts ? lobbyCounts.about[tr.group] : null);
+                h += '<a class="lobby-traveller" href="' + escapeHtml(tr.address) + '" data-group="' + escapeHtml(tr.group) + '">';
+                h += '<span class="lobby-world-words"><span class="lobby-traveller-name">' + escapeHtml(tr.label) + '</span>';
+                if (line) h += '<span class="lobby-world-line">' + escapeHtml(line) + '</span>';
+                h += '</span>' + LOBBY_LIST_MARK + '</a>';
+            });
+            // Sources: every page a world's line rests on, one link each,
+            // in the lineup's order.
+            var seen = {}, links = [];
+            (B.lineup || []).forEach(function (e) {
+                var node = e.room ? lobbyRoomNode(e.room) : null;
+                ((node && node.source) || []).forEach(function (s) {
+                    if (!s || !s.url || seen[s.url]) return;
+                    seen[s.url] = true;
+                    links.push('<li><a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' +
+                               escapeHtml(s.title || s.url) + '</a></li>');
+                });
+            });
+            if (links.length) {
+                h += '<details class="lobby-sources"><summary>' + escapeHtml(B.sources || 'Sources') +
+                     '</summary><ul>' + links.join('') + '</ul></details>';
+            }
+            return h;
+        }
+        function lobbyExpectHtml() {
+            var B = lobbyBlock();
+            if (!B || !B.expect || !B.expect.length) return '';
+            var h = '<section class="lobby-expect" aria-labelledby="lobby-expect-title">';
+            h += '<h2 class="lobby-expect-title" id="lobby-expect-title">' + escapeHtml(B.expect_title || '') + '</h2>';
+            B.expect.forEach(function (line, i) {
+                h += '<div class="lobby-expect-item"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" ' +
+                     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                     (LOBBY_EXPECT_ICONS[i] || LOBBY_EXPECT_ICONS[0]) + '</svg><p>' + escapeHtml(line) + '</p></div>';
+            });
+            return h + '</section>';
         }
 
         function renderLobby() {
+            var B = lobbyBlock();
+            var cfgSentence = (window.__galleryConfig && window.__galleryConfig.sentence) || '';
+            var cfgMore = (window.__galleryConfig && window.__galleryConfig.sentence_more) || '';
             var vizs = (metadata && metadata.visualizations) || [];
             var shown = [];
             for (var i = 0; i < vizs.length; i++) {
                 if (!inCurrentMode(vizs[i])) continue;
                 shown.push(vizs[i]);
             }
-
-            var cfgSentence = (window.__galleryConfig && window.__galleryConfig.sentence) || '';
-            var cfgMore = (window.__galleryConfig && window.__galleryConfig.sentence_more) || '';
             var html = '<div class="lobby">';
             // The name, gold, with the About button beside it (L-517,
-            // board D); under it, since L-527, two served lines: what an
-            // orrery is, and what this one shows.
+            // board D); under it the two served lines, "Also here", and
+            // the line about Paloma (L-447), moved up by A3.
             html += '<div class="lobby-title-row"><div class="welcome-title">Paloma\'s Orrery</div>' +
                     '<button class="footer-about-btn" id="lobby-about-btn" title="About Paloma\'s Orrery">i</button></div>';
             html += '<div class="welcome-text"><div class="lobby-line">' +
                     escapeHtml(cfgSentence || LOBBY_DEFAULT_SENTENCE) + '</div>' +
-                    '<div class="lobby-line">' + escapeHtml(cfgMore || LOBBY_DEFAULT_MORE) + '</div></div>';
+                    '<div class="lobby-line">' + escapeHtml(cfgMore || LOBBY_DEFAULT_MORE) + '</div>' +
+                    (B && B.also ? '<div class="lobby-also">' + escapeHtml(B.also) + '</div>' : '') + '</div>';
+            var cfgNote = (window.__galleryConfig && window.__galleryConfig.name_note) || '';
+            if (cfgNote) html += '<div class="welcome-note lobby-note">' + escapeHtml(cfgNote) + '</div>';
 
-            // The way in (L-428): the start card, once, first.
-            var startItem = null;
-            for (var s = 0; s < shown.length; s++) {
-                if (shown[s].id === LOBBY_START_ID) { startItem = shown[s]; break; }
-            }
-            if (startItem) html += startCardHtml(startItem);
+            // The ways in (L-527; A3), drawn from the one setting.
+            html += '<div class="lobby-ways" id="lobby-start-ways">' + startWaysHtml() + '</div>';
+            // The Tutorial row, for a returning visitor only (A3).
+            html += tutorialHtml();
+
+            html += lobbyExpectHtml();
+            html += '<div class="lobby-lineup-box" id="lobby-lineup">' + lobbyLineupHtml() + '</div>';
 
             // More to explore (L-517, board D): a picture strip for each
-            // other subject, one tap to its page. The Solar System's
-            // subject row is not drawn here, and since part 3 it has no
-            // page: its addresses open the live room (liveRoomFor).
-            // A subject with no card in this tab is left out.
+            // other subject, one tap to its page. A subject with no card
+            // in this tab is left out.
             var strips = '';
             for (var d = 0; d < LOBBY_MORE.length; d++) {
                 var more = LOBBY_MORE[d];
@@ -3453,58 +3792,6 @@
                         strips + '</div>';
             }
 
-            // Featured: the flag the editor sets (Tony's ruling 2026-09-05)
-            var featured = [];
-            for (var f = 0; f < shown.length; f++) {
-                if (!shown[f].featured) continue;
-                // The start card is drawn once, above (L-428).
-                if (startItem && shown[f].id === startItem.id) continue;
-                // One of a featured pair, not both (L-303): the portrait
-                // card yields when its landscape sibling is also shown.
-                var sibF = shown[f].sibling && vizLookup[shown[f].sibling];
-                if (sibF && sibF.featured && shown[f].shape === '9:16') continue;
-                featured.push(shown[f]);
-            }
-            featured = treeSort(featured);
-            if (featured.length) {
-                html += '<div class="lobby-section"><div class="lobby-heading">Featured</div>';
-                // Wide cards first, full width, in tree order (L-363).
-                var narrow = [];
-                for (var w = 0; w < featured.length; w++) {
-                    var wItem = featured[w];
-                    if (!wItem.wide) { narrow.push(wItem); continue; }
-                    var wDoor = (wItem.room || 'other').split('/')[0];
-                    html += wideCardHtml(wItem, ROOM_LABELS[wItem.room] || ROOM_LABELS[wDoor] || '', '');
-                }
-                featured = narrow;
-                if (featured.length) html += '<div class="lobby-featured">';
-                for (var k = 0; k < featured.length; k++) {
-                    var item = featured[k];
-                    var doorKey = (item.room || 'other').split('/')[0];
-                    var cColor = CATEGORY_COLORS[doorKey] || CATEGORY_COLORS.other;
-                    var roomLabel = ROOM_LABELS[item.room] || ROOM_LABELS[doorKey] || '';
-                    html += '<div class="lobby-card" data-viz-id="' + escapeHtml(item.id) + '">';
-                    html += '<div class="lobby-card-bar" style="background: ' + cColor + ';"></div>';
-                    html += '<div class="lobby-card-body">';
-                    html += '<div class="lobby-card-room">' + escapeHtml(roomLabel) + '</div>';
-                    html += '<div class="lobby-card-title">' + escapeHtml(item.title || 'Untitled') + '</div>';
-                    if (item.live && !item.page) html += '<div class="viz-card-featured">Interactive</div>';
-                    html += '</div></div>';
-                }
-                if (featured.length) html += '</div>';
-                html += '</div>';
-            }
-
-            // L-527: the Tutorial row, under Featured, above the line
-            // about Paloma; its state is drawn by guideViewsRefresh, below.
-            html += tutorialHtml();
-
-            // L-447: what an orrery is and who Paloma is, served beside
-            // the sentence; nothing is printed when the config has none.
-            // Since L-517 it stands just above the guest book.
-            var cfgNote = (window.__galleryConfig && window.__galleryConfig.name_note) || '';
-            if (cfgNote) html += '<div class="welcome-note lobby-note">' + escapeHtml(cfgNote) + '</div>';
-
             // Guest book (L-281): fillGuestbook() draws the entries into
             // this box once data/guestbook.json has arrived.
             html += '<div class="lobby-section"><div class="lobby-heading">Guest book</div>';
@@ -3522,30 +3809,29 @@
             setHeader(null, null);
             fillGuestbook();
 
-            // A door opens its own screen (L-286, 2026-09-24), where it
-            // opened the side menu before; since L-517 the doors are the
-            // "More to explore" strips.
+            // A door opens its own screen (L-286, 2026-09-24); since L-517
+            // the doors are the "More to explore" strips.
             var doorEls = welcomeState.querySelectorAll('.lobby-strip');
             for (var e = 0; e < doorEls.length; e++) {
                 doorEls[e].addEventListener('click', function () {
                     showRoom(this.getAttribute('data-door'), true);
                 });
             }
-            var cardEls = welcomeState.querySelectorAll('.lobby-card');
-            for (var c = 0; c < cardEls.length; c++) {
-                cardEls[c].addEventListener('click', function () {
-                    openCard(this.getAttribute('data-viz-id'));
+            // The ways in: one handler on the block (L-527).
+            var ways = document.getElementById('lobby-start-ways');
+            if (ways) {
+                ways.addEventListener('click', function (ev) {
+                    var way = ev.target && ev.target.closest ? ev.target.closest('[data-way]') : null;
+                    if (way) startGo(way.getAttribute('data-way'));
                 });
             }
-            // The start card (L-428): one handler on the whole block. A
-            // tap on a way in (L-527) goes that way; a tap anywhere else on
-            // the card, its picture say, goes the gold button's way.
-            var startEl = welcomeState.querySelector('.lobby-start');
-            if (startEl) {
-                startEl.addEventListener('click', function (ev) {
-                    var way = ev.target && ev.target.closest ? ev.target.closest('[data-way]') : null;
-                    if (!way) way = this.querySelector('.lobby-start-enter');
-                    startGo(way ? way.getAttribute('data-way') : 'plain');
+            // A lineup row is a plain link; Back from the room comes back
+            // here, as a live card's tap does (openCard).
+            var lineup = document.getElementById('lobby-lineup');
+            if (lineup) {
+                lineup.addEventListener('click', function (ev) {
+                    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="interactive.html"]') : null;
+                    if (a) { try { sessionStorage.setItem('po_gallery_from', window.location.hash); } catch (x) {} }
                 });
             }
             var tutorial = document.getElementById('lobby-tutorial');
@@ -3563,6 +3849,10 @@
             guideViewsRefresh();
             var about = document.getElementById('lobby-about-btn');
             if (about) about.addEventListener('click', openAbout);
+            // The counts, after the first screen is drawn (brief K).
+            if (!lobbyCounts) {
+                window.requestAnimationFrame(function () { setTimeout(lobbyCountsLoad, 0); });
+            }
         }
 
         // The guest book (L-281). The entries file is fetched once per
@@ -3829,8 +4119,10 @@
             var html = '<div class="room">';
             html += '<div class="room-title" style="color: ' + color + ';">' +
                     escapeHtml(node.label || node.key) + '</div>';
-            if (node.sentence) {
-                html += '<div class="room-sentence">' + escapeHtml(node.sentence) + '</div>';
+            // L-578: a "{n}" in it is filled from the served counts.
+            var nodeSentence = node.sentence ? roomSentenceFilled(path) : '';
+            if (nodeSentence) {
+                html += '<div class="room-sentence">' + escapeHtml(nodeSentence) + '</div>';
             }
             if (meta.length) {
                 html += '<div class="room-meta">' + escapeHtml(meta.join(' \u00b7 ')) + '</div>';
@@ -3993,8 +4285,8 @@
                 html += '<span class="category-chevron">&#9654;</span>';
                 html += '</div>';
                 html += '<div class="category-items" data-cat="' + catKey + '">';
-                if (ROOM_SENTENCES[catKey]) {
-                    html += '<div class="category-sentence">' + escapeHtml(ROOM_SENTENCES[catKey]) + '</div>';
+                if (ROOM_SENTENCES[catKey] && roomSentenceFilled(catKey)) {
+                    html += '<div class="category-sentence">' + escapeHtml(roomSentenceFilled(catKey)) + '</div>';
                 }
 
                 // Check if any items have subcategories

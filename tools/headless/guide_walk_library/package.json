@@ -2,10 +2,10 @@
   "name": "palomas-orrery-guide-walk",
   "version": "1.0.0",
   "private": true,
-  "description": "The library the first-visit guide walk (tools/headless/walk_first_guide.js, L-527) needs: Playwright, which drives the computer's Chrome (WALK_CHANNEL=chrome), and Plotly's npm bundle, served in place of the CDN. Installed in its own folder outside the repository (C:\\Users\\tonyq\\palomas_orrery_guide_walk, never palomas_orrery_walks) by npm ci from this list, with PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; never installed here (L-578, Dec 11, 2026).",
+  "description": "The library the first-visit guide walk (tools/headless/walk_first_guide.js, L-527) needs: Playwright, which drives the computer's Chrome (WALK_CHANNEL=chrome), and Plotly's npm bundle, served in place of the CDN. Installed in its own folder outside the repository (C:\\Users\\tonyq\\palomas_orrery_guide_walk, never palomas_orrery_walks) by npm ci from this list, with PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; never installed here (L-578, Dec 11, 2026). Playwright 1.55.1 since Dec 12, 2026 (L-578 part I): npm flags every version before it (CVE-2025-59288, how Playwright downloads browsers); this install downloads none. 1.66.0 was tried first and passed the guide walk 4 times in 7 (each failure at step 2, the ring's pin); 1.55.1 passed 5 in 5, as 1.48.2 had.",
   "license": "UNLICENSED",
   "dependencies": {
-    "playwright": "1.48.2",
+    "playwright": "1.55.1",
     "plotly.js-dist-min": "2.35.2"
   }
 }

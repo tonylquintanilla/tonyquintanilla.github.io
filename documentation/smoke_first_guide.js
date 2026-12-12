@@ -31,15 +31,22 @@
 // sentence, the ways in (a first visit's "Show me around" and "Explore on
 // my own", then one button), each carrying the choice into the room's
 // address, and the Tutorial row under Featured, all drawn from the one
-// setting through the file.
+// setting through the file. Since Dec 12, 2026 (L-578, design A3): a first
+// visit's "Show me around" with its note, or a return's one button and the
+// Tutorial row under it (hidden on a first visit); "Everything in the
+// orrery" for both, the list opened with no guide; the line about Paloma
+// above the ways in; no Featured; and finding A, a centre's or the list's
+// link is not the room's plain opening.
 //
-// A SELF-TEST runs first and breaks the real file eighteen ways, and plants
+// A SELF-TEST runs first and breaks the real file twenty-one ways, and plants
 // a page on another Plotly, three pages whose sideways line is wrong, and a
 // front page four ways; each must be caught. Then the worked cases on
 // the real file, the words, and the page's wiring. Gates: any failure,
 // each named, exits 1.
 //
 // Written November 12, 2026 with Anthropic's Claude Opus 5.5 (L-527).
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// front page A3 and finding A).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -79,7 +86,10 @@ const EXPECT_SIDEWAYS = "(orientation: landscape) and (max-height: 500px)";
 // the served words (Tony, Nov 12, 09:56: "yes").
 const FRONT = {
   show: "Show me around",
-  alone: "Explore on my own",
+  // L-578 (Tony's approval of the words, Dec 11, 2026).
+  showNote: "Opens the Solar System with a short guided tour.",
+  all: "Everything in the orrery",
+  allNote: "The full list of every body in the orrery.",
   again: "Explore the solar system",
   tutorial: "Tutorial",
   tutorialOn: "On. The short guide runs the next time you open the Solar System room.",
@@ -194,6 +204,11 @@ function cases(G) {
   eq(run("?exhibit=solar-system&show=earth&guide=1", "on"), false, "a shared link with guide=1: still no guide");
   eq(run("?exhibit=earth", "on"), false, "?exhibit=earth (a scene inside the room): no guide");
   eq(run("?exhibit=sun", "on"), false, "?exhibit=sun: no guide");
+  // L-578, finding A: a world's row on the front page, or the list.
+  eq(run("?centre=mars", null), false, "a world's link (?centre=mars), no setting yet: no guide");
+  eq(run("?exhibit=solar-system&centre=pluto_barycenter", "on"), false, "a centre with the setting on: no guide");
+  eq(run("?open=belt", null), false, "the list at a group (?open=belt): no guide");
+  eq(run("?exhibit=solar-system&open=list&guide=1", "on"), false, "the list, even with guide=1: no guide");
   eq(run("?exhibit=solar-system&freeze=1&guide=1", "off"), true, "a Mode 5 knob beside ?guide=1 still runs");
   eq(G.withoutGuide("?exhibit=solar-system&guide=1&freeze=1"), "?exhibit=solar-system&freeze=1", "guide= leaves the address, the rest stays");
   eq(G.withoutGuide("?guide=0"), "", "guide= alone leaves an empty address");
@@ -377,21 +392,22 @@ function cases(G) {
   Object.keys(FRONT).forEach(function (k) { eq(G.FRONT && G.FRONT[k], FRONT[k], "the front page's words \"" + k + "\""); });
   eq(G.frontView(null), "first", "no choice yet: the two ways in");
   eq(G.frontView("on"), "returning", "Show me around chosen: the one button");
-  eq(G.frontView("off"), "returning", "Explore on my own chosen: the one button");
+  eq(G.frontView("off"), "returning", "the guide skipped or the switch off: the one button");
   eq(G.keeps("show"), "on", "Show me around keeps on");
-  eq(G.keeps("alone"), "off", "Explore on my own keeps off");
+  eq(G.keeps("all"), null, "Everything in the orrery keeps nothing");
   eq(G.keeps("again"), null, "the returning button keeps nothing");
   eq(G.roomAddress(LIVE, "show", null), LIVE + "&guide=1", "Show me around's address");
-  eq(G.roomAddress(LIVE, "alone", null), LIVE + "&guide=0", "Explore on my own's address");
+  eq(G.roomAddress(LIVE, "all", null), LIVE + "&open=list&guide=0", "Everything in the orrery's address: the list, no guide");
   // Every way, every setting: the room does what the front page offered,
   // and the address it keeps carries no guide.
   [null, "on", "off"].forEach(function (value) {
-    [["show", true], ["alone", false], ["again", G.isOn(value)]].forEach(function (w) {
+    [["show", true], ["all", false], ["again", G.isOn(value)]].forEach(function (w) {
       const at = G.roomAddress(LIVE, w[0], value);
       const search = at.slice(at.indexOf("?"));
       eq(G.shouldRun(search, value), w[1], "the room from " + w[0] + " with the setting " + value);
       eq(G.shouldRun(search, null), w[1], "the room from " + w[0] + " in a browser that keeps nothing (" + value + " on the front page)");
-      eq(G.withoutGuide(search), "?exhibit=solar-system", "the room's address after " + w[0]);
+      eq(G.withoutGuide(search), w[0] === "all" ? "?exhibit=solar-system&open=list" : "?exhibit=solar-system",
+         "the room's address after " + w[0]);
     });
   });
   return f;
@@ -408,10 +424,6 @@ function frontFails(front, cfg, meta) {
   const card = (meta.visualizations || []).filter((v) => v.id === "solar_system")[0] || {};
   if (card.title !== SERVED.title) { f.push("the start card's served title is " + JSON.stringify(card.title)); }
   if (card.description !== SERVED.description) { f.push("the start card's sentence is " + JSON.stringify(card.description)); }
-  const typed = front.match(/var LOBBY_START_TITLE = '((?:[^'\\]|\\.)*)';/);
-  if (!typed || typed[1].replace(/\\'/g, "'") !== SERVED.title) {
-    f.push("the start card's typed title (LOBBY_START_TITLE) is " + (typed ? typed[1] : "missing") + ", not the served title");
-  }
   const fb = front.match(/var LOBBY_DEFAULT_SENTENCE = '((?:[^'\\]|\\.)*)';/);
   if (!fb || fb[1] !== SERVED.sentence) { f.push("the first line's words when the config cannot be read are not the served ones"); }
   if (front.indexOf("'This one shows the Sun, the planets, moons, comets and ' +\n            'spacecraft where they are today, from JPL\\'s (NASA) data, updated every night.'") < 0) {
@@ -422,7 +434,10 @@ function frontFails(front, cfg, meta) {
     ["loads the file", '<script src="gallery/first_guide.js"></script>', ""],
     ["the start card asks the file what to offer", "G.frontView(guideValue()) === 'first'", "startWaysHtml"],
     ["a first visit: Show me around", "escapeHtml(G.FRONT.show)", "startWaysHtml"],
-    ["a first visit: Explore on my own", "escapeHtml(G.FRONT.alone)", "startWaysHtml"],
+    ["a first visit: the tour's note", "escapeHtml(G.FRONT.showNote)", "startWaysHtml"],
+    ["both visits: Everything in the orrery", "escapeHtml(G.FRONT.all)", "startWaysHtml"],
+    ["and its line", "escapeHtml(G.FRONT.allNote)", "startWaysHtml"],
+    ["the Tutorial row hidden on a first visit", "box.hidden = G.frontView(guideValue()) === 'first';", "guideViewsRefresh"],
     ["a returning visit: the one button", "escapeHtml(G.FRONT.again)", "startWaysHtml"],
     ["a way in keeps its choice", "var kept = G.keeps(way);", "startGo"],
     ["a way in carries the choice in the address", "G.roomAddress(item.live, way, guideValue())", "startGo"],
@@ -441,10 +456,17 @@ function frontFails(front, cfg, meta) {
     if (!where) { f.push("the front page: function " + n[2] + " not found"); return; }
     if (where.indexOf(n[1]) < 0) { f.push("the front page: " + n[0] + " (" + n[1] + (n[2] ? ", in " + n[2] : "") + ") not found"); }
   });
-  // The Tutorial row under Featured, above the line about Paloma.
+  // A3 (L-578): the line about Paloma, then the ways in, then the
+  // Tutorial row, then "What to expect inside"; no Featured on the lobby.
   const lobby = fn("renderLobby");
-  const a = lobby.indexOf("lobby-heading\">Featured"), b = lobby.indexOf("html += tutorialHtml();"), c = lobby.indexOf("var cfgNote");
-  if (!(a >= 0 && b > a && c > b)) { f.push("the front page: the Tutorial row is not under Featured and above the line about Paloma"); }
+  const a = lobby.indexOf("var cfgNote"), b = lobby.indexOf("startWaysHtml()"),
+        c = lobby.indexOf("html += tutorialHtml();"), d = lobby.indexOf("html += lobbyExpectHtml();");
+  if (!(a >= 0 && b > a && c > b && d > c)) {
+    f.push("the front page: not the line about Paloma, the ways in, the Tutorial row, then What to expect inside");
+  }
+  if (lobby.indexOf("Featured") >= 0 && lobby.indexOf("lobby-heading\">Featured") >= 0) {
+    f.push("the front page: Featured is back on the lobby");
+  }
   return f;
 }
 // From "function <name>(" to the next named function, at any indent.
@@ -501,7 +523,10 @@ const breaks = [
   ["a card's key not checked", "if (card.key && card.key !== key) { return false; }", ""],
   ["a closing menu or an untick counts", 'if ((signal === "drawer" || signal === "tick") && on !== true) { return false; }', ""],
   ["none counts as off", 'function isOn(value) { return value !== "off"; }', 'function isOn(value) { return value === "on"; }'],
-  ["a shared link runs it", 'return ex === "solar-system" && !p.has("show") && !p.has("at");', 'return ex === "solar-system";'],
+  ["a shared link runs it", 'return ex === "solar-system" && !p.has("show") && !p.has("at") &&', 'return ex === "solar-system" &&'],
+  ["a world's link runs it (finding A)", '!p.has("centre") && !p.has("open");', '!p.has("open");'],
+  ["the list's link runs it", '!p.has("centre") && !p.has("open");', '!p.has("centre");'],
+  ["Everything opens no list", 'if (how === "all") { p.set("open", "list"); }', ""],
   ["the ring's sum without the perspective divide",
    "return { x: (0.5 + 0.5 * p[0] / p[3]) * width, y: (0.5 - 0.5 * p[1] / p[3]) * height };",
    "return { x: (0.5 + 0.5 * p[0]) * width, y: (0.5 - 0.5 * p[1]) * height };"],
@@ -510,8 +535,8 @@ const breaks = [
    "return Math.abs(la - lb) > 1e-9 || Math.acos(cos) * 180 / Math.PI > minDeg;"],
   ["a word changed", "Drag with one finger to turn it.", "Drag to turn it."],
   ["the paused card's words changed", 'upright: "Turn your phone upright to continue."', 'upright: "Please rotate."'],
-  ["the returning button forgets the setting", '(how === "alone" ? false : isOn(value))', '(how === "alone" ? false : true)'],
-  ["Explore on my own keeps nothing", '(how === "alone" ? "off" : null)', '(how === "alone" ? null : null)'],
+  ["the returning button forgets the setting", '(how === "all" ? false : isOn(value))', '(how === "all" ? false : true)'],
+  ["Show me around keeps nothing", 'return how === "show" ? "on" : null;', "return null;"],
   ["a kept choice not seen on the front page", 'return (value === "on" || value === "off") ? "returning" : "first";', 'return "first";'],
   ["a front page word changed", 'again: "Explore the solar system"', 'again: "Explore"'],
   ["Halley's orbit seen from the south", "if (n[2] < 0) { n = [-n[0], -n[1], -n[2]]; }", ""],
@@ -551,12 +576,10 @@ const FRONT_PAGE = read("index.html");
 const CFG = JSON.parse(read("gallery/gallery_config.json"));
 const META = JSON.parse(read("gallery/gallery_metadata.json"));
 const frontPlants = [
-  ["the start card's old title", FRONT_PAGE.replace("var LOBBY_START_TITLE = 'Today\\'s solar system';", "var LOBBY_START_TITLE = 'Today\\'s sky, live';")],
-  ["the Tutorial row under the line about Paloma",
-   FRONT_PAGE.replace("            html += tutorialHtml();\n", "").replace("            var cfgNote", "            html += tutorialHtml();\n            var cfgNote")
-             .replace("if (cfgNote) html += '<div class=\"welcome-note lobby-note\">' + escapeHtml(cfgNote) + '</div>';",
-                      "if (cfgNote) html += '<div class=\"welcome-note lobby-note\">' + escapeHtml(cfgNote) + '</div>';\n            html += tutorialHtml();")
-             .replace("            html += tutorialHtml();\n            var cfgNote", "            var cfgNote")],
+  ["the Tutorial row shown on a first visit", FRONT_PAGE.replace("if (G && box) box.hidden = G.frontView(guideValue()) === 'first';", "")],
+  ["the Tutorial row above the ways in",
+   FRONT_PAGE.replace("            html += tutorialHtml();\n", "").replace("            // The ways in (L-527; A3), drawn from the one setting.\n",
+                      "            html += tutorialHtml();\n            // The ways in (L-527; A3), drawn from the one setting.\n")],
   ["the page not drawn again from Back", FRONT_PAGE.replace("window.addEventListener('pageshow', guideViewsRefresh);", "")],
 ];
 frontPlants.forEach(function (p) {
@@ -598,7 +621,7 @@ const need = [
   ["step 1 asks the file about the turn", "window.GalleryGuide.turned(", "guideFrame"],
   ["the ring asks the file's sum", "window.GalleryGuide.screenOf(sc.glplot.cameraParams, sc.dataScale,", "guideRingPlace"],
   ["the card asks the file where it goes", "window.GalleryGuide.place(", "guideCardPlace"],
-  ["the room's opening starts the guide in place of the note", "if (!guideStart()) { infoHintMaybeShow(); }", "initSunExhibit"],
+  ["the room's opening starts the guide in place of the note", "if (!guideStart() && !ssOpenAsked()) { infoHintMaybeShow(); }", "initSunExhibit"],
   ["Skip and Explore turn the setting off", 'window.GalleryGuide.write(guideStore(), "off")', "guideClose"],
   ["and then the i note shows", "infoHintMaybeShow();", "guideClose"],
   ["Take me there: the Sun's view keeping the ticks", "await navHome();", "guideGo"],
@@ -632,7 +655,7 @@ const ff = frontFails(FRONT_PAGE, CFG, META);
 failures.push.apply(failures, ff);
 if (!ff.length) {
   console.log("The front page: the two served lines, \"" + SERVED.title + "\" and its sentence, the ways in (" +
-              FRONT.show + " / " + FRONT.alone + "; then " + FRONT.again + ") and the Tutorial row under Featured, wired to the file.");
+              FRONT.show + " and its note, or " + FRONT.again + " and the Tutorial row; " + FRONT.all + " for both), A3's order, wired to the file.");
 }
 
 if (failures.length) {

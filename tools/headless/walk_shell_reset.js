@@ -15,8 +15,11 @@
 // Claude-only tooling (L-405); needs jsdom (see page_harness.js).
 //   node tools/headless/walk_shell_reset.js . sun /tmp/payload_solar_system.json
 //   node tools/headless/walk_shell_reset.js . earth /tmp/payload_earth.json
-// prints "<room> reset: N checks, all pass", or each failure. Run it once
-// against a copy of the page from before L-482 to see it fail.
+//   node tools/headless/walk_shell_reset.js . earth <payload> <planted page>
+// prints "<room> reset: N checks, all pass", or each failure. Given a
+// planted copy of interactive.html as its fourth argument it walks that
+// page and must fail; the gallery run's "Reset walk" row does so at every
+// run (tools/headless/run_walk.py reset, L-578 part H).
 // Since L-515 part 3 (2026-11-07) "sun" is the address ?exhibit=sun, which
 // opens the Solar System room on the Sun's opening, so it takes that
 // room's payload (SOLAR_SYSTEM_DRIVER); its Reset puts back the Sun's
@@ -35,16 +38,19 @@
 // first view (the Solar System room's payload for both); Reset puts back
 // that view's opening, the visitor's other ticks unticked and the drawer
 // closed. The two paragraphs above describe the rooms before then.
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578 part
+// H, Tony's "Agree." of Dec 11, 16:14): a gated row of the gallery run,
+// at night too; the optional fourth argument is a planted page.
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
 function ok(c, m) { n++; if (!c) { fails.push(m); } }
 (async () => {
-  const [root, room, payload] = process.argv.slice(2);
+  const [root, room, payload, planted] = process.argv.slice(2);
   // L-578 (Dec 11): ?exhibit=earth and ?exhibit=sun open on their first
   // view and Reset returns to it, so both are walked here again, on the
   // Solar System room's payload; the opening's frame is the view's own,
   // read from the plot, not navArrivalR.
-  const w = await h.boot(root, room, payload);
+  const w = await h.boot(root, room, payload, planted ? { page: planted } : undefined);
   const d = w.document, E = (s) => w.eval(s);
   const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await h.done(); };
   const traceVis = () => E("sunPlotDiv.data").map(t => (t.visible === "legendonly" || t.visible === false) ? 0 : 1).join("");

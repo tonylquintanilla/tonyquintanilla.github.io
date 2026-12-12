@@ -332,14 +332,24 @@ async function pictures(w, root, payload, page) {
   // Saved pictures -- so Earth's pictures are the last of the folds right
   // after Earth's row. Each fold's heading, line and entries carry its
   // data-pf.
+  // L-578 part F (Tony's ruling of Dec 10, 2026): the Spacecraft group sits
+  // beside Earth, right under Earth's row, so Earth's folds come after it.
   const EARTH_ORDER = ["scenes:earth", "encounters:earth", "links:earth", "earth"];
+  const besideEarth = (el) => {
+    let g = el.getAttribute("data-g");
+    if (!g && el.dataset.k) { g = E("(ssDrawer.byKey[sunGroups[" + el.dataset.k + "].key] || {}).group"); }
+    if (!g && el.getAttribute("data-pf")) { g = E("(ssDrawer.byKey[" + JSON.stringify(el.getAttribute("data-pf")) + "] || {}).group"); }
+    return !!g && E("SolarSystemDrawer.groupAt(ssDrawer.rows, " + JSON.stringify(g) + ")") === "earth";
+  };
+  let earthFrom = row("earth").nextElementSibling;
+  while (earthFrom && besideEarth(earthFrom)) { earthFrom = earthFrom.nextElementSibling; }
   const earthSeq = [];
-  for (let el = row("earth").nextElementSibling; el && EARTH_ORDER.indexOf(el.getAttribute("data-pf")) >= 0;
+  for (let el = earthFrom; el && EARTH_ORDER.indexOf(el.getAttribute("data-pf")) >= 0;
        el = el.nextElementSibling) {
     if (el.classList.contains("sun-pics")) { earthSeq.push(el.getAttribute("data-pf")); }
   }
   ok(!!fold("earth") && earthSeq.join() === EARTH_ORDER.filter(f => !!fold(f)).join() && !fold("earth").hidden,
-     "Earth's pictures are not in a fold right after Earth's row and its other folds, in the website's order: " +
+     "Earth's pictures are not in a fold right after Earth's row, its Spacecraft group and its other folds, in the website's order: " +
      earthSeq.join());
   // L-519: the Scenes fold, when the metadata holds a scene, comes first.
   let afterSun = row("center").nextElementSibling;
@@ -865,6 +875,156 @@ async function pathCut(root, payload, page) {
               "5 to 7 in order: " + (fails.length > before ? "no, see below" : "yes"));
 }
 
+// 44. L-578 part J (Dec 12, 2026; Tony's option A of Dec 11, changing
+// L-472's ruling of Oct 23): the count line also names the ticked layers
+// that reach past the view, and a tap lists those rows alone, each with
+// its Go To. What is expected is worked out here from the plot, not by the
+// page's helpers: a layer is a ticked row with a served shell trace, and it
+// reaches past the view when its widest coordinate from the middle is
+// more than the view's half-range. Opened on the real served scene
+// (given), so the openings are the served ones: the Solar System room's
+// own opening shows no count line (Tony's addition of Dec 11), and the
+// Sun's World view opens with none; its Everything view, pressed with the
+// camera and zoom kept, names its layers past the view.
+// 45. L-578 part C: the front page's belts, comets and spacecraft open the
+// room with the list at their group (open=<group>), and "Everything in the
+// orrery" with the list (open=list). Each opens the list, unfolds the group
+// and its parents and nothing else, ticks what the plain opening ticks,
+// runs no guide, and leaves open= out of the address. A name the list does
+// not hold opens the list and says so in the console. A planted copy of
+// the page that opens the list without unfolding the group must be caught.
+async function openLinks(root, given) {
+  const fs = require("fs"), os = require("os"), path = require("path");
+  const look = async (query, page) => {
+    const w = await h.boot(root, "solar-system", given, { query: query, page: page });
+    // The room opens the list 300 ms after it is drawn (the boot's timer);
+    // here the stand-in draws at once, so 20 waits of 30 ms cover it.
+    for (let i = 0; i < 20; i++) { await h.done(); }
+    const E = (s) => w.eval(s);
+    return {
+      open: w.document.body.classList.contains("sun-drawer-open"),
+      folds: E("JSON.stringify(Object.keys(ssDrawer.folds).filter(k => ssDrawer.folds[k]).sort())"),
+      ticked: E("sunGroups.filter(g => g.shown).map(g => g.key).join(',')"),
+      head: (g) => w.document.querySelector('#sun-drawer-list .sun-row.sun-group[data-g="' + g + '"]'),
+      search: w.location.search,
+      guide: !!(w.document.getElementById("guide-card") && w.document.getElementById("guide-card").classList.contains("show")),
+      errors: h.errors.slice()
+    };
+  };
+  const plain = await look("");
+  ok(!plain.open && plain.folds === "[]", "the plain opening opens the list or a group: " + plain.folds);
+  const cases = [
+    ["belt", ["belt"]],
+    ["tno", ["tno"]],
+    ["comets_all", ["comets_all"]],
+    ["spacecraft_all", ["spacecraft_all"]],
+    ["historical_missions", ["historical_missions", "spacecraft_all"]],
+  ];
+  const said = [];
+  for (const [g, want] of cases) {
+    const r = await look("&open=" + g);
+    const hd = r.head(g);
+    const good = r.open && r.folds === JSON.stringify(want.slice().sort()) && !!hd && !hd.hidden &&
+                 hd.getAttribute("aria-expanded") === "true" && r.ticked === plain.ticked && !r.guide &&
+                 r.search.indexOf("open=") < 0 && r.errors.length === 0;
+    ok(good, "open=" + g + " does not open the list with " + want.join(" and ") + " unfolded and nothing else, " +
+                    "the plain opening's ticks, no guide, and open= gone: list " + r.open + ", folds " + r.folds +
+                    ", ticked " + r.ticked + ", address " + r.search + (r.errors.length ? ", " + r.errors.join(" | ") : ""));
+    if (good) { said.push(g); }
+  }
+  const all = await look("&open=list&guide=0");
+  ok(all.open && all.folds === "[]" && all.ticked === plain.ticked && !all.guide && all.search.indexOf("open=") < 0,
+     "open=list does not open the list alone, nothing unfolded, the plain ticks, no guide: folds " + all.folds + ", " + all.search);
+  const odd = await look("&open=no_such_group");
+  ok(odd.open && odd.folds === "[]" && odd.errors.some(e => e.indexOf("open=no_such_group names no group") >= 0),
+     "open= with a name the list does not hold does not open the list and say so: " + odd.errors.join(" | "));
+  const hostile = await look("&open=belt%22%3E%3Cb%3E");
+  ok(!hostile.open && hostile.folds === "[]", "open= with characters outside a-z, 0-9 and _ is acted on: " + hostile.folds);
+  // The planted page: the list opens, the group stays folded.
+  const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const cut = "        ssDrawer.folds[g] = true;\n        SSD.ancestors(ssDrawer.rows, g)";
+  const tmp = path.join(os.tmpdir(), "walk_open_planted_" + process.pid + ".html");
+  let caught = false;
+  if (page.split(cut).length === 2) {
+    fs.writeFileSync(tmp, page.replace(cut, "        SSD.ancestors(ssDrawer.rows, g)"));
+    try {
+      const r = await look("&open=belt", tmp);
+      caught = !(r.open && r.folds === JSON.stringify(["belt"]));
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  ok(caught, "a planted page that opens the list without unfolding the group was not caught");
+  console.log("  45: open= opens the list at " + said.join(", ") + " (Historical missions with Spacecraft), open=list alone; " +
+              "an unknown name opens the list and says so; a planted page that unfolds nothing is caught");
+}
+async function countLineLists(root, given) {
+  const fs = require("fs"), path = require("path");
+  const tapWords = (k, m) => {
+    const parts = [];
+    if (k > 0) { parts.push(k === 1 ? "1 ticked body is outside this view" : k + " ticked bodies are outside this view"); }
+    if (m > 0) { parts.push(m === 1 ? "1 layer reaches past this view" : m + " layers reach past this view"); }
+    return parts.length ? parts.join("; ") + "." : "";
+  };
+  // 44a. The Solar System room's own opening.
+  const w0 = await h.boot(root, "solar-system", given);
+  for (let i = 0; i < 4; i++) { await h.done(); }
+  ok(w0.document.getElementById("ss-outside").hidden,
+     "the Solar System room's own opening shows a count line: " +
+     w0.document.getElementById("ss-outside").textContent);
+  // 44b. The Sun's World view.
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, "data", "objects_config.json"), "utf8"));
+  const steps = ((cfg.objects.filter((o) => o.slug === "sun")[0] || {}).views || { steps: [] }).steps;
+  const w = await h.boot(root, "sun", given);
+  for (let i = 0; i < 6; i++) { await h.done(); }
+  const d = w.document, E = (s) => w.eval(s);
+  const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
+  const line = () => d.getElementById("ss-outside");
+  ok(steps.length >= 3 && line().hidden, "the Sun's World view opens with a count line: " + line().textContent);
+  // 44c. Everything, the camera and the zoom kept: its layers past the view.
+  const last = steps[steps.length - 1] || {};
+  const btn = Array.from(d.querySelectorAll("#room-views button")).filter(b => b.textContent === last.label)[0];
+  ok(!!btn, "no button for the Sun's " + last.label + " view");
+  if (!btn) { return; }
+  await click(btn);
+  const past = () => {
+    const sc = E("sunPlotDiv.layout.scene");
+    const half = Math.min(...["xaxis", "yaxis", "zaxis"].map(a => Math.min(-Math.min(...sc[a].range), Math.max(...sc[a].range))));
+    const data = E("sunPlotDiv.data");
+    return E("sunGroups.map(g => ({ key: g.key, shown: g.shown, indices: g.indices }))").filter(g => g.shown && g.key !== "center" &&
+      g.indices.some(i => data[i] && data[i].meta && typeof data[i].meta.shell_key === "string") &&
+      Math.max(...g.indices.map(i => ["x", "y", "z"].reduce((m, a) => (data[i][a] || []).reduce((q, v) =>
+        (isFinite(v) ? Math.max(q, Math.abs(v)) : q), m), 0))) > half * (1 + 1e-9)).map(g => g.key);
+  };
+  const want = past();
+  ok(want.length > 0 && !line().hidden &&
+     line().textContent === tapWords(0, want.length) + " Tap to list them.",
+     "Everything kept the World frame, yet the count line does not name its " + want.length +
+     " layers past the view: " + (line().hidden ? "(hidden)" : line().textContent));
+  // 44d. A tap lists those rows alone, each with its Go To, under the line's words.
+  await click(line());
+  const listed = Array.from(d.querySelectorAll("#sun-drawer-list .sun-row[data-k]")).filter(r => !r.hidden &&
+    !r.classList.contains("sun-group")).map(r => E("sunGroups[" + r.dataset.k + "].key"));
+  ok(d.body.classList.contains("sun-drawer-open") && listed.slice().sort().join() === want.slice().sort().join(),
+     "the tap does not list the layers past the view alone: " + listed.join(", ") + " vs " + want.join(", "));
+  ok(listed.every(k => { const r = d.querySelector('#sun-drawer-list .sun-row[data-k="' + E("ssIndex(" + JSON.stringify(k) + ")") + '"]');
+       return r && r.querySelector(".go") && !r.querySelector(".go").hidden; }),
+     "a listed row has no Go To");
+  ok(!d.getElementById("sun-find-count").hidden && d.getElementById("sun-find-count").textContent === tapWords(0, want.length),
+     "the list's head is not the line's words: " + d.getElementById("sun-find-count").textContent);
+  // 44e. Go To on the farthest: it is framed, the list closes, and
+  // nothing reaches past the view now.
+  const far = E("(() => { let b = null, r = -1; " + JSON.stringify(want) + ".forEach(k => { const x = sunGroupRadius(ssIndex(k)); if (x > r) { r = x; b = k; } }); return b; })()");
+  await click(d.querySelector('#sun-drawer-list .sun-row[data-k="' + E("ssIndex(" + JSON.stringify(far) + ")") + '"] .go'));
+  for (let i = 0; i < 4; i++) { await h.done(); }
+  ok(!d.body.classList.contains("sun-drawer-open") && past().length === 0 && line().hidden,
+     "Go To on " + far + " did not frame it whole and quiet the line: " + past().join(", ") + " | " + line().textContent);
+  // 44f. The list opened again is the whole list.
+  await click(d.getElementById("sun-drawer-btn"));
+  ok(E("ssDrawer.only") === null && d.getElementById("sun-find-count").hidden,
+     "the list opened again is still the count line's list");
+  console.log("  44: the room's opening and the Sun's World show no count line; Everything names " +
+              want.length + " layers past the view (" + want.join(", ") + "); the tap lists them; Go To on " + far + " quiets it");
+}
+
 (async () => {
   const [root, given, planted] = process.argv.slice(2);
   const fs = require("fs"), os = require("os"), path = require("path");
@@ -978,7 +1138,11 @@ async function pathCut(root, payload, page) {
   ok(!d.getElementById("sun-see-more") && !d.querySelector(".sun-see-more"), "See more is still on the page (L-477)");
   // Since 2026-11-07: a sub-group (under Comets, say) is listed only
   // under its open parent, so on opening only the top-level groups show.
-  ok(Array.from(d.querySelectorAll(".sun-row.sun-group[data-g]")).every(h => h.hidden === h.classList.contains("member") && h.getAttribute("aria-expanded") === "false" && h.querySelector(".fold").textContent === "\u25b8" && !h.querySelector(".box")),
+  // L-578 part F: a group beside a body (Spacecraft, under Earth) is
+  // indented as a member and always listed, as every top-level group is.
+  const besideBody = (g) => E("ssDrawer.rows.some(r => SolarSystemDrawer.isGroup(r) && r.group === " + JSON.stringify(g) + " && !!r.at)");
+  const shownOnOpening = (h) => !h.classList.contains("member") || besideBody(h.getAttribute("data-g"));
+  ok(Array.from(d.querySelectorAll(".sun-row.sun-group[data-g]")).every(h => h.hidden === !shownOnOpening(h) && h.getAttribute("aria-expanded") === "false" && h.querySelector(".fold").textContent === "\u25b8" && !h.querySelector(".box")),
      "a group is hidden, open, shows no fold arrow, or still has a box");
   ok(d.getElementById("sun-drawer-all").textContent === "Reset", "the top bar's button does not read Reset (L-477)");
   const inl = (key) => row(key).querySelector(".open-inline") ||
@@ -1180,7 +1344,9 @@ async function pathCut(root, payload, page) {
   // here, from each ticked body's marker and the scene's three ranges,
   // and the words written out here, not by the page's helpers.
   const line = () => d.getElementById("ss-outside");
-  const words = (k) => k === 1 ? "1 ticked body is outside this view" : k + " ticked bodies are outside this view";
+  // L-578 part J (Dec 12, 2026): the words end with a full stop and the tap.
+  const words = (k) => (k === 1 ? "1 ticked body is outside this view" : k + " ticked bodies are outside this view") +
+    ". Tap to list them.";
   const expected = () => {
     const sc = E("sunPlotDiv.layout.scene");
     const lo = ["xaxis", "yaxis", "zaxis"].map(a => Math.min(...sc[a].range));
@@ -1310,27 +1476,24 @@ async function pathCut(root, payload, page) {
     const rowsDom = Array.from(d.querySelectorAll("#sun-drawer-list > .sun-row:not(.sun-pics):not(.sun-pic)"))
       .filter(r => !(r.dataset.k && E("SolarSystemDrawer.isChild(ssDrawer.byKey[sunGroups[" + r.dataset.k + "].key])")));
     const at = rowsDom.indexOf(row("earth"));
-    // L-297 (2026-11-19; L-521, 2026-11-21): where the payload serves the
-    // Earth-Sun points, their group comes first, folded, right after
-    // Earth's row, its points its members, hidden while it is folded.
-    // Since 2026-11-07 the next row is Spacecraft, the parent, and the
-    // twelve are its Active missions, listed under it.
-    let sc = at + 1;
+    // L-578 part F (Tony's ruling of Dec 10, 2026, 21:54): Spacecraft, the
+    // parent, comes first, folded, right under Earth's row, the twelve its
+    // Active missions, listed under it. L-297 (2026-11-19; L-521,
+    // 2026-11-21): where the payload serves the Earth-Sun points, their
+    // group follows, folded, its points its members, hidden while folded.
+    const sc = at + 1;
     const lagServed = Object.keys(data.bodies).some(k => /^semb_l\d$/.test(k));
-    if (lagServed) {
-      const lag = head("lagrange_earth_sun");
-      ok(!!lag && rowsDom[sc] === lag && !lag.hidden && !E("ssDrawer.folds.lagrange_earth_sun"),
-         "the Earth-Sun Lagrange Points group is not listed, folded, right after Earth's row");
-      const groupOf = (r) => r.dataset.k
-        ? E("(ssDrawer.byKey[sunGroups[" + r.dataset.k + "].key] || {}).group") : null;
-      if (lag && rowsDom[sc] === lag) { sc++; }
-      while (sc < rowsDom.length && rowsDom[sc].hidden && groupOf(rowsDom[sc]) === "lagrange_earth_sun") { sc++; }
-    }
     ok(rowsDom[sc] === head("spacecraft_all") && !head("spacecraft_all").hidden &&
        !E("ssDrawer.folds.spacecraft_all") && rowsDom[sc + 1] === head("spacecraft") &&
        head("spacecraft").hidden && !E("ssDrawer.folds.spacecraft"),
-       "the Spacecraft group is not listed, folded, right after Earth's row" +
-       (lagServed ? " and the Earth-Sun Lagrange Points" : "") + ", Active missions under it");
+       "the Spacecraft group is not listed, folded, right after Earth's row, Active missions under it");
+    if (lagServed) {
+      const lag = head("lagrange_earth_sun");
+      let lg = sc + 1;
+      while (lg < rowsDom.length && rowsDom[lg].hidden) { lg++; }
+      ok(!!lag && rowsDom[lg] === lag && !lag.hidden && !E("ssDrawer.folds.lagrange_earth_sun"),
+         "the Earth-Sun Lagrange Points group is not listed, folded, after Earth's row and the Spacecraft group");
+    }
     ok(row("juno").hidden, "Juno is shown with its group folded");
     await fold("spacecraft");
     const crafts = E("ssDrawer.rows.filter(r => r.group === 'spacecraft' && !SolarSystemDrawer.isGroup(r)).map(r => r.key).join(',')");
@@ -1540,11 +1703,11 @@ async function pathCut(root, payload, page) {
        head("interstellar").hidden === !E("ssDrawer.folds.comets_all") && !E("ssDrawer.folds.interstellar"),
        "the hyperbolic and interstellar groups are not listed, folded, under Comets");
     const groupsInOrder = E("ssDrawer.rows.filter(r => SolarSystemDrawer.isGroup(r)).map(r => r.group).join(',')");
-    // L-297 (L-521, 2026-11-21): the Earth-Sun Lagrange Points group sits
-    // right after Earth's row, so after the Aten asteroids, where served.
+    // L-578 part F: Spacecraft, beside Earth, then the Earth-Sun Lagrange
+    // Points group (L-297, L-521), so both after the Aten asteroids.
     ok(groupsInOrder.indexOf("comets_all,comets_etc,comets_jfc,comets_htc,comets,comets_hyp,interstellar,aten," +
-       (Object.keys(data.bodies).some(k => /^semb_l\d$/.test(k)) ? "lagrange_earth_sun," : "") +
        "spacecraft_all,spacecraft," + (data.bodies.galileo ? "historical_missions," : "") +
+       (Object.keys(data.bodies).some(k => /^semb_l\d$/.test(k)) ? "lagrange_earth_sun," : "") +
        "apollo_amor,apollo,amor,belt") === 0,
        "the groups are not in their places: " + groupsInOrder);
     ok(after("aten") === row("venus") && after("apollo") !== undefined,
@@ -1670,7 +1833,7 @@ async function pathCut(root, payload, page) {
     await click(d.getElementById("sun-find-clear"));
     ok(find.value === "" && foundLine().hidden &&
        E("JSON.stringify(ssDrawer.folds)") === foldsBefore &&
-       Array.from(d.querySelectorAll("#sun-drawer-list .sun-row.sun-group[data-g]")).every(r => r.hidden === r.classList.contains("member")) &&
+       Array.from(d.querySelectorAll("#sun-drawer-list .sun-row.sun-group[data-g]")).every(r => r.hidden === !shownOnOpening(r)) &&
        !row("earth").hidden && row("apophis").hidden === !E("ssDrawer.folds.aten"),
        "clearing the search did not put the list back as it was");
     await type("earth");
@@ -2023,7 +2186,10 @@ async function pathCut(root, payload, page) {
       const gs = [p].concat(subOf(p));
       return served.filter(r => r.slug && gs.indexOf(r["in"]) >= 0 && idx(r.slug) >= 0).map(r => r.slug);
     };
-    const parents = served.filter(r => r.group && !r["in"] && subOf(r.group).length).map(r => r.group);
+    // A parent is a group not inside another group: top-level, or beside a
+    // body, as Spacecraft is beside Earth (L-578 part F).
+    const isGroupName = (n) => served.some(r => r.group === n);
+    const parents = served.filter(r => r.group && !(r["in"] && isGroupName(r["in"])) && subOf(r.group).length).map(r => r.group);
     ok(parents.join(",") === "comets_all,spacecraft_all,apollo_amor",
        "the parent groups are not Comets, Spacecraft, and Apollo and Amor: " + parents.join(","));
     ok(subOf("comets_all").join(",") === "comets_etc,comets_jfc,comets_htc,comets,comets_hyp,interstellar",
@@ -2171,7 +2337,14 @@ async function pathCut(root, payload, page) {
     const underOf = (r) => { const g = E("sunGroups[" + r.dataset.k + "]"); const s = g && E("ssDrawer.byKey[" + JSON.stringify(g.key) + "]"); return s ? s.under : null; };
     for (const p of parents) {
       const mine = Object.keys(kids).filter(s => kids[s] === p).sort(byNearest);
-      const start = domRows.indexOf(row(p)) + 1;
+      // L-578 part F: a group beside the body (Spacecraft, beside Earth)
+      // comes first, right under its row; its moons follow.
+      let start = domRows.indexOf(row(p)) + 1;
+      const besideOf = (r) => {
+        const g = E("(ssDrawer.byKey[sunGroups[" + r.dataset.k + "].key] || {}).group");
+        return g ? E("SolarSystemDrawer.groupAt(ssDrawer.rows, " + JSON.stringify(g) + ")") : null;
+      };
+      while (start < domRows.length && besideOf(domRows[start]) === p) { start++; }
       let end = start;
       while (end < domRows.length && underOf(domRows[end]) === p) { end++; }
       const inFold = domRows.slice(start, end).filter(r => mine.some(m => row(m) === r));
@@ -2298,7 +2471,7 @@ async function pathCut(root, payload, page) {
     const outsideHere = after.filter(k => k !== "center" && k !== "jupiter").filter(k => {
       const p = absOf(k); return p.some(v => Math.abs(v) > r);
     }).length;
-    ok(d.getElementById("ss-outside").textContent === E("SolarSystemDrawer.WORDS.outside(" + outsideHere + ")"),
+    ok(d.getElementById("ss-outside").textContent === E("SolarSystemDrawer.WORDS.outside(" + outsideHere + ", 0, true)"),
        "the count line does not count the ticked bodies outside the centred view: " + d.getElementById("ss-outside").textContent + " vs " + outsideHere);
     const arrowsOut = E("sunPlotDiv.data").filter(t => t.meta && t.meta.direction_arrow).some(t =>
       (t.x || []).concat(t.y || [], t.z || []).some(v => v !== null && Math.abs(v) > 1.5 * r));
@@ -3040,6 +3213,10 @@ async function pathCut(root, payload, page) {
   // 43. L-554: a cut path shown past its last point, served or planted
   // on a stand-in, its notes read back from the payload.
   await pathCut(root, payload, null);
+  // 44. L-578 part J: the count line names its layers and lists them.
+  await countLineLists(root, given);
+  // 45. L-578 part C: open= opens the list at a group.
+  await openLinks(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

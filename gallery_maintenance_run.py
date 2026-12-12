@@ -84,7 +84,9 @@ site serving different bytes than your working copy is UNREACHABLE, not
 a pass, because the thing you meant to check is not the thing that
 answered.
 
-THE WALKS (L-545). Two rows, "Drawer walk" and "Clock walk", are of the
+THE WALKS (L-545). Five rows, "Drawer walk", "Clock walk", "Reset walk",
+"Held walk" and "Encounter walk" (the last three since Dec 12, 2026,
+L-578 part H), are of the
 runner kind "walk": tools/headless/run_walk.py, run under this Python,
 which walks the real interactive.html under jsdom and then a planted
 copy that must fail. Exit 3 is UNREACHABLE: Node or the library (jsdom
@@ -322,6 +324,14 @@ documentation/smoke_analytics.js and gates -- a visit is counted unless
 the browser was marked with ?me, the word leaves the address, and both
 counted pages load the one file; gallery/analytics.js joins
 SERVED_FILES. Earth's three views are no longer behind a pilot link.)
+Module updated: December 12, 2026 with Anthropic's Claude Opus 5.5
+(L-578 part H, the lobby build's third push; Tony, Dec 11, 16:14:
+"Agree."): three hand-run walks become gated rows of the kind "walk",
+"Reset walk" (walk_shell_reset.js, both rooms), "Held walk"
+(walk_held_body.js) and "Encounter walk" (walk_encounter.js), each with
+a planted fault shown caught by tools/headless/run_walk.py. On Dec 11
+push 1 broke Earth's Reset under a green night; only a hand run of the
+shell Reset walk caught it.)
 """
 
 import hashlib
@@ -940,6 +950,26 @@ OFFLINE_CHECKERS = [
 
     ("Clock walk", "walk",
      ["tools/headless/run_walk.py", "clock"], ".", "CLOCK WALK:", False),
+
+    # L-578 part H (Dec 12, 2026; Tony, Dec 11, 16:14: "Agree."): three
+    # walks run by hand until now, gated like the two above, at night
+    # too. Each walks the real page on the Solar System room's scene at
+    # the run's minute, then a planted page that must fail. The Reset
+    # walk: Reset in ?exhibit=sun and ?exhibit=earth puts back the view's
+    # opening (planted: Reset that leaves the visitor's ticks, in earth).
+    # The held walk: a held body's box says so (planted: the held
+    # sentence never handed its hold). The encounter walk: ESCAPADE's
+    # pass from its row to Back (planted: "Back to Earth" without the
+    # room's address). Measured Dec 12 on Tony's computer: 82, 13 and
+    # 17 s. Gate.
+    ("Reset walk", "walk",
+     ["tools/headless/run_walk.py", "reset"], ".", "RESET WALK:", False),
+
+    ("Held walk", "walk",
+     ["tools/headless/run_walk.py", "held"], ".", "HELD-BODY WALK:", False),
+
+    ("Encounter walk", "walk",
+     ["tools/headless/run_walk.py", "encounter"], ".", "ENCOUNTER WALK:", False),
 
     # L-281 (2026-09-26): the lobby's guest book. It renders the real
     # data/guestbook.json with the real gallery/guestbook.js and fails

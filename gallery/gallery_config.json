@@ -3,6 +3,92 @@
   "sentence": "An orrery is a model of the solar system that moves.",
   "sentence_more": "This one shows the Sun, the planets, moons, comets and spacecraft where they are today, from JPL's (NASA) data, updated every night.",
   "name_note": "I built this digital orrery for my daughter Paloma, whose name is Spanish for dove.",
+  "lobby": {
+    "_note": "The front page's own words (L-578, design A3; Tony's approval of Dec 11, 2026, with his changes). A world's line is its room's sentence below, with its source; a {n} in a line is a count the page fills from the served data (data/objects_config.json), never typed. The buttons' words are gallery/first_guide.js's FRONT.",
+    "also": "Also here: Earth's changing climate, measured, and our nearest stars.",
+    "expect_title": "What to expect inside",
+    "expect": [
+      "Each world has its own room.",
+      "A room is a live 3D chart: drag to turn it, use the + and - buttons to zoom, and tap anything for its name and story.",
+      "Each room opens on the world you chose. Zoom out to see how far away everything is.",
+      "The first room takes a moment to load."
+    ],
+    "lineup_title": "The solar system today",
+    "lineup_note": "In true order, not to scale",
+    "here": "You are here",
+    "lineup": [
+      {
+        "room": "sun",
+        "address": "interactive.html?exhibit=sun"
+      },
+      {
+        "room": "mercury",
+        "address": "interactive.html?centre=mercury"
+      },
+      {
+        "room": "venus",
+        "address": "interactive.html?centre=venus"
+      },
+      {
+        "room": "earth",
+        "address": "interactive.html?exhibit=earth",
+        "here": true
+      },
+      {
+        "room": "mars",
+        "address": "interactive.html?centre=mars"
+      },
+      {
+        "band": "belt",
+        "label": "The main asteroid belt",
+        "address": "interactive.html?open=belt"
+      },
+      {
+        "room": "jupiter",
+        "address": "interactive.html?centre=jupiter"
+      },
+      {
+        "room": "saturn",
+        "address": "interactive.html?centre=saturn"
+      },
+      {
+        "room": "uranus",
+        "address": "interactive.html?centre=uranus"
+      },
+      {
+        "room": "neptune",
+        "address": "interactive.html?centre=neptune"
+      },
+      {
+        "band": "tno",
+        "label": "Beyond Neptune: the Kuiper belt",
+        "address": "interactive.html?open=tno"
+      },
+      {
+        "room": "pluto",
+        "name": "The Pluto system",
+        "address": "interactive.html?centre=pluto_barycenter"
+      },
+      {
+        "far": "Much farther: the Oort cloud."
+      }
+    ],
+    "travellers": [
+      {
+        "group": "comets_all",
+        "label": "Comets",
+        "line": "The comets this orrery follows, grouped by their orbits, with {n} shown.",
+        "address": "interactive.html?open=comets_all"
+      },
+      {
+        "group": "spacecraft_all",
+        "label": "Spacecraft",
+        "line": "{about} {n} shown.",
+        "address": "interactive.html?open=spacecraft_all"
+      }
+    ],
+    "sources": "Sources"
+  },
   "doors": [
     {
       "key": "solar_system",
@@ -24,28 +110,54 @@
           "key": "sun",
           "label": "The Sun",
           "short": "Sun",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Our star. Its gravity holds the solar system together, keeping everything in its orbit.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Sun",
+              "url": "https://science.nasa.gov/sun/",
+              "quote": "The Sun's gravity holds the solar system together, keeping everything ... in its orbit."
+            }
+          ]
         },
         {
           "key": "mercury",
           "label": "Mercury",
           "short": "Mercury",
-          "sentence": "",
-          "rooms": []
+          "sentence": "The smallest planet, the nearest to the Sun, and the fastest. It has no moons.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Mercury",
+              "url": "https://science.nasa.gov/mercury/",
+              "quote": "Mercury is the smallest planet in our solar system and the nearest to the Sun. It's the fastest planet, zipping around the Sun every 88 Earth days."
+            },
+            {
+              "title": "NASA, Mercury: Facts",
+              "url": "https://science.nasa.gov/mercury/facts/",
+              "quote": "Mercury doesn't have moons."
+            }
+          ]
         },
         {
           "key": "venus",
           "label": "Venus",
           "short": "Venus",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Close to Earth in size, it spins slowly the opposite way from most planets. It has no moon.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Venus: Facts",
+              "url": "https://science.nasa.gov/venus/venus-facts/",
+              "quote": "Venus is similar in structure and size to Earth ... Venus spins slowly in the opposite direction from most planets. ... Venus is one of only two planets in our solar system that doesn't have a moon"
+            }
+          ]
         },
         {
           "key": "earth",
           "label": "Earth",
           "short": "Earth",
-          "sentence": "",
+          "sentence": "Our home, turning on a tilted axis. The tilt causes our yearly cycle of seasons.",
           "rooms": [
             {
               "key": "moon",
@@ -54,49 +166,119 @@
               "sentence": "",
               "rooms": []
             }
+          ],
+          "source": [
+            {
+              "title": "NASA, Facts About Earth",
+              "url": "https://science.nasa.gov/earth/facts/",
+              "quote": "Earth's axis of rotation is tilted ... This tilt causes our yearly cycle of seasons."
+            }
           ]
         },
         {
           "key": "mars",
           "label": "Mars",
           "short": "Mars",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Mars and the {n} moons shown in its room, Phobos and Deimos, whose names mean fear and dread: in Greek myth, the sons of Ares, the god of war.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Phobos",
+              "url": "https://science.nasa.gov/mars/moons/phobos/",
+              "quote": "Phobos means fear, and is the brother of Deimos. ... Hall named Mars' moons for the mythological sons of Ares, the Greek counterpart of the Roman god, Mars."
+            },
+            {
+              "title": "NASA, Deimos",
+              "url": "https://science.nasa.gov/mars/moons/deimos/",
+              "quote": "Deimos, whose name means dread, is the brother of Phobos."
+            }
+          ]
         },
         {
           "key": "jupiter",
           "label": "Jupiter",
           "short": "Jupiter",
-          "sentence": "",
-          "rooms": []
+          "sentence": "The largest planet, with the {n} moons shown in its room. Its four largest were the first moons discovered beyond Earth.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Jupiter",
+              "url": "https://science.nasa.gov/jupiter/",
+              "quote": "Jupiter is the fifth planet from the Sun, and the largest in the solar system"
+            },
+            {
+              "title": "NASA, Jupiter Moons",
+              "url": "https://science.nasa.gov/jupiter/jupiter-moons/",
+              "quote": "Jupiter's four largest moons were the first moons discovered beyond Earth."
+            }
+          ]
         },
         {
           "key": "saturn",
           "label": "Saturn",
           "short": "Saturn",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Saturn and the {n} moons shown in its room, among them Titan, the only moon with a thick atmosphere.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Titan",
+              "url": "https://science.nasa.gov/saturn/moons/titan/",
+              "quote": "It is the only moon with a thick atmosphere."
+            }
+          ]
         },
         {
           "key": "uranus",
           "label": "Uranus",
           "short": "Uranus",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Uranus and the {n} moons shown in its room. The planet spins on its side, nearly at a right angle to its path around the Sun.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Uranus",
+              "url": "https://science.nasa.gov/uranus/",
+              "quote": "It rotates at a nearly 90-degree angle from the plane of its orbit."
+            }
+          ]
         },
         {
           "key": "neptune",
           "label": "Neptune",
           "short": "Neptune",
-          "sentence": "",
-          "rooms": []
+          "sentence": "The most distant major planet, with the {n} moons shown in its room. Triton is the only large moon that orbits backward; scientists think Neptune's gravity captured it.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Neptune",
+              "url": "https://science.nasa.gov/neptune/",
+              "quote": "giant Neptune is the eighth and most distant major planet orbiting our Sun."
+            },
+            {
+              "title": "NASA, Triton",
+              "url": "https://science.nasa.gov/neptune/moons/triton/",
+              "quote": "the only large moon in our solar system that orbits in the opposite direction of its planet's rotation ... Scientists think Triton is a Kuiper Belt Object captured by Neptune's gravity"
+            }
+          ]
         },
         {
           "key": "pluto",
           "label": "Pluto",
           "short": "Pluto",
-          "sentence": "",
-          "rooms": []
+          "sentence": "Pluto and the {n} moons shown in its room. Pluto and Charon are a double system: they circle a point between them.",
+          "rooms": [],
+          "source": [
+            {
+              "title": "NASA, Charon",
+              "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/",
+              "quote": "Since Charon is so big compared to Pluto - the two are sometimes referred to as a double dwarf planet system."
+            },
+            {
+              "title": "JPL, Planetary Satellite Ephemerides (PLU060)",
+              "url": "https://ssd.jpl.nasa.gov/sats/ephem/",
+              "quote": "Pluto | Charon | 901 | PLU060",
+              "note": "JPL's solution, which the orrery's Pluto-Charon centre of mass is taken from (constants_new.py, PLU060_PLUTO_CHARON_POSITION_PLACE_KM): the point the two circle."
+            }
+          ]
         },
         {
           "key": "comets",

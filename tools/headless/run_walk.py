@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 """
-run_walk.py -- run one of the two walks of the real page as a check of the
-website's maintenance run, or install the library they need.
+run_walk.py -- run one of the five walks of the real page as a check of
+the website's maintenance run, or install the library they need.
 
     python tools/headless/run_walk.py drawer     the drawer walk
     python tools/headless/run_walk.py clock      the clock walk
+    python tools/headless/run_walk.py reset      the shell Reset walk
+    python tools/headless/run_walk.py held       the held-body walk
+    python tools/headless/run_walk.py encounter  the encounter walk
     python tools/headless/run_walk.py --install  the library, once
 
 The gallery run's rows "Drawer walk" and "Clock walk" run this, at night
 on GitHub and on Tony's computer, and so do the dashboard's Drawer Walk
 and Clock Walk buttons (L-545; Tony, 2026-11-26: "Option 3 and add it to
-the dashboard"). A walk opens the real interactive.html under jsdom, a
+the dashboard"). Since Dec 12, 2026 the rows "Reset walk", "Held walk"
+and "Encounter walk" run it too (L-578 part H, Tony's "Agree." of Dec 11,
+16:14: on Dec 11 push 1 broke Earth's Reset under a green night, and only
+a hand run of the shell Reset walk caught it); their dashboard buttons
+are owed in the orrery (L-550). A walk opens the real interactive.html under jsdom, a
 library that stands in for a browser, uses the page as a visitor would,
 and holds what it shows to values the walk works out itself. On Nov 21
 the drawer walk caught three boxes printing a path's day one day early
@@ -42,10 +49,19 @@ WHAT ONE RUN DOES
          drawer: an ended mission's last day one day early
                  (solarSystemMissionEndDay), section 42b;
          clock:  the freeze that never answers (?freeze=1 read as "0"),
-                 in the solar-system room, the frozen step.
+                 in the solar-system room, the frozen step;
+         reset:  Reset that leaves the visitor's ticks (roomViewReset
+                 unticks nothing), walked in the earth room;
+         held:   a held body's box without its held sentence
+                 (SolarSystemFigures.heldLine handed no hold);
+         encounter: "Back to Earth" that has lost its room's address.
+       The reset, held and encounter walks use one scene, the Solar
+       System room's at the run's minute (SOLAR_SYSTEM_DRIVER), as their
+       hand runs did.
     5. Prints one last line, the row's: "DRAWER WALK: PASS -- ..." or
        "CLOCK WALK: ...", with what was walked, how many checks, the
-       scene's minute, and the planted fault caught.
+       scene's minute, and the planted fault caught; "RESET WALK: ...",
+       "HELD-BODY WALK: ..." and "ENCOUNTER WALK: ..." the same way.
 
 EXIT CODES
     0  PASS.
@@ -87,12 +103,16 @@ Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-485, the
 nightly run: the window's last minute by the page's rule; the night of
 Dec 8, 17:50 UTC, was red when the page froze at 17:08 and this built
 its scene at 17:09).
+Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578 part
+H): three more walks, reset, held and encounter, each with its planted
+fault (WALKS, _walk_cases).
 """
 
 import datetime
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -136,6 +156,41 @@ WALKS = {
         "old": '.get("freeze") === "1";',
         "new": '.get("freeze") === "0";',
         "caught": "frozen: ",
+    },
+    # L-578 part H (Dec 12, 2026). Each case is the walk's own arguments
+    # after the website folder; "<scene>" is the Solar System room's scene
+    # made at the run's minute. The planted page is walked as the case
+    # named by "planted_case", the planted page's path added last, and
+    # must fail with a red line holding "caught".
+    "reset": {
+        "title": "RESET WALK",
+        "script": "walk_shell_reset.js",
+        "cases": [["sun", "<scene>"], ["earth", "<scene>"]],
+        "planted_case": ["earth", "<scene>"],
+        "fault": "Reset that leaves the visitor's ticks",
+        "old": "if (g.key !== centre && SSD.tickable(g.key) && g.shown) {",
+        "new": "if (false && g.key !== centre && SSD.tickable(g.key) && g.shown) {",
+        "caught": "FAIL Reset ",
+    },
+    "held": {
+        "title": "HELD-BODY WALK",
+        "script": "walk_held_body.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "fault": "a held body's box without its held sentence",
+        "old": "const held = SolarSystemFigures.heldLine(hold, b.trust, label);",
+        "new": "const held = SolarSystemFigures.heldLine(null, b.trust, label);",
+        "caught": "FAIL",
+    },
+    "encounter": {
+        "title": "ENCOUNTER WALK",
+        "script": "walk_encounter.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "fault": "Back to Earth without its room's address",
+        "old": 'a.href = "interactive.html?exhibit=" + encodeURIComponent(centre.slug);',
+        "new": 'a.href = "interactive.html";',
+        "caught": "Back to Earth",
     },
 }
 
@@ -254,7 +309,10 @@ def node_walk(root, node, script, args, library=None):
         return 1, "timed out after %d seconds" % WALK_TIMEOUT_SECONDS
     text = done.stdout.decode("utf-8", "replace")
     for line in text.rstrip().splitlines():
-        print("    " + line)
+        # A walk may print a mark outside ASCII (the encounter walk's
+        # triangle); a Windows console or pipe in cp1252 cannot take it,
+        # so it is printed as its escape (L-578 part H, Dec 12).
+        print("    " + line.encode("ascii", "backslashreplace").decode("ascii"))
     return done.returncode, text
 
 
@@ -337,6 +395,8 @@ def _walk(name, walk, title, node, library, folder, started):
     if planted is None:
         print("%s: FAIL -- %s" % (title, why))
         return 1
+    if "cases" in walk:
+        return _walk_cases(walk, title, node, library, folder, started, root, now, planted)
     if name == "drawer":
         scene = os.path.join(folder, "scene_solar_system_now.json")
         ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", now, scene)
@@ -405,6 +465,52 @@ def _walk(name, walk, title, node, library, folder, started):
     return 0
 
 
+def _walk_cases(walk, title, node, library, folder, started, root, now, planted):
+    """The reset, held and encounter walks (L-578 part H): each case on the
+    real page must pass; the planted case on the planted page must fail
+    with a red line holding walk["caught"]."""
+    scene = os.path.join(folder, "scene_solar_system_now.json")
+    ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", now, scene)
+    if not ok:
+        print("%s: FAIL -- the scene could not be made at %s: %s"
+              % (title, shown(now), text.splitlines()[-1] if text else "no output"))
+        return 1
+
+    def args(case):
+        return ["."] + [scene if a == "<scene>" else a for a in case]
+
+    said = []
+    for case in walk["cases"]:
+        named = " ".join(a for a in case if a != "<scene>")
+        print("  the real page%s:" % ((", " + named) if named else ""))
+        code, out = node_walk(root, node, walk["script"], args(case), library)
+        last = [l.strip() for l in out.splitlines() if l.strip()]
+        last = last[-1] if last else "(no output)"
+        # The Reset walk's last line carries every tick as a digit; the
+        # row's line keeps its count and frame.
+        last = re.sub(r"opening ticks [01]+, ", "", last)
+        if code != 0:
+            print("%s: FAIL -- red on the real page, the scene at %s: %s"
+                  % (title, shown(now), last))
+            return 1
+        said.append(last)
+    print("  the planted page (%s):" % walk["fault"])
+    pcode, ptext = node_walk(root, node, walk["script"],
+                             args(walk["planted_case"]) + [planted], library)
+    red = [l.strip() for l in ptext.splitlines()
+           if walk["caught"] in l and "FAIL" in l]
+    if pcode == 0 or not red:
+        print("%s: FAIL -- the planted fault (%s) was not caught: the walk "
+              "exited %d with %d red line(s) naming it, so this walk cannot be "
+              "shown to fail" % (title, walk["fault"], pcode, len(red)))
+        return 1
+    print("%s: PASS -- %s, the scene at %s; planted fault (%s) caught, %d red "
+          "line(s), the first: %s (%.0f s)"
+          % (title, "; ".join(said), shown(now), walk["fault"], len(red),
+             red[0][:160], time.time() - started))
+    return 0
+
+
 def install(library=None):
     """Copy the lock in, npm ci, read back. Exit 0 only when the folder is
     the lock's."""
@@ -455,7 +561,7 @@ def main(argv):
         return install()
     if len(argv) == 2 and argv[1] in WALKS:
         return run(argv[1])
-    print("usage: run_walk.py drawer | clock | --install")
+    print("usage: run_walk.py drawer | clock | reset | held | encounter | --install")
     return 2
 
 

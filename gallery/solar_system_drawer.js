@@ -218,6 +218,30 @@
 // row a tick on a child also ticks. Find finds a child by its names, and
 // brings its parent's row into view with the fold open (searchHits'
 // heads). Updated November 10, 2026 with Anthropic's Claude Opus 5.5.
+//
+// A GROUP BESIDE A BODY (L-578 part F; Tony, Dec 10, 21:54: "yes", to
+// Earth, then Spacecraft with Active and Historical missions, then
+// Encounters, then the Earth-Sun Lagrange points). A group row's "in"
+// may name a body row's slug as well as a group: the group is then a
+// top-level group (no parent, so it is always listed, Tony's ruling of
+// Oct 24) that sits beside that body, one step in (its "at"). rowPlan
+// lists it, its sub-groups and its bodies right after the body's row,
+// and the body's saved-picture folds after them (a "folds" entry); the
+// body's own fold of moons comes after that, as before. Updated
+// December 12, 2026 with Anthropic's Claude Opus 5.5.
+//
+// THE COUNT LINE SAYS WHICH (L-472, changed by Tony on Dec 12, 2026, the
+// lobby build's part J; his option A of Dec 11, 17:38: "what we should
+// add is something to tell the visitor that they can zoom out to the
+// full view. maybe a toggle that opens the row with its go to button?").
+// Until then the line said how many ticked bodies were outside the view,
+// never which (his ruling of Oct 23). Now it also counts the ticked
+// layers that reach past the view (layersPast: a layer's drawn reach, its
+// largest coordinate from the view's middle, past the view's half-range),
+// and a tap on it lists those rows alone (listHits, the shape Find's
+// searchHits returns), each with its Go To. WORDS.outside(n, m, tap) is
+// the line's words, approved by Tony on Dec 11. Updated December 12,
+// 2026 with Anthropic's Claude Opus 5.5.
 
 (function (global) {
   "use strict";
@@ -243,10 +267,22 @@
     trailSep: " > ",
     reset: "Reset",
     groupReset: function (label) { return "Reset " + label; },
-    // L-472, Tony's approval of 2026-10-23.
-    outside: function (n) {
-      return n === 1 ? "1 ticked body is outside this view"
-                     : n + " ticked bodies are outside this view";
+    // L-472, Tony's approval of 2026-10-23; the layers and the tap,
+    // his approval of Dec 11, 2026 (L-578 part J): n ticked bodies
+    // outside, m ticked layers reaching past; tap adds the line's last
+    // sentence, which the list's head leaves out. "" when both are 0.
+    outside: function (n, m, tap) {
+      const parts = [];
+      if (n > 0) {
+        parts.push(n === 1 ? "1 ticked body is outside this view"
+                           : n + " ticked bodies are outside this view");
+      }
+      if (m > 0) {
+        parts.push(m === 1 ? "1 layer reaches past this view"
+                           : m + " layers reach past this view");
+      }
+      if (!parts.length) { return ""; }
+      return parts.join("; ") + "." + (tap ? " Tap to list them." : "");
     },
     // L-493: the search box's words (the approved mock-up).
     find: "Find a body",
@@ -328,6 +364,9 @@
           // PARENT GROUPS: the group this one is listed under, if any.
           parent: (typeof parent === "string" && groups[parent] && parent !== r.group)
             ? parent : null,
+          // L-578 part F: or the body it sits beside.
+          at: (typeof parent === "string" && !groups[parent] && bodySlugs[parent])
+            ? (parent === SUN_SLUG ? SUN_KEY : parent) : null,
           isGroup: true
         });
         return;
@@ -409,16 +448,61 @@
     }
     return out;
   }
+  // L-578 part F: the body a group sits beside, its own or its top
+  // group's ("at"), or null.
+  function groupAt(rows, group) {
+    const anc = ancestors(rows, group);
+    const top = groupRow(rows, anc.length ? anc[anc.length - 1] : group);
+    return (top && top.at) ? top.at : null;
+  }
   // How far a row is indented: 0 for a top-level row, 1 for a body in a
-  // group or a sub-group, and one more for each parent above that.
+  // group or a sub-group, and one more for each parent above that; one
+  // more again in a group that sits beside a body (L-578 part F).
   function depthOf(rows, row) {
     if (!row) { return 0; }
-    if (isGroup(row)) { return ancestors(rows, row.group).length; }
+    if (isGroup(row)) {
+      return ancestors(rows, row.group).length + (groupAt(rows, row.group) ? 1 : 0);
+    }
     if (isChild(row)) {
       const p = rowByKey(rows, row.under);
       return 1 + (p && p !== row && !isChild(p) ? depthOf(rows, p) : 0);
     }
-    return row.group ? 1 + ancestors(rows, row.group).length : 0;
+    return row.group
+      ? 1 + ancestors(rows, row.group).length + (groupAt(rows, row.group) ? 1 : 0) : 0;
+  }
+  // L-578 part F: the rows in the order the list shows them. A group that
+  // sits beside a body (with its sub-groups and their bodies, in served
+  // order) moves to just after that body's row, followed by a mark,
+  // {foldsOf: key}, where the body's saved-picture folds go. A body with
+  // no row keeps its groups where they are served.
+  function listOrder(rows) {
+    const list = rows || [];
+    const byBody = {}, moved = {};
+    list.forEach(function (r) {
+      if (!isGroup(r) || !r.at || r.parent || !rowByKey(list, r.at)) { return; }
+      (byBody[r.at] = byBody[r.at] || []).push(r.group);
+    });
+    Object.keys(byBody).forEach(function (b) {
+      byBody[b] = byBody[b].map(function (g) {
+        const block = list.filter(function (r) {
+          // A group row's own group, or a body's.
+          return !!r.group && !isChild(r) &&
+            (r.group === g || ancestors(list, r.group).indexOf(g) >= 0);
+        });
+        block.forEach(function (r) { moved[r.key] = true; });
+        return block;
+      });
+    });
+    const out = [];
+    list.forEach(function (r) {
+      if (moved[r.key]) { return; }
+      out.push(r);
+      if (!isGroup(r) && byBody[r.key]) {
+        byBody[r.key].forEach(function (block) { block.forEach(function (x) { out.push(x); }); });
+        out.push({ foldsOf: r.key });
+      }
+    });
+    return out;
   }
   // A group's bodies, at any depth under it.
   function members(rows, group) {
@@ -500,18 +584,32 @@
       placed[SUN_KEY] = true;
     }
     if (served) {
-      served.forEach(function (r) {
+      const later = {};
+      listOrder(served).forEach(function (r) {
+        // L-578 part F: a body's saved-picture folds, after the groups
+        // beside it, where its row was drawn.
+        if (r.foldsOf) {
+          if (later[r.foldsOf]) {
+            out.push({ kind: "folds", key: r.foldsOf, depth: depthOf(served, rowByKey(served, r.foldsOf)) });
+          }
+          return;
+        }
         if (isGroup(r)) {
           out.push({ kind: "group", key: r.key, group: r.group,
-                     member: !!r.parent, depth: depthOf(served, r) });
+                     member: !!r.parent || !!r.at, depth: depthOf(served, r) });
           return;
         }
         if (!drawnKey[r.key] || placed[r.key]) { return; }
         placed[r.key] = true;
-        out.push({ kind: "body", key: r.key, member: !!r.group || isChild(r),
+        const entry = { kind: "body", key: r.key, member: !!r.group || isChild(r),
                    depth: depthOf(served, r),
                    // L-515 step 2b: a body row that heads a fold of children.
-                   heads: foldChildren(served, r.key).length > 0 });
+                   heads: foldChildren(served, r.key).length > 0 };
+        if (served.some(function (g) { return isGroup(g) && g.at === r.key && !g.parent; })) {
+          entry.foldsLater = true;
+          later[r.key] = true;
+        }
+        out.push(entry);
       });
     }
     keys.forEach(function (k) {
@@ -769,6 +867,60 @@
       }
     });
     return n;
+  }
+
+  // L-578 part J (Dec 12, 2026): the keys of the items ({key, at: [x, y,
+  // z]}, a ticked body's marker) outside the box, by outsideCount's rule.
+  function outsideKeys(items, lo, hi) {
+    return (items || []).filter(function (it) {
+      return it && outsideCount([it.at], lo, hi) === 1;
+    }).map(function (it) { return it.key; });
+  }
+
+  // L-578 part J: the keys of the layers ({key, reach}, reach a ticked
+  // layer's largest coordinate from the view's middle, in au) that reach
+  // past the view, whose half-range is r. The view is a box [-r, r] on
+  // each axis, so a layer reaches past it exactly when its reach is more
+  // than r: some drawn point then lies outside. A reach or an r that is
+  // not a finite number counts nothing.
+  function layersPast(items, r) {
+    if (!isFinite(r) || r <= 0) { return []; }
+    return (items || []).filter(function (it) {
+      return it && isFinite(it.reach) && it.reach > r * (1 + 1e-9);
+    }).map(function (it) { return it.key; });
+  }
+
+  // L-578 part J: the list showing the given rows alone, in the shape
+  // searchHits returns, so the list draws it as it draws a search: each
+  // row shown, the groups above it open, a row folded under a body shown
+  // with that body's row and its fold open. A group's key is never
+  // listed. Nothing is found by name, so no row gets a line under it.
+  function listHits(rows, keys) {
+    const want = {};
+    (keys || []).forEach(function (k) { want[k] = true; });
+    const hits = { keys: {}, groups: {}, via: {}, n: 0, heads: {}, kids: {},
+                   listed: {}, opened: null, g: 0, anc: {}, picIds: {},
+                   picRows: {}, picOpen: {}, p: 0, s: 0, e: 0, l: 0 };
+    const count = function (group) {
+      [group].concat(ancestors(rows, group)).forEach(function (g) {
+        hits.groups[g] = (hits.groups[g] || 0) + 1;
+      });
+    };
+    bodies(rows).forEach(function (r) {
+      if (!want[r.key]) { return; }
+      hits.keys[r.key] = true;
+      hits.n++;
+      if (r.under) { hits.heads[r.under] = true; }
+      if (r.group) { count(r.group); }
+    });
+    Object.keys(hits.heads).forEach(function (h) {
+      const p = rowByKey(rows, h);
+      if (p && !hits.keys[h] && p.group) { count(p.group); }
+    });
+    (rows || []).forEach(function (r) {
+      if (isGroup(r)) { hits.anc[r.group] = ancestors(rows, r.group); }
+    });
+    return hits;
   }
 
   // COMPANIONS (L-443, 2026-10-25). sc: {events: [body names its plan
@@ -1067,6 +1219,13 @@
     openingOrder: openingOrder,
     countLine: countLine,
     outsideCount: outsideCount,
+    // L-578 part F: a group beside a body.
+    groupAt: groupAt,
+    listOrder: listOrder,
+    // L-578 part J: the count line says which, and lists them.
+    outsideKeys: outsideKeys,
+    layersPast: layersPast,
+    listHits: listHits,
     // L-515 part 3: the Sun's shells in the root.
     isShell: isShell,
     placeShells: placeShells,

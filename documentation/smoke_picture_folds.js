@@ -557,8 +557,12 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["SSD.WORDS.found(hits.n, hits.g, hits.p, hits.s, hits.e, hits.l)", "the count line does not count pictures, scenes, encounters and links found"],
  ["shell_key: shellKeyOf[s.key] || null", "the root's shell rows do not carry their served shell key, so no card can name one as a place (L-519 part 2)"],
  ["ssPictureFold(list, entry.key, entry.depth || 0);\n            return;", "a group row's fold is not built after it"],
- ["ssWireRow(row, sunGroups[k], k, list);\n            // L-517: the body's saved pictures, in a fold under its row.\n            ssPictureFold(list, entry.key, entry.depth || 0);",
+ ["ssWireRow(row, sunGroups[k], k, list);\n            // L-517: the body's saved pictures, in a fold under its row,\n            // or after the groups beside it (a \"folds\" entry, L-578).\n            if (!entry.foldsLater) { ssPictureFold(list, entry.key, entry.depth || 0); }",
   "a body row's fold is not built after it"],
+ // L-578 part F: a body with a group beside it (Earth, Spacecraft) has
+ // its folds built after that group, at the plan's "folds" entry.
+ ["if (entry.kind === \"folds\") {\n            if (ssDrawer) { ssPictureFold(list, entry.key, entry.depth || 0); }",
+  "a body's folds are not built after the group beside it (L-578 part F)"],
  ["if (reset) { ssDrawer.picFolds = {}; }", "Reset does not fold every picture fold shut"],
  ["picFolds: {}", "the room does not open with every picture fold closed"],
  ["PF.returnState(EXHIBIT_ASKED, foldId, entry.id, window.location.href, to)", "opening a picture or a scene does not keep its fold for Back"],

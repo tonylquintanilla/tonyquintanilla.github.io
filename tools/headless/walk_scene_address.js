@@ -64,6 +64,9 @@
 // lobby build's second push: step 10, the Sun's views, and a Sun link
 // naming a guide read back with no note. A planted page whose shared link
 // cannot tick the Sun's rotation axis must fail step 10.)
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578 part
+// K: step 11, a Solar System link naming Earth's guides by their names
+// reads back ticked with no note; a planted copy that cannot must show it.)
 "use strict";
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
@@ -318,6 +321,43 @@ const same = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.sli
       await settle();
       ok(same(ticked(back).map(sunOf(back)).sort(), mShow) && note(back) === null,
          "10: " + meas.label + "'s address, read back, does not open the same rows with no note: " + note(back));
+    }
+  }
+
+  // 11. L-578 part K (Tony's phone, Dec 11): the Solar System room writes
+  // Earth's guides by their names ("earth-rotation-axis-and-equator"), as
+  // they have no shell key; a link naming them so must read back, with
+  // Earth's shell beside them, ticked and with no "no longer shows" note.
+  // A planted copy that reads only "<centre>.<key>" must show the note.
+  {
+    const guides = ["earth-rotation-axis-and-equator", "earth-terminator-day-night-line"];
+    const show = ["earth", "earth.crust"].concat(guides);
+    const look = async (opts) => {
+      const ww = await h.boot(ROOT, "solar-system", P_ROOT, Object.assign({
+        query: "&show=" + show.join(",") + "&at=" + atOf(shared) }, opts));
+      for (let i = 0; i < 8; i++) { await h.done(); }
+      return ww;
+    };
+    w = await look(PAGE);
+    const asAddr = ticked(w).map((k) => w.eval("(function(){var g=sunGroups.filter(function(x){return x.key===" +
+      JSON.stringify(k) + "})[0];return g?SceneAddress.rowKey(g.key,sceneShellKeyOf(g)):null;})()"));
+    ok(same(asAddr.filter((k) => k !== "center").sort(), show.slice().sort()) && note(w) === null &&
+       same((q(w).get("show") || "").split(",").sort(), show.slice().sort()),
+       "11: a Solar System link naming Earth's guides by their names does not tick them with no note: " +
+       asAddr + " | " + note(w) + " | " + w.location.search);
+    if (!PLANTED) {
+      const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
+      const cut = "    m = /^([a-z0-9_]+)-/.exec(k);\n";
+      const tmp = path.join(require("os").tmpdir(), "walk_scene_k_" + process.pid + ".html");
+      let caught = false;
+      if (src.split(cut).length === 2) {
+        fs.writeFileSync(tmp, src.replace(cut, "    m = null;\n"));
+        try {
+          const pw = await look({ page: tmp });
+          caught = /no longer shows/.test(note(pw) || "") && guides.every((g) => (note(pw) || "").indexOf(g) >= 0);
+        } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+      }
+      ok(caught, "11: a planted page that reads Earth's guides only as earth.<key> was not caught");
     }
   }
 

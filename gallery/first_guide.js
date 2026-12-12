@@ -25,8 +25,9 @@
 //                    the address and the setting: only the room's plain
 //                    opening runs it; ?guide=1 runs it whatever the
 //                    setting (the front page's "Show me around", and the
-//                    test address), ?guide=0 never (its "Explore on my
-//                    own"). withoutGuide() takes guide out of the address,
+//                    test address), ?guide=0 never (its "Everything in
+//                    the orrery"; "Explore on my own" until Dec 12,
+//                    2026). withoutGuide() takes guide out of the address,
 //                    so a link shared later never carries it.
 //   turned()         whether the camera has turned, for step 1: Plotly
 //                    sends no event while a finger turns a 3D scene.
@@ -50,10 +51,14 @@
 //                    in the picture above the card.
 //   NOTE_KEY         the room's i note's first-visit mark, cleared by the
 //                    front page's Tutorial switch turned on (clearNote).
-//   FRONT            the front page's start card and Tutorial row:
-//                    frontView() (a first visit's two ways in, or the one
-//                    returning button), keeps() (what a way in writes),
-//                    roomAddress() (the room's address, the choice in it).
+//   FRONT            the front page's ways in and Tutorial row:
+//                    frontView() (a first visit's Show me around, or the
+//                    one returning button; Everything for both), keeps()
+//                    (what a way in writes), roomAddress() (the room's
+//                    address, the choice in it). Updated December 12,
+//                    2026 with Anthropic's Claude Opus 5.5 (L-578, design
+//                    A3, and finding A: plain() is no longer a centre's
+//                    or the list's opening).
 //
 // WHY IT IS ITS OWN FILE. Tony's ruling of 2026-09-18 (L-338): logic that
 // needs no browser lives in its own file, so a check can reach it. Its
@@ -188,33 +193,44 @@
     // The two lines under the name are served (gallery_config.json), and
     // the card's title and sentence are the card's own
     // (gallery_metadata.json); these are the page's controls.
+    // L-578 (design A3, Tony's approval of Dec 11, 2026): under "Show me
+    // around" its note; then, for every visitor, "Everything in the
+    // orrery" and its line, the list opened (open=list) with no guide.
+    // "Explore on my own" went with A3: a world's row, or Everything,
+    // is the way in alone.
     var FRONT = {
         show: "Show me around",
-        alone: "Explore on my own",
+        showNote: "Opens the Solar System with a short guided tour.",
+        all: "Everything in the orrery",
+        allNote: "The full list of every body in the orrery.",
         again: "Explore the solar system",
         tutorial: "Tutorial",
         tutorialOn: "On. The short guide runs the next time you open the Solar System room.",
         tutorialOff: "Off. Turn it on to see the short guide again the next time you open the Solar System room."
     };
-    // What the start card offers: a first visit (no choice yet) the two
-    // ways in; once a choice is kept, one button.
+    // What the front page offers: a first visit (no choice yet) "Show me
+    // around" and its note; once a choice is kept, the returning button
+    // and the Tutorial row. "Everything in the orrery" is offered to both
+    // (L-578, A3).
     function frontView(value) {
         return (value === "on" || value === "off") ? "returning" : "first";
     }
-    // What a way in keeps: "Show me around" on, "Explore on my own" off,
-    // the returning button nothing.
+    // What a way in keeps: "Show me around" on; Everything and the
+    // returning button nothing.
     function keeps(how) {
-        return how === "show" ? "on" : (how === "alone" ? "off" : null);
+        return how === "show" ? "on" : null;
     }
     // The room's address for a way in. Every way carries the choice in the
-    // address -- "Show me around" guide=1, "Explore on my own" guide=0, the
-    // returning button the setting's own value -- so a browser that keeps
-    // nothing opens the room as its front page showed it. The room takes
-    // guide out of the address as it opens (withoutGuide).
+    // address -- "Show me around" guide=1, Everything guide=0 with the
+    // list open (open=list), the returning button the setting's own
+    // value -- so a browser that keeps nothing opens the room as its
+    // front page showed it. The room takes guide and open out of the
+    // address as it opens (withoutGuide; interactive.html, OPEN_ASKED).
     function roomAddress(live, how, value) {
-        var run = how === "show" ? true : (how === "alone" ? false : isOn(value));
+        var run = how === "show" ? true : (how === "all" ? false : isOn(value));
         var at = String(live || "").split("#")[0];
         var p = at.indexOf("?") < 0 ? new URLSearchParams("") : new URLSearchParams(at.slice(at.indexOf("?") + 1));
+        if (how === "all") { p.set("open", "list"); }
         p.set("guide", run ? "1" : "0");
         return (at.indexOf("?") < 0 ? at : at.slice(0, at.indexOf("?"))) + "?" + p.toString();
     }
@@ -306,11 +322,15 @@
     }
     // The room's plain opening: the Solar System room by its own address
     // (or none), not opened on a shared scene (show, at). Mode 5 knobs
-    // (freeze, hold, ...) do not count against it.
+    // (freeze, hold, ...) do not count against it. L-578 (finding A of
+    // the lobby survey, Dec 11, 2026): nor on a body (centre=, a world's
+    // row on the front page) or the list (open=), so a first visitor who
+    // taps Mars meets Mars, not the guide's first card.
     function plain(search) {
         var p = params(search);
         var ex = (p.get("exhibit") || "solar-system").toLowerCase();
-        return ex === "solar-system" && !p.has("show") && !p.has("at");
+        return ex === "solar-system" && !p.has("show") && !p.has("at") &&
+            !p.has("centre") && !p.has("open");
     }
     function asked(search) {
         var v = params(search).get("guide");

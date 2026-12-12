@@ -46,6 +46,11 @@
 // Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // lobby build's second push: the library's own folder and pinned list,
 // above; comments only).
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
+// third push: the front page walked as design A3 -- "Show me around" and
+// "Everything in the orrery" with their notes, the Tutorial row only on a
+// return, A3's order and ten worlds; Everything opens the list with no
+// guide; a world's row on a first visit opens with no guide, finding A).
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -644,22 +649,25 @@ function front(page) {
   return page.evaluate(function () {
     const q = function (s) { return document.querySelector(s); };
     const all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-    const sw = q("#lobby-tutorial"), lobby = q(".lobby");
+    const sw = q("#lobby-tutorial"), box = q("#lobby-tutorial-box"), lobby = q(".lobby");
     const order = function (el) { return el ? all(".lobby *").indexOf(el) : -1; };
     const featured = all(".lobby-heading").filter(function (h) { return h.textContent === "Featured"; })[0] || null;
     let kept = null;
     try { kept = window.localStorage.getItem("paloma_orrery_guide"); } catch (e) { kept = "(refused)"; }
     return {
       lines: all(".lobby .welcome-text .lobby-line").map(function (e) { return e.textContent; }),
-      title: q(".lobby-start-title") && q(".lobby-start-title").textContent,
-      desc: q(".lobby-start-desc") && q(".lobby-start-desc").textContent,
+      also: q(".lobby-also") && q(".lobby-also").textContent,
       ways: all("#lobby-start-ways [data-way]").map(function (e) {
         const r = e.getBoundingClientRect();
         return { way: e.getAttribute("data-way"), words: e.textContent.trim(), h: Math.round(r.height), gold: e.classList.contains("lobby-start-enter") };
       }),
+      notes: all("#lobby-start-ways .lobby-way-note").map(function (e) { return e.textContent; }),
+      tutorialShown: !!(box && !box.hidden && box.getBoundingClientRect().height > 0),
       switchOn: sw ? sw.getAttribute("aria-checked") : null,
       line: q("#lobby-tutorial-line") && q("#lobby-tutorial-line").textContent,
-      tutorialAt: order(q(".lobby-tutorial")), featuredAt: order(featured), paloma: order(q(".lobby-note")),
+      waysAt: order(q("#lobby-start-ways")), tutorialAt: order(box), featuredAt: order(featured),
+      paloma: order(q(".lobby-note")), expectAt: order(q(".lobby-expect")), lineupAt: order(q("#lobby-lineup")),
+      worlds: all("#lobby-lineup a.lobby-world").map(function (a) { return a.getAttribute("href"); }),
       kept: kept, wide: lobby ? document.documentElement.scrollWidth <= window.innerWidth : false
     };
   });
@@ -683,7 +691,8 @@ async function roomOpened(page) {
     let kept = null;
     try { kept = window.localStorage.getItem("paloma_orrery_guide"); } catch (e) { kept = "(refused)"; }
     return { guide: !!(el && el.classList.contains("show")), card: el && el.getAttribute("data-card"),
-             search: window.location.search, kept: kept };
+             search: window.location.search, kept: kept,
+             drawer: document.body.classList.contains("sun-drawer-open") };
   });
 }
 async function backToFront(page) {
@@ -693,31 +702,33 @@ async function backToFront(page) {
   return front(page);
 }
 function lastUrl(urls) { return urls.filter(function (u) { return u.indexOf("interactive.html") >= 0; }).slice(-1)[0] || ""; }
+const WAY_WORDS = { show: "Show me around", all: "Everything in the orrery", again: "Explore the solar system" };
+const NOTE_WORDS = ["Opens the Solar System with a short guided tour.", "The full list of every body in the orrery."];
+function waysAre(f, first) {
+  return f.ways.length === 2 && f.ways[0].words === WAY_WORDS[first] && f.ways[0].gold &&
+         f.ways[1].words === WAY_WORDS.all && !f.ways[1].gold && f.ways.every(function (w) { return w.h >= 44; });
+}
 async function frontWalk(browser) {
   const size = SIZES[0];
-  console.log("\n== The front page, " + size.name + ": a first visitor, then a returning one");
+  console.log("\n== The front page (design A3, L-578), " + size.name + ": a first visitor, then a returning one");
   // A first visitor (a fresh profile, as a private window is).
   let c = await frontOpen(browser, size);
   try {
     let f = await front(c.page);
     let good = ok(JSON.stringify(f.lines) === JSON.stringify(FRONT_LINES), "the two lines under the name: " + JSON.stringify(f.lines));
-    good = ok(f.title === "Today's solar system" && f.desc === "Turn it, tap a planet, fly to the Moon.",
-              "the start card: \"" + f.title + "\", \"" + f.desc + "\"") && good;
-    good = ok(f.ways.length === 2 && f.ways[0].words === "Show me around" && f.ways[0].gold &&
-              f.ways[1].words === "Explore on my own" && !f.ways[1].gold && f.ways.every(function (w) { return w.h >= 44; }),
-              "a first visit: the gold \"Show me around\" and under it \"Explore on my own\", each 44 px tall or more (" +
-              f.ways.map(function (w) { return w.words + " " + w.h + " px"; }).join(", ") + ")") && good;
-    good = ok(f.switchOn === "true" && f.line === TUTORIAL_ON, "the Tutorial switch on, its line \"" + f.line + "\"") && good;
-    good = ok(f.featuredAt >= 0 && f.tutorialAt > f.featuredAt && f.paloma > f.tutorialAt,
-              "the Tutorial row under Featured, above the line about Paloma") && good;
+    good = ok(f.also === "Also here: Earth's changing climate, measured, and our nearest stars.", "the Also here line: " + f.also) && good;
+    good = ok(waysAre(f, "show") && JSON.stringify(f.notes) === JSON.stringify(NOTE_WORDS),
+              "a first visit: the gold \"Show me around\" and its note, then \"Everything in the orrery\" and its line, each 44 px tall or more (" +
+              f.ways.map(function (w) { return w.words + " " + w.h + " px"; }).join(", ") + "; " + f.notes.join(" / ") + ")") && good;
+    good = ok(!f.tutorialShown, "no Tutorial row on a first visit") && good;
+    good = ok(f.featuredAt < 0 && f.paloma >= 0 && f.waysAt > f.paloma && f.expectAt > f.waysAt && f.lineupAt > f.expectAt,
+              "A3's order: the line about Paloma, the ways in, What to expect inside, the lineup; no Featured") && good;
+    good = ok(f.worlds.length === 10, "ten worlds in the lineup (" + f.worlds.join(", ") + ")") && good;
     good = ok(f.wide, "no sideways scroll on the front page") && good;
     good = ok(f.kept === null, "nothing kept before a choice") && good;
-    if (good) { stepsPassed.push("front page, a first visit: the two lines, the card, the two ways in, the Tutorial row"); }
+    if (good) { stepsPassed.push("front page, a first visit: the two lines and Also here, Show me around and Everything with their notes, no Tutorial row, A3's order, ten worlds"); }
     if (process.env.WALK_SHOTS) {
       await c.page.screenshot({ path: path.join(process.env.WALK_SHOTS, "walk_front_first.png") }).catch(function () {});
-      await c.page.evaluate(function () { document.querySelector(".lobby-tutorial").scrollIntoView({ block: "center" }); });
-      await c.page.screenshot({ path: path.join(process.env.WALK_SHOTS, "walk_front_tutorial.png") }).catch(function () {});
-      await c.page.evaluate(function () { window.scrollTo(0, 0); document.querySelectorAll("*").forEach(function (e) { if (e.scrollTop) { e.scrollTop = 0; } }); });
     }
 
     await c.page.click("#lobby-start-ways [data-way='show']");
@@ -728,16 +739,16 @@ async function frontWalk(browser) {
     await c.page.click("#guide-skip");
     await c.page.waitForTimeout(400);
     f = await backToFront(c.page);
-    good = ok(f.kept === "off" && f.ways.length === 1 && f.ways[0].words === "Explore the solar system" &&
+    good = ok(f.kept === "off" && waysAre(f, "again") && f.tutorialShown && f.tutorialAt > f.waysAt &&
               f.switchOn === "false" && f.line === TUTORIAL_OFF,
-              "Skip, then Back: one button \"" + (f.ways[0] && f.ways[0].words) + "\", the switch off, its line \"" + f.line + "\"") && good;
-    if (good) { stepsPassed.push("front page: Show me around runs the guide; Skip, and the front page shows the returning button, the switch off"); }
+              "Skip, then Back: \"" + (f.ways[0] && f.ways[0].words) + "\" and Everything, the Tutorial row under them, the switch off, its line \"" + f.line + "\"") && good;
+    if (good) { stepsPassed.push("front page: Show me around runs the guide; Skip, and the front page shows the returning button and the Tutorial row, the switch off"); }
 
     await c.page.click("#lobby-tutorial");
     await c.page.waitForTimeout(200);
     f = await front(c.page);
-    good = ok(f.kept === "on" && f.switchOn === "true" && f.line === TUTORIAL_ON && f.ways.length === 1,
-              "the switch turned on: the setting on, its line \"" + f.line + "\", still one button");
+    good = ok(f.kept === "on" && f.switchOn === "true" && f.line === TUTORIAL_ON && waysAre(f, "again"),
+              "the switch turned on: the setting on, its line \"" + f.line + "\", still the returning button");
     await c.page.click("#lobby-start-ways [data-way='again']");
     r = await roomOpened(c.page);
     good = ok(r.guide && r.card === "turn", "Explore the solar system, Tutorial on: the guide runs (" + lastUrl(c.urls).slice(ORIGIN.length) + ")") && good;
@@ -752,26 +763,30 @@ async function frontWalk(browser) {
     ok(c.errors.length === 0, "no page error" + (c.errors.length ? ": " + c.errors.join(" | ").slice(0, 300) : ""));
   } finally { await c.context.close(); }
 
-  // Explore on my own, from a fresh profile.
+  // Everything in the orrery, from a fresh profile: the list, no guide,
+  // nothing kept, and the address without open or guide.
   c = await frontOpen(browser, size);
   try {
-    await c.page.click("#lobby-start-ways [data-way='alone']");
+    await c.page.click("#lobby-start-ways [data-way='all']");
     const r = await roomOpened(c.page);
-    let good = ok(!r.guide && r.kept === "off" && /[?&]guide=0(&|$)/.test(lastUrl(c.urls)) && r.search.indexOf("guide") < 0,
-                  "Explore on my own: the room with no guide, the setting off (" + lastUrl(c.urls).slice(ORIGIN.length) + ")");
+    let good = ok(!r.guide && r.drawer && r.kept === null && /[?&]open=list(&|$)/.test(lastUrl(c.urls)) &&
+                  r.search.indexOf("guide") < 0 && r.search.indexOf("open=") < 0,
+                  "Everything in the orrery: the room with the list open, no guide, nothing kept (" +
+                  lastUrl(c.urls).slice(ORIGIN.length) + " -> " + r.search + ")");
     const f = await backToFront(c.page);
-    good = ok(f.ways.length === 1 && f.ways[0].words === "Explore the solar system" && f.switchOn === "false",
-              "Back: the returning button, the switch off") && good;
-    if (good) { stepsPassed.push("front page: Explore on my own opens the room with no guide and keeps off"); }
+    good = ok(waysAre(f, "show") && !f.tutorialShown, "Back: still a first visit's ways in") && good;
+    if (good) { stepsPassed.push("front page: Everything in the orrery opens the list with no guide and keeps nothing"); }
   } finally { await c.context.close(); }
 
-  // The picture, on a first visit, goes the gold button's way.
+  // A world's row on a first visit (finding A): Mars opens on Mars, with no
+  // guide's card over it.
   c = await frontOpen(browser, size);
   try {
-    await c.page.click(".lobby-start-picture");
+    await c.page.click("#lobby-lineup a.lobby-world[data-room='mars']");
     const r = await roomOpened(c.page);
-    if (ok(r.guide && /[?&]guide=1(&|$)/.test(lastUrl(c.urls)), "a first visit's tap on the picture goes Show me around's way")) {
-      stepsPassed.push("front page: the card's picture goes the gold button's way");
+    if (ok(!r.guide && r.kept === null && /[?&]centre=mars(&|$)/.test(r.search),
+           "a first visit's tap on Mars: the room centred on Mars, no guide (" + r.search + ")")) {
+      stepsPassed.push("front page: a world's row on a first visit opens its room with no guide (finding A)");
     }
   } finally { await c.context.close(); }
 
@@ -783,7 +798,7 @@ async function frontWalk(browser) {
     const r = await roomOpened(c.page);
     let good = ok(r.guide && r.card === "turn", "a browser that keeps nothing: Show me around runs the guide");
     const f = await backToFront(c.page);
-    good = ok(f.ways.length === 2 && f.ways[0].words === "Show me around", "and Back shows the first visit's two ways again") && good;
+    good = ok(waysAre(f, "show"), "and Back shows the first visit's ways in again") && good;
     if (good) { stepsPassed.push("front page, a browser that keeps nothing: Show me around runs the guide, nothing remembered"); }
   } finally { await c.context.close(); }
 }

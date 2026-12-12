@@ -428,7 +428,8 @@ if (pagePath) {
           page.indexOf("function infoHintMaybeShow()") >= 0 &&
           (page.match(/infoHintMaybeShow\(\);/g) || []).length === 3 &&
           page.indexOf("            infoHintMaybeShow();   // L-494") >= 0 &&
-          page.indexOf("if (!guideStart()) { infoHintMaybeShow(); }   // L-494") >= 0 &&
+          // L-578 part C: a list asked for by open= stands in for the note too.
+          page.indexOf("if (!guideStart() && !ssOpenAsked()) { infoHintMaybeShow(); }   // L-494") >= 0 &&
           (function () {
               const at = page.indexOf("\nfunction guideClose() {");
               return at >= 0 && page.slice(at, page.indexOf("\n}", at)).indexOf("infoHintMaybeShow();") >= 0;

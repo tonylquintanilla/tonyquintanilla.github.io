@@ -1073,10 +1073,13 @@
            width, less the triad's half (39 px since it is drawn at three
            quarters; 52 before) and two 10 px gaps. At the HUD's height,
            48 px since L-502's second look. */
+        /* L-578 part J (Dec 12, 2026): a tap on the line lists its rows,
+           so it takes the pointer. */
         .ss-outside {
             position: absolute; left: 10px;
             bottom: calc(48px + env(safe-area-inset-bottom));
-            z-index: 5; pointer-events: none;
+            z-index: 5; pointer-events: auto; cursor: pointer;
+            touch-action: manipulation;
             max-width: calc(50% - 59px);
             background: rgba(17,24,39,0.94); border: 1px solid var(--border);
             border-radius: 20px; padding: 5px 11px;
@@ -1451,6 +1454,12 @@
         .sun-row.member.deep .pick { padding-left: 60px; }
         .sun-row.member.deep .rname { padding-left: 93px; }
         .sun-group-reset.member { margin-left: 109px; }
+        /* L-578 part F (Dec 12, 2026): a group beside a body (Spacecraft,
+           beside Earth) is one step in, so its sub-groups' bodies sit one
+           step (24 px) further again. */
+        .sun-row.member.deep.deeper .pick { padding-left: 84px; }
+        .sun-row.member.deep.deeper .rname { padding-left: 117px; }
+        .sun-group-reset.member.deep { margin-left: 133px; }
         /* L-477: "Reset <group>", under an open group's row, once one of
            its bodies is ticked. It replaced the group's All / none, and
            the room's See more, whose style it keeps. */
@@ -2384,6 +2393,49 @@ const GUIDE_RUN = (function () {
     }
     return run;
 })();
+// L-578 part C (Tony, Dec 10: a line on the front page brings the
+// visitor "to that part of the tree, and then the visitor can choose what
+// they want to see"): open=<group> opens the room with the list showing,
+// that group and the groups above it unfolded and scrolled into view,
+// nothing ticked or drawn; open=list opens the list alone (the front
+// page's "Everything in the orrery"). Read once, after the guide has read
+// the address (open= is not the room's plain opening, so no guide runs),
+// and taken out of the address at once, as guide= is, so a link copied
+// later never carries it. Acted on when the room is open (ssOpenAsked).
+const OPEN_ASKED = (function () {
+    let p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return null; }
+    if (!p.has("open")) { return null; }
+    const v = String(p.get("open") || "").trim().toLowerCase();
+    p.delete("open");
+    const s = p.toString();
+    try {
+        window.history.replaceState(window.history.state, "",
+            window.location.pathname + (s ? "?" + s : "") + window.location.hash);
+    } catch (e) { /* the address keeps open=; nothing else reads it */ }
+    return /^[a-z0-9_]+$/.test(v) ? v : null;
+})();
+// Opens the list as open= asked; true when it did. A group this room
+// does not list opens the list alone, and says so in the console.
+function ssOpenAsked() {
+    if (!OPEN_ASKED || !ssDrawer) { return false; }
+    const SSD = window.SolarSystemDrawer;
+    const g = OPEN_ASKED;
+    const known = OPEN_ASKED !== "list" &&
+        !!ssDrawer.rows.filter(function (r) { return SSD.isGroup(r) && r.group === g; })[0];
+    if (known) {
+        ssDrawer.folds[g] = true;
+        SSD.ancestors(ssDrawer.rows, g).forEach(function (a) { ssDrawer.folds[a] = true; });
+    } else if (OPEN_ASKED !== "list") {
+        console.warn(EXHIBIT + " exhibit: open=" + g + " names no group of this room's list");
+    }
+    setSunDrawer(true);
+    renderSunDrawer();
+    sunMeasureDrawer();
+    const head = known ? document.querySelector('.sun-row.sun-group[data-g="' + g + '"]') : null;
+    if (head && typeof head.scrollIntoView === "function") { head.scrollIntoView({ block: "start" }); }
+    return true;
+}
 let guide = null;          // the guide's place while it runs (GalleryGuide.create)
 let guideCam0 = null;      // the camera when step 1's card came up
 let guideBusy = false;     // Take me there is moving the room
@@ -5717,8 +5769,21 @@ function sceneShowApply(traces, built) {
 // L-515 step 2b, part 3: a shared link's key that may be a fold's row: one
 // written "<centre>.<key>", or, on ?exhibit=earth, any key, as the Earth
 // room wrote them ("crust", "moon", "earth-rotation-axis-and-equator").
+// L-578 part K (Tony's phone, Dec 11, 2026): a fold's guide has no shell
+// key, so the room writes it by its name, "Earth: Rotation Axis and
+// Equator" as "earth-rotation-axis-and-equator", on ?exhibit=solar-system
+// too; such a key, "<centre>-...", names its centre where that centre has
+// a fold, and waits for it like "<centre>.<key>". Before, the room could
+// not read back its own address and said the rows were no longer shown.
+function sceneFoldCentreOf(k) {
+    let m = /^([a-z0-9_]+)\./.exec(k);
+    if (m) { return m[1]; }
+    m = /^([a-z0-9_]+)-/.exec(k);
+    const ff = ssFoldPayload && ssFoldPayload.fold_features;
+    return (m && ff && Object.prototype.hasOwnProperty.call(ff, m[1])) ? m[1] : null;
+}
 function sceneFoldKeyMaybe(k) {
-    return /^[a-z0-9_]+\./.test(k) || EXHIBIT_ASKED === "earth";
+    return !!sceneFoldCentreOf(k) || EXHIBIT_ASKED === "earth";
 }
 
 // The folds the address needs, drawn at the room's opening, the shared
@@ -5729,8 +5794,8 @@ async function ssFoldsAtOpening() {
     const centres = {};
     if (EXHIBIT_ASKED === "earth") { centres.earth = true; }
     want.forEach(function (k) {
-        const m = /^([a-z0-9_]+)\./.exec(k);
-        if (m) { centres[m[1]] = true; }
+        const c = sceneFoldCentreOf(k);
+        if (c) { centres[c] = true; }
     });
     for (const c of Object.keys(centres)) { await ssFoldBuild(c); }
     if (want.length) {
@@ -7877,7 +7942,9 @@ async function initSunExhibit() {
             document.getElementById("loading-overlay").classList.add("hidden");
             // L-527: a first visit's guide stands in for the i note while
             // it runs; the note shows once it ends (guideClose).
-            if (!guideStart()) { infoHintMaybeShow(); }   // L-494
+            // L-578 part C: a list asked for by open= opens instead of
+            // the note, which then waits for the next visit.
+            if (!guideStart() && !ssOpenAsked()) { infoHintMaybeShow(); }   // L-494
         }, 300);
 
     } catch (err) {
@@ -9319,6 +9386,7 @@ function treeTickMemoryTake() {
 // so clearing it puts the list back as it was.
 function ssFindSet(value) {
     if (!ssDrawer) { return; }
+    ssDrawer.only = null;   // L-578 part J: the count line's list gives way
     ssDrawer.query = String(value || "");
     const input = document.getElementById("sun-find-input");
     if (input && input.value !== ssDrawer.query) { input.value = ssDrawer.query; }
@@ -9430,12 +9498,23 @@ function ssPhoneSideways() {
 // the scene's three axis ranges. Called at the end of every frame
 // change (sunHudUpdate), which every tick, zoom, Go To and Home reach.
 // Reads the plot and writes only the line; it never calls Plotly.
+// L-578 part J (Dec 12, 2026; Tony's option A of Dec 11, changing the
+// ruling of Oct 23): the line also counts the ticked LAYERS that reach
+// past the view -- a row with a served shell, whose drawn reach from the
+// view's middle (sunGroupRadius, the measure every frame takes) is more
+// than the view's half-range -- and says which on a tap: the list shows
+// those rows alone (ssOutsideList), each with its Go To. A body is a row
+// of a served object (it has a slug); a guide, the Sun's axis and the
+// Sun line are neither, and are never counted.
+let ssOutsideNow = { bodies: [], layers: [] };
 function ssOutsideUpdate() {
     const el = document.getElementById("ss-outside");
     if (!el) { return; }
+    ssOutsideWire(el);
     const SSD = window.SolarSystemDrawer;
     const gd = sunPlotDiv;
     const sc = gd && gd.layout && gd.layout.scene;
+    ssOutsideNow = { bodies: [], layers: [] };
     if (!ssDrawer || !SSD || !sc || !Array.isArray(gd.data)) { el.hidden = true; return; }
     const lo = [], hi = [];
     const axes = ["xaxis", "yaxis", "zaxis"];
@@ -9445,21 +9524,62 @@ function ssOutsideUpdate() {
         lo.push(Math.min(r[0], r[1]));
         hi.push(Math.max(r[0], r[1]));
     }
-    const points = [];
-    sunGroups.forEach(function (grp) {
+    const items = [], layers = [];
+    sunGroups.forEach(function (grp, gi) {
         if (!grp.shown || !SSD.tickable(grp.key)) { return; }
+        if (grp.indices.some(function (ti) { return sunLineTraces.indexOf(ti) >= 0; })) { return; }
+        const served = ssDrawer.byKey[grp.key];
+        if (grp.indices.some(function (ti) {
+            const t = gd.data[ti];
+            return !!(t && t.meta && typeof t.meta.shell_key === "string");
+        })) {
+            layers.push({ key: grp.key, reach: sunGroupRadius(gi) });
+            return;
+        }
+        if (!served || !served.slug) { return; }
         for (let j = 0; j < grp.indices.length; j++) {
             const t = gd.data[grp.indices[j]];
             if (t && t.meta && t.meta.label_target === true &&
                 Array.isArray(t.x) && Array.isArray(t.y) && Array.isArray(t.z)) {
-                points.push([t.x[0], t.y[0], t.z[0]]);
+                items.push({ key: grp.key, at: [t.x[0], t.y[0], t.z[0]] });
                 return;
             }
         }
     });
-    const n = SSD.outsideCount(points, lo, hi);
-    el.textContent = n > 0 ? SSD.WORDS.outside(n) : "";
-    el.hidden = !(n > 0);
+    const half = Math.min(-lo[0], hi[0], -lo[1], hi[1], -lo[2], hi[2]);
+    ssOutsideNow = { bodies: SSD.outsideKeys(items, lo, hi),
+                     layers: SSD.layersPast(layers, half) };
+    const n = ssOutsideNow.bodies.length, m = ssOutsideNow.layers.length;
+    el.textContent = SSD.WORDS.outside(n, m, true);
+    el.hidden = !(n > 0 || m > 0);
+}
+
+// L-578 part J: a tap on the count line opens the list showing those rows
+// alone, each with its Go To, under the line's own words; the search's
+// clear button, a search typed, or the list closed brings the whole list
+// back. The line is a page element of its own (L-478), so its tap is a
+// page event, never Plotly's.
+function ssOutsideWire(el) {
+    if (el.dataset.wired === "yes") { return; }
+    el.dataset.wired = "yes";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("click", ssOutsideList);
+    el.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ssOutsideList(); }
+    });
+}
+
+function ssOutsideList() {
+    if (!ssDrawer) { return; }
+    const keys = ssOutsideNow.bodies.concat(ssOutsideNow.layers);
+    if (!keys.length) { return; }
+    ssFindSet("");
+    ssDrawer.only = { keys: keys, n: ssOutsideNow.bodies.length, m: ssOutsideNow.layers.length };
+    setSunDrawer(true);
+    renderSunDrawer();
+    const list = document.getElementById("sun-drawer-list");
+    if (list) { list.scrollTop = 0; }
 }
 
 // renderSunDrawer's part for this room: which rows show, which row is
@@ -9472,8 +9592,11 @@ function ssRender() {
     const seen = {};
     // L-493: a search, when one is typed, decides which rows show.
     // L-517: and the saved pictures' titles.
-    const hits = SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,
-        ssDrawer.pictures ? window.PictureFolds.searchWords(ssDrawer.pictures) : null);
+    // L-578 part J: or the count line's rows alone, after a tap on it.
+    const only = ssDrawer.only || null;
+    const hits = only ? SSD.listHits(ssDrawer.rows, only.keys) :
+        SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,
+            ssDrawer.pictures ? window.PictureFolds.searchWords(ssDrawer.pictures) : null);
     // L-515 step 2b, Tony's phone look of 2026-11-10: a centre found by Find
     // brings its whole fold, so a fold not drawn yet (Earth's shells) is
     // drawn now, its stored drawings fetched, and the drawer shown again.
@@ -9564,7 +9687,8 @@ function ssRender() {
     }
     const findCount = document.getElementById("sun-find-count");
     if (findCount) {
-        findCount.textContent = hits ? SSD.WORDS.found(hits.n, hits.g, hits.p, hits.s, hits.e, hits.l) : "";
+        findCount.textContent = only ? SSD.WORDS.outside(only.n, only.m, false) :
+            hits ? SSD.WORDS.found(hits.n, hits.g, hits.p, hits.s, hits.e, hits.l) : "";
         findCount.hidden = !hits;
     }
     ssPicsRender(hits, seen);   // L-517: the saved pictures' folds
@@ -10269,9 +10393,15 @@ function drawerBuildRows(list, makeRow) {
                              sunGroups.map(function (g) { return g.key; }));
     plan.forEach(function (entry) {
         if (entry.kind === "group") {
-            ssGroupHead(list, ssDrawer.byKey[entry.key]);
+            ssGroupHead(list, ssDrawer.byKey[entry.key], entry.depth || 0);
             // L-517: a group's saved pictures, under its row and its Reset.
             ssPictureFold(list, entry.key, entry.depth || 0);
+            return;
+        }
+        // L-578 part F: a body's saved pictures after the groups beside it
+        // (Earth, then Spacecraft, then Earth's Encounters).
+        if (entry.kind === "folds") {
+            if (ssDrawer) { ssPictureFold(list, entry.key, entry.depth || 0); }
             return;
         }
         const k = ssIndex(entry.key);
@@ -10294,10 +10424,14 @@ function drawerBuildRows(list, makeRow) {
         // Tony, 2026-11-07, night: a body in a sub-group (the Jupiter-family
         // comets under Comets) sits one step further in.
         if (entry.depth > 1) { row.classList.add("deep"); }
+        // L-578 part F: a body in a sub-group beside a body (Voyager 1,
+        // in Active missions, in Spacecraft, beside Earth): one more.
+        if (entry.depth > 2) { row.classList.add("deeper"); }
         if (ssDrawer) {
             ssWireRow(row, sunGroups[k], k, list);
-            // L-517: the body's saved pictures, in a fold under its row.
-            ssPictureFold(list, entry.key, entry.depth || 0);
+            // L-517: the body's saved pictures, in a fold under its row,
+            // or after the groups beside it (a "folds" entry, L-578).
+            if (!entry.foldsLater) { ssPictureFold(list, entry.key, entry.depth || 0); }
         }
         else if (entry.kind === "fixed") { drawerWireFixed(row, sunGroups[k], k, list); }
         else { drawerWireShell(row, sunGroups[k], k, list); }
@@ -10320,7 +10454,7 @@ function drawerWireFixed(row, grp, k, list) {
 }
 
 // A group row and its Reset, in a centre that serves rows (L-443, L-477).
-function ssGroupHead(list, served) {
+function ssGroupHead(list, served, depth) {
     const SSD = window.SolarSystemDrawer;
     if (!served) { return; }
     const g = served.group;
@@ -10339,11 +10473,15 @@ function ssGroupHead(list, served) {
     head.onclick = function () { ssFold(g); };
     // Tony, 2026-11-07, night: a sub-group sits under its parent, as a
     // body sits under its group, and its Reset with it.
-    if (served.parent) { head.classList.add("member"); }
+    // L-578 part F: a group beside a body (Spacecraft, beside Earth) sits
+    // one step in, and its sub-groups one more.
+    const inset = !!(served.parent || served.at);
+    if (inset) { head.classList.add("member"); }
+    if (depth > 1) { head.classList.add("deep"); }
     list.appendChild(head);
     const reset = document.createElement("button");
     reset.type = "button";
-    reset.className = "sun-group-reset" + (served.parent ? " member" : "");
+    reset.className = "sun-group-reset" + (inset ? " member" : "") + (depth > 1 ? " deep" : "");
     reset.setAttribute("data-g", g);
     reset.hidden = true;
     reset.textContent = SSD.WORDS.groupReset(served.label);
@@ -11002,6 +11140,9 @@ function sunDrawerToHandle() {
 }
 
 function setSunDrawer(open) {
+    // L-578 part J: the count line's list lasts while the list is open.
+    const listed = !open && typeof ssDrawer !== "undefined" && ssDrawer && ssDrawer.only;
+    if (listed) { ssDrawer.only = null; }
     document.getElementById("sun-drawer").classList.toggle("open", open);
     document.getElementById("sun-scrim").classList.toggle("open", open);
     document.body.classList.toggle("sun-drawer-open", open);
@@ -11010,6 +11151,7 @@ function setSunDrawer(open) {
     b.classList.toggle("open", open);
     b.setAttribute("aria-expanded", open ? "true" : "false");
     guideSignal("drawer", null, open);   // L-527: the menu opened
+    if (listed) { renderSunDrawer(); }
 }
 
 function wireSunDrawer() {

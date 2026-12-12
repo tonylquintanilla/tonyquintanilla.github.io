@@ -138,6 +138,14 @@
 // 4, the one framing rule): the room keeps its 20% margin and frames a
 // body by its whole drawn orbit; the page must no longer carry the switch
 // or the measure that framed it by where it is now, outside its comments.
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578 part
+// J, Tony's option A of Dec 11): the count line's words with layers and
+// the tap, which bodies and which layers (outsideKeys, layersPast), the
+// list of those rows alone (listHits), and the page's wiring for them.
+// Updated December 12, 2026, later (L-578 part F, Tony's ruling of Dec 10,
+// 21:54): a group beside a body -- Spacecraft, its "in" naming Earth --
+// is read (groupAt), indented one step in (depthOf), listed right under
+// the body's row ahead of its folds (listOrder, rowPlan's "folds" entry).
 
 "use strict";
 const fs = require("fs");
@@ -387,9 +395,52 @@ function outsideCases(SSD) {
        "a body outside on y or z alone is not counted");
   want(SSD.outsideCount([[NaN, 0, 0], [0, 0, 5]], lo, hi) === 1,
        "a body with no position is counted");
-  want(SSD.WORDS.outside(1) === "1 ticked body is outside this view" &&
-       SSD.WORDS.outside(3) === "3 ticked bodies are outside this view",
+  // L-578 part J (Dec 12, 2026): Tony's words of Dec 11, the layers and
+  // the tap; nothing to say is "".
+  want(SSD.WORDS.outside(1) === "1 ticked body is outside this view." &&
+       SSD.WORDS.outside(3) === "3 ticked bodies are outside this view." &&
+       SSD.WORDS.outside(0, 1) === "1 layer reaches past this view." &&
+       SSD.WORDS.outside(0, 3, true) === "3 layers reach past this view. Tap to list them." &&
+       SSD.WORDS.outside(2, 3, true) ===
+         "2 ticked bodies are outside this view; 3 layers reach past this view. Tap to list them." &&
+       SSD.WORDS.outside(1, 1) === "1 ticked body is outside this view; 1 layer reaches past this view." &&
+       SSD.WORDS.outside(0, 0, true) === "",
        "the count line's words are not Tony's");
+  // Which bodies: the keys, by outsideCount's rule.
+  want(SSD.outsideKeys([{ key: "a", at: [0.5, 0, 0] }, { key: "b", at: [0, 0, 1.5] },
+                        { key: "c", at: [1, 1, 1] }, { key: "d", at: [NaN, 0, 0] }], lo, hi).join() === "b",
+       "the bodies outside are not named by the count's rule");
+  // Which layers: a reach past the half-range, never one on it or inside.
+  want(SSD.layersPast([{ key: "in", reach: 0.9 }, { key: "edge", reach: 1 },
+                       { key: "past", reach: 1.01 }, { key: "far", reach: 120 },
+                       { key: "none", reach: NaN }], 1).join() === "past,far",
+       "the layers past the view are not those reaching past its half-range");
+  want(SSD.layersPast([{ key: "far", reach: 120 }], 0).length === 0 &&
+       SSD.layersPast([{ key: "far", reach: 120 }], NaN).length === 0,
+       "a view with no half-range counts a layer past it");
+  // The list of those rows: each shown, its groups above it counted (so
+  // open), a row under a body brings that body's row; a group key is
+  // never listed; nothing else is shown.
+  const rows = [
+    { key: "center", slug: "sun" },
+    { key: "group:comets_all", isGroup: true, group: "comets_all" },
+    { key: "group:comets_htc", isGroup: true, group: "comets_htc", parent: "comets_all" },
+    { key: "halley", slug: "halley", group: "comets_htc" },
+    { key: "earth", slug: "earth" },
+    { key: "moon", slug: "moon", under: "earth" },
+    { key: "magnetotail", isShell: true, under: "earth" },
+    { key: "heliopause", isShell: true }
+  ];
+  const lh = SSD.listHits(rows, ["halley", "magnetotail", "heliopause", "group:comets_all"]);
+  want(Object.keys(lh.keys).sort().join() === "halley,heliopause,magnetotail" && lh.n === 3,
+       "the list does not show exactly the rows named: " + Object.keys(lh.keys).join());
+  want(lh.groups.comets_htc === 1 && lh.groups.comets_all === 1 && SSD.searchOpen("comets_all", lh) &&
+       SSD.searchVisible(rows[2], lh) && SSD.searchVisible(rows[3], lh),
+       "a row's groups are not open in the list");
+  want(SSD.searchVisible(rows[4], lh) && SSD.searchFoldOpen("earth", lh) && !SSD.searchVisible(rows[5], lh),
+       "a row under Earth does not bring Earth's row with its fold open, or brings the Moon too");
+  want(!SSD.searchVisible(rows[0], lh) && SSD.searchVia("halley", lh, { halley: ["Halley", "1P/Halley", "1P"] }) === "",
+       "the list shows the Sun, or puts a found-by line under a row");
   return fails;
 }
 
@@ -616,6 +667,44 @@ const FOLD_ROWS = [
   { slug: "stray", under: "nosuch" }, { slug: "self", under: "self" }
 ];
 const FOLD_A = { earth: 1.0, mars: 1.52, jupiter: 5.2, moon: 0.00257, io: 0.0028 };
+// 14. L-578 part F (Tony's ruling of Dec 10, 2026, 21:54): a group beside
+// a body. A group whose "in" names a body, not a group, sits beside it
+// ("at"): one step in, its sub-groups and bodies one more each; listed
+// right under the body's row, before the body's folds and its own rows
+// (the Moon), with the other groups where they were.
+const BESIDE_ROWS = [
+  { slug: "sun" }, { slug: "earth" }, { slug: "moon", under: "earth" },
+  { group: "lag", label: "L points" }, { slug: "l1", "in": "lag" },
+  { group: "craft", "in": "earth", label: "Spacecraft" },
+  { group: "active", "in": "craft", label: "Active" }, { slug: "voy", "in": "active" },
+  { slug: "mars" }
+];
+function besideCases(SSD) {
+  const fails = [];
+  const want = function (cond, what) { if (!cond) { fails.push(what); } };
+  const rows = SSD.rowsFromServed(BESIDE_ROWS);
+  const g = function (k) { return rows.filter(function (r) { return SSD.isGroup(r) && r.group === k; })[0] || {}; };
+  const b = function (k) { return rows.filter(function (r) { return r.key === k; })[0] || {}; };
+  want(g("craft").at === "earth" && !g("craft").parent && g("active").parent === "craft" && !g("active").at &&
+       !g("lag").at, "a group whose \"in\" names a body is not read as beside it, or a sub-group is");
+  want(SSD.groupAt(rows, "craft") === "earth" && SSD.groupAt(rows, "active") === "earth" &&
+       SSD.groupAt(rows, "lag") === null, "groupAt does not name the body a group (or its sub-group) sits beside");
+  want(SSD.depthOf(rows, g("craft")) === 1 && SSD.depthOf(rows, g("active")) === 2 &&
+       SSD.depthOf(rows, b("voy")) === 3 && SSD.depthOf(rows, g("lag")) === 0 && SSD.depthOf(rows, b("l1")) === 1,
+       "a group beside a body is not one step in, its sub-group two, their bodies three");
+  const order = SSD.listOrder(rows).map(function (r) { return r.key || ("folds:" + r.foldsOf); }).join(",");
+  want(order === "center,earth,group:craft,group:active,voy,folds:earth,moon,group:lag,l1,mars",
+       "the group beside Earth is not listed right under Earth's row, ahead of Earth's folds and the Moon: " + order);
+  const plan = SSD.rowPlan(rows, ["center", "earth", "moon", "l1", "voy", "mars"]);
+  const at = function (kind, k) { return plan.map(function (e) { return e.kind + ":" + e.key; }).indexOf(kind + ":" + k); };
+  const pe = plan.filter(function (e) { return e.key === "earth"; })[0] || {};
+  want(pe.foldsLater === true && at("folds", "earth") === at("body", "voy") + 1 &&
+       at("group", "group:craft") === at("body", "earth") + 1 && at("body", "moon") > at("folds", "earth") &&
+       (plan.filter(function (e) { return e.key === "group:craft"; })[0] || {}).member === true,
+       "the plan does not put Earth's folds after its Spacecraft group, or the group is not marked one step in");
+  return fails;
+}
+
 function foldCases(SSD) {
   const fails = [];
   const want = function (cond, what) { if (!cond) { fails.push(what); } };
@@ -699,7 +788,7 @@ function cases(SSD) {
        "the visitor's words are not Tony's");
   return fails.concat(groupCases(SSD), outsideCases(SSD), companionCases(SSD),
                       findCases(SSD), drawingCases(SSD), treeCases(SSD),
-                      shellCases(SSD), parentCases(SSD), foldCases(SSD));
+                      shellCases(SSD), parentCases(SSD), foldCases(SSD), besideCases(SSD));
 }
 
 function broken(changes) {
@@ -710,6 +799,15 @@ let failures = [];
 
 // SELF-TEST: each break must turn the cases red.
 const breaks = [
+  ["a group beside a body read as beside nothing (L-578 F)",
+   broken({ groupAt: function () { return null; } })],
+  ["the group beside a body left where it was served (L-578 F)",
+   broken({ listOrder: function (rows) { return (rows || []).slice(); } })],
+  ["a group beside a body not indented (L-578 F)",
+   broken({ depthOf: function (rows, row) {
+     const d = REAL.depthOf(rows, row);
+     return (row && REAL.isGroup(row) && row.at) ? d - 1 : d;
+   } })],
   ["Home ignoring what is still ticked",
    broken({ homeTarget: function (o) { return o.length ? o[o.length - 1] : null; } })],
   ["a group hidden until one of its bodies is ticked (See more come back)",
@@ -930,15 +1028,18 @@ if (!rows.length) {
   console.log("  A spacecraft's companions are found among: " +
               outside.filter(function (s) { return s !== "sun"; }).join(", ") + ".");
   ((room.drawer || {}).rows || []).forEach(function (r) {
-    if (r && typeof r["in"] === "string" &&
+    if (r && typeof r.slug === "string" && typeof r["in"] === "string" &&
         !rows.some(function (g) { return REAL.isGroup(g) && g.group === r["in"]; })) {
       failures.push(r.slug + " names the group \"" + r["in"] + "\", which the room does not serve");
     }
   });
-  // 12. (2026-11-07) Each sub-group names a parent the room serves.
+  // 12. (2026-11-07) Each sub-group names a parent the room serves; since
+  // L-578 part F, a group may name instead a body the room serves, and
+  // sits beside it (Spacecraft beside Earth).
   ((room.drawer || {}).rows || []).forEach(function (r) {
     if (r && typeof r.group === "string" && typeof r["in"] === "string" &&
-        !rows.some(function (g) { return REAL.isGroup(g) && g.group === r["in"] && g.group !== r.group; })) {
+        !rows.some(function (g) { return REAL.isGroup(g) && g.group === r["in"] && g.group !== r.group; }) &&
+        !rows.some(function (s) { return !REAL.isGroup(s) && s.key === r["in"]; })) {
       failures.push("the group " + r.group + " names the parent \"" + r["in"] + "\", which the room does not serve");
     }
   });
@@ -968,7 +1069,10 @@ if (page.indexOf('<script src="gallery/solar_system_drawer.js"></script>') < 0) 
  "rowVisible", "countLine", "centresOf", "tickable",
  "WORDS.enter", "isGroup", "members", "groupCount", "groupArrow",
  "groupReset", "groupResetOffered", "orderGroups", "WORDS.groupReset",
- "outsideCount", "WORDS.outside", "companions", "searchNames", "searchHits",
+ // L-578 part J: the count line names its rows (outsideKeys, which
+ // counts by outsideCount's rule, and layersPast) and lists them.
+ "outsideKeys", "layersPast", "listHits",
+ "WORDS.outside", "companions", "searchNames", "searchHits",
  "searchVisible", "searchGroupCount", "searchVia", "WORDS.found",
  // L-515 step 2a: the one drawer.
  "rowPlan", "tickRestore", "tickMemory",
@@ -1029,7 +1133,10 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
   ['id="sun-find-input" placeholder="Find a body"', "the drawer has no search box (L-493)"],
   ["ssFindMount();", "the search box is never wired (L-493)"],
   ["if (reset) { ssFindSet(\"\"); }", "Reset does not clear the search (L-493)"],
-  ["const hits = SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,", "the drawer does not search (L-493)"],
+  ["SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,", "the drawer does not search (L-493)"],
+  // L-578 part J: a tap on the count line lists its rows; Find clears it.
+  ["const hits = only ? SSD.listHits(ssDrawer.rows, only.keys) :", "the count line's tap does not list its rows (L-578 J)"],
+  ["el.addEventListener(\"click\", ssOutsideList);", "the count line takes no tap (L-578 J)"],
  ['const ABOUT_HREF = "index.html#about";', "the About line does not open the lobby's About card"],
   ["GalleryFeatures.buildRoomCloud(row.feature, label, key,", "the page does not draw a drawing row (L-503)"],
   ['typeof r.drawing === "string");', "the page does not keep a drawing row among its rows (L-503)"],
@@ -1071,7 +1178,8 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
 // 12. (Tony, 2026-11-07, night) Parent groups on the page.
 [["!SSD.rowVisible(served, ssDrawer.rows, shown, ssDrawer.folds));", "a sub-group's row shows while its parent is folded"],
  ["SSD.rowVisible(gServed, ssDrawer.rows, shown, ssDrawer.folds) &&", "a sub-group's Reset shows while its parent is folded"],
- ['if (served.parent) { head.classList.add("member"); }', "a sub-group's row is not indented under its parent"],
+ ["const inset = !!(served.parent || served.at);", "a group beside a body is not indented (L-578 part F)"],
+ ['if (inset) { head.classList.add("member"); }', "a sub-group's row is not indented under its parent"],
  ['if (entry.depth > 1) { row.classList.add("deep"); }', "a sub-group's bodies are not indented one step further"],
  [".sun-row.member.deep .pick { padding-left: 60px; }", "the page has no style for a sub-group's bodies"],
  ["window.SolarSystemDrawer.ancestors(ssDrawer.rows, g)", "a sub-group chosen from a search does not open its parent"]
