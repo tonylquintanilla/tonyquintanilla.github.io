@@ -664,6 +664,14 @@
         on a phone; the HUD row 104 px, the frame note 184 px. A room
         with no views keeps the bar out of the page. INTERACTIVE_AS_BUILT.md,
         "The outside count, on the list button" and "A room's three views".)
+     Updated: December 13, 2026, afternoon, with Anthropic's Claude Opus 5.5
+       (L-578, push 7, Tony's ruling of Dec 13, 13:42, his option A. THE
+        GUIDE'S CENTER ON EARTH opens the Earth room's World view in this
+        room, as the front page's Earth line opens Earth, the Moon held back
+        for the next card (roomViewsGuest, roomViewsGuestOpen,
+        roomViewsGuestOff); the guide's list lands a row at its top
+        (guideScrollTo). INTERACTIVE_AS_BUILT.md, "Step 3's Center on Earth
+        opens the Earth room's World view".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2734,13 +2742,15 @@ function guideRowEl(key) {
 // scrollIntoView would also scroll the picture's area (overflow hidden is
 // still scrollable), moving the drawer, the ring and the card off where
 // they are measured -- seen in the walk sideways, 2026-11-12.
+// L-578 push 7 (Tony's ruling of Dec 13, 13:42): the row lands at the top
+// of the list, as the "not drawn" button's tap lands its row (block
+// "start"), not just inside the list's bottom edge.
 function guideScrollTo(key) {
     const el = guideRowEl(key);
     const list = document.getElementById("sun-drawer-list");
     if (!el || !list) { return; }
     const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
-    if (r.top < lr.top) { list.scrollTop -= (lr.top - r.top); }
-    else if (r.bottom > lr.bottom) { list.scrollTop += Math.min(r.bottom - lr.bottom, r.top - lr.top); }
+    list.scrollTop += (r.top - lr.top);
 }
 
 function guideRender(card, paused) {
@@ -3463,6 +3473,16 @@ const ROOM_VIEWS_ON = !!ROOM_VIEWS_BODY &&
     window.RoomViews.shown(window.location.search);
 let roomViews = null;      // the served steps, read when the room opens
 let roomViewKey = null;    // the step shown
+// L-578 push 7 (Tony's ruling of Dec 13, 13:42, his option A): the guide's
+// Center on Earth opens Earth as the front page's Earth line does, the
+// Earth room's first view (World) here in the Solar System room, the Moon
+// held back for the guide's next card ("Now tick the Moon"). While the
+// middle is Earth this room's views are Earth's (roomViewsGuest); the
+// middle moved anywhere else puts the room back as it was (viewShiftTo,
+// roomViewsGuestOff). Center on Earth outside the guide is unchanged.
+let roomViewsGuest = false;
+function roomViewsBody() { return ROOM_VIEWS_BODY || (roomViewsGuest ? "earth" : null); }
+function roomViewsOnNow() { return ROOM_VIEWS_ON || roomViewsGuest; }
 
 // Half-range of the arrival view, in AU.  Tony's ruling, 2026-08-29:
 // core through outer corona (0.2325 AU), with the whole streamer belt
@@ -6092,7 +6112,7 @@ async function ssFoldsAtOpening() {
 
 // The room's centre row: Earth's, or the Sun's fixed row.
 function roomViewCentre() {
-    return ROOM_VIEWS_BODY === "sun" ? window.SolarSystemDrawer.SUN_KEY : ROOM_VIEWS_BODY;
+    return ROOM_VIEWS_BODY === "sun" ? window.SolarSystemDrawer.SUN_KEY : roomViewsBody();
 }
 
 // The rows a step decides: Earth's fold; in the Sun's room the Sun's own
@@ -6270,7 +6290,7 @@ function roomViewLineR() {
 // step pressed and every box is whole until the visitor picks one (L-578,
 // Dec 11; the pilot had opened World over a shared scene's rows).
 function roomViewsOpen(linkRows) {
-    const body = ROOM_VIEWS_BODY;
+    const body = roomViewsBody();   // L-578 push 7: the guide's Earth view too
     roomViews = window.RoomViews.read(ssFoldCfgText, body);
     if (!roomViews || !roomViews.steps.length) {
         console.warn(body + " exhibit: the " + body + " serves no views to show");
@@ -6285,6 +6305,46 @@ function roomViewsOpen(linkRows) {
         return Promise.resolve();
     }
     return roomViewSet(roomViews.steps[0].key, true);
+}
+
+// L-578 push 7: the guide's Center on Earth, the Earth room's first view
+// here, the Moon held back. Earth's served steps read as the Earth room
+// reads them; none served, the room is left as Center on left it. The
+// step is shown whole first, so the frame is the Earth room's (the Sun
+// line, as long as the Moon's orbit, sets it), and then the Moon, unless
+// the visitor had ticked it, is unticked with the camera kept: the
+// guide's next card asks for it, and ticking it gives the Earth room's
+// World view exactly.
+function roomViewsGuestOpen() {
+    const SSD = window.SolarSystemDrawer;
+    const mi = ssIndex("moon");
+    const had = mi >= 0 && !!sunGroups[mi].shown;
+    // The room's one reader of the served views (roomViewsOpen), for Earth.
+    return roomViewsOpen(false).then(function () {
+        if (!roomViews || !roomViews.steps.length) {
+            roomViewsGuest = false;
+            roomViews = null;
+            return null;
+        }
+        if (mi < 0 || had || !sunGroups[mi].shown) { return null; }
+        sunGroups[mi].shown = false;
+        ssDrawer.order = SSD.orderRemove(ssDrawer.order, "moon");
+        const shown = sunShownRestyle();
+        return (shown ? Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx) : Promise.resolve())
+            .then(sunLineFit)
+            .then(function () { renderSunDrawer(); sunHudUpdate(); sceneAddressWrite(); });
+    });
+}
+// The middle has left Earth: the bar gone, the grid back, every box whole.
+// The rows stay ticked, as every move keeps them.
+function roomViewsGuestOff() {
+    roomViewsGuest = false;
+    roomViews = null;
+    roomViewKey = null;
+    const el = document.getElementById("room-views");
+    if (el) { el.hidden = true; el.textContent = ""; }
+    document.body.classList.remove("room-views-on");
+    return roomViewGrid(true);
 }
 
 // Reset in a room with views: the room's body at the middle again (Earth
@@ -6320,7 +6380,7 @@ function roomViewReset() {
 // or outside those rooms, is the trace's own text.
 function roomViewBoxText(m) {
     const text = m.text[0];
-    if (!ROOM_VIEWS_ON || !roomViews || !roomViewKey) { return text; }
+    if (!roomViewsOnNow() || !roomViews || !roomViewKey) { return text; }
     if (!m.meta || !roomViewOwnTrace(m)) { return text; }
     const step = window.RoomViews.stepOf(roomViews, roomViewKey);
     return step ? window.RoomViews.boxText(text, m.meta, step.box) : text;
@@ -6638,7 +6698,7 @@ const SUN_LINE_PAST = 1.1;
 // he judged right on Dec 9, keep 1.1, as does the room without the link.
 const SUN_LINE_PAST_WORLD = 1.3;
 function roomViewIsOpening() {
-    return !!(ROOM_VIEWS_ON && roomViews && roomViews.steps.length &&
+    return !!(roomViewsOnNow() && roomViews && roomViews.steps.length &&
               roomViewKey === roomViews.steps[0].key);
 }
 function sunLinePast() {
@@ -6877,6 +6937,10 @@ function viewCrossFill() {
 // name it the middle. Nothing is drawn differently but where it sits.
 function viewShiftTo(at, key) {
     const SSD = window.SolarSystemDrawer;
+    // L-578 push 7: the guide's Earth view ends where the middle leaves Earth.
+    if (roomViewsGuest && key !== "earth") {
+        return roomViewsGuestOff().then(function () { return viewShiftTo(at, key); });
+    }
     const same = at.every(function (v, i) { return v === viewMid.at[i]; });
     viewMid = { key: key || SSD.SUN_KEY, at: at.slice() };
     viewCrossFill();
@@ -7106,6 +7170,13 @@ function ssCentreOn(k, linkTicks) {
             guideSignal("centre", key);
         });
     }
+    // L-578 push 7: the guide's Center on Earth opens the Earth room's first
+    // view; set before Earth's fold is built, so the fold is built as the
+    // Earth room builds it, its Sun line kept.
+    if (key === "earth" && !ROOM_VIEWS_BODY && typeof guide !== "undefined" && guide &&
+            guide.card() && guide.card().id === "centre") {
+        roomViewsGuest = true;
+    }
     // L-515 step 2b, part 3: a centre whose fold is not drawn yet is drawn
     // first (its stored drawings fetched now, not at the room's opening).
     if (ssFoldNeeds(key)) {
@@ -7159,6 +7230,9 @@ function ssCentreOn(k, linkTicks) {
                 .filter(function (kk) { const i = ssIndex(kk); return i >= 0 && sunGroups[i].shown; })
                 : op.keys;
             return viewFrame(viewCentreFrameR(key, keys, !!linkTicks), true);
+        })
+        .then(function () {
+            return (roomViewsGuest && key === "earth") ? roomViewsGuestOpen() : null;
         })
         .then(function () {
             renderSunDrawer();
@@ -10073,7 +10147,7 @@ function ssFoldTraces(key, at, data, kids) {
     // Dec 11). Centre on Earth from the Solar System view still drops it.
     const dropGroups = { center: true, moon: true };
     built.traces.forEach(function (t) {
-        if (ROOM_VIEWS_BODY !== "earth" && t && t.meta && t.meta.sun_line) {
+        if (roomViewsBody() !== "earth" && t && t.meta && t.meta.sun_line) {
             dropGroups[t.legendgroup] = true;
         }
     });
@@ -10184,7 +10258,7 @@ async function ssFoldBuild(key) {
     plotT.forEach(function (t, j) { sunExtents[n0 + j] = sunTraceExtentAu(t); });
     // L-578: in the Earth room, Earth's Sun line is drawn in its fold; it
     // follows the ticks as the Earth room's did (sunLineFit).
-    if (ROOM_VIEWS_BODY === "earth" && key === "earth") {
+    if (roomViewsBody() === "earth" && key === "earth") {
         sunLineTraces = [];
         sunPlotDiv.data.forEach(function (t, i) { if (sunLineOf(t)) { sunLineTraces.push(i); } });
         sunLineLen = null;

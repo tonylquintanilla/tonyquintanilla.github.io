@@ -60,6 +60,10 @@
 // Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
 // 6): barWalk, the views bar at least 8 px clear of the list button at
 // phone sizes in the Earth and Sun rooms, the count line gone; planted.
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
+// 7, Tony's ruling of Dec 13, 13:42): the guide's Center on Earth held to
+// the Earth room's World view by name, the Moon held back, its row at the
+// list's top; two planted pages caught (earthStepPlanted).
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -252,6 +256,100 @@ function rowSeen(page, sel) {
     return r.height > 0 && r.top >= l.top - 0.5 && r.bottom <= l.bottom + 0.5 && r.bottom <= window.innerHeight + 0.5;
   }, sel);
 }
+// L-578 push 7 (Tony's ruling of Dec 13, 13:42): what the guide's Center
+// on Earth shows, read by name -- Earth's own rows drawn, the Moon, the
+// views bar's pressed view, the grid, the frame -- and where the Moon's
+// row sits in the list (px below the list's top; 0 is the top).
+function earthStepRead(page) {
+  return page.evaluate(function () {
+    const mi = ssIndex("moon");
+    const el = document.querySelector('#sun-drawer-list .sun-row[data-k="' + mi + '"]');
+    const list = document.getElementById("sun-drawer-list");
+    const r = el && el.getBoundingClientRect(), l = list && list.getBoundingClientRect();
+    const bar = document.getElementById("room-views");
+    return {
+      earthRows: sunGroups.filter(function (g) { return g.shown && /^Earth: /.test(g.name); })
+        .map(function (g) { return g.name; }).sort(),
+      moon: mi >= 0 && !!sunGroups[mi].shown,
+      view: !bar || bar.hidden ? "" : Array.from(bar.querySelectorAll("button"))
+        .filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })
+        .map(function (b) { return b.textContent; }).join(),
+      grid: !!sunPlotDiv.layout.scene.xaxis.visible,
+      r: sunPlotDiv.layout.scene.xaxis.range[1],
+      moonTop: r && l && r.height > 0 ? Math.round(r.top - l.top) : null
+    };
+  });
+}
+// The front page's Earth line, read at the same size: the Earth room.
+async function earthRoomRead(browser, size) {
+  const { page, context } = await makeContext(browser, size, { local: { paloma_orrery_guide: "off" } });
+  try {
+    await page.goto(ORIGIN + "interactive.html?exhibit=earth");
+    await page.waitForFunction(function () {
+      const o = document.getElementById("loading-overlay");
+      return o && o.classList.contains("hidden");
+    }, null, { timeout: 60000 });
+    await page.waitForTimeout(600);
+    return await earthStepRead(page);
+  } finally { await context.close(); }
+}
+// The guide's Earth step held to the Earth room: Earth's rows by name, the
+// Moon held back for the next card, World pressed, the grid as the room
+// has it, the same frame; the Moon's row at the top of the list.
+function earthStepFaults(g, ref) {
+  const out = [];
+  if (g.earthRows.join(", ") !== ref.earthRows.join(", ")) {
+    out.push("Earth's rows drawn are " + (g.earthRows.join(", ") || "none") + ", not the Earth line's " + ref.earthRows.join(", "));
+  }
+  if (g.moon) { out.push("the Moon is already ticked, so the Moon's card has nothing to ask"); }
+  if (g.view !== ref.view) { out.push("the views bar shows " + (g.view || "nothing pressed or no bar") + ", not " + ref.view); }
+  if (g.grid !== ref.grid) { out.push("the grid is " + (g.grid ? "on" : "off") + ", not as the Earth room has it"); }
+  if (!(Math.abs(g.r - ref.r) <= 1e-6 * Math.abs(ref.r))) { out.push("the frame is " + g.r + " AU, not the Earth room's " + ref.r); }
+  if (g.moonTop === null || Math.abs(g.moonTop) > 2) {
+    out.push("the Moon's row is " + (g.moonTop === null ? "not shown" : g.moonTop + " px below the list's top") + ", not at the top");
+  }
+  return out;
+}
+// Two planted pages, each driven to the Moon's card: the guide's Center on
+// Earth left as a plain Center on (no Earth room view), and the list's
+// scroll put back to "just in view". Each must be caught by name.
+async function earthStepPlanted(browser) {
+  console.log("\n== The guide's Earth step, planted (L-578 push 7)");
+  const size = SIZES[0];
+  const ref = await earthRoomRead(browser, size);
+  const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
+  const plants = [
+    { what: "Center on Earth in the guide left plain",
+      cut: "            guide.card() && guide.card().id === \"centre\") {\n        roomViewsGuest = true;\n    }",
+      put: "            guide.card() && guide.card().id === \"centre\") {\n    }" },
+    { what: "the Moon's row scrolled just into view, as before push 7",
+      cut: "    list.scrollTop += (r.top - lr.top);\n}",
+      put: "    if (r.top < lr.top) { list.scrollTop -= (lr.top - r.top); }\n" +
+           "    else if (r.bottom > lr.bottom) { list.scrollTop += Math.min(r.bottom - lr.bottom, r.top - lr.top); }\n}" }
+  ];
+  let good = true;
+  const said = [];
+  for (const pl of plants) {
+    let caught = null;
+    if (src.split(pl.cut).length === 2) {
+      const tmp = path.join(require("os").tmpdir(), "walk_earth_step_planted_" + process.pid + ".html");
+      fs.writeFileSync(tmp, src.replace(pl.cut, pl.put));
+      const { page, context } = await open(browser, size, { local: { paloma_orrery_guide: "on" }, page: tmp });
+      try {
+        await page.evaluate(function () { guide.next(); guide.next(); guide.next(); });
+        await page.evaluate(function () { return ssCentreOn(ssIndex("earth")); });
+        await waitCard(page, "moon", 8000);
+        await page.waitForTimeout(800);
+        const f = earthStepFaults(await earthStepRead(page), ref);
+        caught = f.length ? f[0] : null;
+      } finally { await context.close(); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    good = ok(caught !== null, "planted, " + pl.what + ": caught" + (caught ? " (" + caught + ")" : "")) && good;
+    said.push(pl.what + ": " + caught);
+  }
+  if (good) { stepsPassed.push("the guide's Earth step, planted (push 7): " + said.join("; ")); }
+}
+
 function fmt(r) { return r ? "[" + [r.left, r.top, r.right, r.bottom].map(function (v) { return Math.round(v); }).join(",") + "]" : "none"; }
 
 // The ring's centre, and where Plotly itself pins a scene annotation at
@@ -354,9 +452,21 @@ async function fullWalk(browser, size) {
     const moonSel = '#sun-drawer-list .sun-row[data-k="' + moonRow + '"]';
     await page.waitForTimeout(500);
     good = ok(await rowSeen(page, moonSel), "the Moon's row is in view") && good;
+    // L-578 push 7 (Tony's ruling of Dec 13, 13:42): Center on Earth in the
+    // guide opens Earth as the front page's Earth line does, the Moon held
+    // back, and the list lands the Moon's row at its top.
+    const ref = await earthRoomRead(browser, size);
+    const g = await earthStepRead(page);
+    const f = earthStepFaults(g, ref);
+    good = ok(f.length === 0, "Center on Earth opens the Earth line's World view (" + g.earthRows.join(", ") +
+              "; " + g.view + "; the Moon held back; its row " + g.moonTop + " px from the list's top)" +
+              (f.length ? ": " + f.join("; ") : "")) && good;
     good = (await cardClearOf(page, await rect(page, "#sun-drawer"), "the open menu and the Moon's row")) && good;
     await tap(page, moonSel + " .pick", 'ssTick(ssIndex("moon"), true)');
     good = ok(await waitCard(page, "comet"), "the Moon ticked; Take me there's card came up") && good;
+    const gm = await earthStepRead(page);
+    good = ok(gm.moon && gm.earthRows.join() === ref.earthRows.join() && gm.view === ref.view,
+              "with the Moon ticked, the picture is the Earth line's World view") && good;
     good = ok(await page.evaluate(function () { return !document.body.classList.contains("sun-drawer-open"); }),
               "the menu is out of the way to see the Moon") && good;
     if (good) { tag("step 3, the menu and Center on Earth; step 4, the Moon"); }
@@ -911,12 +1021,17 @@ async function main() {
     // WALK_ONLY=front walks the front page alone, for work on it.
     if (process.env.WALK_ONLY === "front") { await frontWalk(browser); }
     else if (process.env.WALK_ONLY === "bar") { await barWalk(browser); }
+    else if (process.env.WALK_ONLY === "earth") {
+      rings.push(SIZES[0].name + ": " + (await fullWalk(browser, SIZES[0])).join("; "));
+      await earthStepPlanted(browser);
+    }
     else {
     for (const size of (PAGE ? SIZES.slice(0, 1) : SIZES)) { rings.push(size.name + ": " + (await fullWalk(browser, size)).join("; ")); }
     if (!PAGE) { for (const size of SIDEWAYS) { await sidewaysWalk(browser, size); } }
     if (!PAGE) { await settingWalk(browser); }
     if (!PAGE) { await frontWalk(browser); }
     if (!PAGE) { await barWalk(browser); }
+    if (!PAGE) { await earthStepPlanted(browser); }
     }
   } finally { await browser.close(); }
   console.log("\nSteps passed (" + stepsPassed.length + "):");

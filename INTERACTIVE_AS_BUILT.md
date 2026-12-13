@@ -737,7 +737,12 @@ opens and after its Reset, opens the folds down to the first (its group
 and the groups above it, or its planet's fold), and points the next
 scroll at it; the words show while the row in focus is the one the
 scene left there, as the group's name did. The count is fixed as the
-scene opens; it does not count down as the visitor ticks. Today: Saturn
+scene opens; it does not count down as the visitor ticks. A tick moves
+the row in focus to the body ticked, so the words leave the button for
+that body's name; an untick leaves the row in focus, and the words, as
+they are (measured Dec 13 in Saturn's scene: Hyperion ticked, the button
+reads "Hyperion"; Titan or the E Ring unticked, it still reads "3 not
+drawn"). Reset puts the scene back, and its words with it. Today: Saturn
 3 (Hyperion first), Neptune 1 (Nereid), the Pluto system 4 (Styx), the
 belt 7 (Dinkinesh), the Kuiper belt 13 (Ixion), the Comets 25 (Tempel
 2), the Spacecraft 19 (New Horizons); Mercury, Venus, Mars, Jupiter and
@@ -2838,6 +2843,36 @@ choice is kept.
   scrolled in the menu's own list only: `scrollIntoView` also scrolls the
   picture's area, overflow hidden or not, and moved the drawer, the ring
   and the card off where they are measured (seen sideways in the walk).
+  Since L-578 push 7 (Tony's ruling of Dec 13, 13:42) the row lands at the
+  TOP of the list, as the "not drawn" button's tap lands its row, not
+  just inside the list's bottom edge.
+- **Step 3's Center on Earth opens the Earth room's World view** (L-578
+  push 7, Tony's ruling of Dec 13, 13:42, his option A): Earth as the
+  front page's Earth line opens it, here in the Solar System room. While
+  the Center on Earth card is up, `ssCentreOn` sets `roomViewsGuest`
+  before Earth's fold is built, so the fold is built as the Earth room
+  builds it, its Sun line kept (`roomViewsBody`). Then
+  `roomViewsGuestOpen` reads Earth's served steps through the room's one
+  reader (`roomViewsOpen`) and shows the first
+  (World) whole: the crust, the day-night line and the Sun direction, the
+  rotation axis unticked, the grid off, the views bar on World, framed as
+  the Earth room frames it (the Sun line as long as the Moon's orbit sets
+  the frame, 0.0042 AU on Dec 13). The Moon, unless the visitor had ticked
+  it, is then unticked with the camera kept, held back for step 4, whose
+  words are unchanged; ticking it gives the Earth line's World view
+  exactly. The bodies ticked before stay ticked, as every Center on keeps
+  them, so the list button reads "3 outside" (Mercury, Venus, Mars). While
+  the middle is Earth, Earth's three views work here as in the Earth room
+  (`roomViewsOnNow`: the views bar, each box cut to the view's depth); the
+  middle moved anywhere else (Take me there's `navHome`, Reset, another
+  Center on) ends it first (`viewShiftTo`, `roomViewsGuestOff`: the bar
+  gone, the grid back, every box whole, the rows kept). Center on Earth
+  outside the guide is unchanged. Checked by the guide walk, in Chrome:
+  at each phone size, Earth's rows drawn by name, the view, the grid and
+  the frame held to the Earth room opened at the same size, the Moon held
+  back and its row at the list's top, and the World view whole once it is
+  ticked; two planted pages caught by name, Center on Earth left plain and
+  the old "just in view" scroll (the Moon's row 118 px down).
 - **Take me there** (`guideGo`, Tony's "Yes, C"; since L-578 push 4
   Halley sits in Closed orbits, the fold below opened in its place): the text box closed;
   `navHome`, the trail line's "Solar system", the Sun's view with the ticks

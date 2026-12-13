@@ -77,6 +77,9 @@
 // Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // lobby build's second push: the Sun's room has views too; outside the
 // two rooms the box is the marker's own text.)
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
+// 7: the guide's Center on Earth opens Earth's World view in the Solar
+// System room, its boxes cut as there; set only under that card.)
 
 "use strict";
 
@@ -470,9 +473,17 @@ if (pagePath) {
     // A cut box is a part of the whole one, so the ceiling above still
     // holds every box; where each cut lands is smoke_arrival.js's views
     // section.
-    check("outside the Earth and Sun rooms the box's words are the marker's own text " +
-          "(roomViewBoxText)",
-          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!ROOM_VIEWS_ON \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page),
+    // L-578 push 7 (Tony's ruling of Dec 13, 13:42, his option A): the
+    // guide's Center on Earth opens the Earth room's World view in the
+    // Solar System room, its boxes cut as that view cuts them, while the
+    // middle is Earth (roomViewsGuest, set only under the guide's Center on
+    // Earth card). Everywhere else outside the two rooms, the whole text.
+    check("outside the Earth and Sun rooms, and the guide's Earth view, the box's " +
+          "words are the marker's own text (roomViewBoxText)",
+          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!roomViewsOnNow\(\) \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page) &&
+          page.indexOf("function roomViewsOnNow() { return ROOM_VIEWS_ON || roomViewsGuest; }") >= 0 &&
+          page.split("roomViewsGuest = true;").length === 2 &&
+          /guide\.card\(\) && guide\.card\(\)\.id === "centre"\) \{\s*roomViewsGuest = true;/.test(page),
           pagePath);
     const boxCases = textBoxCases(global.GalleryTextBox);
     check("the box's words: title bold, one sentence to a bullet, a '=' line " +
