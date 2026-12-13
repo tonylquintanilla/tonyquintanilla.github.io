@@ -1,6 +1,6 @@
 # Paloma's Orrery - Module Index
 
-**Generated:** December 11, 2026 by `module_atlas.py`  
+**Generated:** December 12, 2026 by `module_atlas.py`  
 **Repository:** Paloma's Orrery - Solar System Visualization Suite  
 **Philosophy:** Data Preservation is Climate Action
 
@@ -11,7 +11,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 (functions, dependencies, consumers) meant for AI-assisted queries.
 
 **Total Python Files:** 66  
-**Total Lines of Code (non-blank):** 41,643  
+**Total Lines of Code (non-blank):** 41,655  
 **Total Public Functions/Classes:** 720
 
 ## Classification Coverage
@@ -120,7 +120,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `gallery_cleanup.py` | Remove orphan gallery files not in gallery_metadata.json. (184 lines) |
 | `gallery_editor.py` | Gallery Editor for Paloma's Orrery -- schema version 2 (L-287). (1,918 lines) |
 | `gallery_json_fixer.py` | Gallery JSON Fixer - Update older gallery JSON files for current viewer. (485 lines) |
-| `gallery_maintenance_run.py` | One pass over the gallery's generators and checkers. (1,978 lines) |
+| `gallery_maintenance_run.py` | One pass over the gallery's generators and checkers. (1,988 lines) |
 | `gallery_studio.py` | Gallery Studio - Interactive HTML Export Tool for Paloma's Orrery (5,545 lines) |
 | `guestbook_updater.py` | - look after the lobby's guest book (L-281). (555 lines) |
 | `inspect_staging.py` | - read the results of a gallery_cache_builder.py dry-run and print a plain-language summary (real dates, TP values, point counts), so you can check them without opening the raw JSON files by hand. (131 lines) |
@@ -152,7 +152,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 
 | Module | Description |
 |--------|-------------|
-| `check_as_built_names.py` | - every code name the as-built pages give in backticks is found in the code it belongs to: INTERACTIVE_AS_BUILT.md and CACHE_BUILDER_AS_BUILT.md (PAGES). (568 lines) |
+| `check_as_built_names.py` | - every code name the as-built pages give in backticks is found in the code it belongs to: INTERACTIVE_AS_BUILT.md and CACHE_BUILDER_AS_BUILT.md (PAGES). (570 lines) |
 | `check_encounters.py` | - the gallery run's Encounters row: every encounter card, its package under data/encounters/, and the plan it must agree with. (368 lines) |
 | `check_tree_parents.py` | - every object's parent in data/objects_config.json is the centre JPL is asked around for it. (195 lines) |
 | `encounter_fetch.py` | - ask JPL Horizons, fresh, for an encounter's bodies around its centre, and write the encounter's package under data/encounters/. (634 lines) |

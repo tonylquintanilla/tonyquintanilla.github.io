@@ -51,6 +51,9 @@
 // "Everything in the orrery" with their notes, the Tutorial row only on a
 // return, A3's order and ten worlds; Everything opens the list with no
 // guide; a world's row on a first visit opens with no guide, finding A).
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
+// 4: a world's row opens its scene, scene=mars, centred on Mars; Halley
+// sits in Closed orbits, the comets' two groups).
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -363,12 +366,12 @@ async function fullWalk(browser, size) {
       const row = document.querySelector('#sun-drawer-list .sun-row[data-k="' + h + '"]');
       const r = row && row.getBoundingClientRect();
       return { open: document.body.classList.contains("sun-drawer-open"),
-               folds: !!(ssDrawer.folds.comets_all && ssDrawer.folds.comets_htc),
+               folds: !!(ssDrawer.folds.comets_all && ssDrawer.folds.comets_closed),
                row: !!(r && r.height > 0), mid: viewMid.key, sun: window.SolarSystemDrawer.SUN_KEY,
                ticked: sunGroups[h].shown,
                moon: sunGroups[ssIndex("moon")].shown };
     });
-    good = ok(shown.open && shown.folds && shown.row, "the menu is shown folded open at Comets, Halley-type comets, Halley " +
+    good = ok(shown.open && shown.folds && shown.row, "the menu is shown folded open at Comets, Closed orbits, Halley " +
               JSON.stringify(shown)) && good;
     good = ok(await page.evaluate(function () { return document.querySelector(".viz-area").scrollTop === 0; }),
               "the picture's area is not scrolled") && good;
@@ -784,8 +787,9 @@ async function frontWalk(browser) {
   try {
     await c.page.click("#lobby-lineup a.lobby-world[data-room='mars']");
     const r = await roomOpened(c.page);
-    if (ok(!r.guide && r.kept === null && /[?&]centre=mars(&|$)/.test(r.search),
-           "a first visit's tap on Mars: the room centred on Mars, no guide (" + r.search + ")")) {
+    // L-578 push 4: the line opens Mars's scene (scene=mars), centred on Mars.
+    if (ok(!r.guide && r.kept === null && /[?&]scene=mars(&|$)/.test(r.search) && /[?&]centre=mars(&|$)/.test(r.search),
+           "a first visit's tap on Mars: Mars's scene, centred on Mars, no guide (" + r.search + ")")) {
       stepsPassed.push("front page: a world's row on a first visit opens its room with no guide (finding A)");
     }
   } finally { await c.context.close(); }

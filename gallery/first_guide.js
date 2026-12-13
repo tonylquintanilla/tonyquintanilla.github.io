@@ -58,7 +58,9 @@
 //                    address, the choice in it). Updated December 12,
 //                    2026 with Anthropic's Claude Opus 5.5 (L-578, design
 //                    A3, and finding A: plain() is no longer a centre's
-//                    or the list's opening).
+//                    or the list's opening); and again December 12, 2026
+//                    (L-578 push 4: nor a front-page line's scene,
+//                    scene=).
 //
 // WHY IT IS ITS OWN FILE. Tony's ruling of 2026-09-18 (L-338): logic that
 // needs no browser lives in its own file, so a check can reach it. Its
@@ -325,12 +327,14 @@
     // (freeze, hold, ...) do not count against it. L-578 (finding A of
     // the lobby survey, Dec 11, 2026): nor on a body (centre=, a world's
     // row on the front page) or the list (open=), so a first visitor who
-    // taps Mars meets Mars, not the guide's first card.
+    // taps Mars meets Mars, not the guide's first card. L-578 push 4 (Dec
+    // 12): nor on a front-page line's scene (scene=), which every line of
+    // the front page opens now.
     function plain(search) {
         var p = params(search);
         var ex = (p.get("exhibit") || "solar-system").toLowerCase();
         return ex === "solar-system" && !p.has("show") && !p.has("at") &&
-            !p.has("centre") && !p.has("open");
+            !p.has("centre") && !p.has("open") && !p.has("scene");
     }
     function asked(search) {
         var v = params(search).get("guide");

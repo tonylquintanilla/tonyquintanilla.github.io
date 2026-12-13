@@ -1690,33 +1690,34 @@ async function countLineLists(root, given) {
     ok(order() === "earth" && !E("ssDrawer.folds.historical_missions"),
        "Reset did not put back the opening and fold the Historical missions group");
   }
-  // 21. L-443 build B part 2: the comets on open paths. The hyperbolic
-  // comets a group after the Comets, the interstellar objects after them,
-  // each folded; a comet drawn from its served positions, solid to the
+  // 21. L-443 build B part 2: the comets on open paths. Since L-578 push 4
+  // (part D of the lobby brief, Dec 12, 2026) the comets are two groups,
+  // Closed orbits and Open orbits, each folded under Comets, the
+  // hyperbolic comets and the interstellar objects in Open orbits; a comet drawn from its served positions, solid to the
   // minute shown and dashed after, with no companions; its text box and
   // source line; Go To fits its whole path. Run only on a payload that
   // serves them.
   if (data.bodies.west && data.bodies.west.kind === "comet_path") {
     const rowsDom = Array.from(d.querySelectorAll("#sun-drawer-list > .sun-row:not(.sun-pics):not(.sun-pic)"));
     const after = (g) => rowsDom[rowsDom.indexOf(head(g)) - 1];
-    ok(head("comets_hyp").hidden === !E("ssDrawer.folds.comets_all") && !E("ssDrawer.folds.comets_hyp") &&
-       head("interstellar").hidden === !E("ssDrawer.folds.comets_all") && !E("ssDrawer.folds.interstellar"),
-       "the hyperbolic and interstellar groups are not listed, folded, under Comets");
+    ok(head("comets_closed").hidden === !E("ssDrawer.folds.comets_all") && !E("ssDrawer.folds.comets_closed") &&
+       head("comets_open").hidden === !E("ssDrawer.folds.comets_all") && !E("ssDrawer.folds.comets_open"),
+       "the closed and open groups are not listed, folded, under Comets");
     const groupsInOrder = E("ssDrawer.rows.filter(r => SolarSystemDrawer.isGroup(r)).map(r => r.group).join(',')");
     // L-578 part F: Spacecraft, beside Earth, then the Earth-Sun Lagrange
     // Points group (L-297, L-521), so both after the Aten asteroids.
-    ok(groupsInOrder.indexOf("comets_all,comets_etc,comets_jfc,comets_htc,comets,comets_hyp,interstellar,aten," +
+    ok(groupsInOrder.indexOf("comets_all,comets_closed,comets_open,aten," +
        "spacecraft_all,spacecraft," + (data.bodies.galileo ? "historical_missions," : "") +
        (Object.keys(data.bodies).some(k => /^semb_l\d$/.test(k)) ? "lagrange_earth_sun," : "") +
        "apollo_amor,apollo,amor,belt") === 0,
        "the groups are not in their places: " + groupsInOrder);
     ok(after("aten") === row("venus") && after("apollo") !== undefined,
        "the Aten asteroids are not right after Venus");
-    await fold("comets_hyp");
-    const hyp = E("ssDrawer.rows.filter(r => r.group === 'comets_hyp' && !SolarSystemDrawer.isGroup(r)).map(r => r.key).join(',')");
+    await fold("comets_open");
+    const hyp = E("ssDrawer.rows.filter(r => r.group === 'comets_open' && !SolarSystemDrawer.isGroup(r)).map(r => r.key).join(',')");
     ok(hyp === "west,mcnaught,tsuchinshan_atlas,wierzchos,atlas_2024_g3,c2025_k1," +
-       "c2025_k1_b,c2025_k1_d,panstarrs_2025_r3,borisov_2025_v1",
-       "the hyperbolic comets are not in designation order: " + hyp);
+       "c2025_k1_b,c2025_k1_d,panstarrs_2025_r3,borisov_2025_v1,oumuamua,borisov_2i,atlas_3i",
+       "the open orbits are not the hyperbolic comets in designation order, then the interstellar objects: " + hyp);
     await pick("west");
     const wt = E("sunPlotDiv.data").filter(t => t.legendgroup === "west");
     const flown = wt.find(t => t.meta && t.meta.path_part === "flown");
@@ -1738,17 +1739,21 @@ async function countLineLists(root, given) {
     const joined = wl.join(" ").replace(/<br soft>/g, " ");
     const endDay = solarDay(mk.meta.path_end_jd);
     const hypAbout = "Hyperbolic: on an open path around the Sun, not a closed loop.";
-    ok(wl[0] === "West" && wl.filter(l => l.indexOf("&#8226; ") === 0).length === 5 &&
-       wl[1].indexOf("&#8226; Hyperbolic:") === 0 &&
-       joined.indexOf("&#8226; " + hypAbout) > 0 &&
+    // L-578 push 4: the group's sentence first, then the comet's own class.
+    const openAbout = "Open orbit: a path around the Sun that is an open curve, a hyperbola, not a closed loop, " +
+      "so on its present path it does not come back.";
+    ok(wl[0] === "West" && wl.filter(l => l.indexOf("&#8226; ") === 0).length === 6 &&
+       wl[1].indexOf("&#8226; Open orbit:") === 0 &&
+       joined.indexOf("&#8226; " + openAbout) > 0 &&
+       joined.indexOf("&#8226; " + hypAbout) > joined.indexOf("&#8226; " + openAbout) &&
        joined.indexOf("Its path is solid where it has already travelled, and dashed where JPL " +
                       "predicts it will go, as far as " + endDay + ".") >= 0 &&
        joined.indexOf("It is drawn from a year before its perihelion, its closest point to the Sun, to a year after today") >= 0 &&
        joined.indexOf("Orbital period") < 0 && joined.indexOf("Orbit:") < 0,
-       "West's text box is not its five lines, its class explained first: " + joined.slice(0, 320));
+       "West's text box is not its six lines, its group and its class explained first: " + joined.slice(0, 320));
     const westLists = Array.from(d.querySelectorAll("#sun-info-focus ul.info-sources"));
-    ok(mk.meta.class_about === hypAbout && westLists.length >= 2 &&
-       westLists[0].textContent === hypAbout,
+    ok(mk.meta.class_about === openAbout + " " + hypAbout && westLists.length >= 2 &&
+       westLists[0].textContent === openAbout + hypAbout,
        "West's panel does not open with its class explained: " +
        (westLists.length ? westLists[0].textContent : "no list"));
     ok(mk.meta.source.indexOf("JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: C/1975 V1-A. " +
@@ -1761,7 +1766,7 @@ async function countLineLists(root, given) {
     const k1 = E("sunPlotDiv.data").find(t => t.legendgroup === "c2025_k1" && t.meta && t.meta.label_target === true);
     ok(k1 && k1.name === "C/2025 K1", "C/2025 K1 is not named with its space: " + (k1 && k1.name));
     E("setSunDrawer(true)");
-    await fold("interstellar");
+    if (!E("ssDrawer.folds.comets_open")) { await fold("comets_open"); }
     await click(row("atlas_3i").querySelector(".go"));
     ok(near(range(), wholeR("atlas_3i")), "GO 3I/ATLAS frame " + range() + " vs its whole path " + wholeR("atlas_3i"));
     // So far, not the whole drawn path: 3I/ATLAS has passed Saturn's
@@ -1772,7 +1777,7 @@ async function countLineLists(root, given) {
        "Go To on 3I/ATLAS did not tick Saturn alone: companions " +
        E("JSON.stringify(ssDrawer.companions.atlas_3i)"));
     await click(d.getElementById("sun-drawer-all"));
-    ok(order() === "earth" && !E("ssDrawer.folds.comets_hyp") && !E("ssDrawer.folds.interstellar"),
+    ok(order() === "earth" && !E("ssDrawer.folds.comets_closed") && !E("ssDrawer.folds.comets_open"),
        "Reset did not put back the opening and fold the comets' groups");
   }
   // 22. L-494 and L-493 (2026-10-26). The note on the i button goes when
@@ -1818,9 +1823,9 @@ async function countLineLists(root, given) {
        ", groups " + shownHeads() + ", " + foundLine().textContent);
     await type("atlas");
     ok(shownRows() === "atlas_2024_g3,atlas_3i,c2025_k1,c2025_k1_b,c2025_k1_c,c2025_k1_d,tsuchinshan_atlas" &&
-       shownHeads() === "comets_all,comets,comets_hyp,interstellar" &&
+       shownHeads() === "comets_all,comets_closed,comets_open" &&
        foundLine().textContent === "7 bodies match",
-       "'atlas' did not find its seven in three groups: rows " + shownRows() + ", groups " + shownHeads());
+       "'atlas' did not find its seven in the two comet groups: rows " + shownRows() + ", groups " + shownHeads());
     const via = row("c2025_k1").querySelector(".rname .via");
     ok(via && !via.hidden && via.textContent === "JPL's name: ATLAS (C/2025 K1)" &&
        (!row("atlas_3i").querySelector(".rname .via") || row("atlas_3i").querySelector(".rname .via").hidden),
@@ -2192,14 +2197,15 @@ async function countLineLists(root, given) {
     const parents = served.filter(r => r.group && !(r["in"] && isGroupName(r["in"])) && subOf(r.group).length).map(r => r.group);
     ok(parents.join(",") === "comets_all,spacecraft_all,apollo_amor",
        "the parent groups are not Comets, Spacecraft, and Apollo and Amor: " + parents.join(","));
-    ok(subOf("comets_all").join(",") === "comets_etc,comets_jfc,comets_htc,comets,comets_hyp,interstellar",
-       "Comets does not hold the six comet groups: " + subOf("comets_all").join(","));
+    // L-578 push 4: the two comet groups, closed and open.
+    ok(subOf("comets_all").join(",") === "comets_closed,comets_open",
+       "Comets does not hold the two comet groups: " + subOf("comets_all").join(","));
     const lbl = (g) => head(g).querySelector(".rname").textContent;
-    ok(lbl("comets_all") === "Comets" && lbl("comets") === "Other comets" &&
+    ok(lbl("comets_all") === "Comets" && lbl("comets_closed") === "Closed orbits" && lbl("comets_open") === "Open orbits" &&
        lbl("spacecraft_all") === "Spacecraft" && lbl("spacecraft") === "Active missions" &&
        lbl("apollo_amor") === "Apollo and Amor asteroids",
        "a parent or a renamed group reads otherwise: " +
-       ["comets_all", "comets", "spacecraft_all", "spacecraft", "apollo_amor"].map(lbl).join(" | "));
+       ["comets_all", "comets_closed", "comets_open", "spacecraft_all", "spacecraft", "apollo_amor"].map(lbl).join(" | "));
     // Folded on opening: each parent listed, its sub-groups and bodies not.
     ok(parents.every(p => !head(p).hidden && head(p).getAttribute("aria-expanded") === "false" &&
                           subOf(p).every(s => head(s).hidden) &&
@@ -2213,32 +2219,32 @@ async function countLineLists(root, given) {
     ok(subOf("comets_all").every(s => !head(s).hidden && head(s).classList.contains("member") &&
                                       head(s).getAttribute("aria-expanded") === "false") &&
        bodiesUnder("comets_all").every(k => row(k).hidden),
-       "opening Comets does not list its six groups folded and indented, comets hidden");
-    // Open the Jupiter-family comets: its bodies show, one step further in.
-    await click(head("comets_jfc").querySelector(".rname"));
-    const jfc = bodiesUnder("comets_jfc").filter(k => served.some(r => r.slug === k && r["in"] === "comets_jfc"));
+       "opening Comets does not list its two groups folded and indented, comets hidden");
+    // Open the closed orbits: its bodies show, one step further in.
+    await click(head("comets_closed").querySelector(".rname"));
+    const jfc = bodiesUnder("comets_closed").filter(k => served.some(r => r.slug === k && r["in"] === "comets_closed"));
     ok(jfc.length > 0 && jfc.every(k => !row(k).hidden && row(k).classList.contains("member") &&
                                         row(k).classList.contains("deep")),
-       "the Jupiter-family comets do not show their bodies one step further in");
+       "the closed orbits do not show their bodies one step further in");
     // Tick one: both counts follow; both Resets are offered.
     await click(row(jfc[0]).querySelector(".pick"));
     const reset = (g) => d.querySelector('#sun-drawer-list .sun-group-reset[data-g="' + g + '"]');
-    ok(head("comets_jfc").querySelector(".gcount").textContent === "1 of " + jfc.length &&
+    ok(head("comets_closed").querySelector(".gcount").textContent === "1 of " + jfc.length &&
        head("comets_all").querySelector(".gcount").textContent === "1 of " + bodiesUnder("comets_all").length,
        "a ticked comet is not counted in its group and in Comets: " +
-       head("comets_jfc").querySelector(".gcount").textContent + ", " +
+       head("comets_closed").querySelector(".gcount").textContent + ", " +
        head("comets_all").querySelector(".gcount").textContent);
-    ok(!reset("comets_all").hidden && !reset("comets_jfc").hidden && reset("comets_jfc").classList.contains("member"),
-       "Reset Comets or Reset Jupiter-family comets is not offered, or not indented");
+    ok(!reset("comets_all").hidden && !reset("comets_closed").hidden && reset("comets_closed").classList.contains("member"),
+       "Reset Comets or Reset Closed orbits is not offered, or not indented");
     // Fold Comets shut: everything under it hides, ticks kept.
     await click(head("comets_all").querySelector(".rname"));
     ok(subOf("comets_all").every(s => head(s).hidden) && jfc.every(k => row(k).hidden) &&
-       reset("comets_jfc").hidden && reset("comets_all").hidden &&
+       reset("comets_closed").hidden && reset("comets_all").hidden &&
        E("sunGroups[" + idx(jfc[0]) + "].shown") === true,
        "folding Comets does not hide what is under it, or unticks a comet");
-    // Open it again: the Jupiter-family comets are still open.
+    // Open it again: the closed orbits are still open.
     await click(head("comets_all").querySelector(".rname"));
-    ok(jfc.every(k => !row(k).hidden), "reopening Comets does not keep the Jupiter-family comets open");
+    ok(jfc.every(k => !row(k).hidden), "reopening Comets does not keep the closed orbits open");
     // Reset Comets: unticks every comet under it, nothing else.
     const earthOn = E("sunGroups[" + idx("earth") + "].shown");
     await click(reset("comets_all"));
@@ -2266,12 +2272,13 @@ async function countLineLists(root, given) {
     await click(head("comets_all").querySelector(".rname"));
     ok(find.value === "" && subOf("comets_all").every(s => !head(s).hidden) &&
        head("comets_all").getAttribute("aria-expanded") === "true",
-       "choosing Comets from the search does not open it with its six groups");
-    // "JFc" finds that one group, open, with Comets open above it.
+       "choosing Comets from the search does not open it with its two groups");
+    // "JFc" (a search word of Closed orbits since push 4) finds that group,
+    // open, with Comets open above it.
     await type("JFc");
-    ok(shownHeads() === "comets_all,comets_jfc" && head("comets_jfc").getAttribute("aria-expanded") === "true" &&
+    ok(shownHeads() === "comets_all,comets_closed" && head("comets_closed").getAttribute("aria-expanded") === "true" &&
        head("comets_all").getAttribute("aria-expanded") === "true" && jfc.every(k => !row(k).hidden),
-       "'JFc' does not open the Jupiter-family comets under Comets: " + shownHeads());
+       "'JFc' does not open the closed orbits under Comets: " + shownHeads());
     // "near-Earth": Aten, and Apollo and Amor (not its two again), listed.
     await type("near-Earth");
     ok(shownHeads() === "aten,apollo_amor" && head("apollo_amor").querySelector(".gcount").textContent ===

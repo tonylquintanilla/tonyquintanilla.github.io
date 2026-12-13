@@ -256,6 +256,14 @@
          with ?me is not counted, ?me=off counts it again. Checked by
          the gallery run's Analytics row.
      Updated: December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578,
+       push 4: every line of the front page opens a scene of its own)
+       - Each line of the lineup, the Comets line and the Spacecraft line
+         opens the Solar System room on its scene, scene=<name> (Tony's
+         rulings of Dec 12, R1 to R4), served in data/objects_config.json's
+         rooms section; the Sun's and Earth's lines keep their rooms. A
+         world's "{n}" moons are counted around the body its scene is
+         centred on (the Pluto system's, around its barycentre).
+     Updated: December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578,
        the lobby build's third push: the front page, design A3)
        - The lobby is A3 (Tony's design of Dec 9 and his approval of the
          words, Dec 11): "Also here" and the line about Paloma under the
@@ -3544,12 +3552,16 @@
             return (window.__galleryConfig && window.__galleryConfig.lobby) || null;
         }
         // The body a lineup row opens on, read from its own address: its
-        // centre=, else its exhibit=, else the room's key.
+        // centre=; or, for a scene (scene=, L-578 push 4), the centre the
+        // scene is served with, once the counts' fetch has read it; else
+        // its exhibit=, else the room's key.
         function lobbyCentreOf(entry) {
             var a = String(entry.address || '');
             var q = a.indexOf('?') < 0 ? '' : a.slice(a.indexOf('?') + 1);
             var p = new URLSearchParams(q);
-            return p.get('centre') || p.get('exhibit') || entry.room || '';
+            var sc = p.get('scene');
+            var scc = (sc && lobbyCounts && lobbyCounts.sceneCentre) ? lobbyCounts.sceneCentre[sc] : null;
+            return p.get('centre') || scc || p.get('exhibit') || entry.room || '';
         }
         function lobbyRoomNode(key) {
             var n = ROOM_NODES['solar_system/' + key];
@@ -3608,6 +3620,12 @@
                     }
                 });
                 var rows = (((cfg.rooms || {})['solar-system'] || {}).drawer || {}).rows || [];
+                // L-578 push 4: each scene's centre, by the scene's name.
+                var scenes = ((cfg.rooms || {})['solar-system'] || {}).scenes || {};
+                var sceneCentre = {};
+                Object.keys(scenes).forEach(function (k) {
+                    if (scenes[k] && typeof scenes[k].centre === 'string') sceneCentre[k] = scenes[k].centre;
+                });
                 var parentOf = {}, about = {};
                 rows.forEach(function (r) {
                     if (r && r.group) {
@@ -3634,7 +3652,7 @@
                         return !(top === 'comets_all' && /^A\//.test(String(o.horizons_id || '')));
                     }).length;
                 });
-                lobbyCounts = { moons: moons, members: members, about: about };
+                lobbyCounts = { moons: moons, members: members, about: about, sceneCentre: sceneCentre };
                 var box = document.getElementById('lobby-lineup');
                 if (box) box.innerHTML = lobbyLineupHtml();
             }).catch(function (e) {

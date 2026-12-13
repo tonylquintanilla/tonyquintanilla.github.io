@@ -669,6 +669,58 @@ eight steps, both rooms, failing on a page planted without
 camera is not carried (layer B, not ruled in); a date picker later sets
 the same `at`.
 
+**A FRONT-PAGE LINE'S SCENE** (L-578 push 4, Dec 12, 2026; Tony's rulings
+of that day, R1 to R4 of the orrery's
+`documentation/BRIEF_L578_push4_scenes_and_comets_20261212.md`, and of
+16:06 for Reset). Every line of the front page but the Sun's and
+Earth's opens the Solar System room at `?scene=<name>`. The scenes are
+SERVED, in the Solar System room's entry of the rooms section,
+`"scenes"`: each names `drawn`, the rows ticked by the keys a shared
+link writes (a body's slug; a planet's ring or belt as
+`<planet>.<key>`; the belt's cloud as `drawing:main_belt`), the Sun
+drawn besides; `centre`, the body the view is centred on, for a
+planet's line and the Pluto system's; and `group`, the group the closed
+list's button names, for the belt's, the Kuiper belt's, the Comets' and
+the Spacecraft's lines. A planet's moons are lists chosen once (R4),
+never worked out here. Today: Mercury and Venus alone; Mars with Phobos
+and Deimos; the belt's cloud; Jupiter's eight moons, rings and
+radiation belts; Saturn's Pan to Titan and rings; Uranus's seven;
+Neptune's Despina to Triton; the Pluto system, Haumea, Makemake and
+Eris (the Pluto system's mark ticked, its fold shut: Pluto and Charon
+are not drawn); Pluto and Charon around the Pluto system; Halley and
+Encke; Voyager 1 and 2. The word is read once as the page loads
+(`SCENE_ASKED`, lower case, `a-z`, `0-9` and `_`) and STAYS in the
+address, so a reload or a copied link keeps the scene. As the room
+opens, `sceneLineApply` makes the scene the room's opening (the
+drawer's `opening`, so Reset and Home with nothing ticked put it back)
+and hands its rows and centre to the shared link's path
+(`sceneShowApply`, then `ssFoldsAtOpening` for a planet's rings and
+belts and Center on its centre, framed on the rows ticked around it);
+a link that names its own rows (`show=`, a reload) keeps them. Then
+`ssSceneMark` unfolds the group, and the groups above it, in the closed
+list, and the button names the group (its served `label`) while the row
+in focus is the one the scene left there; a planet's button names the
+planet. The list's first opening scrolls to the group, or to the
+planet's row (`ssSceneScrollNow`). RESET IN A SCENE puts back that
+scene (Tony's ruling of Dec 12, 16:06): `ssReset` runs the room's own
+Reset and then `ssSceneReset`, which ticks the planet's rings and belts
+again, centres on the scene's centre and marks the group again, so the
+rows, the button, the centre, the frame and the folds are as the scene
+opened. The plain opening's Reset is unchanged. A name the room does
+not serve opens the plain opening and says so in the console; no guide
+runs on a scene (`plain()` refuses `scene`). A key that names several
+rows ticks them all (`sceneAddrRows`; Jupiter's three radiation belts
+are one shell key), for a scene and a shared link alike; until push 4 a
+shared link ticked only the last of them. WALKED by the gallery run's
+Scene walk (`tools/headless/walk_line_scenes.js`, through
+`tools/headless/run_walk.py scene`): each line opened at its own address,
+the rows drawn printed by name on arrival and after Reset against R2's
+and R4's lists typed in the walk, a planet's served features with them,
+the list closed, the button, the centre, the frame; the plain
+opening's Reset; and the rows marked `description_first` by name, each
+panel in order. Planted: Nereid added to Neptune's served scene, in a
+copy of the config the walk serves to the page.
+
 ## One drawer for every centre
 v1.33, L-515 (one nested tree), step 2a; Tony's rulings 2 and 10 of
 2026-11-07, on the ledger. The website's rooms are becoming ONE TREE:
@@ -1262,6 +1314,22 @@ Plotly.
   `ssFold`. Checked by the drawer check's sections 4 and 6, with seven
   planted faults, and walked headlessly (`walk_solar_system_drawer.js`,
   sections 1, 6, 11, 15 and 16).
+  THE COMETS, SINCE L-578 PUSH 4 (part D of the lobby brief; Tony's
+  ruling of Dec 10, 2026, "Closed and open with JPL classification in
+  the information field", and his approval of the words, Dec 12): the
+  six comet groups above are two, Closed orbits (`comets_closed`, JPL's
+  ETc, JFc, HTC and COM, 14 comets) and Open orbits (`comets_open`,
+  JPL's HYP and the three interstellar objects, 13), under Comets. A
+  merge of JPL's classes with no dividing line changed: piece C of
+  C/2025 K1 is closed, K1, K1-B and K1-D open, as JPL classes them. Each
+  group's `about` says what the orbit's shape means; each comet's row
+  keeps its JPL class as `class_about`, a list of sentences (the
+  interstellar objects' two, 'Oumuamua's JPL's HYA), which the page
+  shows after the group's, a bullet each in the text box and in the
+  panel's class line (`compose`). Search words: "comet", "closed" and
+  the four codes; "comet", "open", "HYP", "HYA" and "interstellar".
+  Checked by the drawer walk's sections 21 and 12 (West's six lines,
+  its group's sentence before its class).
 - **Parent groups** (v1.35; Tony, 2026-11-07, night: "one "Comets" group
   that opens to the six comet sub-groups. The same for spacecraft and
   asteroids where several groups sit together."). A served group row may
@@ -1311,10 +1379,14 @@ Plotly.
   to just after Earth's. Checked by the drawer check's section 14 (three
   planted breaks) and its served-row checks, and walked (sections 20,
   21, 28, 29b and 32, and section 45 for `open=spacecraft_all`).
-- **The list opened by the address** (L-578 part C, Dec 12, 2026): the
-  front page's belts, Comets and Spacecraft open the room at their group
-  (`?open=belt`, `tno`, `comets_all`, `spacecraft_all`), and
-  "Everything in the orrery" with the list alone (`?open=list`). The
+- **The list opened by the address** (L-578 part C, Dec 12, 2026): a
+  link may open the room at a group (`?open=belt`, `tno`, `comets_all`,
+  `spacecraft_all`), and "Everything in the orrery" opens it with the
+  list alone (`?open=list`). Since push 4 the front page's other lines
+  open scenes (What a room opens on, A front-page line's scene); only
+  "Everything in the orrery" uses `open=` there. What is drawn is the
+  plain opening, the inner four (the comment above `OPEN_ASKED` said
+  "nothing ticked or drawn" until push 4, which the page never did). The
   word is read once as the page loads (`OPEN_ASKED`, lower case, only
   `a-z`, `0-9` and `_`) and taken out of the address at once, so a link
   copied later never carries it. When the room is ready, in place of the
@@ -2637,6 +2709,18 @@ words are capitalised. Checked by the Source list check's part 5, which
 cuts every served text and names any piece that starts with a small
 letter or loses text, with two breaks; and walked (section 20).
 
+THE ORDER, in the Solar System room (`renderSunInfo`): the class line
+(the group's `about`, `class_about`), then the body's words (`about`: the
+row's own sentence where the room has one, else the orrery's
+description). A row marked `description_first` (L-578 push 4, R7, Tony's
+ruling of Dec 12, 2026: "place them first in the i panel; do not rewrite
+them") leads with the whole served description (`lead`), then the class
+line, then the row's own sentence: Ceres, the Pluto system, Haumea,
+Makemake, Eris, Orcus, Gonggong, Quaoar, Sedna and 2026 ED138, so each
+says which kind of dwarf planet it is first; Orcus's barycentre sentence
+keeps its place after. The text box a tap opens is unchanged. Walked by
+the Scene walk, which prints the marked rows by name.
+
 ## A first visit's guide
 
 L-527; Tony's rulings of 2026-11-11 and 12, on the ledger, and the
@@ -2715,7 +2799,8 @@ choice is kept.
   scrolled in the menu's own list only: `scrollIntoView` also scrolls the
   picture's area, overflow hidden or not, and moved the drawer, the ring
   and the card off where they are measured (seen sideways in the walk).
-- **Take me there** (`guideGo`, Tony's "Yes, C"): the text box closed;
+- **Take me there** (`guideGo`, Tony's "Yes, C"; since L-578 push 4
+  Halley sits in Closed orbits, the fold below opened in its place): the text box closed;
   `navHome`, the trail line's "Solar system", the Sun's view with the ticks
   kept (L-515 ruling 20); Halley ticked (`ssTick`, which ticks Neptune with
   it, as a comet's tick does); the menu opened, folded open at Comets and

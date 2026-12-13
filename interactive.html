@@ -627,6 +627,22 @@
         Reset frame the farthest thing the step draws plus 20 percent in
         both rooms (roomViewFrameR; Tony's ruling of Dec 9 and 10).
         INTERACTIVE_AS_BUILT.md, "A room's three views".)
+     Updated: December 12, 2026 with Anthropic's Claude Opus 5.5
+       (L-578, push 4. A FRONT-PAGE LINE'S SCENE, scene=<name>: the
+        Solar System room opens on the scene served in the rooms section
+        of data/objects_config.json -- its rows ticked, the Sun besides,
+        centred where it names a centre, the list closed and its button
+        naming the group (SCENE_ASKED, sceneLineApply, ssSceneMark); Reset
+        puts the scene back (ssSceneReset; Tony's ruling of Dec 12,
+        16:06). A shared link's key that names several rows ticks them all
+        (sceneAddrRows; Jupiter's three radiation belts). THE DWARF
+        PLANETS' WORDS FIRST: a row marked description_first leads its i
+        panel with the served description, then the class line, then its
+        own sentence (R7). THE COMETS' TWO GROUPS: a row's class_about is
+        a list, each sentence its own bullet after the group's (part D).
+        The comment above OPEN_ASKED says what open= draws.
+        INTERACTIVE_AS_BUILT.md, "What a room opens on is SERVED, not
+        coded".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2393,15 +2409,19 @@ const GUIDE_RUN = (function () {
     }
     return run;
 })();
-// L-578 part C (Tony, Dec 10: a line on the front page brings the
-// visitor "to that part of the tree, and then the visitor can choose what
-// they want to see"): open=<group> opens the room with the list showing,
-// that group and the groups above it unfolded and scrolled into view,
-// nothing ticked or drawn; open=list opens the list alone (the front
-// page's "Everything in the orrery"). Read once, after the guide has read
-// the address (open= is not the room's plain opening, so no guide runs),
-// and taken out of the address at once, as guide= is, so a link copied
-// later never carries it. Acted on when the room is open (ssOpenAsked).
+// L-578 part C (Tony, Dec 10): open=<group> opens the room with the list
+// showing, that group and the groups above it unfolded and scrolled into
+// view; open=list opens the list alone (the front page's "Everything in
+// the orrery"). What is drawn is the room's plain opening, the served
+// arrival block's (the inner four), as on any plain visit: open= ticks
+// nothing of its own. (Until Dec 12 this comment said "nothing ticked or
+// drawn", which the page never did; read in the push 4 brief, L-578.)
+// Since push 4 (Dec 12) the front page's lines open scenes (scene=,
+// below) and only "Everything in the orrery" uses open=. Read once, after
+// the guide has read the address (open= is not the room's plain opening,
+// so no guide runs), and taken out of the address at once, as guide= is,
+// so a link copied later never carries it. Acted on when the room is open
+// (ssOpenAsked).
 const OPEN_ASKED = (function () {
     let p;
     try { p = new URLSearchParams(window.location.search); } catch (e) { return null; }
@@ -2435,6 +2455,129 @@ function ssOpenAsked() {
     const head = known ? document.querySelector('.sun-row.sun-group[data-g="' + g + '"]') : null;
     if (head && typeof head.scrollIntoView === "function") { head.scrollIntoView({ block: "start" }); }
     return true;
+}
+// L-578 push 4 (Tony's rulings of Dec 12, 2026, R1 to R4 of the orrery's
+// documentation/BRIEF_L578_push4_scenes_and_comets_20261212.md): each line
+// of the front page opens a scene of its own, scene=<name>. The scenes are
+// served in the rooms section of data/objects_config.json ("scenes"),
+// never typed here: the rows ticked, the Sun drawn besides; the body the
+// view is centred on, where the scene names one; the list closed, its
+// button naming the scene's group (for a planet, the planet), and one tap
+// opening the list at that group. Read once, as the page loads, and kept
+// in the address (unlike open=), so a reload or a copied link keeps the
+// scene; Reset puts back the scene the visitor opened on (Tony's ruling
+// of Dec 12, 16:06), and the plain opening's Reset is unchanged. No guide
+// runs on it (GalleryGuide.plain). Applied as the room opens
+// (sceneLineApply, ssSceneMark); a name the room does not serve opens the
+// plain opening and says so in the console.
+const SCENE_ASKED = (function () {
+    let p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return null; }
+    if (!p.has("scene")) { return null; }
+    const v = String(p.get("scene") || "").trim().toLowerCase();
+    return /^[a-z0-9_]+$/.test(v) ? v : null;
+})();
+let ssScene = null;         // {name, drawn, centre, group, focus, label} once a scene opened
+let ssSceneScroll = null;   // where the list scrolls to the next time it opens
+// Before the shared link's rows are applied: the scene asked for becomes
+// this room's opening, so the boot ticks its rows as a shared link's are
+// ticked (sceneShowApply, then ssFoldsAtOpening for a planet's rings and
+// belts, then Center on its centre), and Reset and Home put it back
+// (ssDrawer.opening). A link that names its own rows (show=, a reload)
+// keeps them; its Reset still puts back the scene.
+function sceneLineApply(cfgTree, built) {
+    if (!SCENE_ASKED || !built || !built.drawer) { return; }
+    if (EXHIBIT_ASKED === "earth" || ROOM_VIEWS_BODY === "sun") {
+        console.warn(EXHIBIT + " exhibit: scene=" + SCENE_ASKED +
+                     " is a scene of the Solar System room, not of this one");
+        return;
+    }
+    const room = ((cfgTree && cfgTree.rooms) || {})["solar-system"] || {};
+    const sc = (room.scenes && typeof room.scenes === "object") ? room.scenes[SCENE_ASKED] : null;
+    const drawn = (sc && Array.isArray(sc.drawn))
+        ? sc.drawn.filter(function (k) { return typeof k === "string" && k; }) : [];
+    if (!drawn.length) {
+        console.warn(EXHIBIT + " exhibit: scene=" + SCENE_ASKED +
+                     " names no scene this room serves; the room opens as it always does");
+        return;
+    }
+    ssScene = { name: SCENE_ASKED, drawn: drawn,
+                centre: (typeof sc.centre === "string" && sc.centre) ? sc.centre : null,
+                group: (typeof sc.group === "string" && sc.group) ? sc.group : null,
+                focus: null, label: null };
+    built.drawer.drawn = drawn.slice();
+    built.drawer.highlight = drawn[drawn.length - 1];
+    built.drawer.order = null;
+    built.focusGroup = null;
+    const st = sceneAddrState;
+    if (st && !st.show) { st.show = drawn.slice(); }
+    if (st && !st.centre && ssScene.centre) { st.centre = ssScene.centre; }
+}
+// The address keys a scene names, to the rows each answers to: every row,
+// since one key can name several (Jupiter's three radiation belts are
+// one served shell, "jupiter.radiation_belts").
+function sceneAddrRows() {
+    const SA = window.SceneAddress, out = {};
+    sunGroups.forEach(function (g) {
+        const a = SA.rowKey(g.key, sceneShellKeyOf(g));
+        (out[a] = out[a] || []).push(g.key);
+    });
+    return out;
+}
+// Once the scene is drawn, and again after its Reset: its group, and the
+// groups above it, unfolded in the closed list; the button names the
+// group while the row in focus is the one the scene left there; the next
+// time the list opens it scrolls to the group (for a planet, its row).
+function ssSceneMark() {
+    if (!ssScene || !ssDrawer) { return; }
+    const SSD = window.SolarSystemDrawer;
+    const g = ssScene.group;
+    const grow = g ? ssDrawer.rows.filter(function (r) { return SSD.isGroup(r) && r.group === g; })[0] : null;
+    if (g && !grow) {
+        console.warn(EXHIBIT + " exhibit: scene=" + ssScene.name + " names the group \"" + g +
+                     "\", which this room's list does not hold");
+    }
+    if (grow) {
+        [g].concat(SSD.ancestors(ssDrawer.rows, g)).forEach(function (a) { ssDrawer.folds[a] = true; });
+    }
+    ssScene.focus = (sunFocusIdx >= 0 && sunGroups[sunFocusIdx]) ? sunGroups[sunFocusIdx].key : null;
+    ssScene.label = (grow && typeof grow.label === "string" && grow.label) ? grow.label : null;
+    ssSceneScroll = grow ? { group: g } : (ssScene.centre ? { key: ssScene.centre } : null);
+    setSunDrawer(false);
+    renderSunDrawer();
+}
+// The list's first opening after a scene opened, or after its Reset.
+function ssSceneScrollNow() {
+    const s = ssSceneScroll;
+    ssSceneScroll = null;
+    if (!s) { return; }
+    const el = s.group
+        ? document.querySelector('.sun-row.sun-group[data-g="' + s.group + '"]')
+        : document.querySelector('#sun-drawer-list .sun-row[data-k="' + ssIndex(s.key) + '"]');
+    if (el && typeof el.scrollIntoView === "function") { el.scrollIntoView({ block: "start" }); }
+}
+// Reset in a scene, after the room's own Reset has put back the scene's
+// rows that sit in the list's top level (ssHome, from ssDrawer.opening):
+// a planet's rings and belts ticked again, the view centred on the scene's
+// centre and framed as it opened (Center on, keeping these rows), then the
+// list's group and button as the scene left them.
+function ssSceneReset() {
+    if (!ssScene || !ssDrawer) { return Promise.resolve(); }
+    const SSD = window.SolarSystemDrawer;
+    const byAddr = sceneAddrRows();
+    let more = false;
+    ssScene.drawn.forEach(function (a) {
+        (byAddr[a] || []).forEach(function (k) {
+            const i = ssIndex(k);
+            if (i < 0 || !SSD.tickable(k)) { return; }
+            if (!sunGroups[i].shown) { sunGroups[i].shown = true; more = true; }
+            ssDrawer.order = SSD.orderAdd(ssDrawer.order, k);
+        });
+    });
+    const ci = ssScene.centre ? ssIndex(ssScene.centre) : -1;
+    const after = ci >= 0 ? ssCentreOn(ci, true)
+        : (more ? sunApplyVisibility(true, sunOutermostShown()) : Promise.resolve());
+    return after.then(ssSceneMark);
 }
 let guide = null;          // the guide's place while it runs (GalleryGuide.create)
 let guideCam0 = null;      // the camera when step 1's card came up
@@ -2705,7 +2848,8 @@ function guideWait(ms) { return new Promise(function (r) { setTimeout(r, ms); })
 // Take me there (Tony's ruling of 2026-11-12, 00:23, "Yes, C"): back to the
 // Sun's view keeping the ticks -- the trail line's "Solar system", Home
 // (L-515 ruling 20) -- Halley ticked, the menu shown for a moment folded
-// open at Comets, Halley-type comets, Halley, then closed; then the ring
+// open at Comets, its group (Closed orbits since L-578 push 4), Halley,
+// then closed; then the ring
 // on Halley and its card.
 async function guideGo() {
     if (!guide || guideBusy || !guide.signal("go")) { return; }
@@ -4871,10 +5015,19 @@ const EXHIBITS = {
                     // Written as the number entity: Plotly 2.35.2 converts
                     // only eight named entities in text, and not "bull".
                     const bullet = function (s) { return "&#8226; " + s; };
-                    const cls = (typeof row["in"] === "string") ? classAbout[row["in"]] : null;
-                    if (cls) {
-                        lines.push(bullet(solarSystemSoftWrap(cls, 60)));
+                    // L-578 push 4 (part D of the lobby brief): a row may
+                    // carry its own class sentences (class_about, a list),
+                    // after its group's, as each comet keeps its JPL class
+                    // once the comets' groups are closed and open. Each its
+                    // own bullet, in the box and the panel alike.
+                    const rowCls = Array.isArray(row.class_about)
+                        ? row.class_about.filter(function (x) { return typeof x === "string" && x; }) : [];
+                    const cls = [(typeof row["in"] === "string") ? classAbout[row["in"]] : null]
+                        .concat(rowCls).filter(Boolean).join(" ") || null;
+                    if (typeof row["in"] === "string" && classAbout[row["in"]]) {
+                        lines.push(bullet(solarSystemSoftWrap(classAbout[row["in"]], 60)));
                     }
+                    rowCls.forEach(function (x) { lines.push(bullet(solarSystemSoftWrap(x, 60))); });
                     if (typeof row.about === "string" && row.about) {
                         lines.push(bullet(solarSystemSoftWrap(row.about, 60)));
                     } else if (baryOf(b) && typeof b.description === "string" && b.description) {
@@ -5087,7 +5240,17 @@ const EXHIBITS = {
                     // Pluto's fold, Dec 8), otherwise the orrery's
                     // description. The link is the orrery's
                     // (L-395, Tony's rulings of 2026-10-01).
-                    if (typeof row.about === "string" && row.about) { extra.about = row.about; }
+                    // L-578 push 4 (Tony's ruling of Dec 12 on R7: "place
+                    // them first in the i panel; do not rewrite them"): a
+                    // row marked description_first (the IAU's five dwarf
+                    // planets and the candidates the words name) leads its
+                    // panel with the whole description; the group's
+                    // sentence and the row's own (Orcus's) follow it. The
+                    // text box a tap opens is unchanged.
+                    if (row.description_first === true && typeof b.description === "string" && b.description) {
+                        extra.lead = b.description;
+                        if (typeof row.about === "string" && row.about) { extra.about = row.about; }
+                    } else if (typeof row.about === "string" && row.about) { extra.about = row.about; }
                     else if (typeof b.description === "string" && b.description) { extra.about = b.description; }
                     if (cls) { extra.class_about = cls; }
                     if (typeof b.info_url === "string" && b.info_url) { extra.info_url = b.info_url; }
@@ -5799,25 +5962,26 @@ async function ssFoldsAtOpening() {
     });
     for (const c of Object.keys(centres)) { await ssFoldBuild(c); }
     if (want.length) {
-        const SA = window.SceneAddress, SSD = window.SolarSystemDrawer;
-        const byAddr = {};
-        sunGroups.forEach(function (g) {
-            const sk = sceneShellKeyOf(g);
-            byAddr[SA.rowKey(g.key, sk)] = g.key;
-        });
+        const SSD = window.SolarSystemDrawer;
+        // L-578 push 4: every row a key answers to (Jupiter's three
+        // radiation belts share "jupiter.radiation_belts"); until Dec 12
+        // only the last of them was ticked.
+        const byAddr = sceneAddrRows();
         want.forEach(function (k) {
-            const key = byAddr[k] || (EXHIBIT_ASKED === "earth" ? byAddr["earth." + k] : null) ||
-                (EXHIBIT_ASKED === "earth" && k === "moon" ? "moon" : null);
-            const i = key ? ssIndex(key) : -1;
-            if (i < 0 || !SSD.tickable(key)) {
+            const keys = (byAddr[k] || (EXHIBIT_ASKED === "earth" ? byAddr["earth." + k] : null) ||
+                (EXHIBIT_ASKED === "earth" && k === "moon" ? ["moon"] : null) || [])
+                .filter(function (key) { return ssIndex(key) >= 0 && SSD.tickable(key); });
+            if (!keys.length) {
                 console.warn(EXHIBIT + " exhibit: the shared link names \"" + k +
                              "\", which is no row of this room");
                 if (st.missing.indexOf(k) < 0) { st.missing.push(k); }
                 return;
             }
             st.missing = st.missing.filter(function (x) { return x !== k; });
-            sunGroups[i].shown = true;
-            ssDrawer.order = SSD.orderAdd(ssDrawer.order, key);
+            keys.forEach(function (key) {
+                sunGroups[ssIndex(key)].shown = true;
+                ssDrawer.order = SSD.orderAdd(ssDrawer.order, key);
+            });
         });
         await sunApplyVisibility(true, sunOutermostShown());
     }
@@ -7667,6 +7831,9 @@ async function initSunExhibit() {
         }
         // L-518: a shared link's rows replace the opening, before the
         // measuring below, so the opening view fits the shared scene.
+        // L-578 push 4: a front-page line's scene (scene=) first becomes
+        // the opening, and its rows are applied the same way.
+        sceneLineApply(cfgTree, built);
         sceneShowApply(traces, built);
 
         // Measure every trace once. Index i belongs to trace i, and
@@ -7932,6 +8099,9 @@ async function initSunExhibit() {
         // ?exhibit=earth centres on Earth, on Earth's own opening unless the
         // link says what is ticked.
         if (ssDrawer) { await ssFoldsAtOpening(); }
+        // L-578 push 4: a front-page line's scene, drawn now, leaves its
+        // group unfolded in the closed list and its button naming it.
+        if (ssDrawer && ssScene) { ssSceneMark(); }
         // L-518: the room is open; the address now mirrors the scene, and a
         // shared link that could not be met in full says so.
         sceneAddressOpened();
@@ -10501,7 +10671,13 @@ function ssReset() {
     // L-515 part 3: the text box closes too, as the Sun room's Reset
     // closed it (sunReset), now that ?exhibit=sun opens this room. A fresh
     // start opens on no box.
-    return sunLabelClose().then(function () { return ssHome(gd, true); });
+    // L-578 push 4 (Tony's ruling of Dec 12, 16:06): in a front-page
+    // line's scene, Reset puts back that scene, its centre and its group
+    // as it opened (ssSceneReset), not the plain opening.
+    if (!ssScene) {
+        return sunLabelClose().then(function () { return ssHome(gd, true); });
+    }
+    return sunLabelClose().then(function () { return ssHome(gd, true); }).then(ssSceneReset);
 }
 
 // Home, as Tony settled it on 2026-10-03 (option 2): the opening camera
@@ -10583,6 +10759,7 @@ function buildSunDrawer(traces, order) {
                 color: sunSwatchColor(t),
                 link: sunLinkOf(t),
                 about: (t.meta && typeof t.meta.about === "string") ? t.meta.about : null,
+                lead: (t.meta && typeof t.meta.lead === "string") ? t.meta.lead : null,
                 class_about: (t.meta && typeof t.meta.class_about === "string") ? t.meta.class_about : null,
                 source: (t.meta && typeof t.meta.source === "string") ? t.meta.source : null,
                 source_note: (t.meta && typeof t.meta.source_note === "string") ? t.meta.source_note : null,
@@ -10602,7 +10779,7 @@ function buildSunDrawer(traces, order) {
         // trace below still wins where it carries its own.
         if (!byName[g].link) { byName[g].link = sunLinkOf(t); }
         if (t.meta) {
-            ["about", "class_about", "source", "source_note", "detail", "note"].forEach(function (f) {
+            ["about", "lead", "class_about", "source", "source_note", "detail", "note"].forEach(function (f) {
                 if (!byName[g][f] && typeof t.meta[f] === "string") {
                     byName[g][f] = t.meta[f];
                 }
@@ -10620,6 +10797,7 @@ function buildSunDrawer(traces, order) {
             byName[g].color = sunSwatchColor(t);
             byName[g].link = sunLinkOf(t) || byName[g].link;
             if (t.meta && typeof t.meta.about === "string") { byName[g].about = t.meta.about; }
+            if (t.meta && typeof t.meta.lead === "string") { byName[g].lead = t.meta.lead; }
             if (t.meta && typeof t.meta.class_about === "string") { byName[g].class_about = t.meta.class_about; }
             if (t.meta && typeof t.meta.source === "string") { byName[g].source = t.meta.source; }
             if (t.meta && typeof t.meta.source_note === "string") { byName[g].source_note = t.meta.source_note; }
@@ -10777,9 +10955,13 @@ function renderSunDrawer() {
     const swatch = document.getElementById("sun-focus-swatch");
     swatch.style.background = grp ? grp.color : "transparent";
     swatch.style.opacity = hiddenFocus ? "0.3" : "1";
+    // L-578 push 4 (R1): in a front-page line's scene the button names the
+    // scene's group, while the row in focus is the one the scene left there.
+    const sceneLabel = (typeof ssScene !== "undefined" && ssScene && ssScene.label && grp &&
+                        !hiddenFocus && grp.key === ssScene.focus) ? ssScene.label : null;
     document.getElementById("sun-drawer-label").textContent =
-        grp ? (grp.name + (hiddenFocus ? " (not drawn)" : ""))
-            : "Nothing drawn";
+        sceneLabel || (grp ? (grp.name + (hiddenFocus ? " (not drawn)" : ""))
+            : "Nothing drawn");
 
     renderSunInfo(grp);
     // L-515 step 2b: the root's trail follows Go To, Center on and Home.
@@ -10894,6 +11076,10 @@ function renderSunInfo(grp) {
     // L-487: one sentence to a bullet.
     // L-443, 2026-10-26: in the Solar System room, what the body's JPL or
     // IAU class name means comes first (served on its group's row).
+    // L-578 push 4 (R7, Tony's ruling of Dec 12): a dwarf planet's or a
+    // candidate's description (its row marked description_first) comes
+    // first of all, then the class line, then the row's own sentence.
+    if (grp.lead) { sunSentenceList(box, grp.lead); }
     if (grp.class_about) { sunSentenceList(box, grp.class_about); }
     if (grp.about) { sunSentenceList(box, grp.about); }
 
@@ -11147,6 +11333,8 @@ function setSunDrawer(open) {
     document.getElementById("sun-scrim").classList.toggle("open", open);
     document.body.classList.toggle("sun-drawer-open", open);
     if (open) { sunMeasureDrawer(); sunDrawerToHandle(); }
+    // L-578 push 4: the first opening after a scene opened, at its group.
+    if (open && typeof ssSceneScroll !== "undefined" && ssSceneScroll) { ssSceneScrollNow(); }
     const b = document.getElementById("sun-drawer-btn");
     b.classList.toggle("open", open);
     b.setAttribute("aria-expanded", open ? "true" : "false");

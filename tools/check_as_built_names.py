@@ -193,6 +193,8 @@ ORRERY_NAMES = {
         "documentation/DESIGN_L558_pluto_fold_20261207.md",
         # L-578 (the Sun's three views), 2026-12-11: its survey and plan.
         "documentation/SURVEY_L578_sun_views_20261211.md",
+        # L-578 (push 4, the front page's scenes), 2026-12-12: its brief.
+        "documentation/BRIEF_L578_push4_scenes_and_comets_20261212.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

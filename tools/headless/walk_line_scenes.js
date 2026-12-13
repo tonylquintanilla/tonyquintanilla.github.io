@@ -1,0 +1,230 @@
+// walk_line_scenes.js -- every line of the front page opens its own scene
+// (L-578 push 4; Tony's rulings of Dec 12, 2026, R1 to R4 of the orrery's
+// documentation/BRIEF_L578_push4_scenes_and_comets_20261212.md), and Reset
+// in a scene puts that scene back (Tony's ruling of Dec 12, 16:06).
+//
+// For each line of the front page (gallery/gallery_config.json's lobby:
+// the lineup, then the Comets and Spacecraft lines), the walk opens the
+// real interactive.html at the line's own address and reads, from the
+// page after it has opened:
+//   - the rows drawn, printed by name, against the lists typed HERE from
+//     the brief's R2 and R4 (not read from the served scenes, so a wrong
+//     entry in the served list is caught: a moon added, a row left out);
+//     a planet's line also draws every feature served in its fold (R4:
+//     "the planet's served features are drawn too");
+//   - the list closed, and its button naming the line's group (R1), for a
+//     planet the planet;
+//   - the body the view is centred on (a planet's line, the Pluto
+//     system's), or the Sun;
+//   - for the Kuiper belt's line, the Pluto system's mark ticked with its
+//     fold shut (Tony's change 3 of Dec 12): Pluto and Charon not drawn,
+//     the fold not open in the list.
+// Then it moves the room away (Earth ticked, the list opened) and presses
+// Reset, and reads the same again: the rows by name, the list, the
+// button, the centre and the frame must be as the scene opened. The
+// plain opening's Reset is walked too: it still puts back the inner four.
+//
+// It also prints by name the rows the served config marks
+// description_first (R7, Tony's ruling of Dec 12: the dwarf planets'
+// words "first in the i panel; do not rewrite them") against the brief's
+// ten, and holds each one's i panel to that order: the description, then
+// the class line, then the row's own sentence (Orcus's).
+//
+// Claude-only tooling (L-405); needs jsdom (see page_harness.js).
+//   node tools/headless/walk_line_scenes.js . <payload>
+//   node tools/headless/walk_line_scenes.js . <payload> <planted config>
+// prints "LINE SCENES: N checks, all pass", or each failure. Given a
+// planted copy of data/objects_config.json as its third argument, it
+// serves that copy to the page and must fail; the gallery run's "Scene
+// walk" row plants Nereid in Neptune's scene at every run
+// (tools/headless/run_walk.py scene).
+//
+// Written December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, push 4).
+const fs = require("fs"), path = require("path");
+const h = require("./page_harness.js");
+const fails = []; let n = 0;
+function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } return !!c; }
+
+// THE EXPECTED ANSWER, typed from the brief (R2, R4; R3 for the planets
+// with no moons). Keys are the page's row keys; the Sun is always drawn
+// besides and is not listed.
+const EXPECT = {
+  // R3: a planet's line draws its system; Mercury and Venus have no moons.
+  mercury: { centre: "mercury", rows: ["mercury"], features: true },
+  venus: { centre: "venus", rows: ["venus"], features: true },
+  // R4: "Mars, with no round moon, draws both."
+  mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], features: true },
+  // R2: "the belt's cloud alone; the named asteroids, Ceres among them, in the list".
+  belt: { group: "belt", rows: ["drawing:main_belt"] },
+  // R4: "Jupiter: all eight; Callisto sets the frame."
+  jupiter: { centre: "jupiter", rows: ["jupiter", "metis", "adrastea", "amalthea", "thebe",
+                                       "io", "europa", "ganymede", "callisto"], features: true },
+  // R4: Pan to Titan; "Hyperion, Iapetus and Phoebe in the list".
+  saturn: { centre: "saturn", rows: ["saturn", "pan", "prometheus", "pandora", "mimas", "enceladus",
+                                     "tethys", "dione", "rhea", "titan"], features: true },
+  // R4: "Uranus: all seven."
+  uranus: { centre: "uranus", rows: ["uranus", "portia", "mab", "miranda", "ariel", "umbriel",
+                                     "titania", "oberon"], features: true },
+  // R4: "Despina, Galatea, Larissa, Proteus, Triton. Nereid in the list."
+  neptune: { centre: "neptune", rows: ["neptune", "despina", "galatea", "larissa", "proteus", "triton"],
+             features: true },
+  // R2: "the IAU's four dwarf planets beyond Neptune, the Pluto system,
+  // Haumea, Makemake and Eris"; the Pluto system's mark without its fold
+  // (Tony's change 3 of Dec 12).
+  tno: { group: "tno", rows: ["pluto_barycenter", "haumea", "makemake", "eris"], foldShut: "pluto_barycenter" },
+  // R4: "The Pluto system: Pluto and Charon, as ruled Dec 7."
+  pluto: { centre: "pluto_barycenter", rows: ["pluto_barycenter", "pluto", "charon"], features: true },
+  // R2: "Comets: Halley and Encke."
+  comets_all: { group: "comets_all", rows: ["halley", "encke"] },
+  // R2: "Spacecraft: Voyager 1 and Voyager 2."
+  spacecraft_all: { group: "spacecraft_all", rows: ["voyager_1", "voyager_2"] },
+};
+// R7: the rows whose description comes first, the IAU's five and the
+// candidates the words name (Part 1's build of Dec 12).
+const LEAD_ROWS = ["ceres", "pluto_barycenter", "haumea", "makemake", "eris",
+                   "orcus", "gonggong", "quaoar", "sedna", "tno_2026_ed138"];
+// The lines that keep their own rooms (R3: the Sun's and Earth's).
+const OWN_ROOMS = { sun: "?exhibit=sun", earth: "?exhibit=earth" };
+
+function lineKey(e) { return e.room || e.band || e.group || null; }
+function sorted(a) { return a.slice().sort(); }
+function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)); }
+
+(async () => {
+  const [root, payload, plantedCfg] = process.argv.slice(2);
+  const opts = (q) => plantedCfg ? { query: q, serve: { "data/objects_config.json": plantedCfg } } : { query: q };
+  const cfg = JSON.parse(fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8"));
+  const lobby = JSON.parse(fs.readFileSync(path.join(root, "gallery", "gallery_config.json"), "utf8")).lobby;
+  const lines = (lobby.lineup || []).concat(lobby.travellers || []).filter(lineKey);
+  const groupLabel = {};
+  (((cfg.rooms || {})["solar-system"] || {}).drawer || {}).rows.forEach(function (r) {
+    if (r && r.group) { groupLabel[r.group] = r.label; }
+  });
+
+  const read = async (w) => {
+    const E = (s) => w.eval(s), d = w.document;
+    return {
+      keys: E("sunGroups.filter(g => g.shown && g.key !== SolarSystemDrawer.SUN_KEY).map(g => g.key)"),
+      names: E("sunGroups.filter(g => g.shown).map(g => g.name).join(', ')"),
+      handle: d.getElementById("sun-drawer-label").textContent,
+      open: d.body.classList.contains("sun-drawer-open"),
+      mid: E("(viewMid && viewMid.key) || SolarSystemDrawer.SUN_KEY"),
+      r: E("sunPlotDiv.layout.scene.xaxis.range[1]"),
+      folds: E("Object.keys(ssDrawer.folds).filter(k => ssDrawer.folds[k])"),
+    };
+  };
+  const settle = async () => { for (let i = 0; i < 15; i++) { await h.done(); } };
+  const click = async (w, id) => { w.document.getElementById(id).dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await settle(); };
+  const seen = {};
+
+  for (const e of lines) {
+    const k = lineKey(e);
+    const addr = String(e.address || "");
+    const q = addr.indexOf("?") < 0 ? "" : addr.slice(addr.indexOf("?"));
+    if (OWN_ROOMS[k]) {
+      ok(q === OWN_ROOMS[k], k + ": its line keeps its room (" + OWN_ROOMS[k] + "), not " + q);
+      console.log(k + ": its own room, " + q);
+      continue;
+    }
+    const x = EXPECT[k];
+    if (!ok(!!x, k + ": a front-page line the brief's R2 and R4 do not list (" + addr + ")")) { continue; }
+    seen[k] = true;
+    if (!ok(/^\?scene=[a-z0-9_]+$/.test(q), k + ": its address opens no scene (" + addr + ")")) { continue; }
+    const w = await h.boot(root, "solar-system", payload, opts("&" + q.slice(1)));
+    await settle();
+    const E = (s) => w.eval(s);
+    const SSD = "SolarSystemDrawer";
+    // What is expected, in the page's keys: the brief's rows, and for a
+    // planet's line every feature served in its fold.
+    let want = x.rows.slice();
+    if (x.features) {
+      want = want.concat(E(SSD + ".foldChildren(ssDrawer.rows, " + JSON.stringify(x.centre) + ")" +
+        ".map(r => r.key).filter(kk => { const g = sunGroups[ssIndex(kk)]; return g && !!sceneShellKeyOf(g); })"));
+    }
+    const nameOf = (kk) => E("(sunGroups[ssIndex(" + JSON.stringify(kk) + ")] || {name: " + JSON.stringify(kk + " (no row)") + "}).name");
+    const handleWant = x.group ? groupLabel[x.group] : nameOf(x.centre);
+    const a = await read(w);
+    console.log(k + " (" + q + "): " + a.names);
+    const extra = a.keys.filter(kk => want.indexOf(kk) < 0).map(nameOf);
+    const missing = want.filter(kk => a.keys.indexOf(kk) < 0).map(nameOf);
+    ok(same(a.keys, want), k + ": drawn on arrival is not R2's and R4's list" +
+       (extra.length ? "; drawn and not listed: " + extra.join(", ") : "") +
+       (missing.length ? "; listed and not drawn: " + missing.join(", ") : ""));
+    ok(!a.open, k + ": the list arrived open");
+    ok(a.handle === handleWant, k + ": the list's button reads \"" + a.handle + "\", not \"" + handleWant + "\"");
+    ok(a.mid === (x.centre || "center"), k + ": centred on " + a.mid + ", not " + (x.centre || "the Sun"));
+    if (x.foldShut) {
+      ok(a.folds.indexOf("body:" + x.foldShut) < 0,
+         k + ": the Pluto system's fold is open in the list (" + a.folds.join(", ") + ")");
+    }
+    ok(h.errors.length === 0, k + ": errors on arrival: " + h.errors.join(" | "));
+    // Move the room away, then Reset.
+    const ei = E("ssIndex('earth')");
+    E("sunGroups[" + ei + "].shown = true; ssDrawer.order = SolarSystemDrawer.orderAdd(ssDrawer.order, 'earth')");
+    await E("sunApplyVisibility(true, " + ei + ")"); await settle();
+    await click(w, "sun-drawer-btn");
+    ok((await read(w)).keys.indexOf("earth") >= 0, k + ": the walk did not move the room (Earth not ticked)");
+    await click(w, "sun-drawer-all");
+    const b = await read(w);
+    console.log("  after Reset: " + b.names);
+    const extraB = b.keys.filter(kk => want.indexOf(kk) < 0).map(nameOf);
+    const missingB = want.filter(kk => b.keys.indexOf(kk) < 0).map(nameOf);
+    ok(same(b.keys, want), k + ": drawn after Reset is not R2's and R4's list" +
+       (extraB.length ? "; drawn and not listed: " + extraB.join(", ") : "") +
+       (missingB.length ? "; listed and not drawn: " + missingB.join(", ") : ""));
+    ok(!b.open, k + ": the list is open after Reset");
+    ok(b.handle === a.handle, k + ": after Reset the button reads \"" + b.handle + "\", not \"" + a.handle + "\"");
+    ok(b.mid === a.mid, k + ": after Reset centred on " + b.mid + ", not " + a.mid);
+    ok(Math.abs(b.r - a.r) <= 1e-9 * Math.abs(a.r), k + ": after Reset the frame is " + b.r + ", not the scene's " + a.r);
+    ok(same(b.folds, a.folds), k + ": after Reset the list's folds are " + b.folds.join(", ") + ", not " + a.folds.join(", "));
+    ok(h.errors.length === 0, k + ": errors after Reset: " + h.errors.join(" | "));
+  }
+  Object.keys(EXPECT).forEach(function (k) { ok(!!seen[k], k + ": the brief's line is not on the front page"); });
+
+  // The plain opening's Reset is unchanged: the inner four.
+  {
+    const w = await h.boot(root, "solar-system", payload, opts(""));
+    await settle();
+    const E = (s) => w.eval(s);
+    const a = await read(w);
+    const ji = E("ssIndex('jupiter')");
+    E("sunGroups[" + ji + "].shown = true"); await E("sunApplyVisibility(true, " + ji + ")"); await settle();
+    await click(w, "sun-drawer-all");
+    const b = await read(w);
+    console.log("plain opening: " + a.names + "; after Reset: " + b.names);
+    ok(same(a.keys, ["mercury", "venus", "earth", "mars"]) && same(b.keys, a.keys) && b.mid === "center",
+       "the plain opening's Reset no longer puts back the inner four: " + b.keys.join(", "));
+  }
+
+  // R7: the rows marked description_first, by name, and each one's panel.
+  {
+    const rows = (((cfg.rooms || {})["solar-system"] || {}).drawer || {}).rows;
+    const marked = rows.filter(r => r && r.description_first === true).map(r => r.slug);
+    const w = await h.boot(root, "solar-system", payload, opts(""));
+    await settle();
+    const E = (s) => w.eval(s);
+    const names = marked.map(s => E("(sunGroups[ssIndex(" + JSON.stringify(s) + ")] || {name: " + JSON.stringify(s) + "}).name"));
+    console.log("description first (" + marked.length + "): " + names.join(", "));
+    ok(same(marked, LEAD_ROWS), "the rows marked description_first are not R7's ten: " + names.join(", "));
+    const bySlug = {};
+    (cfg.objects || []).forEach(o => { if (o && o.slug) { bySlug[o.slug] = o; } });
+    const first = (s) => String(s || "").split(/(?<=\.)\s/)[0];
+    for (const s of marked) {
+      const text = E("(function () { const i = ssIndex(" + JSON.stringify(s) + "); renderSunInfo(sunGroups[i]);" +
+                     " return document.getElementById('sun-info-focus').textContent; })()");
+      const row = rows.filter(r => r && r.slug === s)[0] || {};
+      const lead = first(bySlug[s] && bySlug[s].description);
+      const cls = row["in"] ? first((rows.filter(r => r && r.group === row["in"])[0] || {}).about) : null;
+      const own = row.about ? first(row.about) : null;
+      const at = [lead, cls, own].filter(Boolean).map(p => text.indexOf(p));
+      ok(lead && at.every(i => i >= 0) && at.every((i, j) => j === 0 || i > at[j - 1]),
+         s + ": its panel is not the description, then the class line, then its own sentence (at " + at.join(", ") + ")");
+    }
+  }
+
+  if (fails.length) {
+    console.log("LINE SCENES: " + fails.length + " of " + n + " checks FAIL");
+    process.exit(1);
+  }
+  console.log("LINE SCENES: " + n + " checks, all pass");
+})().catch(function (e) { console.log("WALK FAILED:", e.message); console.log(h.errors.join("\n").slice(0, 2000)); process.exit(1); });

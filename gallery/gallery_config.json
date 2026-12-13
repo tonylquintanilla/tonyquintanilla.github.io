@@ -4,7 +4,7 @@
   "sentence_more": "This one shows the Sun, the planets, moons, comets and spacecraft where they are today, from JPL's (NASA) data, updated every night.",
   "name_note": "I built this digital orrery for my daughter Paloma, whose name is Spanish for dove.",
   "lobby": {
-    "_note": "The front page's own words (L-578, design A3; Tony's approval of Dec 11, 2026, with his changes). A world's line is its room's sentence below, with its source; a {n} in a line is a count the page fills from the served data (data/objects_config.json), never typed. The buttons' words are gallery/first_guide.js's FRONT.",
+    "_note": "The front page's own words (L-578, design A3; Tony's approval of Dec 11, 2026, with his changes). A world's line is its room's sentence below, with its source; a {n} in a line is a count the page fills from the served data (data/objects_config.json), never typed. The buttons' words are gallery/first_guide.js's FRONT. Each line but the Sun's and Earth's opens its scene, interactive.html?scene=<name>, served in the rooms section of data/objects_config.json (L-578 push 4, Tony's rulings of Dec 12, 2026).",
     "also": "Also here: Earth's changing climate, measured, and our nearest stars.",
     "expect_title": "What to expect inside",
     "expect": [
@@ -23,11 +23,11 @@
       },
       {
         "room": "mercury",
-        "address": "interactive.html?centre=mercury"
+        "address": "interactive.html?scene=mercury"
       },
       {
         "room": "venus",
-        "address": "interactive.html?centre=venus"
+        "address": "interactive.html?scene=venus"
       },
       {
         "room": "earth",
@@ -36,38 +36,38 @@
       },
       {
         "room": "mars",
-        "address": "interactive.html?centre=mars"
+        "address": "interactive.html?scene=mars"
       },
       {
         "band": "belt",
         "label": "The main asteroid belt",
-        "address": "interactive.html?open=belt"
+        "address": "interactive.html?scene=belt"
       },
       {
         "room": "jupiter",
-        "address": "interactive.html?centre=jupiter"
+        "address": "interactive.html?scene=jupiter"
       },
       {
         "room": "saturn",
-        "address": "interactive.html?centre=saturn"
+        "address": "interactive.html?scene=saturn"
       },
       {
         "room": "uranus",
-        "address": "interactive.html?centre=uranus"
+        "address": "interactive.html?scene=uranus"
       },
       {
         "room": "neptune",
-        "address": "interactive.html?centre=neptune"
+        "address": "interactive.html?scene=neptune"
       },
       {
         "band": "tno",
         "label": "Beyond Neptune: the Kuiper belt",
-        "address": "interactive.html?open=tno"
+        "address": "interactive.html?scene=tno"
       },
       {
         "room": "pluto",
         "name": "The Pluto system",
-        "address": "interactive.html?centre=pluto_barycenter"
+        "address": "interactive.html?scene=pluto"
       },
       {
         "far": "Much farther: the Oort cloud."
@@ -78,13 +78,13 @@
         "group": "comets_all",
         "label": "Comets",
         "line": "The comets this orrery follows, grouped by their orbits, with {n} shown.",
-        "address": "interactive.html?open=comets_all"
+        "address": "interactive.html?scene=comets"
       },
       {
         "group": "spacecraft_all",
         "label": "Spacecraft",
         "line": "{about} {n} shown.",
-        "address": "interactive.html?open=spacecraft_all"
+        "address": "interactive.html?scene=spacecraft"
       }
     ],
     "sources": "Sources"

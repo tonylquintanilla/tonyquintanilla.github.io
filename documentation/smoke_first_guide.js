@@ -38,7 +38,7 @@
 // above the ways in; no Featured; and finding A, a centre's or the list's
 // link is not the room's plain opening.
 //
-// A SELF-TEST runs first and breaks the real file twenty-one ways, and plants
+// A SELF-TEST runs first and breaks the real file twenty-two ways, and plants
 // a page on another Plotly, three pages whose sideways line is wrong, and a
 // front page four ways; each must be caught. Then the worked cases on
 // the real file, the words, and the page's wiring. Gates: any failure,
@@ -46,7 +46,8 @@
 //
 // Written November 12, 2026 with Anthropic's Claude Opus 5.5 (L-527).
 // Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
-// front page A3 and finding A).
+// front page A3 and finding A; and push 4: a front-page line's scene,
+// scene=, runs no guide, and the break that shows it).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -209,6 +210,9 @@ function cases(G) {
   eq(run("?exhibit=solar-system&centre=pluto_barycenter", "on"), false, "a centre with the setting on: no guide");
   eq(run("?open=belt", null), false, "the list at a group (?open=belt): no guide");
   eq(run("?exhibit=solar-system&open=list&guide=1", "on"), false, "the list, even with guide=1: no guide");
+  // L-578 push 4: every line of the front page opens a scene (scene=).
+  eq(run("?scene=jupiter", null), false, "a front-page line's scene (?scene=jupiter), no setting yet: no guide");
+  eq(run("?exhibit=solar-system&scene=tno&guide=1", "on"), false, "a scene, even with guide=1: no guide");
   eq(run("?exhibit=solar-system&freeze=1&guide=1", "off"), true, "a Mode 5 knob beside ?guide=1 still runs");
   eq(G.withoutGuide("?exhibit=solar-system&guide=1&freeze=1"), "?exhibit=solar-system&freeze=1", "guide= leaves the address, the rest stays");
   eq(G.withoutGuide("?guide=0"), "", "guide= alone leaves an empty address");
@@ -524,8 +528,9 @@ const breaks = [
   ["a closing menu or an untick counts", 'if ((signal === "drawer" || signal === "tick") && on !== true) { return false; }', ""],
   ["none counts as off", 'function isOn(value) { return value !== "off"; }', 'function isOn(value) { return value === "on"; }'],
   ["a shared link runs it", 'return ex === "solar-system" && !p.has("show") && !p.has("at") &&', 'return ex === "solar-system" &&'],
-  ["a world's link runs it (finding A)", '!p.has("centre") && !p.has("open");', '!p.has("open");'],
-  ["the list's link runs it", '!p.has("centre") && !p.has("open");', '!p.has("centre");'],
+  ["a world's link runs it (finding A)", '!p.has("centre") && !p.has("open") && !p.has("scene");', '!p.has("open") && !p.has("scene");'],
+  ["the list's link runs it", '!p.has("centre") && !p.has("open") && !p.has("scene");', '!p.has("centre") && !p.has("scene");'],
+  ["a front-page line's scene runs it (push 4)", '!p.has("centre") && !p.has("open") && !p.has("scene");', '!p.has("centre") && !p.has("open");'],
   ["Everything opens no list", 'if (how === "all") { p.set("open", "list"); }', ""],
   ["the ring's sum without the perspective divide",
    "return { x: (0.5 + 0.5 * p[0] / p[3]) * width, y: (0.5 - 0.5 * p[1] / p[3]) * height };",

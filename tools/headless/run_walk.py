@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_walk.py -- run one of the five walks of the real page as a check of
+run_walk.py -- run one of the six walks of the real page as a check of
 the website's maintenance run, or install the library they need.
 
     python tools/headless/run_walk.py drawer     the drawer walk
@@ -8,6 +8,7 @@ the website's maintenance run, or install the library they need.
     python tools/headless/run_walk.py reset      the shell Reset walk
     python tools/headless/run_walk.py held       the held-body walk
     python tools/headless/run_walk.py encounter  the encounter walk
+    python tools/headless/run_walk.py scene      the front page's line scenes
     python tools/headless/run_walk.py --install  the library, once
 
 The gallery run's rows "Drawer walk" and "Clock walk" run this, at night
@@ -17,7 +18,9 @@ the dashboard"). Since Dec 12, 2026 the rows "Reset walk", "Held walk"
 and "Encounter walk" run it too (L-578 part H, Tony's "Agree." of Dec 11,
 16:14: on Dec 11 push 1 broke Earth's Reset under a green night, and only
 a hand run of the shell Reset walk caught it); their dashboard buttons
-are owed in the orrery (L-550). A walk opens the real interactive.html under jsdom, a
+are owed in the orrery (L-550). Since push 4 of L-578 (Dec 12, 2026) the
+row "Scene walk" runs it too, its dashboard button owed the same way. A
+walk opens the real interactive.html under jsdom, a
 library that stands in for a browser, uses the page as a visitor would,
 and holds what it shows to values the walk works out itself. On Nov 21
 the drawer walk caught three boxes printing a path's day one day early
@@ -54,7 +57,10 @@ WHAT ONE RUN DOES
                  unticks nothing), walked in the earth room;
          held:   a held body's box without its held sentence
                  (SolarSystemFigures.heldLine handed no hold);
-         encounter: "Back to Earth" that has lost its room's address.
+         encounter: "Back to Earth" that has lost its room's address;
+         scene:  Nereid added to Neptune's served scene, planted in a copy
+                 of data/objects_config.json (not the page), which the
+                 walk serves to the page in place of the real one.
        The reset, held and encounter walks use one scene, the Solar
        System room's at the run's minute (SOLAR_SYSTEM_DRIVER), as their
        hand runs did.
@@ -106,6 +112,9 @@ its scene at 17:09).
 Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578 part
 H): three more walks, reset, held and encounter, each with its planted
 fault (WALKS, _walk_cases).
+Updated December 12, 2026, evening, with Anthropic's Claude Opus 5.5
+(L-578 push 4): the scene walk, walk_line_scenes.js, whose planted fault
+is in the served config, not the page ("plant_file").
 """
 
 import datetime
@@ -191,6 +200,22 @@ WALKS = {
         "old": 'a.href = "interactive.html?exhibit=" + encodeURIComponent(centre.slug);',
         "new": 'a.href = "interactive.html";',
         "caught": "Back to Earth",
+    },
+    # L-578 push 4 (Dec 12, 2026; Tony's change 2 of that evening): each
+    # front-page line's scene, drawn on arrival and after Reset, by name
+    # against the brief's R2 and R4; planted, a moon added to a served
+    # list. The fault is planted in the config ("plant_file"), which the
+    # walk serves to the page in place of the real one.
+    "scene": {
+        "title": "SCENE WALK",
+        "script": "walk_line_scenes.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "plant_file": "data/objects_config.json",
+        "fault": "Nereid added to Neptune's scene",
+        "old": '"neptune": { "centre": "neptune", "drawn": ["neptune", "despina", "galatea", "larissa", "proteus", "triton"] }',
+        "new": '"neptune": { "centre": "neptune", "drawn": ["neptune", "despina", "galatea", "larissa", "proteus", "triton", "nereid"] }',
+        "caught": "FAIL neptune",
     },
 }
 
@@ -317,15 +342,17 @@ def node_walk(root, node, script, args, library=None):
 
 
 def plant(root, walk, folder):
-    """A planted copy of interactive.html, or (None, why)."""
-    with open(os.path.join(root, "interactive.html"), "rb") as f:
+    """A planted copy of interactive.html (or of the walk's "plant_file"),
+    or (None, why)."""
+    rel = walk.get("plant_file", "interactive.html")
+    with open(os.path.join(root, *rel.split("/")), "rb") as f:
         page = f.read()
     old, new = walk["old"].encode("ascii"), walk["new"].encode("ascii")
     n = page.count(old)
     if n != 1:
         return None, ("the planted fault (%s) could not be planted: its line "
-                      "is in interactive.html %d times, not once" % (walk["fault"], n))
-    path = os.path.join(folder, "planted_interactive.html")
+                      "is in %s %d times, not once" % (walk["fault"], rel, n))
+    path = os.path.join(folder, "planted_" + os.path.basename(rel))
     with open(path, "wb") as f:
         f.write(page.replace(old, new))
     return path, None
@@ -561,7 +588,7 @@ def main(argv):
         return install()
     if len(argv) == 2 and argv[1] in WALKS:
         return run(argv[1])
-    print("usage: run_walk.py drawer | clock | reset | held | encounter | --install")
+    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | --install")
     return 2
 
 

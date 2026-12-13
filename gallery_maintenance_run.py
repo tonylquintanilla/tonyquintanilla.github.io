@@ -84,12 +84,13 @@ site serving different bytes than your working copy is UNREACHABLE, not
 a pass, because the thing you meant to check is not the thing that
 answered.
 
-THE WALKS (L-545). Five rows, "Drawer walk", "Clock walk", "Reset walk",
-"Held walk" and "Encounter walk" (the last three since Dec 12, 2026,
-L-578 part H), are of the
-runner kind "walk": tools/headless/run_walk.py, run under this Python,
-which walks the real interactive.html under jsdom and then a planted
-copy that must fail. Exit 3 is UNREACHABLE: Node or the library (jsdom
+THE WALKS (L-545). Six rows, "Drawer walk", "Clock walk", "Reset walk",
+"Held walk", "Encounter walk" (those three since Dec 12, 2026, L-578
+part H) and "Scene walk" (since L-578's push 4, the same evening), are
+of the runner kind "walk": tools/headless/run_walk.py, run under this
+Python, which walks the real interactive.html under jsdom and then a
+planted copy that must fail (the scene walk's plant is in a copy of the
+served config, which it serves to the page). Exit 3 is UNREACHABLE: Node or the library (jsdom
 24.1.3 and the packages tools/headless/walks_library/package-lock.json
 pins, in the folder palomas_orrery_walks in the home folder) is missing
 or is not the lock's, and its line names the command that installs it.
@@ -970,6 +971,16 @@ OFFLINE_CHECKERS = [
 
     ("Encounter walk", "walk",
      ["tools/headless/run_walk.py", "encounter"], ".", "ENCOUNTER WALK:", False),
+
+    # L-578 push 4 (Dec 12, 2026; Tony's change 2 of that evening): every
+    # line of the front page opens its scene; the walk prints each line's
+    # rows drawn by name, on arrival and after Reset, against the brief's
+    # R2 and R4, the list closed and its button naming the group, and the
+    # rows whose description comes first (R7). Planted: Nereid added to
+    # Neptune's served scene, in a copy of the config. Its dashboard
+    # button is owed in the orrery (L-550). Gate.
+    ("Scene walk", "walk",
+     ["tools/headless/run_walk.py", "scene"], ".", "SCENE WALK:", False),
 
     # L-281 (2026-09-26): the lobby's guest book. It renders the real
     # data/guestbook.json with the real gallery/guestbook.js and fails
