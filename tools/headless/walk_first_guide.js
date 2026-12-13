@@ -54,6 +54,9 @@
 // Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
 // 4: a world's row opens its scene, scene=mars, centred on Mars; Halley
 // sits in Closed orbits, the comets' two groups).
+// Updated December 12, 2026, night, with Anthropic's Claude Opus 5.5 (L-578,
+// push 5, R5: the ways in are walked under the Spacecraft line and above
+// Sources).
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -670,6 +673,8 @@ function front(page) {
       line: q("#lobby-tutorial-line") && q("#lobby-tutorial-line").textContent,
       waysAt: order(q("#lobby-start-ways")), tutorialAt: order(box), featuredAt: order(featured),
       paloma: order(q(".lobby-note")), expectAt: order(q(".lobby-expect")), lineupAt: order(q("#lobby-lineup")),
+      spacecraftAt: order(q("#lobby-lineup a.lobby-traveller[data-group='spacecraft_all']")),
+      sourcesAt: order(q(".lobby-sources")),
       worlds: all("#lobby-lineup a.lobby-world").map(function (a) { return a.getAttribute("href"); }),
       kept: kept, wide: lobby ? document.documentElement.scrollWidth <= window.innerWidth : false
     };
@@ -724,12 +729,16 @@ async function frontWalk(browser) {
               "a first visit: the gold \"Show me around\" and its note, then \"Everything in the orrery\" and its line, each 44 px tall or more (" +
               f.ways.map(function (w) { return w.words + " " + w.h + " px"; }).join(", ") + "; " + f.notes.join(" / ") + ")") && good;
     good = ok(!f.tutorialShown, "no Tutorial row on a first visit") && good;
-    good = ok(f.featuredAt < 0 && f.paloma >= 0 && f.waysAt > f.paloma && f.expectAt > f.waysAt && f.lineupAt > f.expectAt,
-              "A3's order: the line about Paloma, the ways in, What to expect inside, the lineup; no Featured") && good;
+    // L-578 push 5 (R5, Tony's option A of Dec 12, 10:46): the ways in
+    // sit under the Spacecraft line and above Sources, for every visitor.
+    good = ok(f.featuredAt < 0 && f.paloma >= 0 && f.expectAt > f.paloma && f.lineupAt > f.expectAt &&
+              f.spacecraftAt > f.lineupAt && f.waysAt > f.spacecraftAt && f.sourcesAt > f.waysAt,
+              "the order (R5): the line about Paloma, What to expect inside, the lineup to the Spacecraft line, " +
+              "the ways in, Sources; no Featured") && good;
     good = ok(f.worlds.length === 10, "ten worlds in the lineup (" + f.worlds.join(", ") + ")") && good;
     good = ok(f.wide, "no sideways scroll on the front page") && good;
     good = ok(f.kept === null, "nothing kept before a choice") && good;
-    if (good) { stepsPassed.push("front page, a first visit: the two lines and Also here, Show me around and Everything with their notes, no Tutorial row, A3's order, ten worlds"); }
+    if (good) { stepsPassed.push("front page, a first visit: the two lines and Also here, Show me around and Everything with their notes, no Tutorial row, the ways in under the Spacecraft line (R5), ten worlds"); }
     if (process.env.WALK_SHOTS) {
       await c.page.screenshot({ path: path.join(process.env.WALK_SHOTS, "walk_front_first.png") }).catch(function () {});
     }

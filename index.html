@@ -277,7 +277,15 @@
        - Its words are served: gallery_config.json's "lobby" block, and
          each world's line its room's "sentence" with its "source". A
          "{n}" is a count read from data/objects_config.json, fetched
-         after the first screen is drawn. -->
+         after the first screen is drawn.
+     Updated: December 12, 2026, night, with Anthropic's Claude Opus 5.5
+       (L-578, push 5)
+       - R5 (Tony's option A of Dec 12, 10:46): the ways in -- "Show me
+         around" with its note on a first visit, or "Explore the solar
+         system" and the Tutorial row on a return, and "Everything in the
+         orrery" -- sit under the Spacecraft line and above Sources, for
+         every visitor. Sources is drawn once, apart from the lineup the
+         counts redraw (lobbySourcesHtml). -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1373,6 +1381,8 @@
            cross the doves. */
         .lobby-also { margin-top: 10px; font-size: 0.9rem; color: #9fb4cc; }
         .lobby-ways { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 22px; }
+        /* L-578 push 5 (R5): under the Spacecraft line, above Sources. */
+        .lobby-ways.lobby-ways-low { margin: 22px 0 14px; }
         .lobby-way-note, .lobby-also, .lobby-lineup-note, .lobby-far, .lobby-sources summary {
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7);
         }
@@ -3715,8 +3725,15 @@
                 if (line) h += '<span class="lobby-world-line">' + escapeHtml(line) + '</span>';
                 h += '</span>' + LOBBY_LIST_MARK + '</a>';
             });
-            // Sources: every page a world's line rests on, one link each,
-            // in the lineup's order.
+            return h;
+        }
+        // Sources: every page a world's line rests on, one link each, in
+        // the lineup's order; under the ways in since push 5 (R5), drawn
+        // once, apart from the lineup the counts redraw.
+        function lobbySourcesHtml() {
+            var B = lobbyBlock();
+            if (!B) return '';
+            var h = '';
             var seen = {}, links = [];
             (B.lineup || []).forEach(function (e) {
                 var node = e.room ? lobbyRoomNode(e.room) : null;
@@ -3769,13 +3786,15 @@
             var cfgNote = (window.__galleryConfig && window.__galleryConfig.name_note) || '';
             if (cfgNote) html += '<div class="welcome-note lobby-note">' + escapeHtml(cfgNote) + '</div>';
 
-            // The ways in (L-527; A3), drawn from the one setting.
-            html += '<div class="lobby-ways" id="lobby-start-ways">' + startWaysHtml() + '</div>';
-            // The Tutorial row, for a returning visitor only (A3).
-            html += tutorialHtml();
-
             html += lobbyExpectHtml();
             html += '<div class="lobby-lineup-box" id="lobby-lineup">' + lobbyLineupHtml() + '</div>';
+            // The ways in (L-527; A3), drawn from the one setting, under the
+            // Spacecraft line and above Sources for every visitor (L-578
+            // push 5, R5, Tony's option A of Dec 12, 10:46), and the
+            // Tutorial row under them, for a returning visitor only (A3).
+            html += '<div class="lobby-ways lobby-ways-low" id="lobby-start-ways">' + startWaysHtml() + '</div>';
+            html += tutorialHtml();
+            html += '<div class="lobby-sources-box">' + lobbySourcesHtml() + '</div>';
 
             // More to explore (L-517, board D): a picture strip for each
             // other subject, one tap to its page. A subject with no card

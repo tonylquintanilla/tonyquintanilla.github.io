@@ -721,6 +721,32 @@ opening's Reset; and the rows marked `description_first` by name, each
 panel in order. Planted: Nereid added to Neptune's served scene, in a
 copy of the config the walk serves to the page.
 
+**A SCENE'S BUTTON COUNTS WHAT IT LEAVES OUT** (L-578 push 5; Tony's
+ruling of Dec 12, 22:35, on his words of Dec 11, "listed in the
+additional objects button"). Where a scene leaves bodies out, the list's
+button reads, for example, "3 not drawn" with the list's arrow in front
+of the words (`#sun-drawer-chev-lead` shown, the arrow after the words
+hidden), and its first tap opens the list at the first body not drawn,
+as the list shows it, so the visitor can tick them. `ssSceneLeftOut`
+works them out from the served scene and the list, never typed: the
+bodies of the scene's group at any depth (`members`), or of the fold of
+the body it is centred on, in the list's own order (`listOrder`), that a
+visitor can tick and the scene left undrawn; a ring, a belt, a shell or
+the belt's cloud is not a body. `ssSceneMark` counts them as the scene
+opens and after its Reset, opens the folds down to the first (its group
+and the groups above it, or its planet's fold), and points the next
+scroll at it; the words show while the row in focus is the one the
+scene left there, as the group's name did. The count is fixed as the
+scene opens; it does not count down as the visitor ticks. Today: Saturn
+3 (Hyperion first), Neptune 1 (Nereid), the Pluto system 4 (Styx), the
+belt 7 (Dinkinesh), the Kuiper belt 13 (Ixion), the Comets 25 (Tempel
+2), the Spacecraft 19 (New Horizons); Mercury, Venus, Mars, Jupiter and
+Uranus leave nothing out and keep their button and tap. WALKED by the
+Scene walk: each scene's words, the arrow's place and the row one tap
+opens the list at, by name, on arrival and after Reset, against counts
+and names typed in the walk; the planted Nereid takes Neptune's "1 not
+drawn" away too.
+
 ## One drawer for every centre
 v1.33, L-515 (one nested tree), step 2a; Tony's rulings 2 and 10 of
 2026-11-07, on the ledger. The website's rooms are becoming ONE TREE:
@@ -2348,7 +2374,14 @@ on the Sun from the Solar System view never open the views.
 - THE LOGIC with no browser is `gallery/room_views.js` (`RoomViews`:
   `bodyOf`, `shown`, `read`, `stepOf`, `draws`, `boxText`), by L-338.
 - THE CONTROL, `#room-views`, three buttons with the served labels,
-  centred above the HUD row, hidden with the drawer open. The room opens
+  centred on the bottom row, right above the drawer button, hidden with
+  the drawer open. Since L-578 push 5 (R6, Tony's option A of Dec 12,
+  11:05) the bar and the HUD row swapped: while the bar is mounted
+  (`body.room-views-on`, set by `roomViewsMount`) the HUD row, the triad
+  when shown and the spacing chip, sits above the bar (96 px up, the
+  bar's 44 px and a 4 px gap over the 48 px bottom row), and the frame
+  note with it (176 px). A Mode 5 knob: Tony judges it on his phone;
+  shrinking the triad into a corner (option C) only on his word. The room opens
   on the first step (`roomViewsOpen`, after boot's Centre on Earth; on
   `?exhibit=sun` at the end of `ssFoldsAtOpening`, the room having ticked
   no body, `ownOpening`, and taken no kept ticks), framed by the room's

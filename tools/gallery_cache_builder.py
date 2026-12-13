@@ -255,6 +255,16 @@ Updated December 7, 2026 with Anthropic's Claude Opus 5.5 (L-558,
 Neptune's fold, Part 4): CENTER_SLUG_MAP gains Neptune ('@899', '899',
 'Neptune' -> 'neptune'), so its six moons, served around Neptune, are
 built.
+
+Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525, hold the
+bad data, made general by Tony's words of Dec 12, 20:22; night 112 lost
+to Phoebe in View centre, the third night one body turned red):
+hold_after_checks holds, after the swap, each body a night check failed
+on alone (a BODY FAULT line of gallery_maintenance_run.HOLDABLE_ROWS), at
+its entry in the cache the swap replaced, its positions file with it, a
+hold of kind 'check' naming the check; a body already held, or one the
+replaced cache does not serve, or more than HOLD_LIMIT in all, is refused
+and nothing is written. ended_entry ends such a hold in words of its own.)
 """
 
 import argparse
@@ -1856,6 +1866,8 @@ def ended_entry(obj, ended):
            else "JPL's positions were numbers again"
            if ended.get('kind') == 'not_a_number'
            else 'its fine layer was built' if ended.get('kind') == 'capture'
+           else "its fresh orbit passed tonight's checks"
+           if ended.get('kind') == CHECK_HOLD_KIND
            else 'its accuracy test passed')
     return {'slug': obj['slug'], 'name': obj['name'], 'since': ended.get('since'),
             'line': 'HOLD ENDED %s: held since %s; %s in this build'
@@ -1875,6 +1887,142 @@ def last_good_hold(obj, prior_index, kind, why, today, source):
             'first_why': (ph.get('first_why') or ph.get('why')) if ph else why,
             'from_generated': (prior_index or {}).get('generated'),
             'passed_before': True, 'source': source}
+
+
+# ===========================================================================
+# L-525, A HOLD AFTER THE CHECKS (Tony's ruling of Nov 11, "Hold the bad data
+# and report, then continue", made general by his words of Dec 12, 20:22:
+# "this was intended as a general rule when single bodies failed for some
+# reason is not cause to make the entire night fail"). Three nights were
+# lost to one body each in the night's checks, after the swap: run #58
+# (Deimos, Solar System figures, Nov 24), Dec 3 (one comet, Curve error)
+# and night 112 (Phoebe, View centre, Dec 12).
+#
+# The night (daily_run.py --night) calls hold_after_checks when a check
+# that may name a body (gallery_maintenance_run.HOLDABLE_ROWS) fails on
+# bodies alone, each named on a "BODY FAULT <slug>: ..." line. Each body is
+# served again from its entry in the cache the swap just replaced (.prev),
+# which on GitHub is the committed cache the site serves: the last that
+# passed a clean night. Its entry is copied whole, its "you are here" point
+# cleared, with a hold block of kind 'check' (since, why, first_why,
+# from_generated, passed_before, the check's name); a positions file it
+# names is copied with it. A body already held by the build is not held
+# again (there is nothing older to serve), nor one the replaced cache does
+# not serve. Then the whole night pass runs again; green, the night commits
+# with "HELD <name> (<check>)" in its title; red, nothing is committed.
+# The next build makes the body fresh, and the builder ends the hold
+# (ended_entry: "tonight's checks passed"); if a check fails on it again,
+# it is held again here, its first day kept. HOLD_LIMIT counts these holds
+# with the build's own.
+# ===========================================================================
+
+CHECK_HOLD_KIND = 'check'
+
+
+def hold_after_checks(live, prev, wanted, today=None):
+    """L-525: hold bodies a night check failed on, after the swap. live and
+    prev: the served cache's folder and the one the swap replaced. wanted:
+    [(slug, check, line)], one or more lines a body. Returns (held, refused):
+    held, the hold entries written, as the index lists them; refused, a
+    sentence for each body that could not be held, and nothing is written
+    when any is refused, or when the holds would pass HOLD_LIMIT."""
+    live, prev = Path(live), Path(prev)
+    today = today or _utcnow().strftime('%Y-%m-%d')
+    try:
+        with open(live / 'coverage_index.json', encoding='utf-8') as f:
+            index = json.load(f)
+    except (OSError, ValueError) as exc:
+        return [], ['the served index cannot be read (%s)' % exc]
+    try:
+        with open(prev / 'coverage_index.json', encoding='utf-8') as f:
+            prior_index = json.load(f)
+    except (OSError, ValueError) as exc:
+        return [], ['the cache the swap replaced (%s) cannot be read (%s), so '
+                    'there is nothing to hold at' % (prev, exc)]
+    by_slug = {}
+    for slug, check, line in wanted:
+        by_slug.setdefault(slug, []).append((check, line))
+    objects = index.get('objects') or {}
+    prior_objects = prior_index.get('objects') or {}
+    refused, entries, copies = [], {}, []
+    for slug in sorted(by_slug):
+        checks = by_slug[slug]
+        now = objects.get(slug)
+        before = prior_objects.get(slug)
+        if now is None:
+            refused.append('%s: not in the served cache' % slug)
+            continue
+        if now.get('hold'):
+            refused.append('%s: already held by tonight\'s build (%s), so there '
+                           'is nothing older to serve' % (slug, now['hold'].get('kind')))
+            continue
+        if not before:
+            refused.append('%s: the cache the swap replaced does not serve it, '
+                           'so there is nothing to hold at' % slug)
+            continue
+        names = sorted(set(c for c, _l in checks))
+        why = '; '.join('%s: %s' % (c, l) for c, l in checks)
+        ph = before.get('hold')
+        hold = {
+            'schema_version': HOLD_SCHEMA_VERSION,
+            'since': ph['since'] if ph else today,
+            'kind': CHECK_HOLD_KIND,
+            'why': why,
+            'first_why': (ph.get('first_why') or ph.get('why')) if ph else why,
+            'from_generated': (ph.get('from_generated') if ph
+                               else prior_index.get('generated')),
+            'passed_before': bool(ph.get('passed_before')) if ph else True,
+            'check': ', '.join(names),
+        }
+        entry = json.loads(json.dumps(before))
+        entry['as_of_today'] = None
+        entry['hold'] = hold
+        pos = entry.get('positions')
+        if isinstance(pos, dict) and pos.get('file'):
+            src = prev / pos['file']
+            if not src.is_file():
+                refused.append('%s: its positions file %s is not in the cache '
+                               'the swap replaced' % (slug, pos['file']))
+                continue
+            copies.append((src, live / pos['file']))
+        entries[slug] = entry
+    holds = index.get('holds')
+    if not isinstance(holds, dict):
+        holds = {'limit': HOLD_LIMIT, 'tolerance_deg': TRUST_TOLERANCE_DEG,
+                 'held': [], 'ended': []}
+    held_now = [h for h in holds.get('held') or [] if h.get('slug') not in entries]
+    if len(held_now) + len(entries) > HOLD_LIMIT:
+        refused.append('%d bodies would be held, more than HOLD_LIMIT (%d)'
+                       % (len(held_now) + len(entries), HOLD_LIMIT))
+    if refused:
+        return [], refused
+    new = []
+    for slug in sorted(entries):
+        entry = entries[slug]
+        hold = entry['hold']
+        line = 'HELD %s (%s) since %s: %s; %s' % (
+            entry.get('name') or slug, hold['check'], hold['since'], hold['why'],
+            hold_source_words(hold))
+        new.append({'slug': slug, 'name': entry.get('name') or slug,
+                    'since': hold['since'], 'kind': hold['kind'],
+                    'why': hold['why'], 'served': True, 'line': line,
+                    'check': hold['check']})
+        objects[slug] = entry
+    for src, dst in copies:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(str(src), str(dst))
+    holds['held'] = held_now + new
+    holds['ended'] = [h for h in holds.get('ended') or []
+                      if h.get('slug') not in entries]
+    index['holds'] = holds
+    index['objects'] = objects
+    text = json.dumps(index, indent=2)     # as derive_served writes it
+    with open(live / 'coverage_index.json', 'w', encoding='ascii',
+              newline='\n') as f:
+        f.write(text)
+    for h in new:
+        print("[HOLD] %s" % h['line'], flush=True)
+    return new, []
 
 
 def fetch_failure(exc):

@@ -200,6 +200,13 @@
 // 2026), so the worked cases of a cut craft are a made-up craft's, cut at
 // 3 March 2031, no longer BepiColombo's day and sentence; the rules are
 // unchanged. Updated December 10, 2026 with Anthropic's Claude Opus 5.5.
+//
+// L-525, hold the bad data, after night 112: a body held after the night's
+// checks prints its own sentence (a worked case, Phoebe's); and when every
+// failure names one body the served cache serves, by its slug first, and
+// none is a self-test, each is printed again as a BODY FAULT line, which
+// the night holds. Updated December 12, 2026 with Anthropic's Claude Opus
+// 5.5.
 
 "use strict";
 const fs = require("fs");
@@ -1146,6 +1153,11 @@ function heldWorked(lib) {
   const nan = lib.heldLine({ kind: "not_a_number", passed_before: true }, trust, "Vesta");
   want(/the last one this page could check against JPL; JPL's answers since gave positions that are not numbers\.$/.test(nan.line || ""),
        "a body held for positions that are not numbers does not say so: " + nan.line);
+  // L-525 (Dec 12, 2026): held after the night's checks.
+  const checkHeld = lib.heldLine({ kind: "check", passed_before: true, check: "View centre" }, trust, "Phoebe");
+  want(checkHeld.line === "Phoebe is drawn from JPL's orbit dated 11 November 2026, midnight on " +
+       "JPL's clock, the last one that passed this page's nightly checks; the newer one has not " +
+       "passed yet.", "a body held after the night's checks does not say so: " + checkHeld.line);
   const unchecked = lib.heldLine({ kind: "failed", passed_before: false }, trust, "Encke");
   want(/the last one this page served; it has not passed this page's check against JPL\.$/.test(unchecked.line || ""),
        "a hold at a build that had not passed either does not say so: " + unchecked.line);
@@ -2537,6 +2549,19 @@ console.log("");
 if (failures.length) {
   console.log("=== FAIL: " + failures.length + " problem(s)");
   failures.forEach(function (f) { console.log("  " + f); });
+  // L-525 (Dec 12, 2026): when every failure names one body the served
+  // cache serves, by its slug first ("deimos: ...", "deimos's box ..."),
+  // and none is a self-test, each is printed again as a BODY FAULT line,
+  // and the night holds those bodies at the cache the swap replaced
+  // (gallery_maintenance_run.HOLDABLE_ROWS). A fault a hold does not mend
+  // leaves the night's second pass red.
+  const bodyOf = failures.map(function (f) {
+    const m = /^([a-z0-9_]+)(?::|'s) /.exec(f);
+    return (m && !/SELF-TEST/.test(f) && (cov.objects || {})[m[1]]) ? m[1] : null;
+  });
+  if (bodyOf.every(Boolean)) {
+    failures.forEach(function (f, i) { console.log("  BODY FAULT " + bodyOf[i] + ": " + f); });
+  }
   process.exit(1);
 }
 console.log("=== PASS: the rule's " + ruleCases + " worked cases and " + RULE_PLANTS.length +

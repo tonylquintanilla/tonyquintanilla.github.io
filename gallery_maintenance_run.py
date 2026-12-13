@@ -333,6 +333,12 @@ Module updated: December 12, 2026 with Anthropic's Claude Opus 5.5
 a planted fault shown caught by tools/headless/run_walk.py. On Dec 11
 push 1 broke Earth's Reset under a green night; only a hand run of the
 shell Reset walk caught it.)
+Module updated: December 12, 2026 with Anthropic's Claude Opus 5.5
+(L-525, hold the bad data, after night 112): HOLDABLE_ROWS names the four
+rows whose failure can be one body's served data -- Solar System figures,
+View centre, Curve error, Compose children -- each printing BODY FAULT
+lines when every failure it found is one body's; body_faults reads them
+for the night (daily_run.py), and anything else stays red.)
 """
 
 import hashlib
@@ -430,6 +436,66 @@ NIGHT_SKIPS = {
 NIGHT_ARGS = {
     "Curve error": ["--night"],
 }
+
+# L-525 (hold the bad data), made general by Tony's words of Dec 12, 2026,
+# 20:22: "this was intended as a general rule when single bodies failed
+# for some reason is not cause to make the entire night fail". The rows
+# whose failure can be one body's served data, which a hold mends: each
+# prints, when every failure it found names one body, a line a body,
+# "BODY FAULT <slug>: <the failure>", and no such line when any failure
+# names no body or is its own self-test. At night (daily_run.py --night)
+# a red pass whose every red row is one of these, with such lines, holds
+# those bodies at the cache the swap replaced and runs the pass again.
+# Not here, each red by its own rule: the Kepler solver (it names a body
+# by its orbit's shape, but its fault is in the maths, which a hold would
+# hide); the Room clock (it tests the clock, which is no body, L-553);
+# Cache in step (a body whose config and cache disagree disagrees at its
+# older data too); Drawer order (two rows, not one body).
+HOLDABLE_ROWS = ("Solar System figures", "View centre", "Curve error",
+                 "Compose children")
+BODY_FAULT = "BODY FAULT "
+
+
+def body_faults(results):
+    """L-525: (wanted, red) from a pass's result rows. wanted: [(slug,
+    row, line)] for each BODY FAULT line of a failed HOLDABLE_ROWS row;
+    red: a sentence for each failure no hold can mend -- a failed row
+    outside HOLDABLE_ROWS, one that printed no BODY FAULT line, a failed
+    generator, an UNREACHABLE row. A pass with nothing red and nothing
+    wanted is (, ): green."""
+    wanted, red = [], []
+    for row in results:
+        state, label, only, checker = row[0], row[1], row[5], row[6]
+        if not checker:
+            if state == "FAIL":
+                red.append("the generator %s failed" % label)
+            continue
+        if only:
+            continue
+        if state == "N-A":
+            red.append("%s could not run (UNREACHABLE)" % label)
+            continue
+        if state != "FAIL":
+            continue
+        if label not in HOLDABLE_ROWS:
+            red.append("%s failed, and it names no single body a hold can "
+                       "mend" % label)
+            continue
+        lines = []
+        for text in (row[4] or "").splitlines():
+            t = text.strip()
+            if not t.startswith(BODY_FAULT):
+                continue
+            rest = t[len(BODY_FAULT):]
+            slug, sep, why = rest.partition(": ")
+            if sep and slug and all(c.isalnum() or c in "_-" for c in slug):
+                lines.append((slug, label, why))
+        if not lines:
+            red.append("%s failed on something that is not one body's data "
+                       "(no BODY FAULT line)" % label)
+            continue
+        wanted.extend(lines)
+    return wanted, red
 
 # ---- offline checkers ------------------------------------------------
 # (label, runner, argv-tail, cwd, verdict hint, report_only)

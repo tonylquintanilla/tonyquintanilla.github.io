@@ -411,6 +411,41 @@ continue."). Before, one failed test cut the site's window to 0.3 days.
   BUILT: L-508's quiet half (a ledger handle on the line); it stays loud.
 - THE CLOCK IS NOT A BODY: JPL not answering the clock or its witness
   still stops the build (L-541), after its second try.
+- A BODY A NIGHT CHECK FAILS ON IS HELD AFTER THE SWAP (L-525, Dec 12,
+  2026; Tony's words of 20:22: "this was intended as a general rule when
+  single bodies failed for some reason is not cause to make the entire
+  night fail"). Three nights were lost to one body each in the night
+  pass, after the swap: run #58 (Deimos), Dec 3 (one comet, Curve error)
+  and night 112 (Phoebe, View centre). Four rows may name a body
+  (`HOLDABLE_ROWS` in gallery_maintenance_run.py): Solar System figures,
+  View centre, Curve error and Compose children. Each prints, when every
+  failure it found is one body's served data and none is its self-test,
+  a "BODY FAULT <slug>: ..." line a body. `body_faults` reads them; a red
+  row outside the four, a row with no such line, a failed generator or
+  an UNREACHABLE row leaves the night red as before. Otherwise the
+  night (`hold_and_again` in daily_run.py) calls `hold_after_checks`:
+  each body is served from its entry in the cache the swap replaced
+  (`.prev`, which on GitHub is the committed cache the site serves),
+  whole, `as_of_today` cleared, its positions file copied with it, with
+  a `hold` block of kind `check` (`CHECK_HOLD_KIND`) naming the check;
+  its first day is kept if that entry was held. Refused, with nothing
+  written: a body already held tonight, one the replaced cache does not
+  serve, or more than `HOLD_LIMIT` held in all. Then the whole night pass
+  runs again (about 5 minutes); green, the night commits, its title
+  "HELD Phoebe (View centre) -- Nightly run ..."; red, nothing is
+  committed. The next build makes the body fresh and ends the hold, "its
+  fresh orbit passed tonight's checks" (`ended_entry`); failing again,
+  it is held again and its HOLD ENDED line taken back. The box prints
+  `HELD_WORDS.check`: "... the last one that passed this page's nightly
+  checks; the newer one has not passed yet." Curve error accepts a
+  capture craft held this way by its named hold, as one served
+  last-good. Not holdable, each red by its own rule: the Kepler solver
+  (a fault in the maths a hold would hide), the Room clock (the clock
+  is not a body), Cache in step and Drawer order. CHECKED:
+  `night_hold_checks` (9 more: Phoebe and a body on a positions file
+  held, the title, the figures check green whole, three refusals, the
+  hold ended and held again) and `hold_after_fixtures` in `daily_run.py
+  --check` (seven made-up passes and a planted fault).
 - THE THIRD TRIGGER: POSITIONS THAT ARE NOT NUMBERS (L-581, Dec 10). A
   fetch that raises `JplPositionsNotNumbers` holds the body at once, with
   no second try, by the same branch as a fetch JPL did not answer, any
@@ -806,6 +841,11 @@ ending in one gate:
   install tonight is NOT RUN instead: reported, not red (Tony's ruling
   B of 2026-11-26, L-485's R4), its line carrying npm's first error
   line (npm's last line only points at its log file).
+- A HOLD AFTER THE CHECKS (L-525, Dec 12, 2026): a night pass red only
+  on BODY FAULT lines of `HOLDABLE_ROWS` holds those bodies at the cache
+  the swap replaced and runs the whole pass again (`hold_and_again`);
+  green, the night goes on to the gate with the second pass's rows. See
+  A Body That Fails Its Test Is Held.
 - THE GATE (`night_gate`), exit 0 only when ALL hold, each failure named
   on the last line, "NIGHT RUN: RED -- ...": the pulls passed and match
   the orrery's GitHub copy, and did not move after the build; the

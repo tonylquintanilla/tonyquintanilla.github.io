@@ -40,7 +40,7 @@
 //
 // A SELF-TEST runs first and breaks the real file twenty-two ways, and plants
 // a page on another Plotly, three pages whose sideways line is wrong, and a
-// front page four ways; each must be caught. Then the worked cases on
+// front page five ways; each must be caught. Then the worked cases on
 // the real file, the words, and the page's wiring. Gates: any failure,
 // each named, exits 1.
 //
@@ -48,6 +48,10 @@
 // Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // front page A3 and finding A; and push 4: a front-page line's scene,
 // scene=, runs no guide, and the break that shows it).
+// Updated December 12, 2026, night, with Anthropic's Claude Opus 5.5
+// (L-578 push 5, R5): the front page's order is the line about Paloma,
+// What to expect inside, the lineup, the ways in, the Tutorial row, then
+// Sources; the old order (the ways in above the lineup) planted.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -460,13 +464,17 @@ function frontFails(front, cfg, meta) {
     if (!where) { f.push("the front page: function " + n[2] + " not found"); return; }
     if (where.indexOf(n[1]) < 0) { f.push("the front page: " + n[0] + " (" + n[1] + (n[2] ? ", in " + n[2] : "") + ") not found"); }
   });
-  // A3 (L-578): the line about Paloma, then the ways in, then the
-  // Tutorial row, then "What to expect inside"; no Featured on the lobby.
+  // The order since L-578 push 5 (R5, Tony's option A of Dec 12, 10:46):
+  // the line about Paloma, "What to expect inside", the lineup down to the
+  // Spacecraft line, the ways in, the Tutorial row, then Sources; no
+  // Featured on the lobby. (A3's order, until push 5: the ways in under
+  // the line about Paloma, above What to expect inside.)
   const lobby = fn("renderLobby");
-  const a = lobby.indexOf("var cfgNote"), b = lobby.indexOf("startWaysHtml()"),
-        c = lobby.indexOf("html += tutorialHtml();"), d = lobby.indexOf("html += lobbyExpectHtml();");
-  if (!(a >= 0 && b > a && c > b && d > c)) {
-    f.push("the front page: not the line about Paloma, the ways in, the Tutorial row, then What to expect inside");
+  const a = lobby.indexOf("var cfgNote"), d = lobby.indexOf("html += lobbyExpectHtml();"),
+        l = lobby.indexOf("lobbyLineupHtml()"), b = lobby.indexOf("startWaysHtml()"),
+        c = lobby.indexOf("html += tutorialHtml();"), e = lobby.indexOf("lobbySourcesHtml()");
+  if (!(a >= 0 && d > a && l > d && b > l && c > b && e > c)) {
+    f.push("the front page: not the line about Paloma, What to expect inside, the lineup, the ways in, the Tutorial row, then Sources");
   }
   if (lobby.indexOf("Featured") >= 0 && lobby.indexOf("lobby-heading\">Featured") >= 0) {
     f.push("the front page: Featured is back on the lobby");
@@ -575,16 +583,21 @@ const wrongColour = PAGE.replace("background: var(--accent); color: var(--bg-dee
 if (wrongColour === PAGE || uprightFails(wrongColour, load(SRC)).length === 0) {
   selfFails.push("self-test: a dark sideways line, not the cards' yellow, was not caught");
 }
-// The front page planted three ways: the old title, the Tutorial row
-// under the line about Paloma, and the page not drawn again from Back.
+// The front page planted four ways: the Tutorial row on a first visit,
+// the Tutorial row above the ways in, the ways in back above the lineup
+// (A3's order, before push 5), and the page not drawn again from Back.
 const FRONT_PAGE = read("index.html");
 const CFG = JSON.parse(read("gallery/gallery_config.json"));
 const META = JSON.parse(read("gallery/gallery_metadata.json"));
 const frontPlants = [
   ["the Tutorial row shown on a first visit", FRONT_PAGE.replace("if (G && box) box.hidden = G.frontView(guideValue()) === 'first';", "")],
   ["the Tutorial row above the ways in",
-   FRONT_PAGE.replace("            html += tutorialHtml();\n", "").replace("            // The ways in (L-527; A3), drawn from the one setting.\n",
-                      "            html += tutorialHtml();\n            // The ways in (L-527; A3), drawn from the one setting.\n")],
+   FRONT_PAGE.replace("            html += tutorialHtml();\n", "").replace("            html += '<div class=\"lobby-ways lobby-ways-low\"",
+                      "            html += tutorialHtml();\n            html += '<div class=\"lobby-ways lobby-ways-low\"")],
+  ["the ways in above the lineup, as before push 5",
+   FRONT_PAGE.replace("            html += '<div class=\"lobby-ways lobby-ways-low\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n", "")
+             .replace("            html += lobbyExpectHtml();\n",
+                      "            html += '<div class=\"lobby-ways\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n            html += lobbyExpectHtml();\n")],
   ["the page not drawn again from Back", FRONT_PAGE.replace("window.addEventListener('pageshow', guideViewsRefresh);", "")],
 ];
 frontPlants.forEach(function (p) {
@@ -593,7 +606,7 @@ frontPlants.forEach(function (p) {
 const oldLine = Object.assign({}, CFG, { sentence: "The solar system, Earth and the nearby stars in 3D, from real science data." });
 if (frontFails(FRONT_PAGE, oldLine, META).length === 0) { selfFails.push("self-test: the old line under the name was not caught"); }
 console.log("Self-test: the cases go red on demand (" + breaks.length + " ways, a page on another Plotly, three wrong sideways lines, " +
-            "and a front page four ways)." + (selfFails.length ? "" : " All caught."));
+            "and a front page five ways)." + (selfFails.length ? "" : " All caught."));
 
 const G = load(SRC);
 const failures = selfFails.concat(cases(G));

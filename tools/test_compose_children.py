@@ -41,11 +41,16 @@ Lagrange points: a point served around Earth is composed the same way, its
 own served position at the minute PLUS Earth's; a worked case, a fourth
 break (the parent subtracted from a point), and the real served points,
 each at Earth's marker plus its own place, its distance its own.)
+Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525, hold the
+bad data, made general after night 112): when every failure is one moon's,
+on the served data, each is printed again as "BODY FAULT <slug>: ..."
+(body_of), which the night holds.)
 """
 
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -271,6 +276,13 @@ def real_cases(cc, cfg, cov, positions=None):
     return fails, lines, missing
 
 
+def body_of(failure, cov):
+    """L-525: the slug a failure on the served data opens with ("io: ...",
+    "io is ...", "io's ..."), when the served cache serves it; else None."""
+    m = re.match(r"([a-z0-9_]+)(?::| is |'s )", failure)
+    return m.group(1) if m and m.group(1) in (cov.get("objects") or {}) else None
+
+
 def main():
     failures = []
     caught = []
@@ -305,6 +317,14 @@ def main():
         print("COMPOSE CHILDREN: FAIL %d" % len(failures))
         for f in failures:
             print("  - " + f)
+        # L-525 (Dec 12, 2026): when every failure is one moon's, on the
+        # served data (real_cases), each is printed again as a BODY FAULT
+        # line, and the night holds those moons at the cache the swap
+        # replaced (gallery_maintenance_run.HOLDABLE_ROWS).
+        one = [body_of(f, cov) if f in f2 else None for f in failures]
+        if all(one):
+            for slug, f in zip(one, failures):
+                print("  BODY FAULT %s: %s" % (slug, f))
         return 1
     print("COMPOSE CHILDREN: pass -- each moon is drawn at its planet's place by "
           "adding, its orbit around its planet's marker, its distance its own")

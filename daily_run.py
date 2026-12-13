@@ -290,6 +290,16 @@ the night reads its NOTES REMOVED line from the pulls, writes it on the
 pulls step and as "notes_removed" in the night's record, and --held-title
 ends with it, read by notes_removed_tonight(); --check runs two more title
 fixtures and a planted fault.)
+Module updated: December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525,
+hold the bad data; Tony, Dec 12, 20:22: "this was intended as a general
+rule when single bodies failed for some reason is not cause to make the
+entire night fail"): a red night pass whose every red row is one that may
+name a body (gallery_maintenance_run.HOLDABLE_ROWS), each with its BODY
+FAULT lines, holds those bodies at the cache the swap replaced
+(hold_and_again, the builder's hold_after_checks) and runs the pass again;
+green, the night goes on and its title names each body with its check,
+"HELD Phoebe (View centre)"; anything else is red as before. --check runs
+seven made-up passes and a planted fault (hold_after_fixtures).)
 """
 
 import datetime
@@ -601,10 +611,14 @@ def held_title(held, ended, walks=False, not_yet=None, ceiling=None,
     L-567: ceiling, the bodies still over 2.4 degrees at one orbit an hour,
     after the holds and before not_yet, every one named.
     L-554: removed, the notes the Objects mirror removed tonight, last,
-    the mirror's own line."""
+    the mirror's own line. L-525 (Dec 12): a body held after the night's
+    checks is named with the check, "HELD Phoebe (View centre)"."""
     parts = [WALKS_NOT_RUN_WORDS] if walks else []
     if held:
-        names = ", ".join(h["name"] for h in held)
+        # L-525: a body held after the night's checks carries the check's
+        # name, "HELD Phoebe (View centre)".
+        names = ", ".join(h["name"] + (" (%s)" % h["check"] if h.get("check")
+                                       else "") for h in held)
         parts.append("HELD %d bodies: %s" % (len(held), names)
                      if len(held) > 3 else "HELD %s" % names)
     if ended:
@@ -671,6 +685,9 @@ def held_fixtures():
          ["metis", "adrastea"]),
         ([h("Halley")], [], "WALKS NOT RUN: library did not install; HELD "
          "Halley; NOT YET ON THE WEBSITE (1): metis -- ", True, ["metis"]),
+        # L-525 (Dec 12): a body held after the night's checks, by its check.
+        ([dict(h("Phoebe"), check="View centre"), h("Halley")], [],
+         "HELD Phoebe (View centre), Halley -- ", False, None),
     ]
 
     def wrong(fn):
@@ -761,7 +778,101 @@ def held_fixtures():
                  "out): %s" % ("caught on %d of %d nights"
                               % (caught, len(removed_cases))
                               if caught else "NOT CAUGHT"))
-    return passed, total, lines
+    p, t, more = hold_after_fixtures()
+    return passed + p, total + t, lines + more
+
+
+def hold_after_fixtures():
+    """L-525 (Dec 12, 2026): the hold after the night's checks on made-up
+    passes, the builder's hold and the second pass stood in for. Each must
+    come out as it should: (1) one body a View centre line names is held
+    and the second pass is green -- the night goes on; (2) the second pass
+    still red -- red, said so; (3) the hold refused -- red, said so;
+    (4) a red row no hold can mend (Kepler solver, with a BODY FAULT line)
+    -- no hold, red as before; (5) a holdable row with no BODY FAULT line
+    (its self-test) -- no hold; (6) a body fault beside an UNREACHABLE row
+    -- no hold; (7) a failed generator -- no hold. And a planted fault: a
+    reader that takes every failed row as holdable must be caught by (4)."""
+    import contextlib
+    import io
+    import gallery_maintenance_run as gmr
+
+    def row(state, label, output="", checker=True, only=False):
+        return (state, label, 0.0, "", output, only, checker)
+    phoebe = ("  BODY FAULT phoebe: with saturn at the middle its 32-bit "
+              "error is 0.5496 km, not under 0.5 km")
+    cases = [
+        ("one body held, the second pass green",
+         [row("FAIL", "View centre", phoebe), row("PASS", "Curve error")],
+         0, "PASS", None),
+        ("one body held, the second pass still red",
+         [row("FAIL", "View centre", phoebe)], 1, "PASS", "still red"),
+        ("the hold refused",
+         [row("FAIL", "View centre", phoebe)], 0, "REFUSE", "refused"),
+        ("a row no hold can mend",
+         [row("FAIL", "Kepler solver", "  BODY FAULT halley: e"),
+          row("FAIL", "View centre", phoebe)], 0, "PASS", "no hold"),
+        ("a holdable row's own self-test",
+         [row("FAIL", "View centre", "  - SELF-TEST: stayed green")],
+         0, "PASS", "no hold"),
+        ("beside an UNREACHABLE row",
+         [row("FAIL", "View centre", phoebe), row("N-A", "Scene walk")],
+         0, "PASS", "no hold"),
+        ("a failed generator",
+         [row("FAIL", "View centre", phoebe),
+          row("FAIL", "Objects mirror", checker=False)], 0, "PASS", "no hold"),
+    ]
+
+    def run(case, reader=None):
+        _label, rows, code2, hold_says, _want = case
+        calls = []
+
+        def hold(wanted):
+            calls.append(wanted)
+            if hold_says == "REFUSE":
+                return [], ["phoebe: the cache the swap replaced does not serve it"]
+            return [{"name": w[0].title(), "check": w[1]} for w in wanted], []
+
+        real = gmr.body_faults
+        if reader is not None:
+            gmr.body_faults = reader
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code, _r, _s, why = hold_and_again(
+                    gmr, rows, [], [], hold=hold,
+                    again=lambda: (code2, rows, []))
+        finally:
+            gmr.body_faults = real
+        return code, why, calls
+
+    def right(case, got):
+        code, why, calls = got
+        want = case[4]
+        if want is None:
+            return code == 0 and why is None and len(calls) == 1 \
+                and calls[0][0][:2] == ("phoebe", "View centre")
+        if want == "no hold":
+            return code == 1 and why is None and not calls
+        return code == 1 and why is not None and want in why
+    wrong = [c[0] for c in cases if not right(c, run(c))]
+    lines = ["  hold after the checks: %d of %d made-up passes come out as "
+             "they should%s" % (len(cases) - len(wrong), len(cases),
+                                "" if not wrong else " -- WRONG: %s"
+                                % "; ".join(wrong))]
+
+    def every_row(results):
+        wanted = []
+        for r in results:
+            if r[0] == "FAIL":
+                for t in (r[4] or "").splitlines():
+                    if gmr.BODY_FAULT in t:
+                        slug, _s, why = t.strip()[len(gmr.BODY_FAULT):].partition(": ")
+                        wanted.append((slug, r[1], why))
+        return wanted, []
+    caught = not right(cases[3], run(cases[3], reader=every_row))
+    lines.append("  hold after the checks, planted fault (every failed row "
+                 "taken as holdable): %s" % ("caught" if caught else "NOT CAUGHT"))
+    return (not wrong) + caught, 2, lines
 
 
 # L-558: a made-up website list for not_yet_fixtures: the Sun and Io,
@@ -1426,6 +1537,66 @@ def night_red(reasons, steps, started):
     return 1
 
 
+def _builder():
+    """L-525: the cache builder (tools/gallery_cache_builder.py), the one
+    home of a hold, for the hold after the checks."""
+    tools = os.path.join(ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import gallery_cache_builder
+    return gallery_cache_builder
+
+
+def hold_and_again(gmr, mrows, skipped, steps, hold=None, again=None):
+    """L-525: after a red night pass, (code, rows, skipped, why). When every
+    red row is one gmr.HOLDABLE_ROWS names and each printed its bodies on
+    BODY FAULT lines, those bodies are held at the cache the swap replaced
+    (the builder's hold_after_checks) and the whole pass runs again: its
+    result is returned, why None when it is green. Anything else is
+    returned as it came, why None, for the gate to turn red as before;
+    why says what went wrong when the hold was refused or the pass is
+    still red after it. hold and again stand in for the builder's hold and
+    the pass in the fixtures (hold_fixtures)."""
+    wanted, red = gmr.body_faults(mrows)
+    print("")
+    print(LINE)
+    print("  DAILY RUN step 4b: a hold after the checks (L-525)")
+    print(LINE)
+    if red or not wanted:
+        print("  No hold: %s." % ("; ".join(red) if red else
+                                 "no red row named a body"))
+        print("  The night is red, as before.")
+        return 1, mrows, skipped, None
+    for slug, row, line in wanted:
+        print("  BODY FAULT in %s -- %s: %s" % (row, slug, line))
+    if hold is None:
+        hold = lambda w: _builder().hold_after_checks(
+            os.path.join(ROOT, "data", "solar-system"),
+            os.path.join(ROOT, "data", "solar-system.prev"), w)
+    if again is None:
+        again = lambda: gmr.night_pass(ROOT)
+    held, refused = hold(wanted)
+    names = ", ".join("%s (%s)" % (h["name"], h.get("check")) for h in held)
+    steps.append(("Hold after the checks",
+                  ("held %s" % names) if held else "refused", 0.0))
+    if refused:
+        for line in refused:
+            print("  NOT HELD: %s" % line)
+        return 1, mrows, skipped, ("a check failed on %s, and the hold was "
+                                   "refused: %s" % (
+                                       ", ".join(sorted(set(w[0] for w in wanted))),
+                                       "; ".join(refused)))
+    print("  Held: %s. The night pass runs again." % names)
+    t0 = time.time()
+    code, rows, skipped = again()
+    steps.append(("Night pass, after the hold", "exit %s" % code,
+                  time.time() - t0))
+    if code != 0:
+        return code, rows, skipped, ("the night pass is still red after "
+                                     "holding %s" % names)
+    return code, rows, skipped, None
+
+
 def night_main():
     started = datetime.datetime.now(datetime.timezone.utc)
     stamp = utc_stamp(started)
@@ -1521,6 +1692,16 @@ def night_main():
     checks_code, mrows, skipped = gmr.night_pass(ROOT)
     steps.append(("Maintenance run, night pass", "exit %s" % checks_code,
                   time.time() - t0))
+    # L-525 (hold the bad data; Tony, Dec 12, 2026, 20:22: "this was
+    # intended as a general rule when single bodies failed for some reason
+    # is not cause to make the entire night fail"). A pass red only on
+    # bodies a check names (gmr.body_faults) holds them at the cache the
+    # swap replaced, and runs again; anything else stays red, as before.
+    if checks_code != 0:
+        checks_code, mrows, skipped, why = hold_and_again(
+            gmr, mrows, skipped, steps)
+        if why:
+            return night_red([why], steps, started)
     after = pulled_shas(ROOT)
 
     # The gate (R1).

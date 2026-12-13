@@ -237,6 +237,9 @@
 // The words are the orrery's, never typed here. Titan leaves
 // CHECKED_NAMES: its distance now prints by Jacobson (2022)'s row. Written
 // with Anthropic's Claude Opus 5.5.
+// L-525 (Dec 12, 2026): a body held after the night's checks prints its
+// own sentence, HELD_WORDS.check, the words Tony approved that night.
+// Written with Anthropic's Claude Opus 5.5.
 
 (function (global) {
   "use strict";
@@ -955,6 +958,13 @@
         "clock, the last one this page could check against JPL; JPL's " +
         "answers since gave positions that are not numbers.";
     },
+    // L-525 (Dec 12, 2026): held after the night's checks, at the cache
+    // the night replaced; the words Tony approved that night ("Yes").
+    check: function (who, dated) {
+      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
+        "clock, the last one that passed this page's nightly checks; the " +
+        "newer one has not passed yet.";
+    },
     unchecked: function (who, dated) {
       return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
         "clock, the last one this page served; it has not passed this page's " +
@@ -977,6 +987,7 @@
                                 "from is not served, so the sentence is not shown" };
     }
     var kind = hold.passed_before === false ? "unchecked"
+             : hold.kind === "check" ? "check"
              : hold.kind === "not_a_number" ? "not_a_number"
              : (hold.kind === "failed" ? "failed" : "unanswered");
     return { line: HELD_WORDS[kind](subject(name), dated), why: null };

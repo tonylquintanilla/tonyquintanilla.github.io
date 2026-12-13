@@ -105,12 +105,19 @@ night's run (--night), named as not held anywhere else (hold_captures).
 Updated November 24, 2026 with Anthropic's Claude Opus 5.5 (L-553): a craft
 served last-good is accepted by its named hold, its held-out half gating
 on the days that print a figure; position_at is handed the no-figure days.
+Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525, hold the
+bad data, made general after night 112): when every finding names one body
+the served cache serves, and none is the capture self-test's, each is
+printed again as "BODY FAULT <slug>: ..." (body_fault_lines), which the
+night holds; a craft the night held after its checks is accepted by its
+named hold, as one served last-good is.
 """
 
 import glob
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -297,6 +304,27 @@ def not_held_here(cb):
                (cb or {}).get("worst", "?")))
 
 
+# L-525 (Dec 12, 2026): the capture self-test's own findings, which name a
+# craft but are the check's, not the craft's data; never a BODY FAULT.
+SELF_TEST_LINES = set()
+
+
+def body_fault_lines(bad, index):
+    """L-525: one "BODY FAULT <slug>: <line>" a finding, when every finding
+    names one body the served cache serves ("<slug> at JD ...", "<slug>:
+    ...") and none is the self-test's; otherwise none, and the night stays
+    red. The night holds those bodies (gallery_maintenance_run
+    .HOLDABLE_ROWS)."""
+    served = (index or {}).get("objects") or {}
+    out = []
+    for line in bad:
+        m = re.match(r"([a-z0-9_]+)(?: at JD |: )", line)
+        if not m or m.group(1) not in served or line in SELF_TEST_LINES:
+            return []
+        out.append("BODY FAULT %s: %s" % (m.group(1), line))
+    return out
+
+
 def hold_captures(index, cfg, night=False, served=None):
     """(lines, failures, held) for the capture craft, read from the served
     cache (served: its folder, data/solar-system by default). JPL's check
@@ -326,17 +354,22 @@ def hold_captures(index, cfg, night=False, served=None):
             payload = json.loads(handle.read().decode("utf-8"))
         rows, reach = rs._series(payload), rs.reach_of(payload)
         nofig = rs.nofig_of(payload)
-        if cb.get("last_good"):
+        check_held = ((o or {}).get("hold") or {}).get("kind") == "check"
+        if cb.get("last_good") or check_held:
             # L-553: served last-good, so no check points from tonight; its
             # JPL half is not held tonight, and it is accepted only by its
             # named hold. Its held-out half still gates.
+            # L-525 (Dec 12): so is a craft the night held after its checks,
+            # at the cache the swap replaced: tonight's check points are not
+            # for the layer it is served.
             h = (o or {}).get("hold") or {}
             listed = set(x.get("slug") for x in
                          ((index or {}).get("holds") or {}).get("held") or [])
             if not (h.get("kind") and h.get("since") and h.get("why"))                     or slug not in listed:
                 bad.append("%s: served last-good (%s) with no hold named in "
                            "its entry and the index's list of held bodies"
-                           % (slug, cb.get("last_good_why")))
+                           % (slug, cb.get("last_good_why")
+                              or "held after the night's checks"))
                 continue
             cases = capture_cases(rows, [], cb, reach, nofig)
             accepted.append(slug)
@@ -344,7 +377,7 @@ def hold_captures(index, cfg, night=False, served=None):
                          "served last-good (%s); its JPL half not held "
                          "tonight; no distance on %d day(s)%s"
                          % (slug, len(cases), h.get("since"),
-                            cb.get("last_good_why"),
+                            cb.get("last_good_why") or h.get("why"),
                             len(cb.get("no_figure_days") or []),
                             (": " + ", ".join(cb.get("no_figure_days")))
                             if cb.get("no_figure_days") else ""))
@@ -386,6 +419,7 @@ def hold_captures(index, cfg, night=False, served=None):
         st_lines, st_bad = capture_self_test(slug, rows, checks, cb, reach)
         lines.extend(st_lines)
         bad.extend(st_bad)
+        SELF_TEST_LINES.update(st_bad)      # L-525: never a body's fault
         if not held or not jpl:
             bad.append("%s: %d held out and %d check minutes; nothing to hold"
                        % (slug, len(held), len(jpl)))
@@ -488,6 +522,8 @@ def main():
     bad.extend(cap_bad)
     if bad:
         for line in bad[:20]:
+            print("  " + line)
+        for line in body_fault_lines(bad, index):
             print("  " + line)
         n_cap = len(cap_bad)
         print("CURVE ERROR: FAIL -- %d miss(es) larger than the error printed "

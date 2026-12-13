@@ -23,12 +23,18 @@
 //   2. THE PRECISION, measured: Math.fround on the served positions the
 //      root draws, from the Sun and from each moon's planet, printed by
 //      name every run. Fails if the shift does not take every moon's
-//      32-bit error under half a kilometre, the finest a distance in the
-//      room prints (SolarSystemFigures.FINEST_KM, read from its file).
-//      That alone is the rule; the error from the Sun is printed beside
-//      it and ruled on no more (November 26, below). Worked cases hold the
-//      rule both ways, and the served positions measured again with the
-//      shift left out must fail it, by name.
+//      32-bit error under half the last place its own box prints, worked
+//      out by the room's own figures code (SolarSystemFigures.distanceLine)
+//      from the same served data (Tony's ruling of Dec 12, 2026, after
+//      night 112); a moon whose box prints no distance is held to half a
+//      kilometre, the finest a distance in the room prints
+//      (SolarSystemFigures.FINEST_KM, read from its file). That alone is
+//      the rule; the error from the Sun is printed beside it and ruled on
+//      no more (November 26, below). Worked cases hold the rule both ways,
+//      night 112's Phoebe among them, and the served positions measured
+//      again with the shift left out must fail it, by name. When every
+//      failure is one moon's, each is printed again as a BODY FAULT line,
+//      which the night holds (L-525, Dec 12).
 //   3. interactive.html loads the file and every reader agrees on the
 //      shift: Go To, Center on, Home and Reset move the middle; the arrows
 //      and the far lines are handed the box in absolute points; the axis
@@ -76,6 +82,11 @@
 // Updated December 8, 2026 with Anthropic's Claude Opus 5.5 (L-558,
 // Pluto's fold, Part 4: an opening's `children` ticks the children it
 // names, and a name that is none of them is reported, Tony's ruling 2).
+// Updated December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525, night
+// 112: Phoebe's 0.5496 km turned the night red against half a kilometre,
+// while its box prints to 1,000 km. Each moon is held to half the last
+// place its own box prints, Tony's ruling of Dec 12; the planted fault
+// still caught by name; a one-moon failure printed as a BODY FAULT line.)
 
 "use strict";
 const fs = require("fs");
@@ -269,11 +280,18 @@ if (!(typeof FINEST_KM === "number" && FINEST_KM > 0)) {
 // that ratio failed by chance: the Moon on 27 November 2026 UTC, shifted
 // 0.0149 km against 0.9 km from the Sun (night #64). The error from the
 // Sun is printed beside it, by name, and is no rule.
-function shiftFault(slug, centre, shifted, finest) {
-  if (typeof finest === "number" && finest > 0 && shifted < finest) { return null; }
+// L-525's night 112 (Dec 12, 2026; Tony's ruling that night, "Hold each
+// moon to the precision its own box prints, not the room's finest"): a
+// moon's limit is half the last place its own box prints, worked out by
+// the room's own figures code from the same served data (limitFor);
+// FINEST_KM only for a moon whose box prints no distance. Phoebe's box
+// prints to the thousands of kilometres; its error of 0.5496 km that
+// night sat two thousand times inside what it shows.
+function shiftFault(slug, centre, shifted, limit, words) {
+  if (typeof limit === "number" && limit > 0 && shifted < limit) { return null; }
   return slug + ": with " + centre + " at the middle its 32-bit error is " + shifted +
-         " km, not under " + finest + " km, the finest a distance in the room prints " +
-         "(SolarSystemFigures.FINEST_KM)";
+         " km, not under " + limit + " km, " + (words || "the finest a distance in the room prints " +
+         "(SolarSystemFigures.FINEST_KM)");
 }
 // Worked cases: the night that went red is green, and the rule still
 // fails where it should.
@@ -282,12 +300,45 @@ const preciseCases = [];
  ["the Moon with the shift left out, 0.9 km", 0.9, 0.5, false],
  ["an error of exactly half a kilometre", 0.5, 0.5, false],
  ["an error that is not a number", NaN, 0.5, false],
- ["no finest figure read", 0.0149, undefined, false]].forEach(function (c) {
+ ["no finest figure read", 0.0149, undefined, false],
+ // Night 112: Phoebe's box prints to the thousands of kilometres.
+ ["Phoebe of night 112, 0.5496 km, its box printing to 1,000 km", 0.5496, 500, true],
+ ["Phoebe at 600 km, its box printing to 1,000 km", 600, 500, false]].forEach(function (c) {
   if ((shiftFault("moon", "earth", c[1], c[2]) === null) !== c[3]) {
     failures.push("the precision rule's worked case is wrong: " + c[0] + " should be " + (c[3] ? "green" : "red"));
   } else { preciseCases.push(c[0] + (c[3] ? " green" : " red")); }
 });
-console.log("The precision rule's worked cases (" + preciseCases.length + " of 5 hold): " + preciseCases.join("; ") + ".");
+console.log("The precision rule's worked cases (" + preciseCases.length + " of 7 hold): " + preciseCases.join("; ") + ".");
+// Each moon's limit: half the last place its box prints, worked out by
+// SolarSystemFigures.distanceLine from the served miss, trust and accuracy
+// as the box is (the driver's _measure, as the figures check copies it);
+// FINEST_KM where the box prints no distance.
+function servedMeasure(rec) {
+  const m = rec && rec.miss;
+  if (!m || typeof m !== "object") { return null; }
+  const listed = !!(rec.osculating_series && (rec.osculating_series.orbits || []).length);
+  let sv = m.served || {};
+  if (!listed && sv.basis !== "one_orbit") { sv = (m.one_orbit || {}).worst || {}; }
+  if (typeof sv.distance_km !== "number" || typeof sv.position_km !== "number") { return null; }
+  return { distance_km: sv.distance_km, position_km: sv.position_km, past: false,
+           basis: listed ? "orbit_list" : "one_orbit",
+           count: listed ? rec.osculating_series.orbits.length : 1,
+           spacing_hours: listed ? rec.osculating_series.spacing_hours : null };
+}
+function limitFor(o, rec, C, jd) {
+  const SSF = global.SolarSystemFigures;
+  const t = rec.trust || {};
+  const d = SSF.distanceLine({ x: C[0], y: C[1], z: C[2] },
+                             { rate_deg_per_day: t.error_rate_deg_per_day, element_epoch_jd: t.element_epoch_jd },
+                             jd, o.position_accuracy || null, KM, null, o.center_slug, o.name,
+                             { measure: servedMeasure(rec), check: o.check || null });
+  if (d && d.line && typeof d.kmPlace === "number" && isFinite(d.kmPlace)) {
+    const place = Math.pow(10, d.kmPlace);
+    return { km: place / 2, place: place,
+             words: "half the last place its own box prints (" + place.toLocaleString("en-US") + " km)" };
+  }
+  return { km: FINEST_KM, place: null, words: null };
+}
 function measure(shiftLeftOut) {
   const out = [];
   const cov = JSON.parse(fs.readFileSync(path.join(root, "data", "solar-system", "coverage_index.json"), "utf8"));
@@ -321,19 +372,23 @@ function measure(shiftLeftOut) {
     // shiftLeftOut is the planted fault: the moon measured where it was,
     // its planet never taken off.
     const shifted = REAL.float32ErrorKm(shiftLeftOut ? sum : C, KM);
-    out.push([o.slug, o.center_slug, Math.hypot.apply(null, sum), fromSun, shifted]);
+    out.push([o.slug, o.center_slug, Math.hypot.apply(null, sum), fromSun, shifted, limitFor(o, rec, C, jd)]);
   });
   return out;
 }
 const measured = measure(false);
 if (!measured.length) { failures.push("no moon was measured, so the shift's gain was not shown"); }
+// L-525 (Dec 12, 2026): a failure that is one moon's served data, by its
+// slug; when every failure is one, each is printed as a BODY FAULT line,
+// and the night holds those moons (gallery_maintenance_run.HOLDABLE_ROWS).
+const bodyFault = {};
 measured.forEach(function (m) {
-  const f = shiftFault(m[0], m[1], m[4], FINEST_KM);
-  if (f) { failures.push(f); }
+  const f = shiftFault(m[0], m[1], m[4], m[5].km, m[5].words);
+  if (f) { failures.push(f); bodyFault[f] = m[0]; }
 });
 // The planted fault, on the same served data: with the shift left out,
 // the rule must catch a moon, by name.
-const plantedCaught = measure(true).filter(function (m) { return shiftFault(m[0], m[1], m[4], FINEST_KM); })
+const plantedCaught = measure(true).filter(function (m) { return shiftFault(m[0], m[1], m[4], m[5].km, m[5].words); })
                                    .map(function (m) { return m[0]; });
 if (measured.length && !plantedCaught.length) {
   failures.push("SELF-TEST: the precision rule stayed green with the shift left out (L-515, night #64)");
@@ -343,7 +398,8 @@ console.log("Self-test: with the shift left out, the precision rule fails on " +
 console.log("The 32-bit error (Math.fround) on each moon the root draws, from the Sun, and with its planet at the middle:");
 measured.forEach(function (m) {
   console.log("  " + (m[0] + " around " + m[1] + "                         ").slice(0, 34) +
-              m[2].toFixed(2) + " AU out: " + m[3].toFixed(1) + " km, shifted " + m[4].toFixed(5) + " km");
+              m[2].toFixed(2) + " AU out: " + m[3].toFixed(1) + " km, shifted " + m[4].toFixed(5) +
+              " km, under " + m[5].km + " km" + (m[5].place ? "" : " (no distance printed: the room's finest)"));
 });
 
 // 3. The page.
@@ -401,8 +457,13 @@ console.log("Centres in the tree (" + centres.length + "): " + centres.join(", "
 if (failures.length) {
   console.log("=== FAIL: " + failures.length + " ===");
   failures.forEach(function (f) { console.log("  - " + f); });
+  if (failures.every(function (f) { return !!bodyFault[f]; })) {
+    failures.forEach(function (f) {
+      console.log("  BODY FAULT " + bodyFault[f] + ": " + f.slice(bodyFault[f].length + 2));
+    });
+  }
   process.exit(1);
 }
 console.log("=== PASS: the view is centred where Tony ruled, the trail is the path down the tree, " +
             "Center on opens a centre's own opening, and the shift takes every moon's 32-bit error " +
-            "under half a kilometre with every reader agreeing on it ===");
+            "under half the last place its own box prints, with every reader agreeing on it ===");

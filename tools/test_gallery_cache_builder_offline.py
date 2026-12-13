@@ -191,6 +191,14 @@ pair. A stand-in shaped like Comet West, its times printed to nine
 decimals of a day as JPL prints them, passes Curve error's own test with
 the rule; with the rule planted off, the pair's rounding is caught as a
 miss larger than its printed error, by name.)
+Module updated: December 12, 2026 with Anthropic's Claude Opus 5.5 (L-525,
+hold the bad data, after night 112): night_hold_checks plants the hold
+after the night's checks on real builds -- Phoebe (View centre) and a
+body on a positions file held at the cache the swap replaced, the title
+naming each with its check, the figures check green whole; a body already
+held, one with nothing to hold at, and more than HOLD_LIMIT refused with
+nothing written; the next build ending the hold by name, and a second
+failure holding again with its first day kept.)
 """
 import contextlib
 import io
@@ -3388,6 +3396,114 @@ def night_hold_checks(cfg, check):
                   "L-553 (11): a guard -- six held, one more than HOLD_LIMIT: a "
                   "failed build, no swap, as today (%s)"
                   % str(rm['structural_validation'])[:90])
+
+        # ---- L-525 (Dec 12, 2026; Tony's words of 20:22, "this was
+        # intended as a general rule when single bodies failed for some
+        # reason is not cause to make the entire night fail"): a hold after
+        # the night's checks, at the cache the swap replaced. Night 112's
+        # Phoebe (View centre) and a body on a positions file (Curve
+        # error's Dec 3 comet).
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / 'data' / 'solar-system'
+            prev = out.parent / 'solar-system.prev'
+            out.mkdir(parents=True)
+            build(out, 'first-build')
+            build(out, 'nightly')
+            build(out, 'nightly', day=1)
+            good = json.load(open(prev / 'coverage_index.json'))
+            path_slug = sorted(k for k, v in good['objects'].items()
+                               if isinstance(v.get('positions'), dict)
+                               and v['positions'].get('file') and not v.get('hold')
+                               and v.get('capture') is None
+                               and v.get('point') is None)[0]
+            line = ('with saturn at the middle its 32-bit error is 0.5496 km, '
+                    'not under 0.5 km')
+            before = (out / 'coverage_index.json').read_bytes()
+            with contextlib.redirect_stdout(io.StringIO()):
+                held, refused = b.hold_after_checks(out, prev, [
+                    ('phoebe', 'View centre', line),
+                    (path_slug, 'Curve error', 'at JD 2461389.5000: missed by '
+                     '9 km, printed by 3 km')], today='2026-12-13')
+            n = index(out)
+            ph, pp = n['objects'].get('phoebe') or {}, n['objects'].get(path_slug) or {}
+            hp = ph.get('hold') or {}
+            same = dict(good['objects']['phoebe'], as_of_today=None)
+            same_p = dict(good['objects'][path_slug], as_of_today=None)
+            pf = good['objects'][path_slug]['positions']['file']
+            check(not refused and hp.get('kind') == 'check'
+                  and hp.get('check') == 'View centre'
+                  and hp.get('since') == '2026-12-13' and line in hp.get('why', '')
+                  and hp.get('from_generated') == good['generated']
+                  and hp.get('passed_before') is True
+                  and dict(ph, hold=None) == dict(same, hold=None)
+                  and dict(pp, hold=None) == dict(same_p, hold=None)
+                  and (out / pf).read_bytes() == (prev / pf).read_bytes()
+                  and sorted(held_of(n)) == sorted(['phoebe', path_slug]),
+                  "L-525 (Dec 12): Phoebe (View centre) and %s (Curve error) "
+                  "HELD after the checks at the cache the swap replaced, whole, "
+                  "its positions file with it (%s)"
+                  % (path_slug, '; '.join(refused) or hp.get('why', 'not held')[:60]))
+            t = title(out)
+            check(t.startswith("HELD ") and "Phoebe (View centre)" in t
+                  and "(Curve error)" in t,
+                  "L-525 (Dec 12): the night's title names each body with its "
+                  "check (%r)" % t)
+            code, acc, fails = figures(out)
+            check(code == 0 and 'phoebe (check since 2026-12-13)' in acc,
+                  "L-525 (Dec 12): the Solar System figures check, whole, is "
+                  "GREEN with Phoebe held after the checks (exit %d): %s%s"
+                  % (code, acc, ('; ' + '; '.join(fails[:3])) if fails else ''))
+            after = (out / 'coverage_index.json').read_bytes()
+            check(after != before, "L-525 (Dec 12): the hold wrote the served index")
+            # A body already held is not held again; nothing is written.
+            with contextlib.redirect_stdout(io.StringIO()):
+                h2, r2 = b.hold_after_checks(out, prev, [('phoebe', 'View centre', line)])
+            check(not h2 and any('already held' in x for x in r2)
+                  and (out / 'coverage_index.json').read_bytes() == after,
+                  "L-525 (Dec 12): a guard -- a body already held is not held "
+                  "again, and nothing is written (%s)" % '; '.join(r2))
+            # A body the replaced cache does not serve: refused, nothing written.
+            prev2 = Path(td) / 'prev2'
+            prev2.mkdir()
+            g2 = json.loads(json.dumps(good))
+            g2['objects'].pop('titan', None)
+            (prev2 / 'coverage_index.json').write_text(json.dumps(g2))
+            with contextlib.redirect_stdout(io.StringIO()):
+                h3, r3 = b.hold_after_checks(out, prev2, [('titan', 'View centre', line)])
+            check(not h3 and any('titan' in x and 'does not serve it' in x for x in r3)
+                  and (out / 'coverage_index.json').read_bytes() == after,
+                  "L-525 (Dec 12): a guard -- a body with nothing to hold at is "
+                  "refused, by name, and nothing is written (%s)" % '; '.join(r3))
+            # More than HOLD_LIMIT in all: refused, nothing written.
+            moons = [k for k, v in good['objects'].items()
+                     if v.get('stored_center') not in (None, 'sun') and k != 'phoebe'
+                     and not v.get('hold')][:b.HOLD_LIMIT]
+            with contextlib.redirect_stdout(io.StringIO()):
+                h4, r4 = b.hold_after_checks(out, prev, [(m, 'View centre', line) for m in moons])
+            check(not h4 and any('more than HOLD_LIMIT' in x for x in r4)
+                  and (out / 'coverage_index.json').read_bytes() == after,
+                  "L-525 (Dec 12): a guard -- more than HOLD_LIMIT held in all "
+                  "is refused, and nothing is written (%s)" % '; '.join(r4))
+            # The next build makes Phoebe fresh and ends its hold by name.
+            build(out, 'nightly', day=2)
+            n2 = index(out)
+            ended = [e for e in (n2.get('holds') or {}).get('ended', [])
+                     if e.get('slug') == 'phoebe']
+            check(not (n2['objects']['phoebe'].get('hold'))
+                  and ended and "its fresh orbit passed tonight's checks" in ended[0]['line'],
+                  "L-525 (Dec 12): the next build serves Phoebe fresh and ends its "
+                  "hold by name (%s)" % (ended[0]['line'] if ended else 'no line'))
+            # Failing again that night: held again, its first day kept.
+            with contextlib.redirect_stdout(io.StringIO()):
+                h5, r5 = b.hold_after_checks(out, prev, [('phoebe', 'View centre', line)],
+                                             today='2026-12-14')
+            n3 = index(out)
+            hp5 = n3['objects']['phoebe'].get('hold') or {}
+            check(not r5 and hp5.get('since') == '2026-12-13'
+                  and not [e for e in n3['holds']['ended'] if e.get('slug') == 'phoebe'],
+                  "L-525 (Dec 12): held again the next night, its first day kept "
+                  "and its HOLD ENDED line taken back (%s)"
+                  % ('; '.join(r5) or hp5.get('since')))
     finally:
         unplant()
         for k, v in saved.items():

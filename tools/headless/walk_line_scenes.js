@@ -40,6 +40,11 @@
 // (tools/headless/run_walk.py scene).
 //
 // Written December 12, 2026 with Anthropic's Claude Opus 5.5 (L-578, push 4).
+// Updated December 12, 2026, night, with Anthropic's Claude Opus 5.5 (L-578,
+// push 5; Tony's ruling of 22:35): each scene's list button, by its words
+// and the arrow's place, and the row one tap opens the list at, by name,
+// on arrival and after Reset; the planted Nereid also takes Neptune's
+// "1 not drawn" away, caught by name.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -55,30 +60,41 @@ const EXPECT = {
   // R4: "Mars, with no round moon, draws both."
   mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], features: true },
   // R2: "the belt's cloud alone; the named asteroids, Ceres among them, in the list".
-  belt: { group: "belt", rows: ["drawing:main_belt"] },
+  belt: { group: "belt", rows: ["drawing:main_belt"], left: [7, "Dinkinesh"] },
   // R4: "Jupiter: all eight; Callisto sets the frame."
   jupiter: { centre: "jupiter", rows: ["jupiter", "metis", "adrastea", "amalthea", "thebe",
                                        "io", "europa", "ganymede", "callisto"], features: true },
   // R4: Pan to Titan; "Hyperion, Iapetus and Phoebe in the list".
   saturn: { centre: "saturn", rows: ["saturn", "pan", "prometheus", "pandora", "mimas", "enceladus",
-                                     "tethys", "dione", "rhea", "titan"], features: true },
+                                     "tethys", "dione", "rhea", "titan"], features: true,
+            left: [3, "Hyperion"] },
   // R4: "Uranus: all seven."
   uranus: { centre: "uranus", rows: ["uranus", "portia", "mab", "miranda", "ariel", "umbriel",
                                      "titania", "oberon"], features: true },
   // R4: "Despina, Galatea, Larissa, Proteus, Triton. Nereid in the list."
   neptune: { centre: "neptune", rows: ["neptune", "despina", "galatea", "larissa", "proteus", "triton"],
-             features: true },
+             features: true, left: [1, "Nereid"] },
   // R2: "the IAU's four dwarf planets beyond Neptune, the Pluto system,
   // Haumea, Makemake and Eris"; the Pluto system's mark without its fold
   // (Tony's change 3 of Dec 12).
-  tno: { group: "tno", rows: ["pluto_barycenter", "haumea", "makemake", "eris"], foldShut: "pluto_barycenter" },
+  tno: { group: "tno", rows: ["pluto_barycenter", "haumea", "makemake", "eris"], foldShut: "pluto_barycenter",
+         left: [13, "Ixion"] },
   // R4: "The Pluto system: Pluto and Charon, as ruled Dec 7."
-  pluto: { centre: "pluto_barycenter", rows: ["pluto_barycenter", "pluto", "charon"], features: true },
+  pluto: { centre: "pluto_barycenter", rows: ["pluto_barycenter", "pluto", "charon"], features: true,
+           left: [4, "Styx"] },
   // R2: "Comets: Halley and Encke."
-  comets_all: { group: "comets_all", rows: ["halley", "encke"] },
+  comets_all: { group: "comets_all", rows: ["halley", "encke"], left: [25, "Tempel 2"] },
   // R2: "Spacecraft: Voyager 1 and Voyager 2."
-  spacecraft_all: { group: "spacecraft_all", rows: ["voyager_1", "voyager_2"] },
+  spacecraft_all: { group: "spacecraft_all", rows: ["voyager_1", "voyager_2"], left: [19, "New Horizons"] },
 };
+// L-578 push 5 (Tony's ruling of Dec 12, 22:35): where a scene leaves
+// bodies out, its button reads "3 not drawn" after the list's arrow, and
+// one tap opens the list at the first body not drawn, as the list shows
+// it. `left` above is [the count, the first body's name], typed from his
+// ruling (Hyperion, Dinkinesh, Ixion) and the counts he was shown that
+// night, read off the served list of Dec 12; no `left`, the scene leaves
+// nothing out and keeps its button (Mercury, Venus, Mars, Jupiter,
+// Uranus) and its tap (the planet's row, or the group's).
 // R7: the rows whose description comes first, the IAU's five and the
 // candidates the words name (Part 1's build of Dec 12).
 const LEAD_ROWS = ["ceres", "pluto_barycenter", "haumea", "makemake", "eris",
@@ -107,6 +123,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       keys: E("sunGroups.filter(g => g.shown && g.key !== SolarSystemDrawer.SUN_KEY).map(g => g.key)"),
       names: E("sunGroups.filter(g => g.shown).map(g => g.name).join(', ')"),
       handle: d.getElementById("sun-drawer-label").textContent,
+      arrowFirst: d.getElementById("sun-drawer-chev-lead").style.display !== "none" &&
+                  d.getElementById("sun-drawer-chev").style.display === "none",
       open: d.body.classList.contains("sun-drawer-open"),
       mid: E("(viewMid && viewMid.key) || SolarSystemDrawer.SUN_KEY"),
       r: E("sunPlotDiv.layout.scene.xaxis.range[1]"),
@@ -142,7 +160,15 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
         ".map(r => r.key).filter(kk => { const g = sunGroups[ssIndex(kk)]; return g && !!sceneShellKeyOf(g); })"));
     }
     const nameOf = (kk) => E("(sunGroups[ssIndex(" + JSON.stringify(kk) + ")] || {name: " + JSON.stringify(kk + " (no row)") + "}).name");
-    const handleWant = x.group ? groupLabel[x.group] : nameOf(x.centre);
+    const handleWant = x.left ? x.left[0] + " not drawn" : (x.group ? groupLabel[x.group] : nameOf(x.centre));
+    // Where the next tap on the button scrolls the list: the row's name,
+    // or the group's label (scrollIntoView recorded, jsdom having none).
+    let hit = null;
+    w.Element.prototype.scrollIntoView = function () { hit = this; };
+    const hitName = () => !hit ? "nothing" : (hit.dataset && hit.dataset.k !== undefined
+      ? E("sunGroups[" + Number(hit.dataset.k) + "].name")
+      : (hit.dataset && hit.dataset.g ? groupLabel[hit.dataset.g] || hit.dataset.g : "an unnamed row"));
+    const tapWant = x.left ? x.left[1] : (x.group ? groupLabel[x.group] : nameOf(x.centre));
     const a = await read(w);
     console.log(k + " (" + q + "): " + a.names);
     const extra = a.keys.filter(kk => want.indexOf(kk) < 0).map(nameOf);
@@ -152,6 +178,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
        (missing.length ? "; listed and not drawn: " + missing.join(", ") : ""));
     ok(!a.open, k + ": the list arrived open");
     ok(a.handle === handleWant, k + ": the list's button reads \"" + a.handle + "\", not \"" + handleWant + "\"");
+    ok(a.arrowFirst === !!x.left, k + ": the list's arrow is " + (a.arrowFirst ? "before" : "after") +
+       " the button's words, not " + (x.left ? "before" : "after") + " them");
     ok(a.mid === (x.centre || "center"), k + ": centred on " + a.mid + ", not " + (x.centre || "the Sun"));
     if (x.foldShut) {
       ok(a.folds.indexOf("body:" + x.foldShut) < 0,
@@ -163,6 +191,9 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     E("sunGroups[" + ei + "].shown = true; ssDrawer.order = SolarSystemDrawer.orderAdd(ssDrawer.order, 'earth')");
     await E("sunApplyVisibility(true, " + ei + ")"); await settle();
     await click(w, "sun-drawer-btn");
+    ok(hitName() === tapWant, k + ": one tap opens the list at " + hitName() + ", not at " + tapWant);
+    console.log("  button: " + (a.arrowFirst ? "\u25BC " : "") + a.handle + (a.arrowFirst ? "" : " \u25BC") +
+                "; a tap opens the list at " + hitName());
     ok((await read(w)).keys.indexOf("earth") >= 0, k + ": the walk did not move the room (Earth not ticked)");
     await click(w, "sun-drawer-all");
     const b = await read(w);
@@ -174,6 +205,9 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
        (missingB.length ? "; listed and not drawn: " + missingB.join(", ") : ""));
     ok(!b.open, k + ": the list is open after Reset");
     ok(b.handle === a.handle, k + ": after Reset the button reads \"" + b.handle + "\", not \"" + a.handle + "\"");
+    hit = null;
+    await click(w, "sun-drawer-btn");
+    ok(hitName() === tapWant, k + ": after Reset one tap opens the list at " + hitName() + ", not at " + tapWant);
     ok(b.mid === a.mid, k + ": after Reset centred on " + b.mid + ", not " + a.mid);
     ok(Math.abs(b.r - a.r) <= 1e-9 * Math.abs(a.r), k + ": after Reset the frame is " + b.r + ", not the scene's " + a.r);
     ok(same(b.folds, a.folds), k + ": after Reset the list's folds are " + b.folds.join(", ") + ", not " + a.folds.join(", "));

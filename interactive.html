@@ -643,6 +643,16 @@
         The comment above OPEN_ASKED says what open= draws.
         INTERACTIVE_AS_BUILT.md, "What a room opens on is SERVED, not
         coded".)
+     Updated: December 12, 2026, night, with Anthropic's Claude Opus 5.5
+       (L-578, push 5. A SCENE'S BUTTON COUNTS WHAT IT LEAVES OUT: where a
+        scene leaves bodies out, the list's button reads "3 not drawn"
+        with the list's arrow in front, and its first tap opens the list
+        at the first body not drawn, as the list shows it
+        (ssSceneLeftOut, ssSceneMark; Tony's ruling of Dec 12, 22:35).
+        THE VIEWS BAR GOES DOWN (R6): the bar sits on the bottom row and
+        the HUD row rises above it while it is mounted (room-views-on).
+        INTERACTIVE_AS_BUILT.md, "What a room opens on is SERVED, not
+        coded" and "A room's three views".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -1108,10 +1118,18 @@
            tall over the row's 48 px), page chrome by L-289. Hidden with
            the HUD while the drawer is open. In a view with no grid the
            HUD (the triad and the spacing chip) is hidden too. MODE-5
-           KNOBS: the bottom offset and the button height. */
+           KNOBS: the bottom offset and the button height.
+           L-578 push 5 (R6, Tony's option A of Dec 12, 11:05): the bar and
+           the HUD band swap. The bar sits right on the bottom row (48 px,
+           the drawer button's row); the HUD row, the triad when shown,
+           rises above it by the bar's 44 px and a 4 px gap, and the frame
+           note with it, while the bar is mounted (body.room-views-on).
+           The bar does not fit inside the bottom row on a phone (259 px
+           wide). Shrinking the triad into a corner (option C) only on
+           Tony's word. */
         .room-views {
             position: absolute; left: 50%; transform: translateX(-50%);
-            bottom: calc(148px + env(safe-area-inset-bottom));
+            bottom: calc(48px + env(safe-area-inset-bottom));
             z-index: 6; display: flex; gap: 2px; white-space: nowrap;
             background: rgba(17,24,39,0.94); border: 1px solid var(--border);
             border-radius: 20px; padding: 3px;
@@ -1130,6 +1148,8 @@
             background: rgba(31,38,52,0.94);
         }
         body.room-view-bare .sun-hud { visibility: hidden; }
+        body.room-views-on .sun-hud { bottom: calc(96px + env(safe-area-inset-bottom)); }
+        body.room-views-on .sun-frame-note { bottom: calc(176px + env(safe-area-inset-bottom)); }
         /* Must outrank body.sun-exhibit .sun-chrome, or hidden loses, as
            the frame note's rule says below: until 2026-10-29 a hidden
            count line showed in every room as an empty pill at the lower
@@ -2054,8 +2074,9 @@
                 <button class="drawer-btn" type="button" id="sun-drawer-btn"
                         aria-expanded="false" aria-controls="sun-drawer">
                     <span class="fswatch" id="sun-focus-swatch"></span>
+                    <span class="chev" id="sun-drawer-chev-lead" style="display: none;">&#9660;</span>
                     <span class="dname" id="sun-drawer-label">In this scene</span>
-                    <span class="chev">&#9660;</span>
+                    <span class="chev" id="sun-drawer-chev">&#9660;</span>
                 </button>
             </div>
             <!-- Frame HUD (L-289): which way is which, and how far the
@@ -2543,8 +2564,64 @@ function ssSceneMark() {
     ssScene.focus = (sunFocusIdx >= 0 && sunGroups[sunFocusIdx]) ? sunGroups[sunFocusIdx].key : null;
     ssScene.label = (grow && typeof grow.label === "string" && grow.label) ? grow.label : null;
     ssSceneScroll = grow ? { group: g } : (ssScene.centre ? { key: ssScene.centre } : null);
+    // L-578 push 5: the bodies the scene leaves out, counted as it opens
+    // (and after its Reset); the next tap opens the list at the first.
+    const left = ssSceneLeftOut();
+    ssScene.leftOut = left.length;
+    ssScene.firstLeft = left.length ? left[0] : null;
+    if (left.length) {
+        const row = ssDrawer.rows.filter(function (r) { return r && r.key === left[0]; })[0];
+        if (row && row.group) {
+            [row.group].concat(SSD.ancestors(ssDrawer.rows, row.group))
+                .forEach(function (a) { ssDrawer.folds[a] = true; });
+        }
+        let p = row ? row.under : null, n = 0;
+        while (p && n++ < 16) {
+            ssDrawer.folds[SSD.foldKey(p)] = true;
+            p = SSD.parentOf(ssDrawer.rows, p);
+        }
+        ssSceneScroll = { key: left[0] };
+    }
     setSunDrawer(false);
     renderSunDrawer();
+}
+// L-578 push 5 (Tony's ruling of Dec 12, 22:35, on his words of Dec 11,
+// "listed in the additional objects button"): where a scene leaves bodies
+// out, its button reads, for example, "3 not drawn" after the list's
+// arrow, and one tap opens the list at the first body not drawn, as the
+// list shows it (Hyperion for Saturn, Dinkinesh for the belt, Ixion for
+// the Kuiper belt), so the visitor can tick them. Worked out here from the
+// served scene and the list, never typed: the bodies of the scene's group
+// (its members at any depth), or of the fold of the body it is centred
+// on, in the list's own order (SolarSystemDrawer.listOrder), that a
+// visitor can tick and the scene left undrawn; a feature, a shell or a
+// drawing is not a body. A scene that leaves nothing out (Mercury, Venus,
+// Mars, Jupiter, Uranus) keeps its button as it was. The Scene walk holds
+// each scene's count and first body, by name.
+function ssSceneLeftOut() {
+    if (!ssScene || !ssDrawer) { return []; }
+    const SSD = window.SolarSystemDrawer, rows = ssDrawer.rows, sc = ssScene;
+    let inScope = null;
+    if (sc.group) {
+        const m = SSD.members(rows, sc.group).map(function (r) { return r.key; });
+        inScope = function (k) { return m.indexOf(k) >= 0; };
+    } else if (sc.centre) {
+        inScope = function (k) {
+            let p = SSD.parentOf(rows, k), n = 0;
+            while (p && n++ < 16) {
+                if (p === sc.centre) { return true; }
+                p = SSD.parentOf(rows, p);
+            }
+            return false;
+        };
+    }
+    if (!inScope) { return []; }
+    return SSD.listOrder(rows).filter(function (r) {
+        if (!r || !r.key || SSD.isGroup(r) || SSD.isDrawing(r) || SSD.isShell(r) ||
+            !SSD.tickable(r.key) || !inScope(r.key)) { return false; }
+        const i = ssIndex(r.key);
+        return i >= 0 && !sunGroups[i].shown && !sceneShellKeyOf(sunGroups[i]);
+    }).map(function (r) { return r.key; });
 }
 // The list's first opening after a scene opened, or after its Reset.
 function ssSceneScrollNow() {
@@ -6087,6 +6164,8 @@ function roomViewsMount() {
         el.appendChild(b);
     });
     el.hidden = false;
+    // L-578 push 5 (R6): the HUD row rises above the bar.
+    document.body.classList.add("room-views-on");
 }
 
 // The grid, the axis lines and the HUD, on or off. The camera is carried
@@ -10957,11 +11036,21 @@ function renderSunDrawer() {
     swatch.style.opacity = hiddenFocus ? "0.3" : "1";
     // L-578 push 4 (R1): in a front-page line's scene the button names the
     // scene's group, while the row in focus is the one the scene left there.
-    const sceneLabel = (typeof ssScene !== "undefined" && ssScene && ssScene.label && grp &&
-                        !hiddenFocus && grp.key === ssScene.focus) ? ssScene.label : null;
+    // L-578 push 5: where the scene leaves bodies out, "3 not drawn", the
+    // list's arrow put in front of the words (Tony's "\u25BC 3 not drawn").
+    const inScene = typeof ssScene !== "undefined" && ssScene && grp &&
+        !hiddenFocus && grp.key === ssScene.focus;
+    const leftWords = (inScene && ssScene.leftOut > 0) ? ssScene.leftOut + " not drawn" : null;
+    const sceneLabel = leftWords || ((inScene && ssScene.label) ? ssScene.label : null);
     document.getElementById("sun-drawer-label").textContent =
         sceneLabel || (grp ? (grp.name + (hiddenFocus ? " (not drawn)" : ""))
             : "Nothing drawn");
+    const chevLead = document.getElementById("sun-drawer-chev-lead");
+    const chevEnd = document.getElementById("sun-drawer-chev");
+    if (chevLead && chevEnd) {
+        chevLead.style.display = leftWords ? "" : "none";
+        chevEnd.style.display = leftWords ? "none" : "";
+    }
 
     renderSunInfo(grp);
     // L-515 step 2b: the root's trail follows Go To, Center on and Home.
