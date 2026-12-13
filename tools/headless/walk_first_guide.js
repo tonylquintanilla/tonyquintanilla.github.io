@@ -57,6 +57,9 @@
 // Updated December 12, 2026, night, with Anthropic's Claude Opus 5.5 (L-578,
 // push 5, R5: the ways in are walked under the Spacecraft line and above
 // Sources).
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
+// 6): barWalk, the views bar at least 8 px clear of the list button at
+// phone sizes in the Earth and Sun rooms, the count line gone; planted.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -116,7 +119,8 @@ async function makeContext(browser, size, opts) {
       if (rel === "__walk_payload.json") {
         return route.fulfill({ status: 200, contentType: "application/json", body: fs.readFileSync(PAYLOAD) });
       }
-      const file = rel === "interactive.html" && PAGE ? PAGE : path.join(ROOT, rel);
+      const own = opts.page || PAGE;   // L-578 push 6: a step may serve its own planted page
+      const file = rel === "interactive.html" && own ? own : path.join(ROOT, rel);
       if (fs.existsSync(file) && fs.statSync(file).isFile()) {
         const type = rel.endsWith(".js") ? "application/javascript" : rel.endsWith(".json") ? "application/json" :
           rel.endsWith(".html") ? "text/html" : rel.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream";
@@ -816,6 +820,77 @@ async function frontWalk(browser) {
   } finally { await c.context.close(); }
 }
 
+// L-578 push 6 (Tony's phone look of Dec 13: the views bar overlapped what
+// sat on its left): in the Earth and Sun rooms, at phone sizes 320 to 375
+// px wide, in each of the three views, the views bar and the list button
+// never overlap and stand at least BAR_GAP px apart, and the count line,
+// retired, is not on the page. Only a real browser lays the page out, so
+// this lives here, not in the night's walks. Planted: the bar back at push
+// 5's 48 px, which stood 1 px clear of the button.
+const BAR_SIZES = [{ w: 320, h: 640 }, { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 375, h: 812 }];
+const BAR_GAP = 8;
+async function barMeasure(browser, size, room, planted) {
+  const { page, context } = await makeContext(browser, size, { local: { paloma_orrery_guide: "off" }, page: planted });
+  try {
+    await page.goto(ORIGIN + "interactive.html?exhibit=" + room);
+    await page.waitForFunction(function () {
+      const o = document.getElementById("loading-overlay");
+      return o && o.classList.contains("hidden");
+    }, null, { timeout: 60000 });
+    await page.waitForTimeout(600);
+    const labels = await page.evaluate(function () {
+      return Array.from(document.querySelectorAll("#room-views button")).map(function (b) { return b.textContent; });
+    });
+    const out = [];
+    for (const label of labels) {
+      await page.evaluate(function (l) {
+        Array.from(document.querySelectorAll("#room-views button")).filter(function (b) { return b.textContent === l; })[0].click();
+      }, label);
+      await page.waitForTimeout(500);
+      const bar = await rect(page, "#room-views"), btn = await rect(page, "#sun-drawer-btn");
+      const line = await page.evaluate(function () { return !!document.getElementById("ss-outside"); });
+      out.push({ label: label, bar: bar, btn: btn, line: line, gap: bar && btn ? Math.round(btn.top - bar.bottom) : null });
+    }
+    return out;
+  } finally { await context.close(); }
+}
+async function barWalk(browser) {
+  console.log("\n== The views bar and the list button (L-578 push 6), phones 320 to 375 px wide");
+  let good = true, least = Infinity, where = "";
+  for (const size of BAR_SIZES) {
+    for (const room of ["earth", "sun"]) {
+      const m = await barMeasure(browser, size, room);
+      good = ok(m.length >= 3, room + " at " + size.w + " x " + size.h + ": the views bar has three views (" + m.length + ")") && good;
+      for (const x of m) {
+        const at = room + " at " + size.w + " x " + size.h + ", " + x.label;
+        good = ok(x.bar && x.btn && !overlaps(x.bar, x.btn) && x.gap >= BAR_GAP,
+                  at + ": the views bar and the list button do not overlap, " + x.gap + " px apart (at least " + BAR_GAP + ")") && good;
+        good = ok(!x.line, at + ": no count line on the page") && good;
+        if (x.gap !== null && x.gap < least) { least = x.gap; where = at; }
+      }
+    }
+  }
+  const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
+  const cut = "bottom: calc(56px + env(safe-area-inset-bottom));";
+  let caught = null;
+  if (src.split(cut).length === 2) {
+    const tmp = path.join(require("os").tmpdir(), "walk_bar_planted_" + process.pid + ".html");
+    fs.writeFileSync(tmp, src.replace(cut, "bottom: calc(48px + env(safe-area-inset-bottom));"));
+    try {
+      const m = await barMeasure(browser, { w: 375, h: 667 }, "earth", tmp);
+      const close = m.filter(function (x) { return x.gap === null || x.gap < BAR_GAP; });
+      caught = close.length ? close[0].gap : null;
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  good = ok(caught !== null, "the bar planted at push 5's 48 px is caught (" + caught + " px apart)") && good;
+  console.log("  the least gap: " + least + " px (" + where + "); planted at 48 px: " + caught + " px, caught");
+  if (good) {
+    stepsPassed.push("the views bar and the list button (push 6): never overlapping, at least " + BAR_GAP +
+                     " px apart at 320 to 375 px in both rooms' three views, the least " + least +
+                     " px; the count line gone; the bar at push 5's 48 px planted, caught at " + caught + " px");
+  }
+}
+
 async function main() {
   if (!PAYLOAD) { console.log("usage: node tools/headless/walk_first_guide.js . <payload.json> [planted page]"); process.exit(2); }
   // The browser: Playwright's own Chromium, or with WALK_CHANNEL=chrome (or msedge) the
@@ -835,11 +910,13 @@ async function main() {
   try {
     // WALK_ONLY=front walks the front page alone, for work on it.
     if (process.env.WALK_ONLY === "front") { await frontWalk(browser); }
+    else if (process.env.WALK_ONLY === "bar") { await barWalk(browser); }
     else {
     for (const size of (PAGE ? SIZES.slice(0, 1) : SIZES)) { rings.push(size.name + ": " + (await fullWalk(browser, size)).join("; ")); }
     if (!PAGE) { for (const size of SIDEWAYS) { await sidewaysWalk(browser, size); } }
     if (!PAGE) { await settingWalk(browser); }
     if (!PAGE) { await frontWalk(browser); }
+    if (!PAGE) { await barWalk(browser); }
     }
   } finally { await browser.close(); }
   console.log("\nSteps passed (" + stepsPassed.length + "):");

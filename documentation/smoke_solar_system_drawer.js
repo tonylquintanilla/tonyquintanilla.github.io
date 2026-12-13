@@ -146,6 +146,9 @@
 // 21:54): a group beside a body -- Spacecraft, its "in" naming Earth --
 // is read (groupAt), indented one step in (depthOf), listed right under
 // the body's row ahead of its folds (listOrder, rowPlan's "folds" entry).
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578 push
+// 6, Tony's option A of Dec 13): the count line retired; the wiring read
+// is the list button's outside count and its tap's landing.
 
 "use strict";
 const fs = require("fs");
@@ -1069,10 +1072,14 @@ if (page.indexOf('<script src="gallery/solar_system_drawer.js"></script>') < 0) 
  "rowVisible", "countLine", "centresOf", "tickable",
  "WORDS.enter", "isGroup", "members", "groupCount", "groupArrow",
  "groupReset", "groupResetOffered", "orderGroups", "WORDS.groupReset",
- // L-578 part J: the count line names its rows (outsideKeys, which
- // counts by outsideCount's rule, and layersPast) and lists them.
- "outsideKeys", "layersPast", "listHits",
- "WORDS.outside", "companions", "searchNames", "searchHits",
+ // L-578 part J: the outside count names its rows (outsideKeys, which
+ // counts by outsideCount's rule, and layersPast). Since push 6 (Tony's
+ // option A of Dec 13) the list button carries the count and the count
+ // line is retired; listHits and WORDS.outside, its list and its words,
+ // have no caller on the page, stay in the module and are tested above,
+ // recorded on L-509 (obsolete code).
+ "outsideKeys", "layersPast",
+ "companions", "searchNames", "searchHits",
  "searchVisible", "searchGroupCount", "searchVia", "WORDS.found",
  // L-515 step 2a: the one drawer.
  "rowPlan", "tickRestore", "tickMemory",
@@ -1101,8 +1108,12 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
 // L-472, L-474, L-475: the page wires what this file decides. Where each
 // lands is walked headlessly (tools/headless/walk_solar_system_drawer.js,
 // sections 16 to 18); here, that the wiring is there at all.
-[["ssOutsideUpdate();   // L-472", "the count line is not updated at every frame change"],
- ['<div class="ss-outside sun-chrome" id="ss-outside" hidden></div>', "the count line has no place of its own at the lower left (L-478)"],
+[["ssOutsideUpdate();   // L-472", "the outside count is not updated at every frame change"],
+ // L-578 push 6 (Tony's option A of Dec 13): the count line is retired;
+ // its count is on the list button, and a tap lands on its first row.
+ ['<span class="dcount" id="sun-drawer-outside" style="display: none;"></span>', "the list button has no place for its outside count (L-578 push 6)"],
+ ["    sunDrawerButtonWords();\n}", "the outside count does not reach the list button at every frame change (L-578 push 6)"],
+ ["const land = open && typeof ssButtonLanding === \"function\" ? ssButtonLanding() : null;", "the list button's tap does not land on the first row its counts refer to (L-578 push 6)"],
  ["window.SolarSystemDrawer.WORDS.reset;", "the top bar's button does not read Reset in this room (L-477)"],
  ["if (ssDrawer) { ssReset(); return; }", "the top bar's button does not call Reset in this room (L-477)"],
  ["return ssHome(gd, true);", "Reset does not put back what the room opened on (L-477)"],
@@ -1134,9 +1145,6 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
   ["ssFindMount();", "the search box is never wired (L-493)"],
   ["if (reset) { ssFindSet(\"\"); }", "Reset does not clear the search (L-493)"],
   ["SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,", "the drawer does not search (L-493)"],
-  // L-578 part J: a tap on the count line lists its rows; Find clears it.
-  ["const hits = only ? SSD.listHits(ssDrawer.rows, only.keys) :", "the count line's tap does not list its rows (L-578 J)"],
-  ["el.addEventListener(\"click\", ssOutsideList);", "the count line takes no tap (L-578 J)"],
  ['const ABOUT_HREF = "index.html#about";', "the About line does not open the lobby's About card"],
   ["GalleryFeatures.buildRoomCloud(row.feature, label, key,", "the page does not draw a drawing row (L-503)"],
   ['typeof r.drawing === "string");', "the page does not keep a drawing row among its rows (L-503)"],

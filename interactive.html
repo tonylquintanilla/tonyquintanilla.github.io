@@ -653,6 +653,17 @@
         the HUD row rises above it while it is mounted (room-views-on).
         INTERACTIVE_AS_BUILT.md, "What a room opens on is SERVED, not
         coded" and "A room's three views".)
+     Updated: December 13, 2026 with Anthropic's Claude Opus 5.5
+       (L-578, push 6, Tony's option A of Dec 13 and his ruling of Dec 13,
+        09:55. THE OUTSIDE COUNT GOES ON THE LIST BUTTON: "1 outside"
+        after the arrow, or "3 not drawn, 1 outside" in a scene, and one
+        tap opens the list at the first row either count refers to, in
+        the list's order (sunDrawerButtonWords, ssButtonLanding,
+        ssOpenTo). The count line at the lower left and its list are
+        retired. The views bar stands 56 px up, clear of the list button
+        on a phone; the HUD row 104 px, the frame note 184 px. A room
+        with no views keeps the bar out of the page. INTERACTIVE_AS_BUILT.md,
+        "The outside count, on the list button" and "A room's three views".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -1088,31 +1099,11 @@
             line-height: 14px; text-align: center; white-space: nowrap;
         }
         .sun-grid-chip:hover .sun-ruler-label { color: var(--accent); }
-        /* L-472 (Tony, 2026-10-23, "The count line"): how many ticked
-           bodies lie outside the view, in the grid chip's own type.
-           Hidden at zero. L-478 (Tony, 2026-10-24): at the lower left,
-           above the drawer's handle, at the height of the frame HUD on
-           the right, where it no longer covers the Aries mark; it steps
-           aside with the HUD while the drawer is open. L-502
-           (2026-10-29): the triad now stands in the bottom centre, so the
-           line keeps to the left of it, wrapping where it must: half the
-           width, less the triad's half (39 px since it is drawn at three
-           quarters; 52 before) and two 10 px gaps. At the HUD's height,
-           48 px since L-502's second look. */
-        /* L-578 part J (Dec 12, 2026): a tap on the line lists its rows,
-           so it takes the pointer. */
-        .ss-outside {
-            position: absolute; left: 10px;
-            bottom: calc(48px + env(safe-area-inset-bottom));
-            z-index: 5; pointer-events: auto; cursor: pointer;
-            touch-action: manipulation;
-            max-width: calc(50% - 59px);
-            background: rgba(17,24,39,0.94); border: 1px solid var(--border);
-            border-radius: 20px; padding: 5px 11px;
-            font: 500 11px 'DM Sans', system-ui, sans-serif;
-            color: var(--text-primary); letter-spacing: 0.3px; white-space: normal;
-        }
-        .ss-outside[hidden] { display: none; }
+        /* L-472's count line (Tony, 2026-10-23), at the lower left since
+           L-478 and given a tap by L-578 part J, was retired by L-578 push 6
+           (Tony's option A of Dec 13): it sat at the views bar's height and
+           overlapped it on a phone, and its count is now on the list button
+           (sunDrawerButtonWords). */
         /* L-578: a room's three views (Earth's, every visitor). One control, three
            steps, centred just above the HUD row (the triad is about 90 px
            tall over the row's 48 px), page chrome by L-289. Hidden with
@@ -1126,15 +1117,26 @@
            note with it, while the bar is mounted (body.room-views-on).
            The bar does not fit inside the bottom row on a phone (259 px
            wide). Shrinking the triad into a corner (option C) only on
-           Tony's word. */
+           Tony's word.
+           L-578 push 6 (Tony's phone look of Dec 13; his option A): the
+           bar stood 1 px above the list button and the count line sat at
+           its height and overlapped it. The count line is retired and the
+           bar lifted 8 px (56 px), at least 8 px clear of the list button
+           at every phone size (the guide walk measures it, 320 to 375 px
+           wide); the HUD row and the frame note rise the same 8 px. */
         .room-views {
             position: absolute; left: 50%; transform: translateX(-50%);
-            bottom: calc(48px + env(safe-area-inset-bottom));
+            bottom: calc(56px + env(safe-area-inset-bottom));
             z-index: 6; display: flex; gap: 2px; white-space: nowrap;
             background: rgba(17,24,39,0.94); border: 1px solid var(--border);
             border-radius: 20px; padding: 3px;
         }
         .room-views[hidden] { display: none; }
+        /* Must outrank body.sun-exhibit .sun-chrome, or hidden loses: from
+           Dec 11 to push 6 the hidden bar showed as an empty 8 px box at
+           the bottom centre of the Solar System room (found by push 6's
+           measure, L-578). */
+        body.sun-exhibit .room-views[hidden] { display: none; }
         body.sun-exhibit.sun-drawer-open .room-views { display: none; }
         .room-views button {
             min-height: 36px; padding: 0 14px; border: 1px solid transparent;
@@ -1148,14 +1150,8 @@
             background: rgba(31,38,52,0.94);
         }
         body.room-view-bare .sun-hud { visibility: hidden; }
-        body.room-views-on .sun-hud { bottom: calc(96px + env(safe-area-inset-bottom)); }
-        body.room-views-on .sun-frame-note { bottom: calc(176px + env(safe-area-inset-bottom)); }
-        /* Must outrank body.sun-exhibit .sun-chrome, or hidden loses, as
-           the frame note's rule says below: until 2026-10-29 a hidden
-           count line showed in every room as an empty pill at the lower
-           left (found while placing the triad, L-502). */
-        body.sun-exhibit .ss-outside[hidden] { display: none; }
-        body.sun-exhibit.sun-drawer-open .ss-outside { display: none; }
+        body.room-views-on .sun-hud { bottom: calc(104px + env(safe-area-inset-bottom)); }
+        body.room-views-on .sun-frame-note { bottom: calc(184px + env(safe-area-inset-bottom)); }
         /* Over the triad's top edge, 10 px into it, as before L-502's
            second look moved that edge from 178 to 138 px. */
         .sun-frame-note {
@@ -1244,6 +1240,8 @@
         .drawer-btn .chev {
             color: var(--text-dim); font-size: 10px; transition: transform 0.2s;
         }
+        /* L-578 push 6: "1 outside" after the arrow, never cut short. */
+        .drawer-btn .dcount { white-space: nowrap; flex-shrink: 0; }
         .drawer-btn.open .chev { transform: rotate(180deg); }
 
         .sun-scrim {
@@ -2077,6 +2075,7 @@
                     <span class="chev" id="sun-drawer-chev-lead" style="display: none;">&#9660;</span>
                     <span class="dname" id="sun-drawer-label">In this scene</span>
                     <span class="chev" id="sun-drawer-chev">&#9660;</span>
+                    <span class="dcount" id="sun-drawer-outside" style="display: none;"></span>
                 </button>
             </div>
             <!-- Frame HUD (L-289): which way is which, and how far the
@@ -2093,10 +2092,9 @@
                  on ?exhibit=earth. -->
             <div class="room-views sun-chrome" id="room-views" role="group"
                  aria-label="Views" hidden></div>
-            <!-- L-472: filled by ssOutsideUpdate, Solar System room only.
-                 L-478 (Tony, 2026-10-24): at the lower left, above the
-                 drawer's handle, out of the HUD on the right. -->
-            <div class="ss-outside sun-chrome" id="ss-outside" hidden></div>
+            <!-- L-472's count line, at the lower left since L-478, was
+                 retired by L-578 push 6 (Tony's option A of Dec 13): its
+                 count is on the list button (sunDrawerButtonWords). -->
             <div class="sun-frame-note sun-chrome" id="sun-frame-note" hidden role="tooltip">
                 <h4>The frame</h4>
                 <p>The <b>x</b> arrow points at the vernal equinox, the First
@@ -2570,16 +2568,7 @@ function ssSceneMark() {
     ssScene.leftOut = left.length;
     ssScene.firstLeft = left.length ? left[0] : null;
     if (left.length) {
-        const row = ssDrawer.rows.filter(function (r) { return r && r.key === left[0]; })[0];
-        if (row && row.group) {
-            [row.group].concat(SSD.ancestors(ssDrawer.rows, row.group))
-                .forEach(function (a) { ssDrawer.folds[a] = true; });
-        }
-        let p = row ? row.under : null, n = 0;
-        while (p && n++ < 16) {
-            ssDrawer.folds[SSD.foldKey(p)] = true;
-            p = SSD.parentOf(ssDrawer.rows, p);
-        }
+        ssOpenTo(left[0]);
         ssSceneScroll = { key: left[0] };
     }
     setSunDrawer(false);
@@ -2859,8 +2848,8 @@ function guideRectOf(el, viz) {
 }
 
 // The page's own pieces a card must not cover: the title and its lines,
-// the sideways line, the zoom buttons and the arrow cross, the frame row, the count line, the
-// menu button and, open, the menu.
+// the sideways line, the zoom buttons and the arrow cross, the frame row, the
+// menu button and, open, the menu. (The count line, retired in L-578 push 6.)
 function guideBlockers(viz) {
     const out = [];
     const add = function (el, soft) {
@@ -2871,10 +2860,10 @@ function guideBlockers(viz) {
     add(document.getElementById("scene-update"));
     add(document.getElementById("upright-line"));
     document.querySelectorAll(".nav-cluster, .nav-cross-apart").forEach(function (el) { add(el); });
-    // The frame row and the count line give way to a card only when nothing
-    // else fits (a sideways phone), never the card's own target.
+    // The frame row gives way to a card only when nothing else fits (a
+    // sideways phone), never the card's own target. (The count line, once
+    // beside it, was retired by L-578 push 6.)
     add(document.getElementById("sun-hud"), true);
-    add(document.getElementById("ss-outside"), true);
     add(document.getElementById("sun-drawer-btn"));
     if (document.body.classList.contains("sun-drawer-open")) { add(document.getElementById("sun-drawer")); }
     return out;
@@ -7098,8 +7087,8 @@ function viewFoldFrameR(centre) {
 
 // Center on <body> (Tony's rulings 15 and 16): the body in the middle, on
 // its own served opening. What was ticked stays ticked; the opening's
-// rows are ticked too (ViewCentre.openingKeys); the count line counts
-// what lies outside. The trail ends on what the opening is about.
+// rows are ticked too (ViewCentre.openingKeys); the outside count on the
+// list button counts what lies outside. The trail ends on what the opening is about.
 function ssCentreOn(k, linkTicks) {
     const SSD = window.SolarSystemDrawer;
     const grp = sunGroups[k];
@@ -9635,7 +9624,6 @@ function treeTickMemoryTake() {
 // so clearing it puts the list back as it was.
 function ssFindSet(value) {
     if (!ssDrawer) { return; }
-    ssDrawer.only = null;   // L-578 part J: the count line's list gives way
     ssDrawer.query = String(value || "");
     const input = document.getElementById("sun-find-input");
     if (input && input.value !== ssDrawer.query) { input.value = ssDrawer.query; }
@@ -9746,7 +9734,8 @@ function ssPhoneSideways() {
 // and is hidden at zero. A body is where its marker is, now; the box is
 // the scene's three axis ranges. Called at the end of every frame
 // change (sunHudUpdate), which every tick, zoom, Go To and Home reach.
-// Reads the plot and writes only the line; it never calls Plotly.
+// Reads the plot and writes only the list button's words (since L-578
+// push 6 the count is there, the line retired); it never calls Plotly.
 // L-578 part J (Dec 12, 2026; Tony's option A of Dec 11, changing the
 // ruling of Oct 23): the line also counts the ticked LAYERS that reach
 // past the view -- a row with a served shell, whose drawn reach from the
@@ -9757,19 +9746,16 @@ function ssPhoneSideways() {
 // Sun line are neither, and are never counted.
 let ssOutsideNow = { bodies: [], layers: [] };
 function ssOutsideUpdate() {
-    const el = document.getElementById("ss-outside");
-    if (!el) { return; }
-    ssOutsideWire(el);
     const SSD = window.SolarSystemDrawer;
     const gd = sunPlotDiv;
     const sc = gd && gd.layout && gd.layout.scene;
     ssOutsideNow = { bodies: [], layers: [] };
-    if (!ssDrawer || !SSD || !sc || !Array.isArray(gd.data)) { el.hidden = true; return; }
+    if (!ssDrawer || !SSD || !sc || !Array.isArray(gd.data)) { sunDrawerButtonWords(); return; }
     const lo = [], hi = [];
     const axes = ["xaxis", "yaxis", "zaxis"];
     for (let a = 0; a < 3; a++) {
         const r = sc[axes[a]] && sc[axes[a]].range;
-        if (!Array.isArray(r) || r.length < 2) { el.hidden = true; return; }
+        if (!Array.isArray(r) || r.length < 2) { sunDrawerButtonWords(); return; }
         lo.push(Math.min(r[0], r[1]));
         hi.push(Math.max(r[0], r[1]));
     }
@@ -9798,38 +9784,13 @@ function ssOutsideUpdate() {
     const half = Math.min(-lo[0], hi[0], -lo[1], hi[1], -lo[2], hi[2]);
     ssOutsideNow = { bodies: SSD.outsideKeys(items, lo, hi),
                      layers: SSD.layersPast(layers, half) };
-    const n = ssOutsideNow.bodies.length, m = ssOutsideNow.layers.length;
-    el.textContent = SSD.WORDS.outside(n, m, true);
-    el.hidden = !(n > 0 || m > 0);
+    sunDrawerButtonWords();
 }
 
-// L-578 part J: a tap on the count line opens the list showing those rows
-// alone, each with its Go To, under the line's own words; the search's
-// clear button, a search typed, or the list closed brings the whole list
-// back. The line is a page element of its own (L-478), so its tap is a
-// page event, never Plotly's.
-function ssOutsideWire(el) {
-    if (el.dataset.wired === "yes") { return; }
-    el.dataset.wired = "yes";
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    el.addEventListener("click", ssOutsideList);
-    el.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ssOutsideList(); }
-    });
-}
-
-function ssOutsideList() {
-    if (!ssDrawer) { return; }
-    const keys = ssOutsideNow.bodies.concat(ssOutsideNow.layers);
-    if (!keys.length) { return; }
-    ssFindSet("");
-    ssDrawer.only = { keys: keys, n: ssOutsideNow.bodies.length, m: ssOutsideNow.layers.length };
-    setSunDrawer(true);
-    renderSunDrawer();
-    const list = document.getElementById("sun-drawer-list");
-    if (list) { list.scrollTop = 0; }
-}
+// L-578 part J (Dec 12) gave the count line a tap that listed its rows
+// alone (ssOutsideList, ssDrawer.only); push 6 retired the line and that
+// list with it (Tony's option A of Dec 13): the button's tap opens the
+// whole list at the first such row (ssButtonLanding).
 
 // renderSunDrawer's part for this room: which rows show, which row is
 // open, each group's arrow, count and Reset. Returns the count line.
@@ -9841,10 +9802,7 @@ function ssRender() {
     const seen = {};
     // L-493: a search, when one is typed, decides which rows show.
     // L-517: and the saved pictures' titles.
-    // L-578 part J: or the count line's rows alone, after a tap on it.
-    const only = ssDrawer.only || null;
-    const hits = only ? SSD.listHits(ssDrawer.rows, only.keys) :
-        SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,
+    const hits = SSD.searchHits(ssDrawer.rows, ssDrawer.query, ssDrawer.names,
             ssDrawer.pictures ? window.PictureFolds.searchWords(ssDrawer.pictures) : null);
     // L-515 step 2b, Tony's phone look of 2026-11-10: a centre found by Find
     // brings its whole fold, so a fold not drawn yet (Earth's shells) is
@@ -9936,7 +9894,7 @@ function ssRender() {
     }
     const findCount = document.getElementById("sun-find-count");
     if (findCount) {
-        findCount.textContent = only ? SSD.WORDS.outside(only.n, only.m, false) :
+        findCount.textContent =
             hits ? SSD.WORDS.found(hits.n, hits.g, hits.p, hits.s, hits.e, hits.l) : "";
         findCount.hidden = !hits;
     }
@@ -11034,23 +10992,7 @@ function renderSunDrawer() {
     const swatch = document.getElementById("sun-focus-swatch");
     swatch.style.background = grp ? grp.color : "transparent";
     swatch.style.opacity = hiddenFocus ? "0.3" : "1";
-    // L-578 push 4 (R1): in a front-page line's scene the button names the
-    // scene's group, while the row in focus is the one the scene left there.
-    // L-578 push 5: where the scene leaves bodies out, "3 not drawn", the
-    // list's arrow put in front of the words (Tony's "\u25BC 3 not drawn").
-    const inScene = typeof ssScene !== "undefined" && ssScene && grp &&
-        !hiddenFocus && grp.key === ssScene.focus;
-    const leftWords = (inScene && ssScene.leftOut > 0) ? ssScene.leftOut + " not drawn" : null;
-    const sceneLabel = leftWords || ((inScene && ssScene.label) ? ssScene.label : null);
-    document.getElementById("sun-drawer-label").textContent =
-        sceneLabel || (grp ? (grp.name + (hiddenFocus ? " (not drawn)" : ""))
-            : "Nothing drawn");
-    const chevLead = document.getElementById("sun-drawer-chev-lead");
-    const chevEnd = document.getElementById("sun-drawer-chev");
-    if (chevLead && chevEnd) {
-        chevLead.style.display = leftWords ? "" : "none";
-        chevEnd.style.display = leftWords ? "none" : "";
-    }
+    sunDrawerButtonWords();
 
     renderSunInfo(grp);
     // L-515 step 2b: the root's trail follows Go To, Center on and Home.
@@ -11059,6 +11001,81 @@ function renderSunDrawer() {
     // is rewritten here (sceneAddressWrite does nothing until the room
     // has opened).
     sceneAddressWrite();
+}
+
+// The list button's words. L-578 push 4 (R1): in a front-page line's scene
+// the button names the scene's group, while the row in focus is the one
+// the scene left there. L-578 push 5: where the scene leaves bodies out,
+// "3 not drawn", the list's arrow put in front of the words (Tony's
+// "\u25BC 3 not drawn"). L-578 push 6 (Tony's ruling of Dec 13, 09:55,
+// option A): the button also counts what the count line counted, the
+// ticked bodies outside the view and the ticked layers reaching past it
+// (ssOutsideNow), after the arrow: "Earth \u25BC 1 outside"; where both
+// apply, one line after the leading arrow, "3 not drawn, 1 outside". The
+// two counts are never added together. "Not drawn" is fixed as the scene
+// opens; "outside" follows every frame change (ssOutsideUpdate calls
+// this). The count line at the lower left is retired, in every room.
+let ssButtonNow = { left: 0, out: 0 };
+function sunDrawerButtonWords() {
+    const grp = (sunFocusIdx >= 0) ? sunGroups[sunFocusIdx] : null;
+    const hiddenFocus = !!(grp && !grp.shown);
+    const inScene = typeof ssScene !== "undefined" && ssScene && grp &&
+        !hiddenFocus && grp.key === ssScene.focus;
+    const left = (inScene && ssScene.leftOut > 0) ? ssScene.leftOut : 0;
+    const now = (typeof ssOutsideNow !== "undefined" && ssOutsideNow) ? ssOutsideNow : null;
+    const out = now ? now.bodies.length + now.layers.length : 0;
+    ssButtonNow = { left: left, out: out };
+    const name = (inScene && ssScene.label) ? ssScene.label :
+        (grp ? (grp.name + (hiddenFocus ? " (not drawn)" : "")) : "Nothing drawn");
+    document.getElementById("sun-drawer-label").textContent =
+        left ? left + " not drawn" + (out ? ", " + out + " outside" : "") : name;
+    const chevLead = document.getElementById("sun-drawer-chev-lead");
+    const chevEnd = document.getElementById("sun-drawer-chev");
+    const outEl = document.getElementById("sun-drawer-outside");
+    if (chevLead && chevEnd) {
+        chevLead.style.display = left ? "" : "none";
+        chevEnd.style.display = left ? "none" : "";
+    }
+    if (outEl) {
+        outEl.textContent = (!left && out) ? out + " outside" : "";
+        outEl.style.display = (!left && out) ? "" : "none";
+    }
+}
+
+// L-578 push 6 (Tony's ruling of Dec 13, 09:55): where the button shows a
+// count, a tap that opens the list lands on the first row either count
+// refers to, in the list's own order (SolarSystemDrawer.listOrder): the
+// first body not drawn (ssScene.firstLeft, the first of its count in that
+// order) or any ticked body or layer outside the view. Null with no count.
+function ssButtonLanding() {
+    if (!ssDrawer || !(ssButtonNow.left || ssButtonNow.out)) { return null; }
+    let keys = [];
+    if (ssButtonNow.left && ssScene && ssScene.firstLeft) { keys.push(ssScene.firstLeft); }
+    if (ssButtonNow.out) { keys = keys.concat(ssOutsideNow.bodies, ssOutsideNow.layers); }
+    const order = window.SolarSystemDrawer.listOrder(ssDrawer.rows).map(function (r) { return r.key; });
+    let best = null, at = Infinity;
+    keys.forEach(function (k) {
+        const i = order.indexOf(k);
+        if (i >= 0 && i < at) { at = i; best = k; }
+    });
+    return best;
+}
+// The folds down to a row: its group and the groups above it, and the
+// fold of each body it sits under, with that body's own groups.
+function ssOpenTo(key) {
+    const SSD = window.SolarSystemDrawer;
+    let k = key, n = 0, first = true;
+    while (k && n++ < 16) {
+        const row = ssDrawer.rows.filter(function (r) { return r && r.key === k; })[0];
+        if (!row) { break; }
+        if (row.group) {
+            [row.group].concat(SSD.ancestors(ssDrawer.rows, row.group))
+                .forEach(function (a) { ssDrawer.folds[a] = true; });
+        }
+        if (!first) { ssDrawer.folds[SSD.foldKey(k)] = true; }
+        first = false;
+        k = SSD.parentOf(ssDrawer.rows, k);
+    }
 }
 
 // L-267 Stage C. The link a shell carries, read off its trace. The
@@ -11415,9 +11432,6 @@ function sunDrawerToHandle() {
 }
 
 function setSunDrawer(open) {
-    // L-578 part J: the count line's list lasts while the list is open.
-    const listed = !open && typeof ssDrawer !== "undefined" && ssDrawer && ssDrawer.only;
-    if (listed) { ssDrawer.only = null; }
     document.getElementById("sun-drawer").classList.toggle("open", open);
     document.getElementById("sun-scrim").classList.toggle("open", open);
     document.body.classList.toggle("sun-drawer-open", open);
@@ -11428,7 +11442,6 @@ function setSunDrawer(open) {
     b.classList.toggle("open", open);
     b.setAttribute("aria-expanded", open ? "true" : "false");
     guideSignal("drawer", null, open);   // L-527: the menu opened
-    if (listed) { renderSunDrawer(); }
 }
 
 function wireSunDrawer() {
@@ -11436,6 +11449,14 @@ function wireSunDrawer() {
     btn.onclick = function () {
         const open = !document.getElementById("sun-drawer")
             .classList.contains("open");
+        // L-578 push 6: a count on the button, and the list opens at its
+        // first row (ssButtonLanding), its folds opened first.
+        const land = open && typeof ssButtonLanding === "function" ? ssButtonLanding() : null;
+        if (land) {
+            ssOpenTo(land);
+            ssSceneScroll = { key: land };
+            renderSunDrawer();
+        }
         setSunDrawer(open);
     };
     // Tony, 2026-09-15: a tap outside the open drawer closes the drawer

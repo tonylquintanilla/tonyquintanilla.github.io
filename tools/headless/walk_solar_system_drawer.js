@@ -259,6 +259,11 @@
 // (World, read from data/objects_config.json), its rows alone, centred on
 // the Sun and framed on its shells plus 20 percent, in place of the Solar
 // System view; Centre on the Sun is still Home.
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578 push
+// 6, Tony's option A of Dec 13): the count line is retired, so sections
+// 16, 17, 44 and the others that read it read the list button's outside
+// count (outsideOn), and section 44 holds the button's tap landing on the
+// first layer past the view, in the list's order.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -272,6 +277,15 @@ const DATES_WORDS = "Its path covers the mission's own dates, but the planets ar
   "it is now.";
 const fails = []; let n = 0;
 function ok(c, m) { n++; if (!c) { fails.push(m); } }
+// L-578 push 6 (Tony's option A of Dec 13): the count line is retired and
+// its count is on the list button, after the arrow ("1 outside"), or after
+// "N not drawn, " in a scene; "" when nothing is outside.
+function outsideOn(d) {
+  const el = d.getElementById("sun-drawer-outside");
+  if (el && el.style.display !== "none" && el.textContent) { return el.textContent; }
+  const m = /, (\d+ outside)$/.exec(d.getElementById("sun-drawer-label").textContent);
+  return m ? m[1] : "";
+}
 // 29. L-517 (the lobby for a first-time phone visitor), part 1: the saved
 // pictures, each in a fold beside its body's row. What is expected is
 // worked out here from gallery/gallery_metadata.json and the gallery's own
@@ -958,18 +972,11 @@ async function openLinks(root, given) {
 }
 async function countLineLists(root, given) {
   const fs = require("fs"), path = require("path");
-  const tapWords = (k, m) => {
-    const parts = [];
-    if (k > 0) { parts.push(k === 1 ? "1 ticked body is outside this view" : k + " ticked bodies are outside this view"); }
-    if (m > 0) { parts.push(m === 1 ? "1 layer reaches past this view" : m + " layers reach past this view"); }
-    return parts.length ? parts.join("; ") + "." : "";
-  };
   // 44a. The Solar System room's own opening.
   const w0 = await h.boot(root, "solar-system", given);
   for (let i = 0; i < 4; i++) { await h.done(); }
-  ok(w0.document.getElementById("ss-outside").hidden,
-     "the Solar System room's own opening shows a count line: " +
-     w0.document.getElementById("ss-outside").textContent);
+  ok(outsideOn(w0.document) === "",
+     "the Solar System room's own opening shows an outside count on the list button: " + outsideOn(w0.document));
   // 44b. The Sun's World view.
   const cfg = JSON.parse(fs.readFileSync(path.join(root, "data", "objects_config.json"), "utf8"));
   const steps = ((cfg.objects.filter((o) => o.slug === "sun")[0] || {}).views || { steps: [] }).steps;
@@ -977,8 +984,7 @@ async function countLineLists(root, given) {
   for (let i = 0; i < 6; i++) { await h.done(); }
   const d = w.document, E = (s) => w.eval(s);
   const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
-  const line = () => d.getElementById("ss-outside");
-  ok(steps.length >= 3 && line().hidden, "the Sun's World view opens with a count line: " + line().textContent);
+  ok(steps.length >= 3 && outsideOn(d) === "", "the Sun's World view opens with an outside count: " + outsideOn(d));
   // 44c. Everything, the camera and the zoom kept: its layers past the view.
   const last = steps[steps.length - 1] || {};
   const btn = Array.from(d.querySelectorAll("#room-views button")).filter(b => b.textContent === last.label)[0];
@@ -995,34 +1001,36 @@ async function countLineLists(root, given) {
         (isFinite(v) ? Math.max(q, Math.abs(v)) : q), m), 0))) > half * (1 + 1e-9)).map(g => g.key);
   };
   const want = past();
-  ok(want.length > 0 && !line().hidden &&
-     line().textContent === tapWords(0, want.length) + " Tap to list them.",
-     "Everything kept the World frame, yet the count line does not name its " + want.length +
-     " layers past the view: " + (line().hidden ? "(hidden)" : line().textContent));
-  // 44d. A tap lists those rows alone, each with its Go To, under the line's words.
-  await click(line());
-  const listed = Array.from(d.querySelectorAll("#sun-drawer-list .sun-row[data-k]")).filter(r => !r.hidden &&
-    !r.classList.contains("sun-group")).map(r => E("sunGroups[" + r.dataset.k + "].key"));
-  ok(d.body.classList.contains("sun-drawer-open") && listed.slice().sort().join() === want.slice().sort().join(),
-     "the tap does not list the layers past the view alone: " + listed.join(", ") + " vs " + want.join(", "));
-  ok(listed.every(k => { const r = d.querySelector('#sun-drawer-list .sun-row[data-k="' + E("ssIndex(" + JSON.stringify(k) + ")") + '"]');
-       return r && r.querySelector(".go") && !r.querySelector(".go").hidden; }),
-     "a listed row has no Go To");
-  ok(!d.getElementById("sun-find-count").hidden && d.getElementById("sun-find-count").textContent === tapWords(0, want.length),
-     "the list's head is not the line's words: " + d.getElementById("sun-find-count").textContent);
+  ok(want.length > 0 && outsideOn(d) === want.length + " outside",
+     "Everything kept the World frame, yet the list button does not count its " + want.length +
+     " layers past the view: " + (outsideOn(d) || "(no count)"));
+  // 44d. L-578 push 6: one tap on the list button opens the whole list at
+  // the first of those rows, in the list's order, the row shown, its Go To there.
+  const order = E("SolarSystemDrawer.listOrder(ssDrawer.rows).map(r => r.key)");
+  const first = want.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
+  let hit = null;
+  w.Element.prototype.scrollIntoView = function () { hit = this; };
+  await click(d.getElementById("sun-drawer-btn"));
+  const hitKey = hit && hit.dataset && hit.dataset.k !== undefined ? E("sunGroups[" + Number(hit.dataset.k) + "].key") : null;
+  ok(d.body.classList.contains("sun-drawer-open") && hitKey === first && !hit.hidden,
+     "one tap on the list button does not open the list at " + first + ", the first layer past the view in the list: " + hitKey);
+  ok(hit && hit.querySelector(".go") && !hit.querySelector(".go").hidden, "the row the tap lands on has no Go To");
+  ok(d.getElementById("sun-find-count").hidden, "the tap opened a list of its own, not the whole list");
   // 44e. Go To on the farthest: it is framed, the list closes, and
   // nothing reaches past the view now.
   const far = E("(() => { let b = null, r = -1; " + JSON.stringify(want) + ".forEach(k => { const x = sunGroupRadius(ssIndex(k)); if (x > r) { r = x; b = k; } }); return b; })()");
   await click(d.querySelector('#sun-drawer-list .sun-row[data-k="' + E("ssIndex(" + JSON.stringify(far) + ")") + '"] .go'));
   for (let i = 0; i < 4; i++) { await h.done(); }
-  ok(!d.body.classList.contains("sun-drawer-open") && past().length === 0 && line().hidden,
-     "Go To on " + far + " did not frame it whole and quiet the line: " + past().join(", ") + " | " + line().textContent);
-  // 44f. The list opened again is the whole list.
+  ok(!d.body.classList.contains("sun-drawer-open") && past().length === 0 && outsideOn(d) === "",
+     "Go To on " + far + " did not frame it whole and quiet the button's count: " + past().join(", ") + " | " + outsideOn(d));
+  // 44f. With no count, a tap opens the list and lands nowhere of its own.
+  hit = null;
   await click(d.getElementById("sun-drawer-btn"));
-  ok(E("ssDrawer.only") === null && d.getElementById("sun-find-count").hidden,
-     "the list opened again is still the count line's list");
-  console.log("  44: the room's opening and the Sun's World show no count line; Everything names " +
-              want.length + " layers past the view (" + want.join(", ") + "); the tap lists them; Go To on " + far + " quiets it");
+  ok(d.getElementById("sun-find-count").hidden && (!hit || (hit.dataset && hit.dataset.k !== undefined &&
+     E("sunGroups[" + Number(hit.dataset.k) + "].key") !== first)),
+     "with no count on the button, the tap still lands on " + first);
+  console.log("  44: the room's opening and the Sun's World show no outside count; Everything's button counts " +
+              want.length + " layers past the view (" + want.join(", ") + "); a tap lands on " + first + "; Go To on " + far + " quiets it");
 }
 
 (async () => {
@@ -1337,16 +1345,14 @@ async function countLineLists(root, given) {
   // right, a page element of its own.
   const list = d.getElementById("sun-drawer-list");
   ok(list.firstElementChild === row("center"), "the drawer's list does not start with the Sun");
-  const lineEl = d.getElementById("ss-outside");
-  ok(lineEl && !lineEl.closest(".sun-hud") && lineEl.classList.contains("sun-chrome"),
-     "the count line is still inside the HUD on the right (L-478)");
+  // L-578 push 6: the count line retired, its count on the list button.
+  ok(!d.getElementById("ss-outside") && !!d.querySelector("#sun-drawer-btn #sun-drawer-outside"),
+     "the count line is not retired, or the list button has no place for its outside count (L-578 push 6)");
   // 17. L-472 (Tony's ruling of 2026-10-23): the count line. Worked out
   // here, from each ticked body's marker and the scene's three ranges,
   // and the words written out here, not by the page's helpers.
-  const line = () => d.getElementById("ss-outside");
-  // L-578 part J (Dec 12, 2026): the words end with a full stop and the tap.
-  const words = (k) => (k === 1 ? "1 ticked body is outside this view" : k + " ticked bodies are outside this view") +
-    ". Tap to list them.";
+  // L-578 push 6 (Dec 13, 2026): the count is on the list button, "2 outside".
+  const words = (k) => k + " outside";
   const expected = () => {
     const sc = E("sunPlotDiv.layout.scene");
     const lo = ["xaxis", "yaxis", "zaxis"].map(a => Math.min(...sc[a].range));
@@ -1357,8 +1363,8 @@ async function countLineLists(root, given) {
   };
   const lineOk = (what) => {
     const k = expected();
-    ok(k === 0 ? line().hidden : (!line().hidden && line().textContent === words(k)),
-       what + ": expected " + k + " outside, the line reads " + (line().hidden ? "(hidden)" : line().textContent));
+    ok(outsideOn(d) === (k === 0 ? "" : words(k)),
+       what + ": expected " + k + " outside, the list button reads " + (outsideOn(d) || "(no count)"));
     return k;
   };
   // From a clean drawer: whatever earlier sections left ticked is
@@ -1418,7 +1424,7 @@ async function countLineLists(root, given) {
   if (idx("c2025_k1_c") >= 0) {
     await E("ssTick(ssIndex('c2025_k1_c'), true)"); await h.done(); await h.done();
     const k1 = range();
-    ok(near(k1, wholeR("c2025_k1_c")) && k1 > 5000 && d.getElementById("ss-outside").hidden,
+    ok(near(k1, wholeR("c2025_k1_c")) && k1 > 5000 && outsideOn(d) === "",
        "ticking C/2025 K1-C does not frame its whole orbit past the cap, or counts a body outside: " +
        k1 + " vs " + wholeR("c2025_k1_c"));
     await E("navFrameZoom(1)"); await h.done();
@@ -2133,7 +2139,7 @@ async function countLineLists(root, given) {
     await pick(helio);
     ok(near(range(), extent(helio) * 1.1), "the heliopause is not framed whole at 10 percent: " +
        range() + " vs " + extent(helio) * 1.1);
-    ok(d.getElementById("ss-outside").hidden, "the count line counts a shell or misses Earth");
+    ok(outsideOn(d) === "", "the list button's outside count counts a shell or misses Earth");
     await pick(helio);
     // Go To on the Alfven surface fits its whole shape and opens its box.
     await click(row(alf).querySelector(".go"));
@@ -2478,8 +2484,8 @@ async function countLineLists(root, given) {
     const outsideHere = after.filter(k => k !== "center" && k !== "jupiter").filter(k => {
       const p = absOf(k); return p.some(v => Math.abs(v) > r);
     }).length;
-    ok(d.getElementById("ss-outside").textContent === E("SolarSystemDrawer.WORDS.outside(" + outsideHere + ", 0, true)"),
-       "the count line does not count the ticked bodies outside the centred view: " + d.getElementById("ss-outside").textContent + " vs " + outsideHere);
+    ok(outsideOn(d) === (outsideHere ? outsideHere + " outside" : ""),
+       "the list button does not count the ticked bodies outside the centred view: " + (outsideOn(d) || "(no count)") + " vs " + outsideHere);
     const arrowsOut = E("sunPlotDiv.data").filter(t => t.meta && t.meta.direction_arrow).some(t =>
       (t.x || []).concat(t.y || [], t.z || []).some(v => v !== null && Math.abs(v) > 1.5 * r));
     ok(!arrowsOut, "a direction arrow is placed outside the centred view: its box was not shifted");

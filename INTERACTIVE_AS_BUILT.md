@@ -864,7 +864,7 @@ their own (Tony's ruling 14). The next section is the picture.
   room framed it (`sunGroupIsShell`, `sunGroupMargin`,
   `SHELL_FRAME_MARGIN`); the frame holds the farthest thing ticked, each
   compared as framed (`sunOutermostShown`). A shell is a trace with a
-  served shell key or `frame_element`. The count line counts no shell.
+  served shell key or `frame_element`. The outside count counts no shell.
   So the Alfven surface ticked beside the inner planets is held, and a
   heliopause ticked frames at 1.1 times its reach, the planets small in
   the middle.
@@ -985,7 +985,7 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   first shift (`viewAbs`), each shifted copy made from them. Frames stay
   `[-r, r]` about the origin, so Go To, Center on, +, - and Home frame
   about the middle, and every reader of the plot's points -- the frame, the
-  count line, the axis lines and their x marks (through the middle, in
+  outside count, the axis lines and their x marks (through the middle, in
   the Sun's directions), the text box's anchor -- agrees with it. The two
   that keep copies of their own, the direction arrows and the far lines,
   are handed the view's box in absolute points and give back shifted ones
@@ -1005,8 +1005,8 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   true, or the children its `children` names (L-558, Pluto's fold, Tony's
   ruling 2 of Dec 7, 2026: the Pluto system ticks Pluto and Charon, and
   `viewCentreFrameR` frames the opening on those, each by its whole
-  orbit, as a tick frames); nothing is unticked, and the count line counts
-  what lies outside. Every centre opens on its symbol alone, never a
+  orbit, as a tick frames); nothing is unticked, and the outside count
+  counts what lies outside. Every centre opens on its symbol alone, never a
   shell, the Pluto system with its two (L-535, Tony's
   ruling of 2026-11-15: "the crust view is a legacy default. we should
   remove it"; a shell's view is the visitor's to choose, tick it, then Go
@@ -1453,46 +1453,45 @@ Plotly.
   `interactive.html?exhibit=solar-system-explorer`, and
   `tools/json_converter.py`'s scene list reads the page's
   `EXPLORER_EXHIBIT` to offer it.
-- **The count line** (L-472, Tony's ruling of 2026-10-23; its place
-  L-478, 2026-10-24). Zooming in stays a cutout in every room. When
-  ticked bodies lie outside the view, one line says how many, never
-  which: "1 ticked body is outside this view", "N ticked bodies are
-  outside this view" (`outsideCount`, `WORDS.outside`; `ssOutsideUpdate`,
-  called at the end of every frame change). A body is outside when its
-  marker is past the box on any axis. Hidden at zero. It sits at the
-  lower left, above the drawer's handle, a page element of its own
-  (`#ss-outside`, class `sun-chrome`); until L-478 it sat above the grid
-  chip and covered the Aries mark. It steps aside with the HUD while the
-  drawer is open. Since v1.29 (L-502) it sits at the HUD row's height,
-  48 px, and keeps to the left of the triad in the bottom centre,
-  wrapping where it must: its width is `calc(50% - 59px)`, half the
-  page less the triad's half (39 px) and two 10 px gaps.
-  IT SAYS WHICH, AND LISTS THEM (L-578 part J, Dec 12, 2026; Tony's
-  option A of Dec 11, 17:38, changing his ruling of Oct 23, "never
-  which"). The line also counts the ticked LAYERS that reach past the
-  view: a row with a served shell trace (`meta.shell_key`) whose drawn
-  reach from the view's middle (`sunGroupRadius`, the measure every frame
-  takes) is more than the view's half-range (`SolarSystemDrawer.layersPast`).
-  A body is a row of a served object (it has a slug) and is counted by
-  its marker, as before (`outsideKeys`); a guide, the Sun's axis and the
-  Sun line are neither. The words, Tony's of Dec 11 (`WORDS.outside(n, m,
-  tap)`): "2 ticked bodies are outside this view; 3 layers reach past
-  this view. Tap to list them.", each part alone when the other is 0.
-  The line takes the pointer (`ssOutsideWire`, a `role="button"`); a tap
-  (`ssOutsideList`) opens the list showing those rows alone, drawn as a
-  search is (`ssDrawer.only`, `SolarSystemDrawer.listHits`, the shape of
-  `searchHits`): each row with its Go To, the groups above it open, under
-  the line's words without the tap in the Find box's count line. Find's
-  clear button, a search typed, or the list closed (`setSunDrawer`) brings
-  the whole list back; Go To closes the list, so it ends there too. The
-  frame stays still between views (Tony, Dec 11), so the Sun's Everything
-  view pressed after World names its layers past the view. Checked by the
-  drawer walk's section 44 (the Solar System room's served opening and
-  the Sun's World view show no line, Tony's addition of Dec 11;
-  Everything names its 13 layers, the tap lists them alone, Go To on the
-  farthest quiets the line; a page that counts no layers fails 4 of its
-  9) and `smoke_solar_system_drawer.js` (the words, `outsideKeys`,
-  `layersPast`, `listHits`, the wiring).
+- **The outside count, on the list button** (L-472, Tony's ruling of
+  2026-10-23; the layers, L-578 part J, Dec 12, 2026; on the button since
+  L-578 push 6, Tony's option A of Dec 13, 2026, and his ruling of Dec 13,
+  09:55). Zooming in stays a cutout in every room. When ticked bodies lie
+  outside the view, or ticked layers reach past it, the list button says
+  how many after its arrow: "Earth", the arrow, "1 outside"
+  (`#sun-drawer-outside`, written by `sunDrawerButtonWords`, which
+  `ssOutsideUpdate` calls at the end of every frame change). A body is a
+  row of a served object (it has a slug), outside when its marker is past
+  the box on any axis (`outsideKeys`, by `outsideCount`'s rule); a layer is
+  a row with a served shell trace (`meta.shell_key`) whose drawn reach
+  from the view's middle (`sunGroupRadius`) is more than the view's
+  half-range (`SolarSystemDrawer.layersPast`); a guide, the Sun's axis
+  and the Sun line are neither. The count is bodies and layers together,
+  one number; at zero there are no words. Where a scene's "N not drawn"
+  also applies (below), both share the words after the arrow, "3 not
+  drawn, 1 outside", never added together. ONE TAP on the button
+  (`ssButtonLanding`, `ssOpenTo`) opens the whole list at the first row
+  either count refers to, in the list's own order (`listOrder`): its
+  group, the groups above it and its planet's fold opened, the row
+  scrolled into view with its Go To; with no count, the tap only opens
+  the list. Today: the Earth room's Measured view 1 outside, Everything 2
+  (Earth: Magnetotail first); the Sun room's Measured 6, Everything 13
+  (Sun: Corona first); both rooms' World views none. HISTORY: from L-472
+  until push 6 a line at the lower left said "N ticked bodies are outside
+  this view" (L-478 moved it out of the HUD; v1.29, L-502, set its width);
+  part J added the layers, "Tap to list them." and a list of those rows
+  alone. Tony's phone look of push 5 found the views bar over it, and
+  push 6 retired the line and its list (Tony: the bar comes to every
+  room). `WORDS.outside` and `listHits`, the line's words and its list,
+  stay in the module unused by the page, recorded on L-509 (obsolete
+  code). Checked by the drawer walk's sections 16, 17 and 44 (the room's
+  opening and the Sun's World view show no count; Everything counts its
+  13 layers; one tap lands on the first in the list; Go To on the
+  farthest clears the count), the Scene walk (both rooms' three views,
+  the words and the landing row by name; Saturn's scene zoomed in three
+  taps shows both counts; a planted landing by the count's own order,
+  Sun: Streamer Belt, is caught) and `smoke_solar_system_drawer.js` (the
+  module's words, `outsideKeys`, `layersPast`, the page's wiring).
 - **The orbit line** (v1.22, L-479; Tony, 2026-10-24: "It would also
   give an intuitive sense of the eccentricity," then "Yes" to one short
   line). Every body on a closed orbit ends its hover with "Orbit:
@@ -2165,8 +2164,8 @@ K1-C, whose drawn orbit reaches 10,729 AU on an axis, frames about
 tap never makes a view smaller, nor wider once it is past the buttons'
 5,000 AU cap (`navFrameZoom`); zoom-in works from any frame, and Home
 or Reset brings the frame back. A ticked body's orbit is no longer cut at
-the box's edge. The count line of ticked bodies outside the view is
-unchanged (`ssOutsideUpdate`, a body where its marker is): in the
+the box's edge. The count of ticked bodies outside the view is
+unchanged (on the list button since L-578 push 6) (`ssOutsideUpdate`, a body where its marker is): in the
 Solar System view it reads nothing after a tick and counts after a
 zoom in; in a centred view it still counts the root's bodies ticked
 far off (Saturn with Phoebe, Neptune with Nereid: Mercury to Mars, 4). Gone: the room's `frameOnPosition` switch and the measure it
@@ -2378,9 +2377,16 @@ on the Sun from the Solar System view never open the views.
   the drawer open. Since L-578 push 5 (R6, Tony's option A of Dec 12,
   11:05) the bar and the HUD row swapped: while the bar is mounted
   (`body.room-views-on`, set by `roomViewsMount`) the HUD row, the triad
-  when shown and the spacing chip, sits above the bar (96 px up, the
-  bar's 44 px and a 4 px gap over the 48 px bottom row), and the frame
-  note with it (176 px). A Mode 5 knob: Tony judges it on his phone;
+  when shown and the spacing chip, sits above the bar (104 px up, the
+  bar's 44 px and a 4 px gap over the bar's 56 px), and the frame note
+  with it (184 px). Since L-578 push 6 (Tony's phone look of push 5: the
+  bar overlapped what sat on its left) the bar stands 56 px up, not 48,
+  9 px clear of the list button on a phone; the guide walk measures it
+  in Chrome at 320 to 375 px wide in the Earth and Sun rooms' three
+  views, at least 8 px apart, the bar planted back at 48 px caught at
+  1 px. A room with no views keeps the bar out of the page
+  (`body.sun-exhibit .room-views[hidden]`), where from Dec 11 to push 6
+  an empty 8 px box stood at the bottom's centre. A Mode 5 knob: Tony judges it on his phone;
   shrinking the triad into a corner (option C) only on his word. The room opens
   on the first step (`roomViewsOpen`, after boot's Centre on Earth; on
   `?exhibit=sun` at the end of `ssFoldsAtOpening`, the room having ticked
@@ -2857,12 +2863,12 @@ choice is kept.
   behind the camera; the card's words still say where to tap.
 - **Where a card sits** (`guideCardPlace`, `GalleryGuide.place`): the page's
   own pieces measured each frame -- the title, the scene's update line, the
-  sideways line, the zoom buttons and the arrow cross, the frame row, the count line, the menu
+  sideways line, the zoom buttons and the arrow cross, the frame row, the menu
   button and, open, the menu (`guideBlockers`) -- and the card's target, the
   ring, the row, or the menu button (`guideTarget`), which it never covers.
   Upright the card is centred, at the top or the bottom by its place;
   sideways it is at most 300 px or 40 percent wide, at the right, else the
-  left. The frame row and the count line give way only when nothing else
+  left. The frame row gives way only when nothing else
   fits (a sideways phone's picture is about 315 px tall, the frame row 90 of
   them). The place taken is on the card as `data-place`. The sideways
   placement stays, for the paused card and a phone turned mid-step.
@@ -2957,7 +2963,7 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
   words on the craft's own side. It frames on what it draws plus 10
   percent across the narrow side, as the Sun and Earth rooms framed: the
   Hill sphere, and the twins' paths where they reach past it. The drawer
-  is the shell drawer, one row a body; the count line counts them.
+  is the shell drawer, one row a body; the outside count counts them.
 - **The player** (`encPlayerMount`): Play and Pause and a slider 44 px
   tall above the drawer button, page chrome. One frame an hour, applied
   by `encGo` with `Plotly.update`: each moving marker's place and box
