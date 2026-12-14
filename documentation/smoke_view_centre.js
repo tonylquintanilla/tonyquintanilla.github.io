@@ -429,7 +429,7 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["if (r > 0) { return viewFitR(r, framed, true, cam || NAV_SUN_CAMERA); }", "Center on a centre with shells, or a shared link's moon, is not fitted"],
  ["return r > 0 ? viewFitR(r, framed, true, cam || NAV_SUN_CAMERA) : EX.halfRangeAu;", "Center on a centre framed on its moons' orbits is not fitted"],
  ["return r > 0 ? viewFitR(r, framed, false, viewLiveCamera())", "a tick in a centred view's fold is not fitted"],
- ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera());\n    }\n    const d = sunGridDtick(2 * r);", "a tick, an untick or Go To is not fitted, or its grid spacing is worked out before the fit"],
+ ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera());\n    }\n    const d = sunGridDtick(2 * r);", "a tick or Go To (an untick sets no frame since Tony's ruling of Dec 13, 18:37) is not fitted, or its grid spacing is worked out before the fit"],
  ["r = viewFitR(r, viewShownGroups(), false, NAV_SUN_CAMERA);", "Home and Reset in the Solar System room are not fitted"],
  ["const r = isSun ? viewFitR(homeR, viewShownGroups(), false, NAV_SUN_CAMERA) : homeR;\n        const d = sunGridDtick(2 * r);", "Home and Reset in a room of shells are not fitted, or the grid is worked out before the fit"],
  ["const fitR = viewFitPoints(gd, arrivalR, pts, NAV_SUN_CAMERA);", "a room's opening is not fitted"],

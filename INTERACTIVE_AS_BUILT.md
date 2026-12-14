@@ -1058,12 +1058,29 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   - each room's opening, the Solar System view's, `?exhibit=sun`'s and
     `?exhibit=earth`'s (the boot, after Plotly lays the picture out; Home
     then returns to the fitted frame, `navArrivalR`);
-  - a tick, an untick and a group's Reset in the root, and Go To, a
-    moon's included (`sunFrameOn`, the visitor's camera kept);
-  - Center on (`viewCentreFrameR`, the opening camera) and a tick or untick
-    inside a centred view's fold (`viewFoldFrameR`, the visitor's camera);
+  - a tick in the root, and Go To, a moon's included (`sunFrameOn`, the
+    visitor's camera kept);
+  - Center on (`viewCentreFrameR`, the opening camera) and a tick inside
+    a centred view's fold (`viewFoldFrameR`, the visitor's camera);
   - Home and Reset (`ssHomeAtSun`, and `navHome` in a room of shells; the
     Explorer's frame, not a cube, is kept).
+  **An untick keeps the view** (Tony's ruling of Dec 13, 18:37, B; L-514
+  and L-578): an untick, a group's Reset and an encounter room's untick
+  set no frame, the camera and the zoom as they are
+  (`sunApplyVisibilityKeepView`: the restyle, the Sun line, the readout,
+  the labels); only a tick reframes. It replaces, for unticks only, his
+  rulings of Nov 15 that a tick, an untick or a group's Reset frames on
+  the farthest row drawn. Home and Reset are the ways back to a fitted
+  view. In an encounter room an untick still moves the readout's focus to
+  the outermost row drawn, so it never names a hidden row. His case: after
+  the guide's Halley view, zoomed in on Earth, the Moon or Mars unticked,
+  the view jumped back out to Halley's orbit. Checked: the guide walk in
+  Chrome (zoomed in, the Moon then Mars unticked, the camera and the
+  frame unchanged; Mars ticked, reframed; the old reframe planted and
+  caught, 26.5 AU to 135.6); the drawer walk (a group's Reset, an untick
+  in Jupiter's fold; both red on a page planted with the old reframe, by
+  hand, `WALK_FULL_PAGE`); the encounter walk's 4b (red on the old
+  reframe, by hand).
   What is framed is measured as each place's rule measures it: a shell by
   its whole drawn shape; a body, in the Solar System room, by where it is
   now, unless the frame is on its whole orbit (Go To, Center on); every

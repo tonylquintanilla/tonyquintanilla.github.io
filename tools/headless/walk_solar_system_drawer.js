@@ -1053,7 +1053,11 @@ async function countLineLists(root, given) {
                              : "PASS: " + n + " checks on the planted page -- it should have failed");
     process.exit(fails.length ? 1 : 0);
   }
-  const w = await h.boot(root, "solar-system", payload);
+  // Tony's ruling of Dec 13, 18:37 (B): WALK_FULL_PAGE=<planted copy>
+  // walks the main room and Jupiter's fold on it, by hand, to show the
+  // untick checks failing once on the old reframe.
+  const fullPage = process.env.WALK_FULL_PAGE ? { page: process.env.WALK_FULL_PAGE } : undefined;
+  const w = await h.boot(root, "solar-system", payload, fullPage);
   const d = w.document, E = (s) => w.eval(s);
   // 22a. L-494: a first visit is greeted by the note on the i button,
   // once the room is ready (the overlay leaves after 300 ms). Since L-527
@@ -1212,7 +1216,13 @@ async function countLineLists(root, given) {
   ok(shown("apophis") && order() === "earth,mercury,neptune,apophis", "Apophis tick " + order());
   ok(!groupReset("aten").hidden && groupReset("aten").textContent === "Reset Aten asteroids",
      "the group's Reset is not offered once Apophis is ticked: " + groupReset("aten").textContent);
+  // Tony's ruling of Dec 13, 18:37 (B): a group's Reset unticks, and an
+  // untick keeps the view, the camera and the zoom; zoomed in first.
+  await E("navFrameZoom(-1)"); await h.done();
+  const rG = range(), camG = JSON.stringify(E("sunPlotDiv.layout.scene.camera") || null);
   await click(groupReset("aten"));
+  ok(range() === rG && JSON.stringify(E("sunPlotDiv.layout.scene.camera") || null) === camG,
+     "the group's Reset moved the view (Tony's ruling of Dec 13, 18:37: it keeps it): the frame " + rG + " -> " + range());
   ok(!shown("apophis") && shown("earth") && shown("mercury") && shown("neptune"),
      "the group's Reset did not untick Apophis alone");
   ok(order() === "earth,mercury,neptune", "the group's Reset left the order " + order());
@@ -2709,7 +2719,7 @@ async function countLineLists(root, given) {
   // through Jupiter ("the orbit line does not go precisely through the
   // center").
   if (data.fold_features && data.fold_features.jupiter) {
-    const wK = await h.boot(root, "solar-system", payload);
+    const wK = await h.boot(root, "solar-system", payload, fullPage);
     const dK = wK.document, EK = (s) => wK.eval(s);
     const clk = async (el) => { el.dispatchEvent(new wK.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
     const rowK = (k) => dK.querySelector('#sun-drawer-list .sun-row[data-k="' + EK("ssIndex(" + JSON.stringify(k) + ")") + '"]');
@@ -2749,6 +2759,16 @@ async function countLineLists(root, given) {
          "ticking " + ring + " with Jupiter at the middle frames past Jupiter's fold or leaves the trail: " +
          r2 + " AU, " + dK.getElementById("sun-trail").textContent);
     }
+    // Tony's ruling of Dec 13, 18:37 (B): unticking Io with Jupiter at the
+    // middle keeps the view, zoomed in first.
+    await EK("navFrameZoom(-1)"); for (let i = 0; i < 4; i++) { await h.done(); }
+    const rIo = EK("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const camIo = JSON.stringify(EK("sunPlotDiv.layout.scene.camera") || null);
+    await clk(rowK("io").querySelector(".pick"));
+    ok(EK("viewMid.key") === "jupiter" && EK("sunPlotDiv.layout.scene.xaxis.range[1]") === rIo &&
+       JSON.stringify(EK("sunPlotDiv.layout.scene.camera") || null) === camIo,
+       "unticking Io with Jupiter at the middle moved the view (Tony's ruling of Dec 13, 18:37: it keeps it): the frame " +
+       rIo + " -> " + EK("sunPlotDiv.layout.scene.xaxis.range[1]"));
     // A row outside the fold still frames on everything ticked.
     await clk(rowK("mars").querySelector(".pick"));
     ok(EK("sunPlotDiv.layout.scene.xaxis.range[1]") > 1, "ticking Mars with Jupiter at the middle does not frame out to Mars");

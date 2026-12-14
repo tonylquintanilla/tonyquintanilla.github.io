@@ -72,6 +72,9 @@
 // there read by the page's events, not a clock allowed (watchArm, goRead,
 // goFaults): the swing on time by the clock, the grid turned on once; the
 // swing's length printed; two more planted pages.
+// Updated December 13, 2026, night (Tony's ruling of 18:37, B): after the
+// guide, his own case, zoomed in, the Moon and Mars unticked, the view
+// kept; Mars ticked, reframed (untickCase); the old reframe planted.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -394,6 +397,81 @@ async function earthStepDrive(page, ref, drive) {
   if (v.view !== "Measured") { return "the view pressed is " + v.view + ", not Measured"; }
   return null;
 }
+// Tony's ruling of Dec 13, 18:37 (B): an untick keeps the visitor's view,
+// the camera and the zoom as they are; only a tick reframes. His case,
+// from his phone look of push 7: after the guide's Halley view, zoomed in
+// on Earth, the Moon unticked, the view jumped back out to Halley's orbit;
+// the same with Mars. untickCase drives it on a page already in Halley's
+// view or not: the Moon, Mars and Halley ticked (no change where they
+// are); zoomed in, as a pinch moves the camera (its eye halfway to its
+// centre) and as the + button narrows the frame (navFrameZoom(-1), twice);
+// the Moon unticked, then Mars, the view read after each; Mars ticked.
+// Returns { views, fault }: the first fault by name, or null.
+async function untickView(page) {
+  return page.evaluate(function () {
+    const gd = sunPlotDiv, sc = gd.layout.scene, c = sunLiveCamera(gd) || {};
+    const r = function (a) { return sc[a].range.slice(); };
+    return JSON.stringify({ x: r("xaxis"), y: r("yaxis"), z: r("zaxis"),
+                            eye: c.eye, center: c.center, up: c.up });
+  });
+}
+async function untickCase(page) {
+  await page.evaluate(async function () {
+    for (const k of ["moon", "mars", "halley"]) {
+      const i = ssIndex(k);
+      if (i >= 0 && !sunGroups[i].shown) { await ssTick(i, true); }
+    }
+    setSunDrawer(false);
+  });
+  await page.waitForTimeout(600);
+  await page.evaluate(async function () {
+    const gd = sunPlotDiv, c = JSON.parse(JSON.stringify(sunLiveCamera(gd)));
+    const ctr = c.center || { x: 0, y: 0, z: 0 };
+    ["x", "y", "z"].forEach(function (a) { c.eye[a] = ctr[a] + (c.eye[a] - ctr[a]) * 0.5; });
+    await Plotly.relayout(gd, { "scene.camera": c });
+    await navFrameZoom(-1);
+    await navFrameZoom(-1);
+  });
+  await page.waitForTimeout(600);
+  const views = { zoomed: await untickView(page) };
+  await page.evaluate(function () { return ssTick(ssIndex("moon"), false); });
+  await page.waitForTimeout(600);
+  views.moonOff = await untickView(page);
+  await page.evaluate(function () { return ssTick(ssIndex("mars"), false); });
+  await page.waitForTimeout(600);
+  views.marsOff = await untickView(page);
+  await page.evaluate(function () { return ssTick(ssIndex("mars"), true); });
+  await page.waitForTimeout(600);
+  views.marsOn = await untickView(page);
+  const r1 = function (v) { return JSON.parse(v).x[1]; };
+  let fault = null;
+  if (views.moonOff !== views.zoomed) {
+    fault = "unticking the Moon moved the view: the frame " + r1(views.zoomed) + " -> " + r1(views.moonOff) + " AU";
+  } else if (views.marsOff !== views.zoomed) {
+    fault = "unticking Mars moved the view: the frame " + r1(views.zoomed) + " -> " + r1(views.marsOff) + " AU";
+  } else if (views.marsOn === views.marsOff) {
+    fault = "ticking Mars did not reframe";
+  }
+  return { views: views, fault: fault, zoomedR: r1(views.zoomed), tickR: r1(views.marsOn) };
+}
+// The old reframe on untick, planted: caught by untickCase, by name.
+async function untickPlanted(browser) {
+  console.log("\n== An untick keeps the view, planted (Tony's ruling of Dec 13, 18:37)");
+  const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
+  const cut = "    const done = !on ? sunApplyVisibilityKeepView(true)\n";
+  let caught = null;
+  if (src.split(cut).length === 2) {
+    const tmp = path.join(require("os").tmpdir(), "walk_untick_planted_" + process.pid + ".html");
+    fs.writeFileSync(tmp, src.replace(cut, "    const done = false ? null\n"));
+    const { page, context } = await open(browser, SIZES[0], { local: { paloma_orrery_guide: "off" }, page: tmp });
+    try { caught = (await untickCase(page)).fault; }
+    finally { await context.close(); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  if (ok(caught !== null, "planted, the old reframe on an untick: caught" + (caught ? " (" + caught + ")" : ""))) {
+    stepsPassed.push("an untick keeps the view, planted: " + caught);
+  }
+}
+
 // The page's own events, watched, not a clock allowed (Tony, Dec 13,
 // before his commit): the grid turned on (roomViewGrid(true)), and
 // Take me there's swing, its start, its end and each camera step's
@@ -786,6 +864,12 @@ async function fullWalk(browser, size) {
     good = ok(!after.card && after.setting === "off", "Explore: the guide gone, the setting off") && good;
     good = ok(after.note, "and the i note shows, once, as for any first visit") && good;
     if (good) { tag("the end card, Explore"); }
+    // Tony's ruling of Dec 13, 18:37 (B), his own case, after the guide.
+    const un = await untickCase(page);
+    good = ok(un.fault === null, "after the guide's Halley view, zoomed in (the frame " + un.zoomedR +
+              " AU): unticking the Moon, then Mars, keeps the camera and the zoom; ticking Mars reframes (" +
+              un.tickR + " AU)" + (un.fault ? ": " + un.fault : ""));
+    if (good) { tag("an untick keeps the view, a tick reframes (Tony's ruling of Dec 13, 18:37)"); }
     ok(errors.length === 0, "no page error" + (errors.length ? ": " + errors.join(" | ").slice(0, 300) : ""));
     console.log("  ring: " + ringNote.join("; "));
   } finally {
@@ -1235,6 +1319,7 @@ async function main() {
     else if (process.env.WALK_ONLY === "earth") {
       rings.push(SIZES[0].name + ": " + (await fullWalk(browser, SIZES[0])).join("; "));
       await earthStepPlanted(browser);
+      await untickPlanted(browser);
     }
     else {
     for (const size of (PAGE ? SIZES.slice(0, 1) : SIZES)) { rings.push(size.name + ": " + (await fullWalk(browser, size)).join("; ")); }
@@ -1243,6 +1328,7 @@ async function main() {
     if (!PAGE) { await frontWalk(browser); }
     if (!PAGE) { await barWalk(browser); }
     if (!PAGE) { await earthStepPlanted(browser); }
+    if (!PAGE) { await untickPlanted(browser); }
     }
   } finally { await browser.close(); }
   console.log("\nSteps passed (" + stepsPassed.length + "):");

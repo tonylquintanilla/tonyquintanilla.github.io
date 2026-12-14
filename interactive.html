@@ -676,6 +676,12 @@
         or an untick, until Reset (ssSceneChanged). Take me there's swing
         follows the clock (guideSwingTo, Tony, Dec 13). INTERACTIVE_AS_BUILT.md,
         "Step 3's Center on Earth opens the Earth room's World view".)
+     Updated: December 13, 2026, evening, with Anthropic's Claude Opus 5.5
+       (Tony's ruling of Dec 13, 18:37, B, on L-514 and L-578): an untick
+        keeps the visitor's view, the camera and the zoom as they are; only
+        a tick reframes. A group's Reset and an encounter room's untick too
+        (sunApplyVisibilityKeepView). INTERACTIVE_AS_BUILT.md, "An untick
+        keeps the view".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -6713,7 +6719,8 @@ function sunGridDtick(span) {
 // picture's narrow side (viewFitR), from the visitor's own camera, which
 // this frame keeps, and the grid spacing worked out from the frame as
 // widened. What is framed: in the Solar System room, a frame on the
-// farthest row drawn (a tick, an untick, a group's Reset) holds every
+// farthest row drawn (a tick; since Dec 13, 18:37, an untick and a
+// group's Reset set no frame, sunApplyVisibilityKeepView) holds every
 // row drawn, each by the room's measure; otherwise the one group k (Go
 // To, a moon's included; a focus in the Sun and Earth rooms).
 function sunFrameOn(k, whole) {
@@ -10074,8 +10081,8 @@ function ssTick(k, on) {
     // "when starting with earth centered and a select a shell, the view
     // expands to the solar system view instead to the specific shell
     // drawn. the same for Jupiter and saturn." With a body at the middle, a
-    // row in its fold ticked or unticked frames on what is ticked in that
-    // fold (viewFoldFrameR), not on the farthest thing ticked anywhere,
+    // row in its fold ticked frames on what is ticked in that fold
+    // (viewFoldFrameR; an untick keeps the view since Dec 13, 18:37), not on the farthest thing ticked anywhere,
     // and the trail ends on the row ticked ("centering on Jupiter with Io
     // selected the path only shows 'The Solar System'"). A row outside the
     // fold frames as before.
@@ -10100,7 +10107,9 @@ function ssTick(k, on) {
     // the World view's own frame (the Earth room's, the Sun line's cross in
     // it), not the fold's.
     const worldR = (on && roomViewsGuest && grp.key === "moon" && roomViewGuestWorldR > 0) ? roomViewGuestWorldR : 0;
-    const done = worldR ? sunApplyVisibility(true, null, false, worldR)
+    // Tony's ruling of Dec 13, 18:37 (B): an untick keeps the view.
+    const done = !on ? sunApplyVisibilityKeepView(true)
+        : worldR ? sunApplyVisibility(true, null, false, worldR)
         : inFold ? sunApplyVisibility(true, null, false, viewFoldFrameR(mid))
         : sunApplyVisibility(true, sunOutermostShown());
     sunMeasureDrawer();
@@ -10415,8 +10424,9 @@ function ssGoHere(k) {
 }
 
 // L-477 (Tony, 2026-10-24): an open group's "Reset <group>" unticks every
-// body in it; the frame then holds what is still drawn, as an untick
-// does. A group row only folds open or shut, and moves nothing.
+// body in it. Since Tony's ruling of Dec 13, 18:37 (B) it keeps the view,
+// as an untick does (sunApplyVisibilityKeepView); Home frames what is
+// still drawn. A group row only folds open or shut, and moves nothing.
 function ssGroupReset(g) {
     const SSD = window.SolarSystemDrawer;
     ssSceneChanged();
@@ -10431,7 +10441,7 @@ function ssGroupReset(g) {
     if (ssDrawer.open && !next.shown[ssDrawer.open] && SSD.tickable(ssDrawer.open)) {
         ssDrawer.open = null;
     }
-    const done = sunApplyVisibility(true, sunOutermostShown());
+    const done = sunApplyVisibilityKeepView(true);
     sunMeasureDrawer();
     return done;
 }
@@ -11088,7 +11098,9 @@ function drawerWireShell(row, grp, k, list) {
             && t.closest(".pick"));
         if (onPick) {
             grp.shown = !grp.shown;
-            sunApplyVisibility(false);
+            // Tony's ruling of Dec 13, 18:37 (B): a tick frames, an untick
+            // keeps the view.
+            if (grp.shown) { sunApplyVisibility(false); } else { sunApplyVisibilityKeepView(false); }
         } else if (!grp.shown) {
             grp.shown = true;
             sunFocusIdx = k;
@@ -11496,6 +11508,28 @@ function sunApplyVisibility(keepFocus, frameIdx, whole, frameR) {
                 : sunFrameOn(focusAt, whole);
         })
         .then(sunLabelIfHidden);   // L-318: an unticked shell loses its label
+}
+
+// Tony's ruling of Dec 13, 18:37 (B; L-514 and L-578): an untick keeps the
+// visitor's view, the camera and the zoom as they are; only a tick
+// reframes. This replaces, for unticks only, his rulings of Nov 15 (L-514)
+// that a tick, an untick or a group's Reset frames on the farthest row
+// drawn. Home and Reset stay the ways back to a fitted view. His case: after
+// the guide's Halley view, zoomed in on Earth, the Moon or Mars unticked,
+// the view jumped back out to Halley's orbit. So an untick, a group's
+// Reset and an encounter room's untick draw what is ticked here and set no
+// frame. keepFocus false (the encounter room's list) still moves the focus
+// to the outermost row drawn, so the readout never names a hidden row.
+function sunApplyVisibilityKeepView(keepFocus) {
+    if (!keepFocus) { sunFocusIdx = sunOutermostShown(); }
+    renderSunDrawer();
+    if (!sunPlotDiv || !window.Plotly) { return Promise.resolve(); }
+    const shown = sunShownRestyle();
+    if (!shown) { return Promise.resolve(); }
+    return Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx)
+        .then(sunLineFit)   // L-515: the Sun line follows the ticks
+        .then(sunHudUpdate)
+        .then(sunLabelIfHidden);
 }
 
 // Every drawer trace and whether its group is ticked, as one restyle;

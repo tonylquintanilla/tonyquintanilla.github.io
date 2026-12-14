@@ -31,6 +31,8 @@
 //      opened at the address it kept opens its drawer at the fold.
 //
 // Written November 20, 2026 with Anthropic's Claude Opus 5.5 (L-529).
+// Updated December 13, 2026 (Tony's ruling of 18:37, B): 4b, zoomed in,
+// an untick keeps the view and a tick reframes.
 
 "use strict";
 const fs = require("fs");
@@ -181,6 +183,31 @@ async function main() {
        boxes[0].indexOf("Source: JPL Horizons, id -9") >= 0,
        "and opens the one text box: its name, the frame's figures, its source line",
        boxes[0] ? boxes[0].slice(0, 80) : "no box");
+
+  // 4b. Tony's ruling of Dec 13, 18:37 (B): an untick keeps the view, the
+  // camera and the zoom; a tick reframes. Zoomed in with the + button, the
+  // Moon's row unticked, then ticked again.
+  console.log(" 4b. An untick keeps the view");
+  {
+    const view = () => JSON.stringify([gd.layout.scene.xaxis.range, gd.layout.scene.camera || null]);
+    const rows = Array.from(d.querySelectorAll("#sun-drawer-list .sun-row[data-k]"));
+    const moonRow = rows.find(r => w.eval("sunGroups[" + Number(r.dataset.k) + "].name") === "Moon");
+    const pick = moonRow && moonRow.querySelector(".pick");
+    want(!!pick, "the Moon has a row with a tick box", rows.length + " rows");
+    if (pick) {
+      await w.eval("navFrameZoom(-1)"); await H.done();
+      const v0 = view();
+      pick.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+      for (let i = 0; i < 4; i++) { await H.done(); }
+      want(!w.eval("sunGroups[" + Number(moonRow.dataset.k) + "].shown") && view() === v0,
+           "zoomed in, unticking the Moon keeps the camera and the zoom", "the frame " + JSON.parse(v0)[0][1] + " -> " +
+           gd.layout.scene.xaxis.range[1]);
+      pick.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+      for (let i = 0; i < 4; i++) { await H.done(); }
+      want(w.eval("sunGroups[" + Number(moonRow.dataset.k) + "].shown") && view() !== v0,
+           "ticking it again reframes", "the frame " + gd.layout.scene.xaxis.range[1]);
+    }
+  }
 
   // 5. BACK.
   console.log(" 5. Back");
