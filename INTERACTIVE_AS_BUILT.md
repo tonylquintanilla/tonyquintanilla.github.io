@@ -737,12 +737,15 @@ opens and after its Reset, opens the folds down to the first (its group
 and the groups above it, or its planet's fold), and points the next
 scroll at it; the words show while the row in focus is the one the
 scene left there, as the group's name did. The count is fixed as the
-scene opens; it does not count down as the visitor ticks. A tick moves
-the row in focus to the body ticked, so the words leave the button for
-that body's name; an untick leaves the row in focus, and the words, as
-they are (measured Dec 13 in Saturn's scene: Hyperion ticked, the button
-reads "Hyperion"; Titan or the E Ring unticked, it still reads "3 not
-drawn"). Reset puts the scene back, and its words with it. Today: Saturn
+scene opens; it does not count down as the visitor ticks. ONCE THE
+VISITOR TICKS OR UNTICKS A ROW the words leave the button (L-578 push 7,
+Tony's "yes" of Dec 13; until then an untick left them): `ssTick` and a
+group's Reset (`ssGroupReset`) mark the scene changed (`ssSceneChanged`,
+`ssScene.changed`), and Reset, which marks the scene again
+(`ssSceneMark`), brings them back with the scene. After a tick the button
+names the body ticked; after an untick, the scene's group or centre
+(Saturn's scene, Titan unticked: "Saturn"), or the row in focus with
+"(not drawn)" when that row was the one unticked. Today: Saturn
 3 (Hyperion first), Neptune 1 (Nereid), the Pluto system 4 (Styx), the
 belt 7 (Dinkinesh), the Kuiper belt 13 (Ixion), the Comets 25 (Tempel
 2), the Spacecraft 19 (New Horizons); Mercury, Venus, Mars, Jupiter and
@@ -2789,7 +2792,8 @@ choice is kept.
   the i note's yellow asking for one action and waiting for it, "Step n
   of 5" and one dot a step (`GalleryGuide.COUNTED`): 1, turn the
   picture; 2, tap Earth, a ring on it; 3, open the menu, Center on Earth;
-  4, tick the Moon, then "Take me there"; 5, tap Halley, a ring on it;
+  4, tick the Moon, tap Measured on the views bar (L-578 push 7), then
+  "Take me there"; 5, tap Halley, a ring on it;
   then the end card, "Explore". "Skip the guide" on every card but the end card, whose
   Explore ends it the same way. The cards give instructions only. Every
   word, the steps and what ends each one are `gallery/first_guide.js`
@@ -2873,6 +2877,40 @@ choice is kept.
   back and its row at the list's top, and the World view whole once it is
   ticked; two planted pages caught by name, Center on Earth left plain and
   the old "just in view" scroll (the Moon's row 118 px down).
+  THE CLOSE-UP, THE PAUSE AND THE THREE VIEWS (Tony's phone look of Dec
+  13, 15:17: the Moon's card covered the scene, and "this view should
+  show the Earth's crust shell like we see the Sun at the beginning, then
+  zoom out to the Moon's orbit with the next card"; then "show them the
+  three scene types when we do the moon", and his "Yes, build it with
+  those words"). With the Moon held back, the view is framed by the
+  room's rule on what it draws now, Earth's crust close up (0.00007 AU on
+  Dec 13, the Sun line's cross as short as the crust), the World view's
+  own frame kept (`roomViewGuestWorldR`). The Moon's card waits
+  `GUIDE_EARTH_LOOK_MS` (3000) after the view reaches Earth, not 1200, so
+  the close-up is seen. The Moon's tick frames the World view's own frame
+  (`ssTick`), its whole orbit and the Sun line's cross. Then a card of its
+  own, still step 4 (`views`, placed "views", just above the bar, which
+  every card now keeps clear of): "These three buttons show Earth three
+  ways: World, Measured and Everything. Tap Measured." It ends on a view
+  other than the room's first (the bar's tap signals "view"), and the
+  comet card follows. The guide walk drives it all at each phone size, the
+  pause timed in the page from the view reaching Earth to the Moon's card
+  (2.5 s at least), and four more planted pages are caught by name: the
+  pause back at 1.2 s, the close-up left out, the Moon's tick framed by
+  the fold's rule, the bar's tap not told to the guide.
+  Leaving Earth (`roomViewsGuestOff`) puts the grid back only where the
+  view left it off (World); after Measured or Everything it is on already,
+  and a second relayout cost Take me there about a second. The walk times
+  Take me there by the page's events, not a clock allowed (Tony, Dec 13,
+  before his commit; `watchArm`, `goRead`, `goFaults`): the grid turned on
+  once from Center on Earth to Halley; the swing timed from its first
+  camera move to its last, held to `GUIDE_SWING_MS` within its longest
+  move, its length printed; Halley's card as it ends. Measured Dec 13 in
+  headless Chrome (no graphics card): 908 ms in 5 moves at 390 x 844, 929
+  ms in 6 at 375 x 667, the longest redraw 116 ms; then about 250 ms for
+  the readout (`sunHudUpdate`) before the card. Under the old 18 moves it
+  took 2.8 to 4.5 s there. Planted, each caught by name: the swing timed
+  by its 18 moves (2785 ms), the grid turned on twice.
 - **Take me there** (`guideGo`, Tony's "Yes, C"; since L-578 push 4
   Halley sits in Closed orbits, the fold below opened in its place): the text box closed;
   `navHome`, the trail line's "Solar system", the Sun's view with the ticks
@@ -2880,8 +2918,11 @@ choice is kept.
   it, as a comet's tick does); the menu opened, folded open at Comets and
   Halley-type comets and scrolled to Halley's row, for
   `GUIDE_DRAWER_SHOW_MS` (2500); the menu closed; the view swung
-  (`guideSwingTo`, over `GUIDE_SWING_MS`, 900, in `GUIDE_SWING_STEPS`, 18,
-  camera moves) to look straight down on the plane of Halley's drawn
+  (`guideSwingTo`, over `GUIDE_SWING_MS`, 900, by the clock since Dec 13:
+  each camera move reads the time elapsed and sets the camera for that
+  fraction, `GUIDE_SWING_GAP_MS` between moves, a move that would end past
+  900 ms the last, on the face-on camera; a slow redraw makes fewer moves,
+  not a longer swing; before, 18 moves of 50 ms each) to look straight down on the plane of Halley's drawn
   orbit from the north, its long axis up the screen and the far end at
   the top, the orbit from 14 to 50 percent of the picture's height, above
   where the card goes (`GalleryGuide.faceOn` and `cameraFor`, from the

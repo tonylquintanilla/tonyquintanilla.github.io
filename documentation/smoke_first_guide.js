@@ -52,6 +52,9 @@
 // (L-578 push 5, R5): the front page's order is the line about Paloma,
 // What to expect inside, the lineup, the ways in, the Tutorial row, then
 // Sources; the old order (the ways in above the lineup) planted.
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578 push
+// 7): step 4's views card, its words, its "view" signal, the bar telling
+// the guide; a view already shown planted uncounted.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -75,6 +78,8 @@ const WORDS = {
   menu: "Open the menu, bottom left.",
   centre: "This is the menu. On Earth's row, tap Center on Earth to fly in.",
   moon: "Now tick the Moon, to see its orbit around Earth.",
+  // L-578 push 7, Tony's "Yes, build it with those words" (Dec 13).
+  views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
   comet: "There's the Moon's orbit around Earth. Next, a comet.",
   go: "Take me there",
   halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
@@ -130,7 +135,7 @@ function cases(G) {
   const eq = (got, want, what) => { if (got !== want) { f.push(what + ": got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want)); } };
 
   // ---- the steps, in order, each ended only by its own action ----
-  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,moon,comet,halley,end", "the cards in order");
+  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,moon,views,comet,halley,end", "the cards in order");
   const g = G.create();
   eq(g.card().id, "turn", "the guide opens on step 1");
   eq(G.label(g.card()), "Step 1 of 5", "step 1's label");
@@ -153,6 +158,14 @@ function cases(G) {
   eq(g.signal("tick", "moon", false), false, "the Moon unticked is not ticked");
   eq(g.signal("tick", "mars", true), false, "Mars ticked is not the Moon");
   eq(g.signal("tick", "moon", true), true, "the Moon ticked ends its card");
+  // L-578 push 7: the views card, step 4, ended by a view other than World.
+  eq(g.card().id, "views", "then the views card");
+  eq(G.label(g.card()), "Step 4 of 5", "the views card is still step 4");
+  eq(g.signal("view", "world", false), false, "World, the view already shown, does not end it");
+  eq(g.signal("tick", "mars", true), false, "a tick does not end the views card");
+  eq(g.signal("view", "measured", true), true, "Measured ends the views card");
+  eq(G.doneBy(G.STEPS[5], { viewed: true }), true, "a view other than World already shown");
+  eq(G.doneBy(G.STEPS[5], { viewed: false }), false, "World still shown: the views card waits");
   eq(g.card().id, "comet", "then step 4's Take me there card");
   eq(G.label(g.card()), "Step 4 of 5", "Take me there is still step 4");
   eq(g.card().button, "go", "Take me there has its button");
@@ -529,11 +542,12 @@ function uprightFails(page, G) {
   return f;
 }
 
-// ---- self-test: break the real file ten ways, and plant another Plotly ----
+// ---- self-test: break the real file (the list below), and plant another Plotly ----
 const breaks = [
   ["any signal moves the guide on", "if (!ends(g.card(), signal, key, on)) { return false; }", ""],
   ["a card's key not checked", "if (card.key && card.key !== key) { return false; }", ""],
-  ["a closing menu or an untick counts", 'if ((signal === "drawer" || signal === "tick") && on !== true) { return false; }', ""],
+  ["a view already shown not counted (push 7)", 'if (card.wait === "view") { return snap.viewed === true; }', ""],
+  ["a closing menu or an untick counts", 'if ((signal === "drawer" || signal === "tick" || signal === "view") && on !== true) { return false; }', ""],
   ["none counts as off", 'function isOn(value) { return value !== "off"; }', 'function isOn(value) { return value === "on"; }'],
   ["a shared link runs it", 'return ex === "solar-system" && !p.has("show") && !p.has("at") &&', 'return ex === "solar-system" &&'],
   ["a world's link runs it (finding A)", '!p.has("centre") && !p.has("open") && !p.has("scene");', '!p.has("open") && !p.has("scene");'],
@@ -635,6 +649,7 @@ const need = [
   ["the menu tells the guide", 'guideSignal("drawer", null, open)', "setSunDrawer"],
   ["Center on tells the guide", 'guideSignal("centre", key)', "ssCentreOn"],
   ["a tick tells the guide", 'guideSignal("tick", grp.key, on)', "ssTick"],
+  ["the views bar tells the guide (push 7)", 'guideSignal("view", s.key, ', "roomViewsMount"],
   ["the camera watch runs the guide's frame", "guideFrame();", "sunHudWatch"],
   ["step 1 asks the file about the turn", "window.GalleryGuide.turned(", "guideFrame"],
   ["the ring asks the file's sum", "window.GalleryGuide.screenOf(sc.glplot.cameraParams, sc.dataScale,", "guideRingPlace"],

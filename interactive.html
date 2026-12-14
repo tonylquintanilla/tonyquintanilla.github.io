@@ -670,8 +670,12 @@
         room, as the front page's Earth line opens Earth, the Moon held back
         for the next card (roomViewsGuest, roomViewsGuestOpen,
         roomViewsGuestOff); the guide's list lands a row at its top
-        (guideScrollTo). INTERACTIVE_AS_BUILT.md, "Step 3's Center on Earth
-        opens the Earth room's World view".)
+        (guideScrollTo); Earth's crust close up, the Moon's card after
+        GUIDE_EARTH_LOOK_MS, the Moon's tick framed as the World view, and
+        a views card. A scene's "N not drawn" leaves the button on a tick
+        or an untick, until Reset (ssSceneChanged). Take me there's swing
+        follows the clock (guideSwingTo, Tony, Dec 13). INTERACTIVE_AS_BUILT.md,
+        "Step 3's Center on Earth opens the Earth room's World view".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2388,6 +2392,11 @@ function infoHintMaybeShow() {
 const GUIDE_TURN_DEG = 5;           // a turn of the view this large ends step 1
 const GUIDE_PAUSE_MS = 900;         // the next card waits this long, so the result is seen
 const GUIDE_REOPEN_MS = 1200;       // after Center on closes the menu, it opens at the Moon's row
+// L-578 push 7 (Tony's phone look of Dec 13, 15:17: "the visitor should be
+// able to see this scene they were shown"): after the guide's Center on
+// Earth, Earth's crust close up is left in view this long before the
+// Moon's card opens the menu over it.
+const GUIDE_EARTH_LOOK_MS = 3000;
 const GUIDE_DRAWER_SHOW_MS = 2500;  // Take me there: the menu shown at Halley's row this long
 const GUIDE_RING_PX = 44;           // the ring's width, as .guide-ring draws it
 const GUIDE_SETTLE_MS = 400;        // the menu's slide and its rows settled
@@ -2572,6 +2581,11 @@ function ssSceneMark() {
     ssSceneScroll = grow ? { group: g } : (ssScene.centre ? { key: ssScene.centre } : null);
     // L-578 push 5: the bodies the scene leaves out, counted as it opens
     // (and after its Reset); the next tap opens the list at the first.
+    // L-578 push 7 (Tony's "yes" of Dec 13, on unticking): the
+    // words leave the button once the visitor ticks or unticks a row
+    // (ssSceneChanged, from ssTick and ssGroupReset); Reset, which marks the
+    // scene again here, brings them back with the scene.
+    ssScene.changed = false;
     const left = ssSceneLeftOut();
     ssScene.leftOut = left.length;
     ssScene.firstLeft = left.length ? left[0] : null;
@@ -2681,7 +2695,8 @@ function guideSnap() {
         box: (sunLabelGroup >= 0 && sunGroups[sunLabelGroup]) ? sunGroups[sunLabelGroup].key : null,
         drawer: document.body.classList.contains("sun-drawer-open"),
         mid: viewMid.key,
-        ticked: ticked
+        ticked: ticked,
+        viewed: !!(roomViews && roomViewKey && roomViews.steps.length && roomViewKey !== roomViews.steps[0].key)
     };
 }
 
@@ -2692,7 +2707,8 @@ function guideSignal(signal, key, on) {
     if (!guide.signal(signal, key, on)) { return; }
     guideHide();
     clearTimeout(guideTimer);
-    guideTimer = setTimeout(guideShow, signal === "centre" ? GUIDE_REOPEN_MS : GUIDE_PAUSE_MS);
+    guideTimer = setTimeout(guideShow, signal !== "centre" ? GUIDE_PAUSE_MS
+        : (roomViewsGuest ? GUIDE_EARTH_LOOK_MS : GUIDE_REOPEN_MS));
 }
 
 function guideShow() {
@@ -2706,7 +2722,7 @@ function guideShow() {
     if (guideSideways()) { guideRender(card, true); guideFrame(); return; }
     if (card.wait === "turn") { guideCam0 = sunPlotDiv ? sunLiveCamera(sunPlotDiv) : null; }
     // "There's the Moon, going around Earth": the menu out of the way.
-    if (card.id === "comet") { setSunDrawer(false); }
+    if (card.id === "comet" || card.id === "views") { setSunDrawer(false); }
     // A card at a row of the menu: the menu open there, the row's fold open
     // (Center on closes the menu, so the Moon's card opens it again).
     if (card.row) { guideOpenAt(card.row); }
@@ -2875,6 +2891,9 @@ function guideBlockers(viz) {
     // beside it, was retired by L-578 push 6.)
     add(document.getElementById("sun-hud"), true);
     add(document.getElementById("sun-drawer-btn"));
+    // L-578 push 7: the views bar, where it is shown (the guide's Earth view).
+    const bar = document.getElementById("room-views");
+    if (bar && !bar.hidden) { add(bar); }
     if (document.body.classList.contains("sun-drawer-open")) { add(document.getElementById("sun-drawer")); }
     return out;
 }
@@ -2889,6 +2908,7 @@ function guideTarget(card, viz) {
     }
     if (card.row) { return guideRectOf(guideRowEl(card.row), viz); }
     if (card.place === "menu") { return guideRectOf(document.getElementById("sun-drawer-btn"), viz); }
+    if (card.place === "views") { return guideRectOf(document.getElementById("room-views"), viz); }
     return null;
 }
 
@@ -2957,8 +2977,14 @@ async function guideGo() {
 // GalleryGuide.faceOn and cameraFor, from the drawn orbit and the scene's
 // own ranges and projection. No orbit drawn, or Plotly's internals not
 // where 2.35.2 keeps them: the view stays as it is.
+// L-578 push 7 (Tony, Dec 13, before his commit): the swing follows the
+// clock, not a count of steps. Each step reads the time since the swing
+// began and sets the camera for that fraction of GUIDE_SWING_MS; a step
+// that would end past it is the last, on the face-on camera. A slow
+// redraw makes fewer, longer steps, and the swing ends on time, within
+// one redraw. GUIDE_SWING_GAP_MS is the breath between steps.
 const GUIDE_SWING_MS = 900;
-const GUIDE_SWING_STEPS = 18;
+const GUIDE_SWING_GAP_MS = 16;
 async function guideSwingTo(k) {
     const gd = sunPlotDiv, G = window.GalleryGuide, grp = sunGroups[k];
     if (!gd || !G || !grp || !window.Plotly) { return; }
@@ -2998,8 +3024,13 @@ async function guideSwingTo(k) {
         return navVecRotate(ua, axis, ang * t);
     }
     const fl = navVecLen(fe), tl = navVecLen(te);
-    for (let i = 1; i <= GUIDE_SWING_STEPS; i++) {
-        const s = i / GUIDE_SWING_STEPS, t = s * s * (3 - 2 * s);
+    const start = performance.now();
+    let last = 0;   // the longest step so far, its redraw and its breath
+    for (let s = 0; s < 1; ) {
+        const now = performance.now() - start;
+        s = (now + last >= GUIDE_SWING_MS) ? 1 : now / GUIDE_SWING_MS;
+        const t = s * s * (3 - 2 * s);
+        const stepAt = performance.now();
         const dir = turn(fe, te, t), len = fl + (tl - fl) * t;
         const c = { x: fc.x + (to.center.x - fc.x) * t, y: fc.y + (to.center.y - fc.y) * t,
                     z: fc.z + (to.center.z - fc.z) * t };
@@ -3007,7 +3038,8 @@ async function guideSwingTo(k) {
                          center: c, up: turn(fu, tu, t) };
         if (from.projection) { camera.projection = from.projection; }
         await Plotly.relayout(gd, { "scene.camera": camera });
-        await guideWait(GUIDE_SWING_MS / GUIDE_SWING_STEPS);
+        if (s < 1) { await guideWait(GUIDE_SWING_GAP_MS); }
+        last = Math.max(last, performance.now() - stepAt);
     }
     sunHudUpdate();
 }
@@ -3481,6 +3513,7 @@ let roomViewKey = null;    // the step shown
 // middle moved anywhere else puts the room back as it was (viewShiftTo,
 // roomViewsGuestOff). Center on Earth outside the guide is unchanged.
 let roomViewsGuest = false;
+let roomViewGuestWorldR = 0;   // the World view's own frame, for the Moon's tick
 function roomViewsBody() { return ROOM_VIEWS_BODY || (roomViewsGuest ? "earth" : null); }
 function roomViewsOnNow() { return ROOM_VIEWS_ON || roomViewsGuest; }
 
@@ -6168,7 +6201,13 @@ function roomViewsMount() {
         b.setAttribute("aria-pressed", s.key === roomViewKey ? "true" : "false");
         // A tap is answered after the event, never inside it (L-278).
         b.addEventListener("click", function () {
-            setTimeout(function () { roomViewSet(s.key, false); }, 0);
+            setTimeout(function () {
+                roomViewSet(s.key, false).then(function () {
+                    // L-578 push 7: the guide's views card ends on a view
+                    // other than the room's first.
+                    guideSignal("view", s.key, !!roomViews && s.key !== roomViews.steps[0].key);
+                });
+            }, 0);
         });
         el.appendChild(b);
     });
@@ -6326,12 +6365,25 @@ function roomViewsGuestOpen() {
             roomViews = null;
             return null;
         }
+        roomViewGuestWorldR = sunPlotDiv.layout.scene.xaxis.range[1];
         if (mi < 0 || had || !sunGroups[mi].shown) { return null; }
         sunGroups[mi].shown = false;
         ssDrawer.order = SSD.orderRemove(ssDrawer.order, "moon");
         const shown = sunShownRestyle();
+        // Tony's phone look of Dec 13, 15:17: Earth's crust close up, "like
+        // we see the Sun at the beginning", framed by the room's rule on what
+        // the step draws now, the Moon held back (its shells and the Sun
+        // line's cross, now as short as the crust); the Moon's tick zooms out
+        // to the World view's own frame (ssTick, roomViewGuestWorldR).
+        const shells = roomViewRows().map(roomViewRow).filter(function (row) {
+            return row && row.shellKey && sunGroups[row.i].shown;
+        }).map(function (row) { return row.key; });
         return (shown ? Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx) : Promise.resolve())
             .then(sunLineFit)
+            .then(function () {
+                const r = Math.max(roomViewFrameR(shells), roomViewLineR());
+                return r > 0 ? viewFrame(r, true) : null;
+            })
             .then(function () { renderSunDrawer(); sunHudUpdate(); sceneAddressWrite(); });
     });
 }
@@ -6339,12 +6391,16 @@ function roomViewsGuestOpen() {
 // The rows stay ticked, as every move keeps them.
 function roomViewsGuestOff() {
     roomViewsGuest = false;
+    roomViewGuestWorldR = 0;
     roomViews = null;
     roomViewKey = null;
     const el = document.getElementById("room-views");
     if (el) { el.hidden = true; el.textContent = ""; }
     document.body.classList.remove("room-views-on");
-    return roomViewGrid(true);
+    // The grid back only where the view left it off (World); Measured and
+    // Everything draw it already, and a second relayout costs the swing to
+    // Halley about a second (the guide walk, Dec 13).
+    return document.body.classList.contains("room-view-bare") ? roomViewGrid(true) : Promise.resolve();
 }
 
 // Reset in a room with views: the room's body at the middle again (Earth
@@ -10003,10 +10059,17 @@ function ssSelect(k, fromDrawer) {
 // drawn -- the farthest one's distance from the Sun now, plus 20% (design
 // 4.2; Tony's ruling of 2026-10-02) -- and the drawer stays open, so
 // several can be ticked in a row.
+// L-578 push 7: a tick or an untick by the visitor changes the scene, so
+// its "N not drawn" leaves the button (sunDrawerButtonWords) until Reset.
+function ssSceneChanged() {
+    if (typeof ssScene !== "undefined" && ssScene) { ssScene.changed = true; }
+}
+
 function ssTick(k, on) {
     const SSD = window.SolarSystemDrawer;
     const grp = sunGroups[k];
     if (!grp || !SSD.tickable(grp.key)) { return Promise.resolve(); }
+    ssSceneChanged();
     // L-515 step 2b, Tony's phone look of 2026-11-10 (run record 12:11):
     // "when starting with earth centered and a select a shell, the view
     // expands to the solar system view instead to the specific shell
@@ -10033,7 +10096,12 @@ function ssTick(k, on) {
         ssDrawer.order = SSD.orderRemove(ssDrawer.order, grp.key);
         if (ssDrawer.open === grp.key) { ssDrawer.open = null; }
     }
-    const done = inFold ? sunApplyVisibility(true, null, false, viewFoldFrameR(mid))
+    // L-578 push 7: in the guide's Earth view the Moon's tick zooms out to
+    // the World view's own frame (the Earth room's, the Sun line's cross in
+    // it), not the fold's.
+    const worldR = (on && roomViewsGuest && grp.key === "moon" && roomViewGuestWorldR > 0) ? roomViewGuestWorldR : 0;
+    const done = worldR ? sunApplyVisibility(true, null, false, worldR)
+        : inFold ? sunApplyVisibility(true, null, false, viewFoldFrameR(mid))
         : sunApplyVisibility(true, sunOutermostShown());
     sunMeasureDrawer();
     guideSignal("tick", grp.key, on);   // L-527: a row ticked (the Moon)
@@ -10351,6 +10419,7 @@ function ssGoHere(k) {
 // does. A group row only folds open or shut, and moves nothing.
 function ssGroupReset(g) {
     const SSD = window.SolarSystemDrawer;
+    ssSceneChanged();
     const drawnRows = ssDrawer.rows.filter(function (r) {
         return SSD.isGroup(r) || ssIndex(r.key) >= 0;
     });
@@ -11095,7 +11164,7 @@ function sunDrawerButtonWords() {
     const hiddenFocus = !!(grp && !grp.shown);
     const inScene = typeof ssScene !== "undefined" && ssScene && grp &&
         !hiddenFocus && grp.key === ssScene.focus;
-    const left = (inScene && ssScene.leftOut > 0) ? ssScene.leftOut : 0;
+    const left = (inScene && !ssScene.changed && ssScene.leftOut > 0) ? ssScene.leftOut : 0;
     const now = (typeof ssOutsideNow !== "undefined" && ssOutsideNow) ? ssOutsideNow : null;
     const out = now ? now.bodies.length + now.layers.length : 0;
     ssButtonNow = { left: left, out: out };

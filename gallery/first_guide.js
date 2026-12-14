@@ -68,6 +68,9 @@
 // documentation/smoke_first_guide.js, which breaks this file first.
 //
 // Written November 12, 2026 with Anthropic's Claude Opus 5.5 (L-527).
+// Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
+// 7): step 4's views card (WORDS.views, a "view" signal, the "views" place),
+// Tony's words of Dec 13.
 (function (root) {
     "use strict";
 
@@ -90,6 +93,9 @@
         menu: "Open the menu, bottom left.",
         centre: "This is the menu. On Earth's row, tap Center on Earth to fly in.",
         moon: "Now tick the Moon, to see its orbit around Earth.",
+        // L-578 push 7 (Tony's "Yes, build it with those words", Dec 13):
+        // with the Moon, the three views of the Earth room's bar.
+        views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
         comet: "There's the Moon's orbit around Earth. Next, a comet.",
         go: "Take me there",
         halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
@@ -241,13 +247,15 @@
     // 2026-11-12, evening: Halley a step of its own, five in all), its words, what ends
     // it (wait, and for some a key), and where it sits (place): "top",
     // "away" (the half of the screen its ring is not in), "menu" (just
-    // above the menu button), "drawer" (just above the open menu).
+    // above the menu button), "drawer" (just above the open menu), "views"
+    // (just above the views bar, L-578 push 7).
     var STEPS = [
         { id: "turn",   step: 1, words: "turn",   wait: "turn",    place: "top" },
         { id: "earth",  step: 2, words: "earth",  wait: "box",     key: "earth",  ring: "earth",  place: "away" },
         { id: "menu",   step: 3, words: "menu",   wait: "drawer",  place: "menu" },
         { id: "centre", step: 3, words: "centre", wait: "centre",  key: "earth",  row: "earth",   place: "drawer" },
         { id: "moon",   step: 4, words: "moon",   wait: "tick",    key: "moon",   row: "moon",    place: "drawer" },
+        { id: "views",  step: 4, words: "views",  wait: "view",    place: "views" },
         { id: "comet",  step: 4, words: "comet",  wait: "go",      button: "go",  place: "top" },
         { id: "halley", step: 5, words: "halley", wait: "box",     key: "halley", ring: "halley", place: "away" },
         { id: "end",    step: 6, words: "end",    wait: "explore", button: "explore", place: "top" }
@@ -255,21 +263,24 @@
 
     // Does this signal end this card? signal: "turn", "box" (a box opened,
     // key its row), "drawer" (on true when it opened), "centre" (key the
-    // centre), "tick" (key, on), "go" and "explore" (the card's buttons).
+    // centre), "tick" (key, on), "view" (on true for a view other than the
+    // room's first, L-578 push 7), "go" and "explore" (the card's buttons).
     function ends(card, signal, key, on) {
         if (!card || card.wait !== signal) { return false; }
         if (card.key && card.key !== key) { return false; }
-        if ((signal === "drawer" || signal === "tick") && on !== true) { return false; }
+        if ((signal === "drawer" || signal === "tick" || signal === "view") && on !== true) { return false; }
         return true;
     }
 
-    // Is this card's action already done? snap: {box, drawer, mid, ticked}.
+    // Is this card's action already done? snap: {box, drawer, mid, ticked,
+    // viewed (a view other than the room's first is pressed)}.
     function doneBy(card, snap) {
         if (!card || !snap) { return false; }
         if (card.wait === "box") { return snap.box === card.key; }
         if (card.wait === "drawer") { return snap.drawer === true; }
         if (card.wait === "centre") { return snap.mid === card.key; }
         if (card.wait === "tick") { return !!(snap.ticked && snap.ticked[card.key]); }
+        if (card.wait === "view") { return snap.viewed === true; }
         return false;
     }
 
@@ -432,7 +443,7 @@
         var sideways = view.w > view.h;
         var xs = sideways ? [view.w - GUTTER - size.w, GUTTER] : [Math.max(GUTTER, (view.w - size.w) / 2)];
         var order;
-        if (how === "menu" || how === "drawer") { order = ["bottom", "top"]; }
+        if (how === "menu" || how === "drawer" || how === "views") { order = ["bottom", "top"]; }
         else if (how === "away" && target) {
             order = (target.top + target.bottom) / 2 < view.h / 2 ? ["bottom", "top"] : ["top", "bottom"];
         } else { order = ["top", "bottom"]; }

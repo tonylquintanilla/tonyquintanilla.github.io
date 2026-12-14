@@ -64,6 +64,14 @@
 // 7, Tony's ruling of Dec 13, 13:42): the guide's Center on Earth held to
 // the Earth room's World view by name, the Moon held back, its row at the
 // list's top; two planted pages caught (earthStepPlanted).
+// Updated December 13, 2026, later (L-578 push 7, Tony's phone look of
+// 15:17 and his "Yes, build it with those words"): the crust close up and
+// left in view two seconds, the Moon's tick framed as the World view, the
+// views card and Measured (earthStepDrive); six planted pages.
+// Updated December 13, 2026, evening (Tony, before his commit): Take me
+// there read by the page's events, not a clock allowed (watchArm, goRead,
+// goFaults): the swing on time by the clock, the grid turned on once; the
+// swing's length printed; two more planted pages.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -87,6 +95,7 @@ const LINE_WORDS = "This room works best with your phone upright.";
 const PAUSED_WORDS = "Turn your phone upright to continue.";
 
 let failed = 0, passed = 0;
+const swingSeen = [];   // Take me there's swing as measured, size by size
 const stepsPassed = [];
 function ok(cond, what) {
   if (cond) { passed += 1; console.log("  ok   " + what); }
@@ -276,6 +285,15 @@ function earthStepRead(page) {
         .map(function (b) { return b.textContent; }).join(),
       grid: !!sunPlotDiv.layout.scene.xaxis.visible,
       r: sunPlotDiv.layout.scene.xaxis.range[1],
+      crustR: (function () {
+        const c = sunGroups.filter(function (g) { return g.name === "Earth: Crust"; })[0];
+        return c ? sunGroupRadius(sunGroups.indexOf(c)) : null;
+      })(),
+      open: document.body.classList.contains("sun-drawer-open"),
+      card: (function () {
+        const c = document.getElementById("guide-card");
+        return c && c.classList.contains("show") ? c.getAttribute("data-card") : null;
+      })(),
       moonTop: r && l && r.height > 0 ? Math.round(r.top - l.top) : null
     };
   });
@@ -293,9 +311,11 @@ async function earthRoomRead(browser, size) {
     return await earthStepRead(page);
   } finally { await context.close(); }
 }
-// The guide's Earth step held to the Earth room: Earth's rows by name, the
-// Moon held back for the next card, World pressed, the grid as the room
-// has it, the same frame; the Moon's row at the top of the list.
+// The guide's Earth step held to the Earth room. At the Moon's card: Earth's
+// rows by name as the Earth line draws them, the Moon held back, World
+// pressed, the grid as the room has it; Earth's crust close up (Tony's
+// phone look of Dec 13, 15:17: the frame between the crust's reach and
+// twice it); the Moon's row at the top of the list.
 function earthStepFaults(g, ref) {
   const out = [];
   if (g.earthRows.join(", ") !== ref.earthRows.join(", ")) {
@@ -304,15 +324,152 @@ function earthStepFaults(g, ref) {
   if (g.moon) { out.push("the Moon is already ticked, so the Moon's card has nothing to ask"); }
   if (g.view !== ref.view) { out.push("the views bar shows " + (g.view || "nothing pressed or no bar") + ", not " + ref.view); }
   if (g.grid !== ref.grid) { out.push("the grid is " + (g.grid ? "on" : "off") + ", not as the Earth room has it"); }
-  if (!(Math.abs(g.r - ref.r) <= 1e-6 * Math.abs(ref.r))) { out.push("the frame is " + g.r + " AU, not the Earth room's " + ref.r); }
+  if (!(g.crustR > 0 && g.r >= g.crustR && g.r <= 2 * g.crustR)) {
+    out.push("the frame is " + g.r + " AU, not Earth's crust close up (its reach " + g.crustR + ")");
+  }
   if (g.moonTop === null || Math.abs(g.moonTop) > 2) {
     out.push("the Moon's row is " + (g.moonTop === null ? "not shown" : g.moonTop + " px below the list's top") + ", not at the top");
   }
   return out;
 }
-// Two planted pages, each driven to the Moon's card: the guide's Center on
-// Earth left as a plain Center on (no Earth room view), and the list's
-// scroll put back to "just in view". Each must be caught by name.
+// With the Moon ticked: the Earth line's World view, its own frame.
+function earthTickFaults(g, ref) {
+  const out = [];
+  if (!g.moon) { out.push("the Moon is not ticked"); }
+  if (g.earthRows.join(", ") !== ref.earthRows.join(", ") || g.view !== ref.view) {
+    out.push("the rows or the view are not the Earth line's World view");
+  }
+  if (!(Math.abs(g.r - ref.r) <= 1e-6 * Math.abs(ref.r))) {
+    out.push("the Moon's tick framed " + g.r + " AU, not the World view's " + ref.r);
+  }
+  return out;
+}
+// The Earth step as the walk drives it, the guide's cards in turn: the
+// crust left in view at least EARTH_LOOK_MIN_MS from the view arriving at
+// Earth (the guide's "centre" signal) to the Moon's card (timed in the
+// page); the Moon card's faults; the Moon ticked, its faults; the
+// views card; Measured pressed, the comet card. Returns the first fault
+// met, by name, or null. drive.centre and drive.tick do the visitor's
+// two actions.
+const EARTH_LOOK_MIN_MS = 2500;
+async function earthStepDrive(page, ref, drive) {
+  await page.evaluate(function () {
+    window.__guideAt = {};
+    const sig = window.guideSignal, show = window.guideRender;
+    window.guideSignal = function (a, b, c) {
+      if (a === "centre" && !window.__guideAt.centre) { window.__guideAt.centre = performance.now(); }
+      return sig(a, b, c);
+    };
+    window.guideRender = function (card, paused) {
+      if (card && card.id === "moon" && !window.__guideAt.moon) { window.__guideAt.moon = performance.now(); }
+      return show(card, paused);
+    };
+  });
+  await drive.centre();
+  if (!(await waitCard(page, "moon", 10000))) { return "the Moon's card did not come up"; }
+  const look = await page.evaluate(function () { return window.__guideAt.moon - window.__guideAt.centre; });
+  if (!(look >= EARTH_LOOK_MIN_MS)) {
+    return "the Moon's card came " + Math.round(look) + " ms after the view reached Earth, over the close-up, not " +
+           EARTH_LOOK_MIN_MS + " ms or more";
+  }
+  await page.waitForTimeout(800);
+  const g = await earthStepRead(page);
+  const f = earthStepFaults(g, ref);
+  if (f.length) { return f[0]; }
+  await drive.tick();
+  if (!(await waitCard(page, "views", 6000))) { return "the views card did not come up after the Moon's tick"; }
+  await page.waitForTimeout(600);
+  const t = earthTickFaults(await earthStepRead(page), ref);
+  if (t.length) { return t[0]; }
+  const card = await rect(page, "#guide-card"), bar = await rect(page, "#room-views");
+  if (!card || !bar || overlaps(card, bar) || card.bottom > bar.top + 0.5) {
+    return "the views card is not just above the views bar (" + fmt(card) + " over " + fmt(bar) + ")";
+  }
+  const words = await page.textContent("#guide-words");
+  const said = await page.evaluate(function () { return window.GalleryGuide.WORDS.views; });
+  if (words !== said) { return "the views card reads \"" + words + "\""; }
+  await page.evaluate(function () { document.querySelectorAll("#room-views button")[1].click(); });
+  if (!(await waitCard(page, "comet", 6000))) { return "a tap on the views bar's second view did not bring the comet card"; }
+  const v = await earthStepRead(page);
+  if (v.view !== "Measured") { return "the view pressed is " + v.view + ", not Measured"; }
+  return null;
+}
+// The page's own events, watched, not a clock allowed (Tony, Dec 13,
+// before his commit): the grid turned on (roomViewGrid(true)), and
+// Take me there's swing, its start, its end and each camera step's
+// redraw (Plotly.relayout while guideSwingTo runs). Armed before Center
+// on Earth; read after Take me there.
+async function watchArm(page) {
+  await page.evaluate(function () {
+    if (window.__watch) { return; }
+    const w = window.__watch = { gridOn: 0, swing: null };
+    const grid = window.roomViewGrid;
+    window.roomViewGrid = function (on) { if (on) { w.gridOn += 1; } return grid.apply(this, arguments); };
+    const swing = window.guideSwingTo;
+    window.guideSwingTo = function () {
+      const sw = w.swing = { called: performance.now(), start: 0, end: 0, steps: [], at: [] };
+      const rel = Plotly.relayout;
+      Plotly.relayout = function () {
+        const t = performance.now(), r = rel.apply(this, arguments);
+        if (!sw.start) { sw.start = t; }
+        Promise.resolve(r).then(function () { sw.steps.push(performance.now() - t); sw.at.push([t, performance.now()]); });
+        return r;
+      };
+      return Promise.resolve(swing.apply(this, arguments)).then(function (v) {
+        Plotly.relayout = rel; sw.end = performance.now(); return v;
+      });
+    };
+  });
+}
+// Take me there, then the events: the swing ended (a failsafe of 60 s,
+// for a swing that never ends, not a bound), Halley's card right after.
+// Returns { swingMs (the first camera step to the last's end), setupMs
+// (the sums before the first step), afterMs (the readout's update after
+// the last step), steps, longest, gapMs, wantMs,
+// gridOn, card }.
+async function goRead(page, tapIt) {
+  await tapIt();
+  let ended = true;
+  try {
+    await page.waitForFunction(function () { return !!(window.__watch.swing && window.__watch.swing.end); }, null, { timeout: 60000 });
+  } catch (e) { ended = false; }
+  const card = ended && await waitCard(page, "halley", 2000);
+  return page.evaluate(function (o) {
+    const w = window.__watch, sw = w.swing;
+    return { ended: o.ended, card: o.card, gridOn: w.gridOn,
+             // The motion: the first camera step's start to the last's end.
+             swingMs: sw && sw.end && sw.at.length ? Math.round(sw.at[sw.at.length - 1][1] - sw.start) : null,
+             // Then the readout (sunHudUpdate) before guideSwingTo returns.
+             afterMs: sw && sw.end && sw.at.length ? Math.round(sw.end - sw.at[sw.at.length - 1][1]) : null,
+             setupMs: sw && sw.start ? Math.round(sw.start - sw.called) : null,
+             steps: sw ? sw.steps.length : 0,
+             each: sw ? sw.at.map(function (a) { return Math.round(a[0] - sw.start) + "-" + Math.round(a[1] - sw.start); }).join(" ") +
+                   " returned " + Math.round(sw.end - sw.start) : "",
+             longest: sw && sw.steps.length ? Math.round(Math.max.apply(null, sw.steps)) : 0,
+             wantMs: GUIDE_SWING_MS, gapMs: GUIDE_SWING_GAP_MS };
+  }, { ended: ended, card: card });
+}
+// The swing ends on time: within the longest step (its redraw and its
+// breath) and 50 ms of GUIDE_SWING_MS, either side; the grid turned on
+// once from Center on Earth to Halley (by Measured; leaving Earth after
+// it turns it on no more); Halley's card at the swing's end.
+function goFaults(r) {
+  if (!r.ended) { return "the swing never ended"; }
+  if (r.gridOn !== 1) { return "the grid was turned on " + r.gridOn + " times, not once"; }
+  const slack = r.longest + r.gapMs + 50;
+  if (r.swingMs > r.wantMs + slack || r.swingMs < r.wantMs - slack) {
+    return "the swing took " + r.swingMs + " ms in " + r.steps + " steps, not " + r.wantMs +
+           " ms within one step (" + slack + " ms); its steps, ms from the first: " + r.each;
+  }
+  if (!r.card) { return "Halley's card did not come up as the swing ended"; }
+  return null;
+}
+
+// Planted pages, each driven through the Earth step (earthStepDrive): the
+// guide's Center on Earth left as a plain Center on; the list's scroll put
+// back to "just in view"; the pause back to 1.2 s; the close-up left out;
+// the Moon's tick framed by the fold's rule; the views bar's tap not told
+// to the guide. Each must be caught by name.
 async function earthStepPlanted(browser) {
   console.log("\n== The guide's Earth step, planted (L-578 push 7)");
   const size = SIZES[0];
@@ -325,7 +482,15 @@ async function earthStepPlanted(browser) {
     { what: "the Moon's row scrolled just into view, as before push 7",
       cut: "    list.scrollTop += (r.top - lr.top);\n}",
       put: "    if (r.top < lr.top) { list.scrollTop -= (lr.top - r.top); }\n" +
-           "    else if (r.bottom > lr.bottom) { list.scrollTop += Math.min(r.bottom - lr.bottom, r.top - lr.top); }\n}" }
+           "    else if (r.bottom > lr.bottom) { list.scrollTop += Math.min(r.bottom - lr.bottom, r.top - lr.top); }\n}" },
+    { what: "the pause before the Moon's card back to 1.2 s",
+      cut: "const GUIDE_EARTH_LOOK_MS = 3000;", put: "const GUIDE_EARTH_LOOK_MS = 1200;" },
+    { what: "the crust's close-up left out",
+      cut: "                return r > 0 ? viewFrame(r, true) : null;", put: "                return null;" },
+    { what: "the Moon's tick framed by the fold's rule",
+      cut: "const worldR = (on && roomViewsGuest", put: "const worldR = (false && on && roomViewsGuest" },
+    { what: "the views bar's tap not told to the guide",
+      cut: "guideSignal(\"view\", s.key, ", put: "void (\"view\", s.key, " }
   ];
   let good = true;
   const said = [];
@@ -337,17 +502,55 @@ async function earthStepPlanted(browser) {
       const { page, context } = await open(browser, size, { local: { paloma_orrery_guide: "on" }, page: tmp });
       try {
         await page.evaluate(function () { guide.next(); guide.next(); guide.next(); });
-        await page.evaluate(function () { return ssCentreOn(ssIndex("earth")); });
-        await waitCard(page, "moon", 8000);
-        await page.waitForTimeout(800);
-        const f = earthStepFaults(await earthStepRead(page), ref);
-        caught = f.length ? f[0] : null;
+        caught = await earthStepDrive(page, ref, {
+          centre: function () { return page.evaluate(function () { ssCentreOn(ssIndex("earth")); }); },
+          tick: function () { return page.evaluate(function () { return ssTick(ssIndex("moon"), true); }); }
+        });
       } finally { await context.close(); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
     }
     good = ok(caught !== null, "planted, " + pl.what + ": caught" + (caught ? " (" + caught + ")" : "")) && good;
     said.push(pl.what + ": " + caught);
   }
   if (good) { stepsPassed.push("the guide's Earth step, planted (push 7): " + said.join("; ")); }
+  // Take me there's swing and the grid, planted (Tony, Dec 13): the swing
+  // timed by its count of steps, as before; the grid turned on again on
+  // leaving Earth. Each driven to Halley's card and caught by goFaults.
+  const goPlants = [
+    { what: "the swing timed by 18 steps of 50 ms, as before",
+      cuts: [["        s = (now + last >= GUIDE_SWING_MS) ? 1 : now / GUIDE_SWING_MS;",
+              "        s = Math.min(1, Math.round(s * 18 + 1) / 18);"],
+             ["        if (s < 1) { await guideWait(GUIDE_SWING_GAP_MS); }", "        await guideWait(50);"]] },
+    { what: "the grid turned on again on leaving Earth",
+      cuts: [['    return document.body.classList.contains("room-view-bare") ? roomViewGrid(true) : Promise.resolve();',
+              "    return roomViewGrid(true);"]] }
+  ];
+  const goSaid = [];
+  let goGood = true;
+  for (const pl of goPlants) {
+    let caught = null;
+    let planted = src;
+    const fits = pl.cuts.every(function (c) { return planted.split(c[0]).length === 2 && (planted = planted.replace(c[0], c[1])); });
+    if (fits) {
+      const tmp = path.join(require("os").tmpdir(), "walk_go_planted_" + process.pid + ".html");
+      fs.writeFileSync(tmp, planted);
+      const { page, context } = await open(browser, size, { local: { paloma_orrery_guide: "on" }, page: tmp });
+      try {
+        await page.evaluate(function () { guide.next(); guide.next(); guide.next(); });
+        await watchArm(page);
+        await page.evaluate(function () { ssCentreOn(ssIndex("earth")); });
+        await waitCard(page, "moon", 10000);
+        await page.evaluate(function () { return ssTick(ssIndex("moon"), true); });
+        await waitCard(page, "views", 6000);
+        await page.evaluate(function () { document.querySelectorAll("#room-views button")[1].click(); });
+        await waitCard(page, "comet", 6000);
+        const r = await goRead(page, function () { return page.evaluate(function () { guideGo(); }); });
+        caught = goFaults(r);
+      } finally { await context.close(); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    goGood = ok(caught !== null, "planted, " + pl.what + ": caught" + (caught ? " (" + caught + ")" : "")) && goGood;
+    goSaid.push(pl.what + ": " + caught);
+  }
+  if (goGood) { stepsPassed.push("Take me there, planted (push 7): " + goSaid.join("; ")); }
 }
 
 function fmt(r) { return r ? "[" + [r.left, r.top, r.right, r.bottom].map(function (v) { return Math.round(v); }).join(",") + "]" : "none"; }
@@ -445,31 +648,30 @@ async function fullWalk(browser, size) {
     await page.waitForTimeout(500);
     good = ok(await rowSeen(page, '#sun-drawer-list .sun-row[data-k="' + earthRow + '"]'), "Earth's row is in view in the menu") && good;
     good = (await cardClearOf(page, await rect(page, "#sun-drawer"), "the open menu")) && good;
-    await tap(page, '#sun-drawer-list a.enter[data-centre="earth"]', 'ssCentreOn(ssIndex("earth"))');
-    good = ok(await waitCard(page, "moon", 8000), "Center on Earth; the menu opened again at the Moon") && good;
-    good = ok(await page.evaluate(function () { return viewMid.key === "earth"; }), "the view is centred on Earth") && good;
+    // L-578 push 7 (Tony's ruling of Dec 13, 13:42, his phone look of
+    // 15:17 and his "Yes, build it with those words"): Center on Earth opens
+    // the Earth line's World view, Earth's crust close up and left in view;
+    // the Moon's card lands its row at the list's top; its tick zooms out to
+    // the World view's frame; the views card; Measured; the comet card.
+    const ref = await earthRoomRead(browser, size);
     const moonRow = await page.evaluate(function () { return ssIndex("moon"); });
     const moonSel = '#sun-drawer-list .sun-row[data-k="' + moonRow + '"]';
-    await page.waitForTimeout(500);
-    good = ok(await rowSeen(page, moonSel), "the Moon's row is in view") && good;
-    // L-578 push 7 (Tony's ruling of Dec 13, 13:42): Center on Earth in the
-    // guide opens Earth as the front page's Earth line does, the Moon held
-    // back, and the list lands the Moon's row at its top.
-    const ref = await earthRoomRead(browser, size);
-    const g = await earthStepRead(page);
-    const f = earthStepFaults(g, ref);
-    good = ok(f.length === 0, "Center on Earth opens the Earth line's World view (" + g.earthRows.join(", ") +
-              "; " + g.view + "; the Moon held back; its row " + g.moonTop + " px from the list's top)" +
-              (f.length ? ": " + f.join("; ") : "")) && good;
-    good = (await cardClearOf(page, await rect(page, "#sun-drawer"), "the open menu and the Moon's row")) && good;
-    await tap(page, moonSel + " .pick", 'ssTick(ssIndex("moon"), true)');
-    good = ok(await waitCard(page, "comet"), "the Moon ticked; Take me there's card came up") && good;
-    const gm = await earthStepRead(page);
-    good = ok(gm.moon && gm.earthRows.join() === ref.earthRows.join() && gm.view === ref.view,
-              "with the Moon ticked, the picture is the Earth line's World view") && good;
+    await watchArm(page);
+    const fault = await earthStepDrive(page, ref, {
+      centre: function () { return tap(page, '#sun-drawer-list a.enter[data-centre="earth"]', 'ssCentreOn(ssIndex("earth"))'); },
+      tick: async function () {
+        good = ok(await rowSeen(page, moonSel), "the Moon's row is in view") && good;
+        good = (await cardClearOf(page, await rect(page, "#sun-drawer"), "the open menu and the Moon's row")) && good;
+        return tap(page, moonSel + " .pick", 'ssTick(ssIndex("moon"), true)');
+      }
+    });
+    good = ok(fault === null, "Center on Earth: the Earth line's World view, the crust close up 2.5 s and more, " +
+              "the Moon's row at the list's top; the Moon's tick framed as the World view; the views card above the bar; " +
+              "Measured, then the comet card" + (fault ? ": " + fault : "")) && good;
+    good = ok(await page.evaluate(function () { return viewMid.key === "earth"; }), "the view is centred on Earth") && good;
     good = ok(await page.evaluate(function () { return !document.body.classList.contains("sun-drawer-open"); }),
               "the menu is out of the way to see the Moon") && good;
-    if (good) { tag("step 3, the menu and Center on Earth; step 4, the Moon"); }
+    if (good) { tag("step 3, the menu and Center on Earth, the crust close up; step 4, the Moon, the three views"); }
 
     // Step 4's Take me there, then step 5, Halley.
     good = ok((await page.textContent("#guide-go")) === "Take me there", "the card's button reads Take me there");
@@ -493,7 +695,16 @@ async function fullWalk(browser, size) {
     good = ok(await page.evaluate(function () { return document.querySelector(".viz-area").scrollTop === 0; }),
               "the picture's area is not scrolled") && good;
     good = ok(shown.mid === shown.sun && shown.ticked && shown.moon, "back in the Sun's view, Halley ticked, the Moon still ticked") && good;
-    good = ok(await waitCard(page, "halley", 6000), "the menu closed; Halley's card came up") && good;
+    // Events, not a clock allowed (Tony, Dec 13): the swing's end, then
+    // Halley's card; the swing on time; the grid turned on once.
+    const go = await goRead(page, function () { return null; });
+    const goFault = goFaults(go);
+    good = ok(goFault === null, "the swing took " + go.swingMs + " ms in " + go.steps + " steps, after " + go.setupMs +
+              " ms of sums (the longest redraw " +
+              go.longest + " ms; " + go.wantMs + " ms by design; then " + go.afterMs + " ms for the readout); the grid turned on " + go.gridOn +
+              " time; Halley's card came up as it ended" + (goFault ? ": " + goFault : "")) && good;
+    swingSeen.push(size.name + ": " + go.swingMs + " ms in " + go.steps + " steps, the longest redraw " + go.longest +
+                   " ms, after " + go.setupMs + " ms of sums; then " + go.afterMs + " ms for the readout (sunHudUpdate)");
     good = ok(await page.evaluate(function () { return !document.body.classList.contains("sun-drawer-open"); }), "the menu is closed") && good;
     await page.waitForTimeout(300);
     // The swing (Tony's phone look of 2026-11-12, evening): the view
@@ -1036,6 +1247,8 @@ async function main() {
   } finally { await browser.close(); }
   console.log("\nSteps passed (" + stepsPassed.length + "):");
   stepsPassed.forEach(function (s) { console.log("  - " + s); });
+  console.log("Take me there's swing, measured in this browser:");
+  swingSeen.forEach(function (s) { console.log("  - " + s); });
   console.log("The ring:");
   rings.forEach(function (s) { console.log("  - " + s); });
   console.log("FIRST GUIDE WALK: " + (failed ? "FAIL" : "ok") + " -- " + passed + " passed, " + failed + " failed");

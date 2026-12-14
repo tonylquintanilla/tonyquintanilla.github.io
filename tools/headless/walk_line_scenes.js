@@ -50,6 +50,10 @@
 // its tap's landing row in the Earth and Sun rooms' three views, by name;
 // both counts in Saturn's scene zoomed in; a planted landing by the
 // count's own order caught.
+// Updated December 13, 2026, later (L-578 push 7, Tony's "yes" on
+// unticking): each scene that leaves bodies out, a drawn row unticked,
+// the words gone, and Reset bringing them back; a planted page whose
+// untick leaves them caught by name.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -191,6 +195,21 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
          k + ": the Pluto system's fold is open in the list (" + a.folds.join(", ") + ")");
     }
     ok(h.errors.length === 0, k + ": errors on arrival: " + h.errors.join(" | "));
+    // L-578 push 7 (Tony's "yes" of Dec 13): an untick takes the scene's
+    // "N not drawn" off the button, as a tick does; Reset brings it back.
+    if (x.left) {
+      const gone = a.keys.filter(kk => kk !== x.centre && E("SolarSystemDrawer.tickable(" + JSON.stringify(kk) + ")")).slice(-1)[0];
+      await E("ssTick(ssIndex(" + JSON.stringify(gone) + "), false)"); await settle();
+      const u = await read(w);
+      ok(!/^\d+ not drawn/.test(u.handle) && !u.arrowFirst,
+         k + ": with " + nameOf(gone) + " unticked the button still reads \"" + u.handle + "\"");
+      await click(w, "sun-drawer-all");
+      const ur = await read(w);
+      ok(ur.handle === handleWant && ur.arrowFirst,
+         k + ": after Reset the button reads \"" + ur.handle + "\", not \"" + handleWant + "\" again");
+      console.log("  " + nameOf(gone) + " unticked: the button reads " + u.handle + "; after Reset, " + ur.handle);
+      hit = null;
+    }
     // Move the room away, then Reset.
     const ei = E("ssIndex('earth')");
     E("sunGroups[" + ei + "].shown = true; ssDrawer.order = SolarSystemDrawer.orderAdd(ssDrawer.order, 'earth')");
@@ -368,6 +387,27 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     }
     ok(!!caught, "a planted page that lands by the count's order, not the list's, was not caught");
     console.log("planted landing (the count's order): the Sun's Measured tap lands on " + caught + ", caught");
+  }
+  // Planted: an untick that leaves the scene's words. Saturn's scene, Titan
+  // unticked, must still read "3 not drawn" on the planted page.
+  {
+    const os = require("os");
+    const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+    const cut = "if (!grp || !SSD.tickable(grp.key)) { return Promise.resolve(); }\n    ssSceneChanged();";
+    const tmp = path.join(os.tmpdir(), "walk_line_scenes_untick_" + process.pid + ".html");
+    let caught = null;
+    if (page.split(cut).length === 2) {
+      fs.writeFileSync(tmp, page.replace(cut, "if (!grp || !SSD.tickable(grp.key)) { return Promise.resolve(); }"));
+      try {
+        const w = await h.boot(root, "solar-system", payload, Object.assign(opts("&scene=saturn"), { page: tmp }));
+        await settle();
+        await w.eval("ssTick(ssIndex('titan'), false)"); await settle();
+        const u = await read(w);
+        caught = /^\d+ not drawn/.test(u.handle) ? u.handle : null;
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(!!caught, "a planted page whose untick leaves the scene's words was not caught");
+    console.log("planted untick (the words left): Saturn with Titan unticked reads " + caught + ", caught");
   }
 
   if (fails.length) {
