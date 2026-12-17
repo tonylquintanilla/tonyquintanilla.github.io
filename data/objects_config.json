@@ -575,7 +575,7 @@
       "horizons_id": "399",
       "id_type": "majorbody",
       "horizons_name": "Earth",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "3", "target_label": "the Earth-Moon center of mass", "open_orbit": false, "fetched": "2026-12-05", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 1.00002, "figures": 6, "text": "1.00002"}, "days": {"value": 365.26, "figures": 5, "text": "365.26"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "3", "target_label": "the Earth-Moon center of mass", "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 1.0, "figures": 5, "text": "1.0000"}, "days": {"value": 365.26, "figures": 5, "text": "365.26"}},
       "description": "Our home planet.",
       "info_url": "https://science.nasa.gov/earth/",
       "category": "planet",
@@ -1405,7 +1405,7 @@
     {
       "slug": "jupiter", "name": "Jupiter", "horizons_id": "599", "id_type": "majorbody",
       "horizons_name": "Jupiter",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "599", "target_label": null, "open_orbit": false, "fetched": "2026-11-06", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 11.87, "figures": 4, "text": "11.87"}, "days": {"value": 4335.0, "figures": 4, "text": "4335"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "599", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 11.86, "figures": 4, "text": "11.86"}, "days": {"value": 4333.0, "figures": 4, "text": "4333"}},
       "description": "NASA: \"Jupiter is the largest and oldest planet in our solar system.\"",
       "info_url": "https://science.nasa.gov/jupiter/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1458,7 +1458,7 @@
     {
       "slug": "saturn", "name": "Saturn", "horizons_id": "699", "id_type": "majorbody",
       "horizons_name": "Saturn",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "699", "target_label": null, "open_orbit": false, "fetched": "2026-12-05", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 29.43, "figures": 4, "text": "29.43"}, "days": {"value": 10750.0, "figures": 4, "text": "10,750"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "699", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 29.43, "figures": 4, "text": "29.43"}, "days": {"value": 10749.0, "figures": 5, "text": "10,749"}},
       "description": "NASA: \"Saturn is the sixth planet from the Sun and the second largest planet in our solar system.\"",
       "info_url": "https://science.nasa.gov/saturn/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1500,7 +1500,7 @@
     {
       "slug": "mercury", "name": "Mercury", "horizons_id": "199", "id_type": "majorbody",
       "horizons_name": "Mercury",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "199", "target_label": null, "open_orbit": false, "fetched": "2026-11-29", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": true, "years": null, "days": {"value": 87.969, "figures": 5, "text": "87.969"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "199", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": true, "years": null, "days": {"value": 87.9689, "figures": 6, "text": "87.9689"}},
       "description": "NASA: \"Mercury is the smallest planet in our solar system and the nearest to the Sun.\"",
       "info_url": "https://science.nasa.gov/mercury/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1519,7 +1519,7 @@
     {
       "slug": "venus", "name": "Venus", "horizons_id": "299", "id_type": "majorbody",
       "horizons_name": "Venus",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "299", "target_label": null, "open_orbit": false, "fetched": "2026-10-20", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": true, "years": null, "days": {"value": 224.71, "figures": 5, "text": "224.71"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "299", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": true, "years": null, "days": {"value": 224.701, "figures": 6, "text": "224.701"}},
       "description": "NASA: \"Venus is the second planet from the Sun, and the sixth largest planet. It's the hottest planet in our solar system.\"",
       "info_url": "https://science.nasa.gov/venus/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1537,7 +1537,7 @@
     {
       "slug": "mars", "name": "Mars", "horizons_id": "499", "id_type": "majorbody",
       "horizons_name": "Mars",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "499", "target_label": null, "open_orbit": false, "fetched": "2026-11-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 1.881, "figures": 4, "text": "1.881"}, "days": {"value": 687.0, "figures": 4, "text": "687.0"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "499", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 1.881, "figures": 4, "text": "1.881"}, "days": {"value": 687.0, "figures": 4, "text": "687.0"}},
       "description": "NASA: \"Mars is one of the easiest planets to spot in the night sky -- it looks like a bright red point of light.\"",
       "info_url": "https://science.nasa.gov/mars/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1560,7 +1560,7 @@
     {
       "slug": "uranus", "name": "Uranus", "horizons_id": "799", "id_type": "majorbody",
       "horizons_name": "Uranus",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "799", "target_label": null, "open_orbit": false, "fetched": "2026-12-05", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 84.0, "figures": 4, "text": "84.00"}, "days": {"value": 30682.0, "figures": 5, "text": "30,682"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "799", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 84.0, "figures": 4, "text": "84.00"}, "days": {"value": 30680.0, "figures": 4, "text": "30,680"}},
       "description": "NASA: \"Uranus is the seventh planet from the Sun, and the third largest planet in our solar system -- about four times wider than Earth.\"",
       "info_url": "https://science.nasa.gov/uranus/",
       "category": "planet", "availability": "analytic", "parent": "sun",
@@ -1583,7 +1583,7 @@
     {
       "slug": "neptune", "name": "Neptune", "horizons_id": "899", "id_type": "majorbody",
       "horizons_name": "Neptune",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "899", "target_label": null, "open_orbit": false, "fetched": "2026-10-15", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 164.78, "figures": 5, "text": "164.78"}, "days": {"value": 60180.0, "figures": 4, "text": "60,180"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "899", "target_label": null, "open_orbit": false, "fetched": "2026-12-16", "words": null, "reason": "JPL gives no uncertainty for this period, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 164.9, "figures": 4, "text": "164.9"}, "days": {"value": 60230.0, "figures": 4, "text": "60,230"}},
       "description": "NASA: \"Dark, cold and whipped by supersonic winds, giant Neptune is the eighth and most distant major planet orbiting our Sun.\"",
       "info_url": "https://science.nasa.gov/neptune/",
       "category": "planet", "availability": "analytic", "parent": "sun",
