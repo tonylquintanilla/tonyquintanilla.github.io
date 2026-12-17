@@ -54,6 +54,12 @@
 // unticking): each scene that leaves bodies out, a drawn row unticked,
 // the words gone, and Reset bringing them back; a planted page whose
 // untick leaves them caught by name.
+// Updated December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558, the
+// website's half of seven planets' surfaces; the brief's Part 2): a
+// planet's surface, the members of its served "interior" group, joins no
+// scene, so the rule "every feature served in its fold" leaves them out
+// (surfaceAddrs); a planted copy of the config with Jupiter's 1 Bar Level
+// added to Jupiter's scene is caught by name.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -112,6 +118,20 @@ const LEAD_ROWS = ["ceres", "pluto_barycenter", "haumea", "makemake", "eris",
 const OWN_ROOMS = { sun: "?exhibit=sun", earth: "?exhibit=earth" };
 
 function lineKey(e) { return e.room || e.band || e.group || null; }
+// L-558: a planet's surface rows by their shared-link keys,
+// "<planet>.<member>", from the served "interior" group. No scene draws
+// them (the brief's schema step 5: unticked everywhere).
+function surfaceAddrs(cfg) {
+  const out = [];
+  (cfg.objects || []).forEach(function (o) {
+    const g = o && o.features && o.features.interior;
+    if (!g || typeof g !== "object") { return; }
+    Object.keys(g).forEach(function (m) {
+      if (m !== "planet_radius" && g[m] && typeof g[m] === "object") { out.push(o.slug + "." + m); }
+    });
+  });
+  return out;
+}
 function sorted(a) { return a.slice().sort(); }
 function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)); }
 
@@ -121,6 +141,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
   const cfg = JSON.parse(fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8"));
   const lobby = JSON.parse(fs.readFileSync(path.join(root, "gallery", "gallery_config.json"), "utf8")).lobby;
   const lines = (lobby.lineup || []).concat(lobby.travellers || []).filter(lineKey);
+  const SURFACES = surfaceAddrs(cfg);
+  ok(SURFACES.length === 7, "the served surfaces are " + SURFACES.length + ", not seven: " + SURFACES.join(", "));
   const groupLabel = {};
   (((cfg.rooms || {})["solar-system"] || {}).drawer || {}).rows.forEach(function (r) {
     if (r && r.group) { groupLabel[r.group] = r.label; }
@@ -165,8 +187,10 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     // planet's line every feature served in its fold.
     let want = x.rows.slice();
     if (x.features) {
+      // L-558: but not a surface, which joins no scene.
       want = want.concat(E(SSD + ".foldChildren(ssDrawer.rows, " + JSON.stringify(x.centre) + ")" +
-        ".map(r => r.key).filter(kk => { const g = sunGroups[ssIndex(kk)]; return g && !!sceneShellKeyOf(g); })"));
+        ".map(r => r.key).filter(kk => { const g = sunGroups[ssIndex(kk)]; return g && !!sceneShellKeyOf(g) && " +
+        JSON.stringify(SURFACES) + ".indexOf(SceneAddress.rowKey(g.key, sceneShellKeyOf(g))) < 0; })"));
     }
     const nameOf = (kk) => E("(sunGroups[ssIndex(" + JSON.stringify(kk) + ")] || {name: " + JSON.stringify(kk + " (no row)") + "}).name");
     const handleWant = x.left ? x.left[0] + " not drawn" : (x.group ? groupLabel[x.group] : nameOf(x.centre));
@@ -408,6 +432,31 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     }
     ok(!!caught, "a planted page whose untick leaves the scene's words was not caught");
     console.log("planted untick (the words left): Saturn with Titan unticked reads " + caught + ", caught");
+  }
+
+  // L-558, planted: Jupiter's 1 Bar Level added to Jupiter's served
+  // scene, in a copy of the config served to the page. The narrowed rule
+  // must name it as drawn and not listed.
+  {
+    const os = require("os");
+    const cfgText = fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8");
+    const cut = '"jupiter.radiation_belts"] }';
+    const tmp = path.join(os.tmpdir(), "walk_line_scenes_surface_" + process.pid + ".json");
+    let caught = null;
+    if (cfgText.split(cut).length === 2) {
+      fs.writeFileSync(tmp, cfgText.replace(cut, '"jupiter.radiation_belts", "jupiter.one_bar_level"] }'));
+      try {
+        const w = await h.boot(root, "solar-system", payload, { query: "&scene=jupiter", serve: { "data/objects_config.json": tmp } });
+        await settle();
+        const drawn = w.eval("sunGroups.filter(g => g.shown && sceneShellKeyOf(g)).map(g => " +
+          "[SceneAddress.rowKey(g.key, sceneShellKeyOf(g)), g.name])");
+        const hitSurface = drawn.filter(d => SURFACES.indexOf(d[0]) >= 0).map(d => d[1]);
+        caught = hitSurface.length ? hitSurface.join(", ") : null;
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(caught === "Jupiter: 1 Bar Level",
+       "a planted config with Jupiter's 1 Bar Level in Jupiter's scene was not caught by name (" + caught + ")");
+    console.log("planted surface (Jupiter's 1 Bar Level in its scene): drawn and not listed, " + caught + ", caught");
   }
 
   if (fails.length) {

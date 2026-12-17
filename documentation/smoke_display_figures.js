@@ -359,9 +359,18 @@ const SOFT_BR = "<br soft>";
 // before the re-record; every other hover is byte for byte. The 7d1e2e16
 // one is left in place, unreferenced. Updated with Anthropic's Claude Opus
 // 5.5.
-const FIXTURE_AT = "45d48159";
+// L-558 (the folds after Mars), the planets' surfaces, December 16, 2026:
+// re-recorded as fixture_hovers_L558_on_8be9993f.json. No hover moved; two
+// joined, "jupiter/Jupiter: 1 Bar Level" and "saturn/Saturn: 1 Bar Level",
+// the giants' surface rows this build serves (Mercury, Venus, Mars, Uranus
+// and Neptune are not rooms this check builds; their words are held by the
+// Surface walk). The old fixture failed on exactly those two, by name,
+// before the re-record; every other hover is byte for byte. The 45d48159
+// one is left in place, unreferenced. Updated with Anthropic's Claude Opus
+// 5.5.
+const FIXTURE_AT = "8be9993f";
 const FIXTURE = path.join(root, "documentation",
-                          "fixture_hovers_L560_on_45d48159.json");
+                          "fixture_hovers_L558_on_8be9993f.json");
 
 const failures = [];
 function fail(msg) { failures.push(msg); }

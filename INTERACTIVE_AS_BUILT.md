@@ -28,6 +28,7 @@ names" row) holds every code name below in backticks to the code.
 - The Earth room's Sun line
 - A room's three views
 - A centre gets its opening
+- A planet's surface
 - One text box
 - A box rounds to the night's miss; several orbits a day
 - Readability
@@ -715,11 +716,13 @@ shared link ticked only the last of them. WALKED by the gallery run's
 Scene walk (`tools/headless/walk_line_scenes.js`, through
 `tools/headless/run_walk.py scene`): each line opened at its own address,
 the rows drawn printed by name on arrival and after Reset against R2's
-and R4's lists typed in the walk, a planet's served features with them,
-the list closed, the button, the centre, the frame; the plain
-opening's Reset; and the rows marked `description_first` by name, each
-panel in order. Planted: Nereid added to Neptune's served scene, in a
-copy of the config the walk serves to the page.
+and R4's lists typed in the walk, a planet's served features with them
+but not its surface, which joins no scene (L-558, `surfaceAddrs`), the
+list closed, the button, the centre, the frame; the plain opening's
+Reset; and the rows marked `description_first` by name, each panel in
+order. Planted: Nereid added to Neptune's served scene, in a copy of the
+config the walk serves to the page; and in the walk, Jupiter's 1 Bar
+Level added to Jupiter's scene, named as drawn and not listed.
 
 **A SCENE'S BUTTON COUNTS WHAT IT LEAVES OUT** (L-578 push 5; Tony's
 ruling of Dec 12, 22:35, on his words of Dec 11, "listed in the
@@ -2507,6 +2510,88 @@ it. The Pluto system's block was written so, `children` Pluto and Charon;
 its row's `about` was removed and its `source_note` changed by the same
 targeted edit as its label.
 
+## A planet's surface
+
+A PLANET'S SURFACE (L-558, the website's half of seven planets'
+surfaces, Dec 16, 2026; the orrery's brief
+`documentation/COORD_L558_surfaces_build_brief_20261213.md`, Half 2, as
+rewritten that day). Mercury, Venus and Mars serve their crust, Jupiter,
+Saturn, Uranus and Neptune their 1 bar level, the level a giant's radius
+is measured to, each as a row a visitor ticks. Pluto's waits on L-587 (a
+feature of a body drawn at another's place).
+
+THE SERVED GROUP. Each of the seven planets' objects in
+`data/objects_config.json` carries `features.interior`, one of
+`SHELL_SET_KEYS`: the surface under the orrery's key (`crust`, or
+`one_bar_level` on the giants, from the orrery's `shell_configs.py`) and
+`planet_radius`, both linked to the planet's radius row
+(`MERCURY_RADIUS_KM`, `MARS_MEAN_RADIUS_KM`,
+`JUPITER_EQUATORIAL_RADIUS_KM`, and so on). On the surface: its `name`
+("Crust", "1 Bar Level"), its `radius` in km, one member for every other
+figure its words print, each linked to its row and written by the mirror
+(`tools/mirror_constants.py`: value, figures, uncertainty, `in`, the
+citation), the orrery's `color` and `opacity`, Earth's crust's
+`n_points` and `marker_size`, and a `_declared` naming those as drawing
+choices. Its words are three fields: `description`, what we see;
+`measure`, what we measure, the radius sentence first; `about`, what we
+infer; and its `info_url`, the research report's geology or atmosphere
+page. Mercury and Venus gained an arrival block (`add_arrival`, `drawn`
+none, `moon` false, as Mars's), which makes each a room: its row offers
+"Center on". No scene draws a surface and no opening ticks one; a shared
+link names one `<planet>.<member>`, `jupiter.one_bar_level`.
+
+THE WORDS ARE THE ORRERY'S, CARRIED BY A TOOL. The orrery writes each
+surface's three parts once, through `surface_box` in its
+`planet_visualization_utilities.py`, every figure printed from a row
+(`row_text`, and `give_or_take` for the row's stated uncertainty). No
+export carries them yet (L-511), so `tools/surface_words.py` runs the
+orrery's modules on Tony's computer, where both folders sit side by
+side, with those functions swapped for markers: it learns which row each
+figure is and how the orrery prints it, never reading a figure out of
+prose. `--write` adds a missing group and writes the words through
+`tools/store_writer.py`, where `measure` is one of `WORD_FIELDS`, each
+figure named in braces; `--record` writes the record the night's check
+reads, `documentation/fixture_surface_words_L558.json`, each planet's
+sentences as the orrery prints them, the headings and the orrery's
+commit; with no flag it compares the orrery's words now with the record.
+THREE WAYS TO SAY A SERVED NUMBER (`servedForms`, in `withShellWords`):
+`{key}` as every number prints, with a comma from 1,000; `{key_plain}`
+without it, where the orrery's sentence has none ("2439.4");
+`{key_unc}` the row's served uncertainty, the orrery's "give or take".
+`withFilledWords` fills `measure` as it fills `about` and `note`, and
+each number the words name brings its citation to the Sources list.
+
+THE BOX AND THE I PANEL. The box is the surface's name, its description
+and its radius line, as any sphere shell's (`renderShellSet`); no
+`radius_note`. `stampLink` carries `measure` and, with it, the filled
+description to the panel. `renderSunInfo` prints a row whose words carry
+`measure` in three parts, "What we see", "What we measure" and "What we
+infer", each heading (`.info-focus-part`) over its sentences, one to a
+bullet (`sunSentenceList`), then the link and the sources. The headings
+are `GalleryFeatures.SURFACE_PARTS`, the page's one copy, the orrery's
+`SURFACE_BOX_HEADINGS` word for word. A row with no `measure` prints its
+`about` as before.
+
+CHECKED. The Surface walk (`tools/headless/walk_surface_sentences.js`,
+through `tools/headless/run_walk.py surface`) Centers on each planet,
+names its surface's row and reads the panel: the three headings, and
+under each the bullets, equal to the record's sentences in number and to
+the letter, a difference named by planet, heading and sentence; 156
+today (Mercury 6+3+8, Venus 4+4+10, Mars 4+7+8, Jupiter 7+11+11, Saturn
+9+9+8, Uranus 8+10+6, Neptune 8+11+4). Pluto's is named as waiting, and
+fails if served while the record says it waits. Where the orrery is
+beside the website the row first holds the orrery's words now to the
+record (`orrery_words`); at night its line says the record stands
+unchecked. Planted: the panel printing "What we infer" under "What we
+measure", and in the walk a changed word in Mercury's served words. The
+drawer walk's section 46 (`surfaces`): each row unticked on its planet's
+scene and after Center on, drawn when ticked with the frame holding it,
+the view kept on untick; planted, an opening that ticks Mercury's crust.
+The Scene walk leaves a surface out of a planet's served features
+(`surfaceAddrs`); planted, Jupiter's 1 Bar Level in Jupiter's scene. The
+Hover budget measures the seven boxes and prints them, at the hover's
+width and on the phone.
+
 ## One text box
 
 **One text box, for a tap and for Go To** (v1.28, L-497, 6a; Tony,
@@ -2783,7 +2868,9 @@ line, then the row's own sentence: Ceres, the Pluto system, Haumea,
 Makemake, Eris, Orcus, Gonggong, Quaoar, Sedna and 2026 ED138, so each
 says which kind of dwarf planet it is first; Orcus's barycentre sentence
 keeps its place after. The text box a tap opens is unchanged. Walked by
-the Scene walk, which prints the marked rows by name.
+the Scene walk, which prints the marked rows by name. A planet's surface
+prints its words in three headed parts instead of its `about` (L-558; A
+planet's surface, above).
 
 ## A first visit's guide
 

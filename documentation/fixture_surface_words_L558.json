@@ -1,0 +1,272 @@
+{
+ "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
+ "orrery_sha": "b05ec10b2e7f4e163ae6878595633b98e98df000",
+ "headings": [
+  "What we see",
+  "What we measure",
+  "What we infer"
+ ],
+ "planets": {
+  "mercury": {
+   "key": "crust",
+   "name": "Crust",
+   "see": [
+    "Mercury has a central core, a rocky mantle and a solid crust.",
+    "This ball shows the crust.",
+    "Mercury's surface is scarred by many impact craters.",
+    "It resembles the surface of Earth's Moon.",
+    "Smooth plains are widespread.",
+    "Many large areas of smooth plains show signs that volcanoes made them."
+   ],
+   "measure": [
+    "This ball is drawn at Mercury's mean radius: 2439.4 km, give or take 0.1 km.",
+    "The data from the MESSENGER spacecraft use this radius.",
+    "The choice follows a 2015 analysis of laser altimeter and radio measurements."
+   ],
+   "infer": [
+    "Over Mercury's first billion years, melting in its mantle and volcanoes at its surface produced crust.",
+    "What this crust is made of varies from place to place.",
+    "A 2015 study worked out the average thickness of Mercury's crust as 35 km, give or take 18 km.",
+    "The study used the MESSENGER spacecraft's measurements of Mercury's gravity and of the height of its ground.",
+    "Its calculation covers the northern half of the planet.",
+    "A 2020 study took the average thickness as 35 km, and also worked with 25 km and 45 km.",
+    "The BepiColombo mission asks whether Mercury is geologically active today.",
+    "It also asks whether Mercury is volcanically active."
+   ]
+  },
+  "venus": {
+   "key": "crust",
+   "name": "Crust",
+   "see": [
+    "Venus has a rocky outer crust.",
+    "Radar on the Venera 15 and 16 spacecraft, and then on Magellan, revealed the surface in detail.",
+    "Venus has valleys and high mountains dotted with volcanoes.",
+    "The first photographs from the ground, taken at Venera 9's landing site in 1975, showed plains of broken volcanic rock."
+   ],
+   "measure": [
+    "This ball is drawn at Venus's mean radius: 6051.8 km, give or take 1.0 km.",
+    "Height measurements by the Magellan spacecraft, with Pioneer Venus and Venera data added, gave nearly the same mean radius.",
+    "Where one probe landed, a table of temperatures and pressures gives 730.9 kelvin and 92.16 bar.",
+    "One bar is close to the pressure of the air at sea level on Earth."
+   ],
+   "infer": [
+    "Venus's surface is relatively young.",
+    "It was reshaped recently, in geologic terms.",
+    "A 2013 study puts the crust's average thickness between 8 and 25 km, somewhat lower than earlier estimates.",
+    "A study reported in 2023 found that a vent on the volcano Maat Mons grew larger and changed shape over eight months in 1991, a sign that it erupted.",
+    "A 2024 study suggests that the changes it describes are most reasonably explained as evidence of new lava flows.",
+    "It relates the flows to volcanic activity during the Magellan spacecraft's radar mapping mission.",
+    "In 2026 a paper argued instead that those changes fit differences in the angle of view.",
+    "The 2024 study's authors replied that these objections do not account for their observations.",
+    "How Venus's surface was renewed has two competing readings: all at once, or steadily, in local regions.",
+    "Studies have shown that steady renewal fits the available crater data as well as renewal all at once."
+   ]
+  },
+  "mars": {
+   "key": "crust",
+   "name": "Crust",
+   "see": [
+    "Mars has a central core, a rocky mantle and a solid crust.",
+    "This ball shows the crust.",
+    "Mars's ground is low in the north and high in the south.",
+    "Its main features include the volcanic Tharsis region and the Hellas impact basin."
+   ],
+   "measure": [
+    "This ball is drawn at Mars's mean radius: 3389.50 km, give or take 0.2 km.",
+    "The Mars Orbiter Laser Altimeter measured the height of Mars's ground.",
+    "Its measurements were turned into models of Mars's shape that are accurate in height to about 1 meter.",
+    "Around the equator the radius varies from 3390.219 km to 3411.522 km, with a mean of 3396.195 km.",
+    "Mars has no global magnetic field today.",
+    "Strong magnetism in its crust appears to be mainly confined to the ancient, heavily cratered highlands in the south.",
+    "Some of these magnetic fields form closed loops (miniature magnetospheres)."
+   ],
+   "infer": [
+    "The way these magnetic sources are spread over the planet is consistent with a dynamo that reversed and that halted early in Mars's history.",
+    "A study used InSight's seismic data to work out the structure of the crust beneath InSight's landing site.",
+    "It gives two thicknesses for the crust there, depending on which boundary in the ground is the bottom of the crust.",
+    "One is 20 km, give or take 5 km.",
+    "The other is 39 km, give or take 8 km.",
+    "Maps of Mars's gravity and of the height of its ground extend that one measurement to the whole planet.",
+    "They put the average thickness of the crust between 24 and 72 km.",
+    "Rock thrown out of Hellas adds to the height of the south."
+   ]
+  },
+  "jupiter": {
+   "key": "one_bar_level",
+   "name": "1 Bar Level",
+   "see": [
+    "Jupiter has no true surface.",
+    "This ball marks the level where the pressure is 1 bar.",
+    "One bar is close to the pressure of the air at sea level on Earth.",
+    "Where a giant planet's atmosphere ends and its interior begins is difficult to determine.",
+    "By convention, its radius is given at this level.",
+    "Jupiter's face shows dark orange stripes called belts and lighter bands called zones.",
+    "The Great Red Spot is a giant storm bigger than Earth."
+   ],
+   "measure": [
+    "Jupiter's equatorial radius at this level is 71,492 km, give or take 4 km, and its polar radius is 66,854 km, give or take 10 km.",
+    "This ball is drawn at the equatorial radius.",
+    "The equator's figure comes from an analysis of Voyager's radio occultation measurements.",
+    "A radio occultation uses a signal that passes through an atmosphere.",
+    "The atmosphere changes the signal.",
+    "The way the signal is changed gives the temperature and the pressure in the atmosphere.",
+    "The technique has been part of the exploration of Venus, Mars and the outer planets.",
+    "Voyager's radio measurements gave a temperature of 165 kelvin at this level, give or take 5 kelvin.",
+    "The Galileo probe measured 166.1 kelvin at this level, in one of Jupiter's dry spots.",
+    "The Galileo probe detected tenuous cloud layers where the pressure was 0.55, 1.3 and 1.6 bar.",
+    "Deeper down, the Galileo probe found the atmosphere at 429 kelvin where the pressure was 22 bar."
+   ],
+   "infer": [
+    "The radio measurements refer directly to a higher level, where the pressure is 100 millibar, a tenth of a bar.",
+    "For the 1 bar level, the radius is extended beyond the measurements.",
+    "A later reading of the Voyager 1 radio measurements gives 170.3 kelvin at one place and 167.3 kelvin at another, at this level.",
+    "Each figure is give or take 3.8 kelvin.",
+    "Each of these temperatures was measured at one place.",
+    "How well they stand for the whole planet is unclear.",
+    "A 2005 paper looks at the 1 bar temperatures that come from radio occultation measurements.",
+    "It says they were worked out with a ratio of helium to hydrogen that was shown to be incorrect, at least for Jupiter and Saturn.",
+    "With new values, it says, the temperature rises by about 5 kelvin for Jupiter.",
+    "NASA says the top cloud is probably made of ammonia ice.",
+    "A 2025 study finds that the main clouds we see lie deeper than the level where ammonia ice forms."
+   ]
+  },
+  "saturn": {
+   "key": "one_bar_level",
+   "name": "1 Bar Level",
+   "see": [
+    "Saturn has no true surface.",
+    "This ball marks the level where the pressure is 1 bar.",
+    "One bar is close to the pressure of the air at sea level on Earth.",
+    "Where a giant planet's atmosphere ends and its interior begins is difficult to determine.",
+    "By convention, its radius is given at this level.",
+    "Saturn is blanketed with clouds that appear as faint stripes, jet streams and storms.",
+    "A haze reaches down to Saturn's first cloud layer.",
+    "At Saturn's north pole is a six-sided jet stream.",
+    "It was first noticed in images from the Voyager spacecraft."
+   ],
+   "measure": [
+    "Saturn's equatorial radius at this level is 60,268 km, give or take 4 km, and its polar radius is 54,364 km, give or take 10 km.",
+    "This ball is drawn at the equatorial radius.",
+    "The equator's figure is a computed one, based on a rotation period for Saturn.",
+    "A radio occultation uses a signal that passes through an atmosphere.",
+    "The atmosphere changes the signal.",
+    "The way the signal is changed gives the temperature and the pressure in the atmosphere.",
+    "The technique has been part of the exploration of Venus, Mars and the outer planets.",
+    "Voyager's radio measurements gave a temperature of 135 kelvin at this level.",
+    "Only Saturn's topmost clouds, made of ammonia, have been identified so far."
+   ],
+   "infer": [
+    "Other cloud layers in the upper troposphere are based on predictions from models.",
+    "The temperature at 1 bar is not observed directly.",
+    "It depends on the composition assumed.",
+    "Saturn's amount of helium is very uncertain.",
+    "A 2019 model uses 142.7 kelvin at this level.",
+    "A 2023 paper says that figure is the 135 kelvin corrected for a change in the amount of helium.",
+    "The Voyager and Pioneer 11 data refer to a higher level, where the pressure is 100 millibar, a tenth of a bar.",
+    "One study of Saturn prefers to use the 1 bar level as the outer boundary."
+   ]
+  },
+  "uranus": {
+   "key": "one_bar_level",
+   "name": "1 Bar Level",
+   "see": [
+    "Uranus has no true surface.",
+    "This ball marks the level where the pressure is 1 bar.",
+    "One bar is close to the pressure of the air at sea level on Earth.",
+    "Where a giant planet's atmosphere ends and its interior begins is difficult to determine.",
+    "By convention, its radius is given at this level.",
+    "Images from the Voyager cameras showed a greenish-blue world with faint bands and very few distinct features.",
+    "The color comes from methane, which absorbs red light.",
+    "Observations from Voyager, from the ground and from space telescopes have revealed a delicately banded atmosphere, with storms, waves and dark vortices."
+   ],
+   "measure": [
+    "Uranus's equatorial radius at this level is 25,559 km, give or take 4 km, and its polar radius is 24,973 km, give or take 20 km.",
+    "This ball is drawn at the equatorial radius.",
+    "The equator's figure comes from Voyager 2's radio occultation.",
+    "A radio occultation uses a signal that passes through an atmosphere.",
+    "The atmosphere changes the signal.",
+    "The way the signal is changed gives the temperature and the pressure in the atmosphere.",
+    "The technique has been part of the exploration of Venus, Mars and the outer planets.",
+    "Voyager 2's radio measurements gave a temperature of 76 kelvin at this level, give or take 2 kelvin.",
+    "Higher up, near the level where the pressure is 100 millibar, a tenth of a bar, the temperature is 53 kelvin, give or take 1 kelvin.",
+    "That level is called the tropopause."
+   ],
+   "infer": [
+    "Voyager 2's radio measurements are consistent with a layer of methane cloud below this level, centered where the pressure is 1.2 bar.",
+    "A 2014 study found Uranus's average temperatures several degrees warmer than one set of temperatures worked out from Voyager 2's radio measurements.",
+    "Another set from the same measurements matches the 2014 study where the pressure is between roughly 1 and 2 bar.",
+    "It does not match higher up, where the pressure is between 1 bar and 200 millibar.",
+    "A 2021 paper concludes that hydrogen sulfide ice forms an important cloud layer deeper down, near where the pressure is 2 to 4 bar.",
+    "A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers."
+   ]
+  },
+  "neptune": {
+   "key": "one_bar_level",
+   "name": "1 Bar Level",
+   "see": [
+    "Neptune has no solid surface.",
+    "This ball marks the level where the pressure is 1 bar.",
+    "One bar is close to the pressure of the air at sea level on Earth.",
+    "Where a giant planet's atmosphere ends and its interior begins is difficult to determine.",
+    "By convention, its radius is given at this level.",
+    "Its atmosphere is made up mostly of hydrogen, helium and methane.",
+    "The methane absorbs other colors and reflects blue.",
+    "Astronomers have found a link between how much cloud Neptune shows and the solar cycle."
+   ],
+   "measure": [
+    "Neptune's equatorial radius at this level is 24,764 km, give or take 15 km, and its polar radius is 24,341 km, give or take 30 km.",
+    "This ball is drawn at the equatorial radius.",
+    "The figures come from Voyager 2's radio occultation.",
+    "A radio occultation uses a signal that passes through an atmosphere.",
+    "The atmosphere changes the signal.",
+    "The way the signal is changed gives the temperature and the pressure in the atmosphere.",
+    "The technique has been part of the exploration of Venus, Mars and the outer planets.",
+    "Voyager 2's radio measurements gave a temperature of 72 kelvin at this level, give or take 2 kelvin.",
+    "Clouds tracked in Voyager images moved at speeds from 20 meters per second eastward to 325 meters per second westward.",
+    "The speeds are computed with respect to a rotation period of 16.05 hours, the figure that study used.",
+    "That figure comes from Voyager's radio astronomy experiment."
+   ],
+   "infer": [
+    "The temperature at 1 bar is not a direct measurement.",
+    "A 2022 study finds that it needs to add a thin layer of methane ice particles where the pressure is about 0.2 bar, above this level.",
+    "A deeper cloud, where the pressure is 2.5 to 3.5 bar, is likely to be mainly hydrogen sulfide ice.",
+    "A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers."
+   ]
+  },
+  "pluto": {
+   "key": "crust",
+   "name": "Crust",
+   "see": [
+    "Frosts of methane and nitrogen coat Pluto's surface.",
+    "Its mountains are big blocks of water ice.",
+    "In its heart-shaped region lies a vast plain with no craters.",
+    "This plain is named Sputnik Planitia.",
+    "Its name was formerly Sputnik Planum.",
+    "The International Astronomical Union adopted the name Sputnik Planitia in 2017.",
+    "The interior of Sputnik Planitia is a smooth plain with no craters.",
+    "It lies three to four kilometers below the rugged uplands around it."
+   ],
+   "measure": [
+    "This ball is drawn at Pluto's mean radius: 1188.3 km, give or take 1.6 km.",
+    "The radius was measured on images the New Horizons spacecraft took on its approach.",
+    "The measurement uses where the edge of Pluto's disk falls in each image.",
+    "Along the plain's west edge runs a broken chain of mountains: angular blocks up to 40 km across and 5 km high.",
+    "The plain is a vast, deep basin filled with ices, mostly nitrogen ice."
+   ],
+   "infer": [
+    "A rough estimate puts the age of the plain's surface at less than 10 million years.",
+    "The layer, dominated by nitrogen ice, is organized into cells, typically about 10 to 40 kilometers across.",
+    "The cells resemble the top of churning solid ice.",
+    "A study shows by calculation that churning in a layer of solid nitrogen several kilometers thick can explain how wide the cells are.",
+    "Scientists believe hills of water ice float in the nitrogen ice and move over time like icebergs.",
+    "A 2016 study reports that ice gathered in the basin and turned the whole of Pluto.",
+    "The study says this turning explains where Sputnik Planitia is.",
+    "Another 2016 study argues that this turning implies an ocean under Pluto's surface.",
+    "It argues that if an impact made the basin and Pluto has such an ocean, stronger gravity at the plain follows naturally.",
+    "Without an ocean, it finds, that stronger gravity needs a layer of nitrogen more than 40 km thick.",
+    "It calls a layer that thick implausible."
+   ],
+   "waiting": "L-587 (a feature of a body drawn at another's place)"
+  }
+ }
+}

@@ -141,6 +141,9 @@ green in Tony's folder, before).
 Module updated: December 2, 2026 with Anthropic's Claude Opus 5.5
 (L-567, several orbits a day): the brief the builder's page names, in its
 ORRERY_NAMES.
+Module updated: December 16, 2026 with Anthropic's Claude Opus 5.5
+(L-558, seven planets' surfaces): the brief and the two orrery modules the
+interactive page's new section names, in its ORRERY_NAMES.
 """
 
 import os
@@ -195,6 +198,10 @@ ORRERY_NAMES = {
         "documentation/SURVEY_L578_sun_views_20261211.md",
         # L-578 (push 4, the front page's scenes), 2026-12-12: its brief.
         "documentation/BRIEF_L578_push4_scenes_and_comets_20261212.md",
+        # L-558 (seven planets' surfaces), 2026-12-16: its brief, and the
+        # orrery's modules tools/surface_words.py reads the words from.
+        "documentation/COORD_L558_surfaces_build_brief_20261213.md",
+        "planet_visualization_utilities.py", "shell_configs.py",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

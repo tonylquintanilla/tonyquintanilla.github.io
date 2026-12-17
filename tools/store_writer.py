@@ -206,6 +206,16 @@ lobby build's second push, the Sun's three views): restate_views() writes
 a views block's `_declared` and nothing else, the one `_declared` this
 writer changes; EARTH_VIEWS_DECLARED and SUN_VIEWS_DECLARED are the two
 rooms' records.
+
+A SURFACE'S THREE PARTS (L-558, the website's half of seven planets'
+surfaces; the brief COORD_L558_surfaces_build_brief_20261213.md, Half 2,
+as rewritten Dec 16, 2026). `measure` joins the word fields: on a
+planet's surface, what we measure, its radius sentence first, between
+`description` (what we see) and `about` (what we infer). The i panel
+prints the three under their headings. tools/surface_words.py writes
+the seven planets' through this writer; the exhibit store editor offers
+it on any served shell, as it offers the others. Updated December 16,
+2026 with Anthropic's Claude Opus 5.5.
 """
 
 import json
@@ -249,7 +259,9 @@ NAMED_REFUSALS = ("value", "unit", "figures", "orrery_constant",
 # `panel_words` (L-330, Tony's ruling of 2026-10-17, the hovers' 17-line
 # ceiling): sentences that left a shell's hover for its i panel, printed
 # there before its model's formula, {name} filled as in its hover.
-WORD_FIELDS = ("name", "description", "about", "note", "source",
+# `measure` (L-558, Dec 16, 2026): a surface's "What we measure", the
+# middle of its three parts in the i panel, {name} filled as in its box.
+WORD_FIELDS = ("name", "description", "measure", "about", "note", "source",
                "source_note", "info_url", "hover", "panel_words")
 
 # The words on a linked shell that the mirror writes, not this writer.

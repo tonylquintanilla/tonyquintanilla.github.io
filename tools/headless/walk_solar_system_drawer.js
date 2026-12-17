@@ -264,6 +264,14 @@
 // 16, 17, 44 and the others that read it read the list button's outside
 // count (outsideOn), and section 44 holds the button's tap landing on the
 // first layer past the view, in the list's order.
+// Updated December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558, the
+// website's half of seven planets' surfaces; the brief's Part 2): Mercury
+// and Venus are centres now, each with its surface and an opening, so the
+// body with no Center on in sections 1, 14 and 26 is Apophis, in the Aten
+// asteroids, with nothing served around it; section 46 walks the seven
+// surfaces (surfaces): each row there, unticked on its planet's scene and
+// after Center on, drawn when ticked with the frame holding it, and a
+// planted opening that ticks Mercury's crust caught by name.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -970,6 +978,106 @@ async function openLinks(root, given) {
   console.log("  45: open= opens the list at " + said.join(", ") + " (Historical missions with Spacecraft), open=list alone; " +
               "an unknown name opens the list and says so; a planted page that unfolds nothing is caught");
 }
+// 46. L-558 (the website's half of seven planets' surfaces; the brief's
+// Part 2, the drawer walk). The surfaces are read from the served config:
+// each planet's "interior" group, its one member beside planet_radius.
+// For each of the seven: on its planet's scene the row is there and
+// unticked; from the plain opening, Center on the planet leaves it
+// unticked; ticked, it draws (its dots shown) and the frame holds it, as a
+// number, the frame's half-width over the surface's served radius in AU;
+// unticked, the view is kept. Mercury's and Venus's rows offer Center on.
+// Planted: Mercury's opening ticking its crust, in a copy of the config
+// served to the page, must show the crust ticked after Center on, caught
+// by name.
+async function surfaces(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const cfgPath = path.join(root, "data", "objects_config.json");
+  const cfgText = fs.readFileSync(cfgPath, "utf8");
+  const cfg = JSON.parse(cfgText);
+  const SEVEN = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"];
+  const served = {};
+  cfg.objects.forEach(function (o) {
+    const g = o.features && o.features.interior;
+    if (!g) { return; }
+    const key = Object.keys(g).filter(k => k !== "planet_radius")[0];
+    served[o.slug] = { name: o.name, key: key, member: g[key] };
+  });
+  ok(Object.keys(served).sort().join(",") === SEVEN.slice().sort().join(","),
+     "46: the served surfaces are not the seven planets': " + Object.keys(served).sort().join(", "));
+  const settle = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
+  const click = async (w, el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); };
+  const rowOf = (w, key) => w.document.querySelector('#sun-drawer-list .sun-row[data-k="' + w.eval("ssIndex(" + JSON.stringify(key) + ")") + '"]');
+  // The surface's row: its name is the planet's, then the surface's, and
+  // its traces carry the surface's key.
+  const find = (w, slug) => {
+    const s = served[slug];
+    return w.eval("(function(){var out=null;sunGroups.forEach(function(g,i){if(out)return;" +
+      "if(g.name!==" + JSON.stringify(s.name + ": " + s.member.name) + ")return;" +
+      "if(g.indices.some(function(j){var t=sunPlotDiv.data[j];return t&&t.meta&&t.meta.shell_key===" +
+      JSON.stringify(s.key) + ";}))out={i:i,key:g.key,shown:g.shown};});return out;})()");
+  };
+  const said = [];
+  for (const slug of SEVEN) {
+    const s = served[slug];
+    if (!s) { continue; }
+    const label = s.name + ": " + s.member.name;
+    // On its planet's scene: there, unticked.
+    const wS = await h.boot(root, "solar-system", given, { query: "&scene=" + slug });
+    await settle();
+    const gS = find(wS, slug);
+    ok(!!gS && gS.shown === false, "46: " + label + " on " + s.name + "'s scene: " + (gS ? "ticked" : "no row"));
+    // From the plain opening, Center on the planet.
+    const w = await h.boot(root, "solar-system", given);
+    await settle();
+    const inl = rowOf(w, slug) && rowOf(w, slug).querySelector(".open-inline");
+    ok(!!inl && inl.textContent === "Center on " + s.name,
+       "46: " + s.name + "'s row offers \"" + (inl ? inl.textContent : "nothing") + "\", not Center on");
+    if (!inl || !inl.querySelector("a")) { continue; }
+    await click(w, inl.querySelector("a"));
+    const mid = w.eval("(viewMid && viewMid.key) || ''");
+    const g = find(w, slug);
+    ok(mid === slug && !!g && g.shown === false,
+       "46: after Center on " + s.name + ": centred on " + mid + ", " + label + " " + (g ? (g.shown ? "ticked" : "unticked") : "no row"));
+    if (!g) { continue; }
+    // Ticked: drawn, and the frame holds it.
+    const row = rowOf(w, g.key);
+    await click(w, row.querySelector(".pick"));
+    const dots = w.eval("sunGroups[" + g.i + "].indices.filter(function(j){var t=sunPlotDiv.data[j];" +
+      "return t.visible===true&&t.x&&t.x.length;}).length");
+    const frame = w.eval("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const rAu = s.member.radius && s.member.radius.in && s.member.radius.in.au ? s.member.radius.in.au.value : null;
+    const times = (typeof rAu === "number" && rAu > 0) ? frame / rAu : null;
+    ok(w.eval("sunGroups[" + g.i + "].shown") === true && dots > 0, "46: " + label + " ticked is not drawn");
+    ok(times !== null && times >= 1, "46: with " + label + " ticked the frame, " + frame + " au, does not hold it (" + rAu + " au)");
+    // Unticked: the view kept.
+    const cam = JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null);
+    await click(w, row.querySelector(".pick"));
+    ok(w.eval("sunGroups[" + g.i + "].shown") === false && w.eval("sunPlotDiv.layout.scene.xaxis.range[1]") === frame &&
+       JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null) === cam,
+       "46: unticking " + label + " did not keep the view");
+    ok(h.errors.length === 0, "46: errors at " + label + ": " + h.errors.join(" | "));
+    said.push(label + " " + (times === null ? "?" : times.toFixed(3)));
+  }
+  console.log("  46: surfaces unticked on their scenes and after Center on; ticked, the frame over the surface: " + said.join(", "));
+  // Planted: Mercury's opening ticks its crust.
+  const cut = /("slug": "mercury"[\s\S]*?"arrival": \{[\s\S]*?"drawn": )\[\]/;
+  let caught = null;
+  if (cut.test(cfgText) && served.mercury) {
+    const tmp = path.join(os.tmpdir(), "walk_drawer_surface_" + process.pid + ".json");
+    fs.writeFileSync(tmp, cfgText.replace(cut, '$1["' + served.mercury.key + '"]'));
+    try {
+      const w = await h.boot(root, "solar-system", given, { serve: { "data/objects_config.json": tmp } });
+      await settle();
+      const inl = rowOf(w, "mercury").querySelector(".open-inline");
+      if (inl && inl.querySelector("a")) { await click(w, inl.querySelector("a")); }
+      const g = find(w, "mercury");
+      caught = g && g.shown ? "Mercury: " + served.mercury.member.name + " ticked after Center on" : null;
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  ok(!!caught, "46: a planted opening that ticks Mercury's crust was not caught");
+  console.log("  46: planted opening (Mercury's crust in its drawn): " + caught + ", caught");
+}
+
 async function countLineLists(root, given) {
   const fs = require("fs"), path = require("path");
   // 44a. The Solar System room's own opening.
@@ -1174,11 +1282,15 @@ async function countLineLists(root, given) {
   ok(!inl("earth").querySelector("a").getAttribute("href") &&
      inl("earth").querySelector("a").getAttribute("data-centre") === "earth",
      "Center on Earth still leads to another page");
-  // Venus, a body with no centre (Mars was, until L-514 served its moons
-  // on 2026-11-15 and made it one).
-  ok(inl("venus").hidden, "Venus shows a button on its row");
+  // Apophis, a body with no centre (Venus was until L-558 served its
+  // surface on 2026-12-16, Mars until L-514 served its moons on
+  // 2026-11-15).
+  ok(inl("apophis").hidden, "Apophis shows a button on its row");
   // L-515, Tony's phone look of 2026-11-07: no "No room or cards yet".
-  ok(bare("venus"), "Venus, with no centre, shows a label where Center on would be");
+  ok(bare("apophis"), "Apophis, with no centre, shows a label where Center on would be");
+  // L-558: Mercury and Venus, centres now, offer Center on.
+  ok(inl("mercury").textContent === "Center on Mercury" && inl("venus").textContent === "Center on Venus",
+     "Mercury's and Venus's rows do not offer Center on: " + inl("mercury").textContent + " | " + inl("venus").textContent);
   ok(d.querySelectorAll(".sun-row-open:not([hidden])").length === 0, "a row is open on arrival");
   // 2. Sun cannot be ticked
   await pick("center");
@@ -1318,14 +1430,18 @@ async function countLineLists(root, given) {
   ok(panel("earth").hidden && !inl("earth").hidden, "sideways: the button not on the name's line");
   ok(inl("earth").previousElementSibling === row("earth").querySelector(".go"), "sideways: the button not after Go To");
   ok(inl("earth").textContent === "Center on Earth", "sideways words " + inl("earth").textContent);
-  ok(inl("mercury").hidden, "sideways: a closed row shows its button");
-  await E("ssSelect(ssIndex('mercury'), true)"); await h.done();
+  // L-558: Apophis, the body with no centre, in Mercury's place.
+  ok(inl("apophis").hidden, "sideways: a closed row shows its button");
+  // Its group open first, as a visitor opens it, and shut again after.
+  if (!E("ssDrawer.folds['aten']")) { await fold("aten"); }
+  await E("ssSelect(ssIndex('apophis'), true)"); await h.done();
   // L-515, Tony's phone look of 2026-11-07: a body with no centre opens to nothing.
-  ok(!inl("earth").hidden && expanded("mercury") && bare("mercury"), "sideways: Mercury's opened row shows a label");
+  ok(!inl("earth").hidden && expanded("apophis") && bare("apophis"), "sideways: Apophis's opened row shows a label");
   Object.defineProperty(w, "innerWidth", { value: 1024, configurable: true });
   Object.defineProperty(w, "innerHeight", { value: 768, configurable: true });
   E("renderSunDrawer()");
-  ok(expanded("mercury") && bare("mercury"), "upright again: Mercury's opened row shows a label");
+  ok(expanded("apophis") && bare("apophis"), "upright again: Apophis's opened row shows a label");
+  if (E("ssDrawer.folds['aten']")) { await fold("aten"); }
   // 15. L-443: a group. See more, fold it open; its bodies by served
   // semi-major axis; its box ticks all of them and the frame holds them;
   // its count; its box again unticks only them; folded, they hide.
@@ -2049,18 +2165,21 @@ async function countLineLists(root, given) {
     const rowKeys = E("ssDrawer.rows.filter(r => r.slug && ssIndex(r.key) >= 0).map(r => r.slug)");
     // L-515 step 2b, part 2 (Tony's rulings 9 and 15): every centre in the
     // tree -- worked out here from the config, the Sun among them -- offers
-    // "Center on <name>" on its row; a body that is no centre (Venus; Mars
-    // was until L-514 served its moons, 2026-11-15) shows nothing there,
+    // "Center on <name>" on its row; a body that is no centre (Apophis;
+    // Venus was until L-558 served its surface, 2026-12-16, Mars until
+    // L-514 served its moons, 2026-11-15) shows nothing there,
     // before or after its row is opened (Tony's phone look of 2026-11-07).
     const centres = cfg.objects.filter(o => isCentre(o) &&
                                            (o.slug === "sun" || rowKeys.indexOf(o.slug) >= 0)).map(o => o.slug);
     const keyOf = (s) => s === "sun" ? "center" : s;
     ok(centres.length > 1 && centres.every(s => inl(keyOf(s)).textContent === "Center on " + E("sunGroups[ssIndex('" + keyOf(s) + "')].name")),
        "a centre in the tree does not offer Center on: " + centres.filter(s => !/^Center on /.test(inl(keyOf(s)).textContent)).join(","));
-    ok(bare("venus"), "Venus, no centre, shows something where Center on would be: " + row("venus").textContent);
-    await E("ssSelect(ssIndex('venus'), true)"); await h.done();
-    ok(expanded("venus") && bare("venus"), "venus: opening its row shows a label");
-    console.log("  Center on: " + centres.join(", ") + "; no label on: venus");
+    ok(bare("apophis"), "Apophis, no centre, shows something where Center on would be: " + row("apophis").textContent);
+    if (!E("ssDrawer.folds['aten']")) { await fold("aten"); }
+    await E("ssSelect(ssIndex('apophis'), true)"); await h.done();
+    ok(expanded("apophis") && bare("apophis"), "apophis: opening its row shows a label");
+    if (E("ssDrawer.folds['aten']")) { await fold("aten"); }
+    console.log("  Center on: " + centres.join(", ") + "; no label on: apophis");
     const drawerText = d.getElementById("sun-drawer").textContent;
     ok(drawerText.indexOf("Not built yet") < 0 &&
        drawerText.indexOf("No room or cards yet") < 0,
@@ -3250,6 +3369,8 @@ async function countLineLists(root, given) {
   await countLineLists(root, given);
   // 45. L-578 part C: open= opens the list at a group.
   await openLinks(root, given);
+  // 46. L-558: the seven planets' surfaces.
+  await surfaces(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

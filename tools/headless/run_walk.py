@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_walk.py -- run one of the six walks of the real page as a check of
+run_walk.py -- run one of the seven walks of the real page as a check of
 the website's maintenance run, or install the library they need.
 
     python tools/headless/run_walk.py drawer     the drawer walk
@@ -9,6 +9,7 @@ the website's maintenance run, or install the library they need.
     python tools/headless/run_walk.py held       the held-body walk
     python tools/headless/run_walk.py encounter  the encounter walk
     python tools/headless/run_walk.py scene      the front page's line scenes
+    python tools/headless/run_walk.py surface    the planets' surfaces' words
     python tools/headless/run_walk.py --install  the library, once
 
 The gallery run's rows "Drawer walk" and "Clock walk" run this, at night
@@ -60,7 +61,13 @@ WHAT ONE RUN DOES
          encounter: "Back to Earth" that has lost its room's address;
          scene:  Nereid added to Neptune's served scene, planted in a copy
                  of data/objects_config.json (not the page), which the
-                 walk serves to the page in place of the real one.
+                 walk serves to the page in place of the real one;
+         surface: a surface's i panel printing "What we infer" under
+                 "What we measure" (L-558).
+       The surface walk first holds the orrery's words now to the record
+       the walk reads (tools/surface_words.py), where the orrery is beside
+       the website, as on Tony's computer; where it is not, as at night,
+       its line says the record stands unchecked against the orrery.
        The reset, held and encounter walks use one scene, the Solar
        System room's at the run's minute (SOLAR_SYSTEM_DRIVER), as their
        hand runs did.
@@ -115,6 +122,12 @@ fault (WALKS, _walk_cases).
 Updated December 12, 2026, evening, with Anthropic's Claude Opus 5.5
 (L-578 push 4): the scene walk, walk_line_scenes.js, whose planted fault
 is in the served config, not the page ("plant_file").
+Updated December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558, the
+website's half of seven planets' surfaces): the surface walk,
+walk_surface_sentences.js, each planet's surface's i panel held to the
+orrery's sentences through documentation/fixture_surface_words_L558.json;
+before it, where the orrery is beside the website, tools/surface_words.py
+holds the orrery's words now to that record ("orrery_words").
 """
 
 import datetime
@@ -217,7 +230,48 @@ WALKS = {
         "new": '"neptune": { "centre": "neptune", "drawn": ["neptune", "despina", "galatea", "larissa", "proteus", "triton", "nereid"] }',
         "caught": "FAIL neptune",
     },
+    # L-558 (Dec 16, 2026; the brief's Part 2, the sentences check): each
+    # planet's surface's i panel, its three headings and every sentence
+    # under them, held to the record of the orrery's words, to the letter
+    # and in number; Pluto's named as waiting on L-587. Planted: the panel
+    # printing "What we infer" under "What we measure". The walk plants a
+    # changed word in the scene itself as well. "orrery_words": the record
+    # is held to the orrery's words first, where the orrery is beside.
+    "surface": {
+        "title": "SURFACE WALK",
+        "script": "walk_surface_sentences.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "fault": "What we infer printed under What we measure",
+        "old": "const words = grp[part[0]];",
+        "new": 'const words = grp[part[0] === "measure" ? "about" : part[0]];',
+        "caught": "FAIL mercury",
+        "orrery_words": True,
+    },
 }
+
+
+def orrery_words(root):
+    """(ok, line): tools/surface_words.py's comparison of the orrery's
+    words now with the record. ok is False only when they differ or the
+    record is missing; an orrery not beside the website is said, and ok."""
+    try:
+        done = subprocess.run([sys.executable, os.path.join("tools", "surface_words.py")],
+                              cwd=root, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=WALK_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        return False, "the orrery's words could not be read in time"
+    text = done.stdout.decode("utf-8", "replace")
+    for line in text.rstrip().splitlines():
+        print("    " + line.encode("ascii", "backslashreplace").decode("ascii"))
+    last = [l.strip() for l in text.splitlines() if l.strip()]
+    last = last[-1] if last else "(no output)"
+    if done.returncode == 3:
+        return True, ("the orrery is not beside the website, so the record "
+                      "stands unchecked against its words now")
+    if done.returncode != 0:
+        return False, last
+    return True, "the orrery's words match the record"
 
 
 def install_command():
@@ -507,6 +561,14 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted)
         return ["."] + [scene if a == "<scene>" else a for a in case]
 
     said = []
+    if walk.get("orrery_words"):
+        print("  the orrery's words against the record:")
+        good, line = orrery_words(root)
+        if not good:
+            print("%s: FAIL -- the orrery's words differ from the record the "
+                  "walk reads: %s" % (title, line))
+            return 1
+        said.append(line)
     for case in walk["cases"]:
         named = " ".join(a for a in case if a != "<scene>")
         print("  the real page%s:" % ((", " + named) if named else ""))
@@ -588,7 +650,7 @@ def main(argv):
         return install()
     if len(argv) == 2 and argv[1] in WALKS:
         return run(argv[1])
-    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | --install")
+    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | surface | --install")
     return 2
 
 

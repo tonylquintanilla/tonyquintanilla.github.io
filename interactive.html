@@ -682,6 +682,14 @@
         a tick reframes. A group's Reset and an encounter room's untick too
         (sunApplyVisibilityKeepView). INTERACTIVE_AS_BUILT.md, "An untick
         keeps the view".)
+     Updated: December 16, 2026 with Anthropic's Claude Opus 5.5
+       (L-558, the website's half of seven planets' surfaces. A SURFACE'S
+        I PANEL IN THREE PARTS: a row whose words carry `measure` prints
+        "What we see", "What we measure" and "What we infer", each a
+        heading over its sentences, one to a bullet, then the link and
+        the sources (renderSunInfo; the headings are
+        GalleryFeatures.SURFACE_PARTS, the page's one copy).
+        INTERACTIVE_AS_BUILT.md, "A planet's surface".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -1827,6 +1835,11 @@
            paragraph grey, 6.3:1. The footnote lines below follow. */
         .info-focus .info-focus-empty {
             font-size: 13px; color: var(--text-secondary); font-style: italic;
+        }
+        /* L-558: a surface's three parts, each heading over its bullets. */
+        .info-focus .info-focus-part {
+            font-size: 13px; font-weight: 600; color: var(--text-primary);
+            margin: 8px 0 2px;
         }
         .info-focus a {
             display: inline-block;
@@ -10949,6 +10962,9 @@ function buildSunDrawer(traces, order) {
                 color: sunSwatchColor(t),
                 link: sunLinkOf(t),
                 about: (t.meta && typeof t.meta.about === "string") ? t.meta.about : null,
+                // L-558: a surface's other two parts (stampLink).
+                measure: (t.meta && typeof t.meta.measure === "string") ? t.meta.measure : null,
+                description: (t.meta && typeof t.meta.description === "string") ? t.meta.description : null,
                 lead: (t.meta && typeof t.meta.lead === "string") ? t.meta.lead : null,
                 class_about: (t.meta && typeof t.meta.class_about === "string") ? t.meta.class_about : null,
                 source: (t.meta && typeof t.meta.source === "string") ? t.meta.source : null,
@@ -10969,7 +10985,7 @@ function buildSunDrawer(traces, order) {
         // trace below still wins where it carries its own.
         if (!byName[g].link) { byName[g].link = sunLinkOf(t); }
         if (t.meta) {
-            ["about", "lead", "class_about", "source", "source_note", "detail", "note"].forEach(function (f) {
+            ["about", "measure", "description", "lead", "class_about", "source", "source_note", "detail", "note"].forEach(function (f) {
                 if (!byName[g][f] && typeof t.meta[f] === "string") {
                     byName[g][f] = t.meta[f];
                 }
@@ -11342,7 +11358,22 @@ function renderSunInfo(grp) {
     // first of all, then the class line, then the row's own sentence.
     if (grp.lead) { sunSentenceList(box, grp.lead); }
     if (grp.class_about) { sunSentenceList(box, grp.class_about); }
-    if (grp.about) { sunSentenceList(box, grp.about); }
+    // L-558 (the brief's schema, Half 2): a surface's words in three
+    // parts, each under its heading, the headings the renderers' one copy.
+    const parts = (grp.measure && window.GalleryFeatures &&
+                   Array.isArray(GalleryFeatures.SURFACE_PARTS))
+        ? GalleryFeatures.SURFACE_PARTS : null;
+    if (parts) {
+        parts.forEach(function (part) {
+            const words = grp[part[0]];
+            if (typeof words !== "string" || !words) { return; }
+            const h = document.createElement("div");
+            h.className = "info-focus-part";
+            h.textContent = part[1];
+            box.appendChild(h);
+            sunSentenceList(box, words);
+        });
+    } else if (grp.about) { sunSentenceList(box, grp.about); }
 
     if (!grp.link) {
         // A blind spot announces. A shell with no link on file says so

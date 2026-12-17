@@ -153,6 +153,7 @@ ROLE_MAP = {
     'pull_objects_export':                 'devtool',
     'scene_card':                          'devtool',
     'serve_gallery':                       'devtool',
+    'surface_words':                       'devtool',
     'sweep_report':                        'devtool',
     'test_artifact1_earth':                'devtool',
     'test_drawer_places':                  'devtool',

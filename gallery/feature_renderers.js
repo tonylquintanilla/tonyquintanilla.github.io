@@ -268,6 +268,16 @@
  *   the first three print their numbers inside their description's own
  *   sentences, and the plane prints none (Tony's decision E, Dec 11). No
  *   word or number a box prints changed.)
+ * Module updated: December 16, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-558, the website's half of seven planets' surfaces: "interior" is
+ *   a shell group, a planet's surface and its planet_radius. A shell's
+ *   words may say a served number three ways: {key} as every number
+ *   prints, {key_plain} without the thousands comma, where the orrery's
+ *   sentence has none, and {key_unc} the row's stated uncertainty, its
+ *   "give or take" (servedForms). `measure`, a surface's "What we
+ *   measure", is filled like `about` and rides to the i panel with the
+ *   filled description; SURFACE_PARTS holds the panel's three headings,
+ *   the page's one copy.)
  */
 
 (function (global) {
@@ -363,7 +373,20 @@
                         "earth_exosphere", "earth_orbital_zones",
                         // L-291 step 3: one member, shape "equatorial_ring",
                         // drawn by renderEquatorialRing in the shape branch.
-                        "earth_geostationary"];
+                        "earth_geostationary",
+                        // L-558 (Dec 16, 2026): a planet's surface, its
+                        // crust or its 1 bar level, beside planet_radius.
+                        "interior"];
+
+  // L-558 (Dec 16, 2026): a surface's three parts in its i panel, each
+  // the served field it prints, under its heading. The orrery's
+  // SURFACE_BOX_HEADINGS (planet_visualization_utilities.py) word for
+  // word; the page reads them here and nowhere else, and the Surface
+  // walk (tools/headless/walk_surface_sentences.js) holds them to the
+  // orrery's, through the recorded words.
+  var SURFACE_PARTS = [["description", "What we see"],
+                       ["measure", "What we measure"],
+                       ["about", "What we infer"]];
 
   // --- DECLARED style (see header) ---------------------------------------
 
@@ -2287,11 +2310,17 @@
     // so a linked number read only to draw (the magnetotail's drawn end,
     // an exact row with no print count) raises no warning here.
     var named = {};
-    ["description", "about", "note"].forEach(function (field) {
+    ["description", "measure", "about", "note"].forEach(function (field) {
       if (typeof cfg[field] !== "string") return;
-      cfg[field].replace(/\{(\w+)\}/g, function (m, k) { named[k] = true; return m; });
+      cfg[field].replace(/\{(\w+)\}/g, function (m, k) {
+        named[k] = true;
+        // L-558: {key_plain} and {key_unc} name the number {key} names.
+        named[k.replace(/_(plain|unc)$/, "")] = true;
+        return m;
+      });
     });
     var vals = { radius: servedText(cfg.radius) };
+    servedForms(vals, "radius", cfg.radius);
     var linked = [];
     for (var k in cfg) {
       if (!Object.prototype.hasOwnProperty.call(cfg, k)) continue;
@@ -2300,6 +2329,7 @@
       if (isDict(n) && typeof n.orrery_constant === "string" &&
           typeof n.value === "number") {
         vals[k] = servedText(n);
+        servedForms(vals, k, n);
         linked.push({ __key: k, source: n.source });
       }
     }
@@ -2343,6 +2373,24 @@
   }
 
   /*
+   * L-558 (Dec 16, 2026): the two other ways a shell's words say a served
+   * number. {key_plain} is the number at its served count with no
+   * thousands comma, as the orrery prints a row it does not group
+   * ("2439.4"); {key_unc} is the row's stated uncertainty as served, the
+   * string the orrery's "give or take" prints ("0.1"). A node that serves
+   * neither leaves both out, and a word naming one is warned about, as
+   * any brace is.
+   */
+  function servedForms(vals, key, node) {
+    if (!isDict(node) || typeof node.value !== "number") return;
+    var c = servedFigures(node);
+    if (typeof c === "number") { vals[key + "_plain"] = sigFigures(node.value, c); }
+    if (typeof node.uncertainty === "string" && node.uncertainty) {
+      vals[key + "_unc"] = node.uncertainty;
+    }
+  }
+
+  /*
    * L-421 (2026-10-11): a served `about` or `note` may name served
    * numbers in braces, filled here from `vals` (each already printed from
    * a served row) on a shallow copy of the config, which stampLink()
@@ -2354,7 +2402,8 @@
     for (var k in cfg) {
       if (Object.prototype.hasOwnProperty.call(cfg, k)) copy[k] = cfg[k];
     }
-    ["about", "note"].forEach(function (field) {
+    // L-558: and a surface's `measure`, its "What we measure".
+    ["measure", "about", "note"].forEach(function (field) {
       if (typeof copy[field] !== "string") return;
       var missing = [];
       var out = copy[field].replace(/\{(\w+)\}/g, function (m, key) {
@@ -2886,6 +2935,16 @@
     if (typeof cfg.about === "string" && cfg.about) {
       meta = meta || {};
       meta.about = cfg.about;
+    }
+    // L-558 (Dec 16, 2026): a surface's "What we measure", and with it
+    // its description, filled, so the panel prints the three parts
+    // (SURFACE_PARTS). A shell with no `measure` carries neither here.
+    if (typeof cfg.measure === "string" && cfg.measure) {
+      meta = meta || {};
+      meta.measure = cfg.measure;
+      if (typeof cfg.description === "string" && cfg.description) {
+        meta.description = cfg.description;
+      }
     }
     if (typeof cfg.note === "string" && cfg.note) {
       meta = meta || {};
@@ -4611,7 +4670,9 @@
     HOVER_TAIL: HOVER_TAIL,
     // L-318 round 4 (2026-09-15): the soft line break, for earth_geometry.js,
     // the page's label wrapper and the hover budget suite.
-    SOFT_BR: SOFT_BR
+    SOFT_BR: SOFT_BR,
+    // L-558: a surface's three parts and their headings, for the i panel.
+    SURFACE_PARTS: SURFACE_PARTS
   };
   // L-322 Stage D: read at the moment of use, because the served value
   // arrives after this file has loaded. null until setFrameConstants.

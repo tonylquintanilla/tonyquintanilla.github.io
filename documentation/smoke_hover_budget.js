@@ -80,6 +80,11 @@
 // Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
 // 7: the guide's Center on Earth opens Earth's World view in the Solar
 // System room, its boxes cut as there; set only under that card.)
+// Updated December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558, the
+// website's half of seven planets' surfaces): each planet's served
+// "interior" group is measured, its surface's box among the rest, and the
+// seven boxes' lines are printed, at the hover's width and on the phone,
+// by name; the ceiling stays 17.)
 
 "use strict";
 
@@ -304,6 +309,28 @@ if (sunObj && sunObj.features) {
     console.log("  FAIL  data/objects_config.json has no sun object with " +
                 "features; the Sun room was not measured");
     failures++;
+}
+
+// 3b. L-558 (Dec 16, 2026): the seven planets' surfaces, from the served
+//     store, each planet's "interior" group built as the page builds it,
+//     at the planet's place. Fewer than seven is a failure: a box not
+//     measured is not a box within the budget.
+const surfaceHovers = [];
+{
+    const planets = storeObjects.filter(o => o && o.features && o.features.interior);
+    for (const o of planets) {
+        const bodies = {};
+        bodies[o.slug] = { name: o.name, position: [0, 0, 0] };
+        const before = hovers.length;
+        collect(o.slug + " surface", GF.buildFeatureTraces(
+            [{ object: o.slug, feature: "interior", params: o.features.interior }],
+            bodies, { sceneHalfRangeAu: 1 }).traces);
+        hovers.slice(before).forEach(h => surfaceHovers.push(h));
+    }
+    check("the seven planets' surfaces were measured",
+          planets.length === 7 && surfaceHovers.length === 7,
+          planets.length + " served, " + surfaceHovers.length + " boxes: " +
+          surfaceHovers.map(h => h.name).join(", "));
 }
 
 // 4. L-529 (2026-11-20, guided encounters): the encounter, built by
@@ -571,6 +598,13 @@ if (pagePath) {
                     " characters a line):");
         for (const l of labels.slice(0, 5)) {
             console.log("    " + String(l.lines).padStart(3) + " lines  " + l.name);
+        }
+        // L-558: the seven surfaces' boxes, by name, at the hover's width
+        // and on the phone.
+        console.log("  The seven surfaces' boxes (lines at " + 70 + " | on the phone at " + W + "):");
+        for (const h of surfaceHovers) {
+            console.log("    " + String(h.lines).padStart(3) + " | " +
+                        String(box(h.txt).split(/<br[^>]*>/i).length).padStart(3) + "  " + h.name);
         }
         console.log("");
     }

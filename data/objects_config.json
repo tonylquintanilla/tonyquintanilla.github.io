@@ -1452,6 +1452,137 @@
             "source": "IAU WGCCRE, Archinal et al. 2018, Celest. Mech. Dyn. Astron. 130:22, Table 1",
             "orrery_constant": "idealized_orbits.py::planet_poles['Jupiter']"
           }
+        },
+        "interior": {
+          "one_bar_level": {
+            "name": "1 Bar Level",
+            "description": "Jupiter has no true surface. This ball marks the level where the pressure is {giant_radius_level_bar_plain} bar. One bar is close to the pressure of the air at sea level on Earth. Where a giant planet's atmosphere ends and its interior begins is difficult to determine. By convention, its radius is given at this level. Jupiter's face shows dark orange stripes called belts and lighter bands called zones. The Great Red Spot is a giant storm bigger than Earth.",
+            "measure": "Jupiter's equatorial radius at this level is {radius} km, give or take {radius_unc} km, and its polar radius is {polar_radius_km} km, give or take {polar_radius_km_unc} km. This ball is drawn at the equatorial radius. The equator's figure comes from an analysis of Voyager's radio occultation measurements. A radio occultation uses a signal that passes through an atmosphere. The atmosphere changes the signal. The way the signal is changed gives the temperature and the pressure in the atmosphere. The technique has been part of the exploration of Venus, Mars and the outer planets. Voyager's radio measurements gave a temperature of {1bar_temperature_voyager_k_plain} kelvin at this level, give or take {1bar_temperature_voyager_k_unc} kelvin. The Galileo probe measured {1bar_temperature_galileo_k_plain} kelvin at this level, in one of Jupiter's dry spots. The Galileo probe detected tenuous cloud layers where the pressure was {galileo_cloud_high_bar_plain}, {galileo_cloud_mid_bar_plain} and {galileo_cloud_low_bar_plain} bar. Deeper down, the Galileo probe found the atmosphere at {galileo_deep_temperature_k_plain} kelvin where the pressure was {galileo_deep_pressure_bar_plain} bar.",
+            "about": "The radio measurements refer directly to a higher level, where the pressure is {giant_occultation_level_mbar_plain} millibar, a tenth of a bar. For the {giant_radius_level_bar_plain} bar level, the radius is extended beyond the measurements. A later reading of the Voyager 1 radio measurements gives {1bar_temperature_voyager1_a_k_plain} kelvin at one place and {1bar_temperature_voyager1_b_k_plain} kelvin at another, at this level. Each figure is give or take {1bar_temperature_voyager1_a_k_unc} kelvin. Each of these temperatures was measured at one place. How well they stand for the whole planet is unclear. A 2005 paper looks at the {giant_radius_level_bar_plain} bar temperatures that come from radio occultation measurements. It says they were worked out with a ratio of helium to hydrogen that was shown to be incorrect, at least for Jupiter and Saturn. With new values, it says, the temperature rises by about {1bar_helium_correction_k_plain} kelvin for Jupiter. NASA says the top cloud is probably made of ammonia ice. A 2025 study finds that the main clouds we see lie deeper than the level where ammonia ice forms.",
+            "info_url": "https://en.wikipedia.org/wiki/Atmosphere_of_Jupiter",
+            "radius": {
+              "value": 71492.0,
+              "unit": "km",
+            "in": {"au": {"value": 0.0004779, "figures": 4, "prints": null}, "km": {"value": 71492.0, "figures": 5, "prints": null}, "pc": {"value": 2.3169e-09, "figures": 5, "prints": null}, "r_earth": {"value": 11.209, "figures": 5, "prints": null}, "r_sun": {"value": 0.10276, "figures": 5, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5
+            },
+            "giant_radius_level_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "prints": 1,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_RADIUS_LEVEL_BAR",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "polar_radius_km": {
+              "value": 66854.0,
+              "unit": "km",
+              "in": {"au": {"value": 0.0004469, "figures": 4, "prints": null}, "km": {"value": 66854.0, "figures": 5, "prints": null}, "pc": {"value": 2.167e-09, "figures": 4, "prints": null}, "r_earth": {"value": 10.482, "figures": 5, "prints": null}, "r_sun": {"value": 0.0961, "figures": 4, "prints": null}},
+              "uncertainty": "10",
+              "figures": 5,
+              "orrery_constant": "constants_new.py::JUPITER_POLAR_RADIUS_KM",
+              "source": "IAU 2015 Resolution B3 -- nominal jovian polar radius at the 1 bar level, 66 854 +/- 10 km, https://arxiv.org/abs/1605.09788"
+            },
+            "1bar_temperature_voyager_k": {
+              "value": 165.0,
+              "unit": "k",
+              "uncertainty": "5",
+              "figures": 3,
+              "orrery_constant": "constants_new.py::JUPITER_1BAR_TEMPERATURE_VOYAGER_K",
+              "source": "Lindal, G.F. et al. 1981, \"The atmosphere of Jupiter: an analysis of the Voyager radio occulation measurements\", Journal of Geophysical Research 86: at the 1000-mbar level, 165 +/- 5 K, https://earthref.org/ERR/27971/"
+            },
+            "1bar_temperature_galileo_k": {
+              "value": 166.1,
+              "unit": "k",
+              "uncertainty": "0.8",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::JUPITER_1BAR_TEMPERATURE_GALILEO_K",
+              "source": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: the Galileo probe's 166.1 +/- 0.8 K at 1 bar, in one of Jupiter's dry spots (from Seiff et al. 1998), https://arxiv.org/abs/2302.07656"
+            },
+            "galileo_cloud_high_bar": {
+              "value": 0.55,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::JUPITER_GALILEO_CLOUD_HIGH_BAR",
+              "source": "Atreya, S.K. and Wong, A.-S. 2005, \"Coupled clouds and chemistry of the giant planets -- a case for multiprobes\": the Galileo probe's nephelometer found tenuous cloud layers at 1.3, 1.6 and 0.55 bar (Ragent et al. 1998), https://public.websites.umich.edu/~atreya/Chapters/2005_JovianCloud_Multiprobes.pdf"
+            },
+            "galileo_cloud_mid_bar": {
+              "value": 1.3,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::JUPITER_GALILEO_CLOUD_MID_BAR",
+              "source": "Atreya, S.K. and Wong, A.-S. 2005, \"Coupled clouds and chemistry of the giant planets -- a case for multiprobes\": the Galileo probe's nephelometer found tenuous cloud layers at 1.3, 1.6 and 0.55 bar (Ragent et al. 1998), https://public.websites.umich.edu/~atreya/Chapters/2005_JovianCloud_Multiprobes.pdf"
+            },
+            "galileo_cloud_low_bar": {
+              "value": 1.6,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::JUPITER_GALILEO_CLOUD_LOW_BAR",
+              "source": "Atreya, S.K. and Wong, A.-S. 2005, \"Coupled clouds and chemistry of the giant planets -- a case for multiprobes\": the Galileo probe's nephelometer found tenuous cloud layers at 1.3, 1.6 and 0.55 bar (Ragent et al. 1998), https://public.websites.umich.edu/~atreya/Chapters/2005_JovianCloud_Multiprobes.pdf"
+            },
+            "galileo_deep_temperature_k": {
+              "value": 429.0,
+              "unit": "k",
+              "figures": 3,
+              "orrery_constant": "constants_new.py::JUPITER_GALILEO_DEEP_TEMPERATURE_K",
+              "source": "Seiff, A. et al. 1998, \"Thermal structure of Jupiter's atmosphere near the edge of a 5-um hot spot in the north equatorial belt\", Journal of Geophysical Research 103: the Galileo probe's deep atmosphere reached 429 K at 22 bars, https://earthref.org/ERR/61065/"
+            },
+            "galileo_deep_pressure_bar": {
+              "value": 22.0,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::JUPITER_GALILEO_DEEP_PRESSURE_BAR",
+              "source": "Seiff, A. et al. 1998, \"Thermal structure of Jupiter's atmosphere near the edge of a 5-um hot spot in the north equatorial belt\", Journal of Geophysical Research 103: the Galileo probe's deep atmosphere reached 429 K at 22 bars, https://earthref.org/ERR/61065/"
+            },
+            "giant_occultation_level_mbar": {
+              "value": 100.0,
+              "unit": "mbar",
+              "prints": 3,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_OCCULTATION_LEVEL_MBAR",
+              "source": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level, https://arxiv.org/abs/1103.3450"
+            },
+            "1bar_temperature_voyager1_a_k": {
+              "value": 170.3,
+              "unit": "k",
+              "uncertainty": "3.8",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::JUPITER_1BAR_TEMPERATURE_VOYAGER1_A_K",
+              "source": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: a reassessment of Voyager 1's radio occultation gives 170.3 +/- 3.8 K and 167.3 +/- 3.8 K at 1 bar, https://arxiv.org/abs/2302.07656"
+            },
+            "1bar_temperature_voyager1_b_k": {
+              "value": 167.3,
+              "unit": "k",
+              "uncertainty": "3.8",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::JUPITER_1BAR_TEMPERATURE_VOYAGER1_B_K",
+              "source": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: a reassessment of Voyager 1's radio occultation gives 170.3 +/- 3.8 K and 167.3 +/- 3.8 K at 1 bar, https://arxiv.org/abs/2302.07656"
+            },
+            "1bar_helium_correction_k": {
+              "value": 5.0,
+              "unit": "k",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::JUPITER_1BAR_HELIUM_CORRECTION_K",
+              "source": "Guillot, T. 2005, \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences: corrected helium ratios raise Jupiter's 1 bar temperature by about 5 K, https://arxiv.org/abs/astro-ph/0502068"
+            },
+            "color": "rgb(255, 255, 235)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::JUPITER_EQUATORIAL_RADIUS_KM",
+            "source": "IAU 2015 Resolution B3 -- nominal jovian equatorial radius at the 1 bar level, 71 492 +/- 4 km, https://arxiv.org/abs/1605.09788"
+          },
+          "planet_radius": {
+            "value": 71492.0,
+            "unit": "km",
+            "in": {"au": {"value": 0.0004779, "figures": 4, "prints": null}, "km": {"value": 71492.0, "figures": 5, "prints": null}, "pc": {"value": 2.3169e-09, "figures": 5, "prints": null}, "r_earth": {"value": 11.209, "figures": 5, "prints": null}, "r_sun": {"value": 0.10276, "figures": 5, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::JUPITER_EQUATORIAL_RADIUS_KM",
+            "source": "IAU 2015 Resolution B3 -- nominal jovian equatorial radius at the 1 bar level, 71 492 +/- 4 km, https://arxiv.org/abs/1605.09788"
+          }
         }
       }
     },
@@ -1494,6 +1625,77 @@
             "source": "IAU WGCCRE, Archinal et al. 2018, Celest. Mech. Dyn. Astron. 130:22, Table 1",
             "orrery_constant": "idealized_orbits.py::planet_poles['Saturn']"
           }
+        },
+        "interior": {
+          "one_bar_level": {
+            "name": "1 Bar Level",
+            "description": "Saturn has no true surface. This ball marks the level where the pressure is {giant_radius_level_bar_plain} bar. One bar is close to the pressure of the air at sea level on Earth. Where a giant planet's atmosphere ends and its interior begins is difficult to determine. By convention, its radius is given at this level. Saturn is blanketed with clouds that appear as faint stripes, jet streams and storms. A haze reaches down to Saturn's first cloud layer. At Saturn's north pole is a six-sided jet stream. It was first noticed in images from the Voyager spacecraft.",
+            "measure": "Saturn's equatorial radius at this level is {radius} km, give or take {radius_unc} km, and its polar radius is {polar_radius_km} km, give or take {polar_radius_km_unc} km. This ball is drawn at the equatorial radius. The equator's figure is a computed one, based on a rotation period for Saturn. A radio occultation uses a signal that passes through an atmosphere. The atmosphere changes the signal. The way the signal is changed gives the temperature and the pressure in the atmosphere. The technique has been part of the exploration of Venus, Mars and the outer planets. Voyager's radio measurements gave a temperature of {1bar_temperature_k_plain} kelvin at this level. Only Saturn's topmost clouds, made of ammonia, have been identified so far.",
+            "about": "Other cloud layers in the upper troposphere are based on predictions from models. The temperature at {giant_radius_level_bar_plain} bar is not observed directly. It depends on the composition assumed. Saturn's amount of helium is very uncertain. A 2019 model uses {1bar_temperature_militzer_k_plain} kelvin at this level. A 2023 paper says that figure is the {1bar_temperature_k_plain} kelvin corrected for a change in the amount of helium. The Voyager and Pioneer 11 data refer to a higher level, where the pressure is {giant_occultation_level_mbar_plain} millibar, a tenth of a bar. One study of Saturn prefers to use the {giant_radius_level_bar_plain} bar level as the outer boundary.",
+            "info_url": "https://en.wikipedia.org/wiki/Atmosphere_of_Saturn",
+            "radius": {
+              "value": 60268.0,
+              "unit": "km",
+            "in": {"au": {"value": 0.0004029, "figures": 4, "prints": null}, "km": {"value": 60268.0, "figures": 5, "prints": null}, "pc": {"value": 1.9532e-09, "figures": 5, "prints": null}, "r_earth": {"value": 9.449, "figures": 4, "prints": null}, "r_sun": {"value": 0.08663, "figures": 4, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5
+            },
+            "giant_radius_level_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "prints": 1,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_RADIUS_LEVEL_BAR",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "polar_radius_km": {
+              "value": 54364.0,
+              "unit": "km",
+              "in": {"au": {"value": 0.0003634, "figures": 4, "prints": null}, "km": {"value": 54364.0, "figures": 5, "prints": null}, "pc": {"value": 1.762e-09, "figures": 4, "prints": null}, "r_earth": {"value": 8.523, "figures": 4, "prints": null}, "r_sun": {"value": 0.07814, "figures": 4, "prints": null}},
+              "uncertainty": "10",
+              "figures": 5,
+              "orrery_constant": "constants_new.py::SATURN_POLAR_RADIUS_KM",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's polar radius at the one-bar surface, 54364 +/- 10 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "1bar_temperature_k": {
+              "value": 135.0,
+              "unit": "k",
+              "figures": 3,
+              "orrery_constant": "constants_new.py::SATURN_1BAR_TEMPERATURE_K",
+              "source": "Nettelmann, N. et al. 2013, \"Saturn layered structure and homogeneous evolution models with different EOSs\": 135 K at the 1 bar level, from Voyager's radio occultation (Lindal et al. 1985), https://arxiv.org/abs/1304.4707"
+            },
+            "1bar_temperature_militzer_k": {
+              "value": 142.7,
+              "unit": "k",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::SATURN_1BAR_TEMPERATURE_MILITZER_K",
+              "source": "Militzer, B. et al. 2019, \"Models of Saturn's Interior Constructed with Accelerated Concentric Maclaurin Spheroid Method\": 142.7 K at 1 bar, https://arxiv.org/abs/1905.08907"
+            },
+            "giant_occultation_level_mbar": {
+              "value": 100.0,
+              "unit": "mbar",
+              "prints": 3,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_OCCULTATION_LEVEL_MBAR",
+              "source": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level, https://arxiv.org/abs/1103.3450"
+            },
+            "color": "rgb(210, 180, 140)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::SATURN_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "planet_radius": {
+            "value": 60268.0,
+            "unit": "km",
+            "in": {"au": {"value": 0.0004029, "figures": 4, "prints": null}, "km": {"value": 60268.0, "figures": 5, "prints": null}, "pc": {"value": 1.9532e-09, "figures": 5, "prints": null}, "r_earth": {"value": 9.449, "figures": 4, "prints": null}, "r_sun": {"value": 0.08663, "figures": 4, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::SATURN_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          }
         }
       }
     },
@@ -1506,6 +1708,11 @@
       "category": "planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none",
+      "arrival": {
+        "_declared": "Drawing choices for what Centre on opens, not measurements, so there is no orrery_constant link. drawn lists this centre's own served shells ticked when the view is centred on it, by key; moon true would tick what circles it too. What was ticked stays ticked. Tony's rulings of 2026-11-09 (L-515, ruling 16) and 2026-11-06 (L-514, ruling 1: the symbol alone).",
+        "drawn": [],
+        "moon": false
+      },
       "_comment": "Mercury, Venus, Mars, Uranus and Neptune were added on 2026-09-30 for the Solar System room (L-363, Half 2), with no features: each body's shells arrive with its own room. Their horizons_id values are the ones in the orrery's dictionary, OBJECT_DEFINITIONS in celestial_objects.py at orrery 10012821, the dictionary L-395 makes the source for the gallery's objects.",
       "position_accuracy": {
         "_comment": "How well JPL knows where this body is: the place its distance prints to at the finest, for its group in JPL's 2014 ephemeris report. The value is written by tools/mirror_constants.py from the orrery row named below, never by hand. The Solar System room prints by the larger of this and the measured drift (L-398, Tony's ruling of 2026-10-01).",
@@ -1514,7 +1721,73 @@
         "source": "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. (2014), \"The Planetary and Lunar Ephemerides DE430 and DE431\", IPN Progress Report 42-196, https://ipnpr.jpl.nasa.gov/progress_report/42-196/196C.pdf -- abstract: the inner planets' orbits are known to subkilometer accuracy, and the frame tie limits the terrestrial planets to orbit uncertainties of a few hundred meters.",
         "orrery_constant": "constants_new.py::DE430_TERRESTRIAL_POSITION_PLACE_KM"
       },
-      "features": {}
+      "features": {
+        "interior": {
+          "crust": {
+            "name": "Crust",
+            "description": "Mercury has a central core, a rocky mantle and a solid crust. This ball shows the crust. Mercury's surface is scarred by many impact craters. It resembles the surface of Earth's Moon. Smooth plains are widespread. Many large areas of smooth plains show signs that volcanoes made them.",
+            "measure": "This ball is drawn at Mercury's mean radius: {radius_plain} km, give or take {radius_unc} km. The data from the MESSENGER spacecraft use this radius. The choice follows a 2015 analysis of laser altimeter and radio measurements.",
+            "about": "Over Mercury's first billion years, melting in its mantle and volcanoes at its surface produced crust. What this crust is made of varies from place to place. A 2015 study worked out the average thickness of Mercury's crust as {crust_thickness_padovan_km_plain} km, give or take {crust_thickness_padovan_km_unc} km. The study used the MESSENGER spacecraft's measurements of Mercury's gravity and of the height of its ground. Its calculation covers the northern half of the planet. A 2020 study took the average thickness as {crust_thickness_beuthe_default_km_plain} km, and also worked with {crust_thickness_beuthe_thin_km_plain} km and {crust_thickness_beuthe_thick_km_plain} km. The BepiColombo mission asks whether Mercury is geologically active today. It also asks whether Mercury is volcanically active.",
+            "info_url": "https://en.wikipedia.org/wiki/Geology_of_Mercury",
+            "radius": {
+              "value": 2439.4,
+              "unit": "km",
+            "in": {"au": {"value": 1.6306e-05, "figures": 5, "prints": null}, "km": {"value": 2439.4, "figures": 5, "prints": null}, "pc": {"value": 7.906e-11, "figures": 4, "prints": null}, "r_earth": {"value": 0.38246, "figures": 5, "prints": null}, "r_sun": {"value": 0.0035064, "figures": 5, "prints": null}},
+            "uncertainty": "0.1",
+            "figures": 5
+            },
+            "crust_thickness_padovan_km": {
+              "value": 35.0,
+              "unit": "km",
+              "in": {"au": {"value": 2e-07, "figures": 1, "prints": null}, "km": {"value": 35.0, "figures": 2, "prints": null}, "pc": {"value": 1e-12, "figures": 1, "prints": null}, "r_earth": {"value": 0.005, "figures": 1, "prints": null}, "r_sun": {"value": 5e-05, "figures": 1, "prints": null}},
+              "uncertainty": "18",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_PADOVAN_KM",
+              "source": "Padovan, S., Wieczorek, M.A., Margot, J.-L., Tosi, N. and Solomon, S.C. 2015, \"Thickness of the crust of Mercury from geoid-to-topography ratios\", Geophysical Research Letters: average crustal thickness 35 +/- 18 km, from MESSENGER's gravity and topography over the northern hemisphere, https://academiccommons.columbia.edu/doi/10.7916/d8-mnga-mm14"
+            },
+            "crust_thickness_beuthe_default_km": {
+              "value": 35.0,
+              "unit": "km",
+              "in": {"au": {"value": 2.3e-07, "figures": 2, "prints": null}, "km": {"value": 35.0, "figures": 2, "prints": null}, "pc": {"value": 1.1e-12, "figures": 2, "prints": null}, "r_earth": {"value": 0.0055, "figures": 2, "prints": null}, "r_sun": {"value": 5e-05, "figures": 2, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_DEFAULT_KM",
+              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+            },
+            "crust_thickness_beuthe_thin_km": {
+              "value": 25.0,
+              "unit": "km",
+              "in": {"au": {"value": 1.7e-07, "figures": 2, "prints": null}, "km": {"value": 25.0, "figures": 2, "prints": null}, "pc": {"value": 8e-13, "figures": 1, "prints": null}, "r_earth": {"value": 0.0039, "figures": 2, "prints": null}, "r_sun": {"value": 3.6e-05, "figures": 2, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_THIN_KM",
+              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+            },
+            "crust_thickness_beuthe_thick_km": {
+              "value": 45.0,
+              "unit": "km",
+              "in": {"au": {"value": 3e-07, "figures": 2, "prints": null}, "km": {"value": 45.0, "figures": 2, "prints": null}, "pc": {"value": 1.5e-12, "figures": 2, "prints": null}, "r_earth": {"value": 0.0071, "figures": 2, "prints": null}, "r_sun": {"value": 6.5e-05, "figures": 2, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_THICK_KM",
+              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+            },
+            "color": "rgb(128, 128, 128)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "planet_radius": {
+            "value": 2439.4,
+            "unit": "km",
+            "in": {"au": {"value": 1.6306e-05, "figures": 5, "prints": null}, "km": {"value": 2439.4, "figures": 5, "prints": null}, "pc": {"value": 7.906e-11, "figures": 4, "prints": null}, "r_earth": {"value": 0.38246, "figures": 5, "prints": null}, "r_sun": {"value": 0.0035064, "figures": 5, "prints": null}},
+            "uncertainty": "0.1",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          }
+        }
+      }
     },
     {
       "slug": "venus", "name": "Venus", "horizons_id": "299", "id_type": "majorbody",
@@ -1525,6 +1798,11 @@
       "category": "planet", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none",
+      "arrival": {
+        "_declared": "Drawing choices for what Centre on opens, not measurements, so there is no orrery_constant link. drawn lists this centre's own served shells ticked when the view is centred on it, by key; moon true would tick what circles it too. What was ticked stays ticked. Tony's rulings of 2026-11-09 (L-515, ruling 16) and 2026-11-06 (L-514, ruling 1: the symbol alone).",
+        "drawn": [],
+        "moon": false
+      },
       "position_accuracy": {
         "_comment": "How well JPL knows where this body is: the place its distance prints to at the finest, for its group in JPL's 2014 ephemeris report. The value is written by tools/mirror_constants.py from the orrery row named below, never by hand. The Solar System room prints by the larger of this and the measured drift (L-398, Tony's ruling of 2026-10-01).",
         "value": 1.0, "unit": "km",
@@ -1532,7 +1810,70 @@
         "source": "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. (2014), \"The Planetary and Lunar Ephemerides DE430 and DE431\", IPN Progress Report 42-196, https://ipnpr.jpl.nasa.gov/progress_report/42-196/196C.pdf -- abstract: the inner planets' orbits are known to subkilometer accuracy, and the frame tie limits the terrestrial planets to orbit uncertainties of a few hundred meters.",
         "orrery_constant": "constants_new.py::DE430_TERRESTRIAL_POSITION_PLACE_KM"
       },
-      "features": {}
+      "features": {
+        "interior": {
+          "crust": {
+            "name": "Crust",
+            "description": "Venus has a rocky outer crust. Radar on the Venera 15 and 16 spacecraft, and then on Magellan, revealed the surface in detail. Venus has valleys and high mountains dotted with volcanoes. The first photographs from the ground, taken at Venera 9's landing site in 1975, showed plains of broken volcanic rock.",
+            "measure": "This ball is drawn at Venus's mean radius: {radius_plain} km, give or take {radius_unc} km. Height measurements by the Magellan spacecraft, with Pioneer Venus and Venera data added, gave nearly the same mean radius. Where one probe landed, a table of temperatures and pressures gives {surface_temperature_k_plain} kelvin and {surface_pressure_bar_plain} bar. One bar is close to the pressure of the air at sea level on Earth.",
+            "about": "Venus's surface is relatively young. It was reshaped recently, in geologic terms. A 2013 study puts the crust's average thickness between {crust_thickness_low_km_plain} and {crust_thickness_high_km_plain} km, somewhat lower than earlier estimates. A study reported in 2023 found that a vent on the volcano Maat Mons grew larger and changed shape over eight months in 1991, a sign that it erupted. A 2024 study suggests that the changes it describes are most reasonably explained as evidence of new lava flows. It relates the flows to volcanic activity during the Magellan spacecraft's radar mapping mission. In 2026 a paper argued instead that those changes fit differences in the angle of view. The 2024 study's authors replied that these objections do not account for their observations. How Venus's surface was renewed has two competing readings: all at once, or steadily, in local regions. Studies have shown that steady renewal fits the available crater data as well as renewal all at once.",
+            "info_url": "https://en.wikipedia.org/wiki/Geology_of_Venus",
+            "radius": {
+              "value": 6051.8,
+              "unit": "km",
+            "in": {"au": {"value": 4.045e-05, "figures": 4, "prints": null}, "km": {"value": 6051.8, "figures": 5, "prints": null}, "pc": {"value": 1.961e-10, "figures": 4, "prints": null}, "r_earth": {"value": 0.9488, "figures": 4, "prints": null}, "r_sun": {"value": 0.008699, "figures": 4, "prints": null}},
+            "uncertainty": "1.0",
+            "figures": 5
+            },
+            "surface_temperature_k": {
+              "value": 730.9,
+              "unit": "k",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::VENUS_SURFACE_TEMPERATURE_K",
+              "source": "NMSU Planetary Atmosphere's Datasets, \"Venus Temperature and Pressure\", lowest row of the Pioneer Venus sounder probe's table: 730.9 K at 92.16 bar, from Seiff, A. et al. 1980, \"Measurements of Thermal Structure and Thermal Contrasts in the Atmosphere of Venus and Related Dynamical Observations: Results from the Four Pioneer Venus Probes\", Journal of Geophysical Research 85, https://atmos.nmsu.edu/planetary_datasets/venus_temppres.html"
+            },
+            "surface_pressure_bar": {
+              "value": 92.16,
+              "unit": "bar",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::VENUS_SURFACE_PRESSURE_BAR",
+              "source": "NMSU Planetary Atmosphere's Datasets, \"Venus Temperature and Pressure\", lowest row of the Pioneer Venus sounder probe's table: 730.9 K at 92.16 bar, from Seiff, A. et al. 1980, \"Measurements of Thermal Structure and Thermal Contrasts in the Atmosphere of Venus and Related Dynamical Observations: Results from the Four Pioneer Venus Probes\", Journal of Geophysical Research 85, https://atmos.nmsu.edu/planetary_datasets/venus_temppres.html"
+            },
+            "crust_thickness_low_km": {
+              "value": 8.0,
+              "unit": "km",
+              "in": {"au": {"value": 5e-08, "figures": 1, "prints": null}, "km": {"value": 8.0, "figures": 1, "prints": null}, "pc": {"value": 3e-13, "figures": 1, "prints": null}, "r_earth": {"value": 0.0013, "figures": 2, "prints": null}, "r_sun": {"value": 1.1e-05, "figures": 2, "prints": null}},
+              "figures": 1,
+              "orrery_constant": "constants_new.py::VENUS_CRUST_THICKNESS_LOW_KM",
+              "source": "James, P.B., Zuber, M.T. and Phillips, R.J. 2013, \"Crustal thickness and support of topography on Venus\", Journal of Geophysical Research: Planets: a mean crustal thickness of 8 to 25 km, https://dspace.mit.edu/handle/1721.1/85638"
+            },
+            "crust_thickness_high_km": {
+              "value": 25.0,
+              "unit": "km",
+              "in": {"au": {"value": 1.7e-07, "figures": 2, "prints": null}, "km": {"value": 25.0, "figures": 2, "prints": null}, "pc": {"value": 8e-13, "figures": 1, "prints": null}, "r_earth": {"value": 0.0039, "figures": 2, "prints": null}, "r_sun": {"value": 3.6e-05, "figures": 2, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::VENUS_CRUST_THICKNESS_HIGH_KM",
+              "source": "James, P.B., Zuber, M.T. and Phillips, R.J. 2013, \"Crustal thickness and support of topography on Venus\", Journal of Geophysical Research: Planets: a mean crustal thickness of 8 to 25 km, https://dspace.mit.edu/handle/1721.1/85638"
+            },
+            "color": "rgb(255, 255, 224)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::VENUS_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Venus's mean radius, 6051.8 +/- 1.0 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "planet_radius": {
+            "value": 6051.8,
+            "unit": "km",
+            "in": {"au": {"value": 4.045e-05, "figures": 4, "prints": null}, "km": {"value": 6051.8, "figures": 5, "prints": null}, "pc": {"value": 1.961e-10, "figures": 4, "prints": null}, "r_earth": {"value": 0.9488, "figures": 4, "prints": null}, "r_sun": {"value": 0.008699, "figures": 4, "prints": null}},
+            "uncertainty": "1.0",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::VENUS_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Venus's mean radius, 6051.8 +/- 1.0 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          }
+        }
+      }
     },
     {
       "slug": "mars", "name": "Mars", "horizons_id": "499", "id_type": "majorbody",
@@ -1555,7 +1896,105 @@
         "source": "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. (2014), \"The Planetary and Lunar Ephemerides DE430 and DE431\", IPN Progress Report 42-196, https://ipnpr.jpl.nasa.gov/progress_report/42-196/196C.pdf -- abstract: the inner planets' orbits are known to subkilometer accuracy, and the frame tie limits the terrestrial planets to orbit uncertainties of a few hundred meters.",
         "orrery_constant": "constants_new.py::DE430_TERRESTRIAL_POSITION_PLACE_KM"
       },
-      "features": {}
+      "features": {
+        "interior": {
+          "crust": {
+            "name": "Crust",
+            "description": "Mars has a central core, a rocky mantle and a solid crust. This ball shows the crust. Mars's ground is low in the north and high in the south. Its main features include the volcanic Tharsis region and the Hellas impact basin.",
+            "measure": "This ball is drawn at Mars's mean radius: {radius_plain} km, give or take {radius_unc} km. The Mars Orbiter Laser Altimeter measured the height of Mars's ground. Its measurements were turned into models of Mars's shape that are accurate in height to about {mola_shape_accuracy_m_plain} meter. Around the equator the radius varies from {equator_radius_min_km_plain} km to {equator_radius_max_km_plain} km, with a mean of {equator_radius_mean_km_plain} km. Mars has no global magnetic field today. Strong magnetism in its crust appears to be mainly confined to the ancient, heavily cratered highlands in the south. Some of these magnetic fields form closed loops (miniature magnetospheres).",
+            "about": "The way these magnetic sources are spread over the planet is consistent with a dynamo that reversed and that halted early in Mars's history. A study used InSight's seismic data to work out the structure of the crust beneath InSight's landing site. It gives two thicknesses for the crust there, depending on which boundary in the ground is the bottom of the crust. One is {crust_thickness_insight_second_km_plain} km, give or take {crust_thickness_insight_second_km_unc} km. The other is {crust_thickness_insight_third_km_plain} km, give or take {crust_thickness_insight_third_km_unc} km. Maps of Mars's gravity and of the height of its ground extend that one measurement to the whole planet. They put the average thickness of the crust between {crust_thickness_average_low_km_plain} and {crust_thickness_average_high_km_plain} km. Rock thrown out of Hellas adds to the height of the south.",
+            "info_url": "https://en.wikipedia.org/wiki/Geology_of_Mars",
+            "radius": {
+              "value": 3389.5,
+              "unit": "km",
+            "in": {"au": {"value": 2.2657e-05, "figures": 5, "prints": null}, "km": {"value": 3389.5, "figures": 6, "prints": null}, "pc": {"value": 1.0985e-10, "figures": 5, "prints": null}, "r_earth": {"value": 0.5314, "figures": 4, "prints": null}, "r_sun": {"value": 0.004872, "figures": 4, "prints": null}},
+            "uncertainty": "0.2",
+            "figures": 6
+            },
+            "mola_shape_accuracy_m": {
+              "value": 1.0,
+              "unit": "m",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::MARS_MOLA_SHAPE_ACCURACY_M",
+              "source": "Smith, D.E. et al. 2001, \"Mars Orbiter Laser Altimeter: Experiment summary after the first year of global mapping of Mars\", Journal of Geophysical Research: models of Mars's topography and shape with vertical and radial accuracies of about 1 m, https://authors.library.caltech.edu/27881"
+            },
+            "equator_radius_min_km": {
+              "value": 3390.219,
+              "unit": "km",
+              "in": {"au": {"value": 2.266221e-05, "figures": 7, "prints": null}, "km": {"value": 3390.219, "figures": 7, "prints": null}, "pc": {"value": 1.098695e-10, "figures": 7, "prints": null}, "r_earth": {"value": 0.5315375, "figures": 7, "prints": null}, "r_sun": {"value": 0.004873105, "figures": 7, "prints": null}},
+              "figures": 7,
+              "orrery_constant": "constants_new.py::MARS_EQUATOR_RADIUS_MIN_KM",
+              "source": "NASA Planetary Data System, Geosciences Node, Mars Global Surveyor MOLA Precision Experiment Data Record catalog: the radius of Mars at the equator varies from 3390.219 to 3411.522 km, with mean 3396.195 km, https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-iegdr-l3-v2/mgsl_2xxx/catalog/pedrds.cat"
+            },
+            "equator_radius_max_km": {
+              "value": 3411.522,
+              "unit": "km",
+              "in": {"au": {"value": 2.280462e-05, "figures": 7, "prints": null}, "km": {"value": 3411.522, "figures": 7, "prints": null}, "pc": {"value": 1.105599e-10, "figures": 7, "prints": null}, "r_earth": {"value": 0.5348775, "figures": 7, "prints": null}, "r_sun": {"value": 0.004903726, "figures": 7, "prints": null}},
+              "figures": 7,
+              "orrery_constant": "constants_new.py::MARS_EQUATOR_RADIUS_MAX_KM",
+              "source": "NASA Planetary Data System, Geosciences Node, Mars Global Surveyor MOLA Precision Experiment Data Record catalog: the radius of Mars at the equator varies from 3390.219 to 3411.522 km, with mean 3396.195 km, https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-iegdr-l3-v2/mgsl_2xxx/catalog/pedrds.cat"
+            },
+            "equator_radius_mean_km": {
+              "value": 3396.195,
+              "unit": "km",
+              "in": {"au": {"value": 2.270216e-05, "figures": 7, "prints": null}, "km": {"value": 3396.195, "figures": 7, "prints": null}, "pc": {"value": 1.100632e-10, "figures": 7, "prints": null}, "r_earth": {"value": 0.5324745, "figures": 7, "prints": null}, "r_sun": {"value": 0.004881695, "figures": 7, "prints": null}},
+              "figures": 7,
+              "orrery_constant": "constants_new.py::MARS_EQUATOR_RADIUS_MEAN_KM",
+              "source": "NASA Planetary Data System, Geosciences Node, Mars Global Surveyor MOLA Precision Experiment Data Record catalog: the radius of Mars at the equator varies from 3390.219 to 3411.522 km, with mean 3396.195 km, https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-iegdr-l3-v2/mgsl_2xxx/catalog/pedrds.cat"
+            },
+            "crust_thickness_insight_second_km": {
+              "value": 20.0,
+              "unit": "km",
+              "in": {"au": {"value": 1e-07, "figures": 1, "prints": null}, "km": {"value": 20.0, "figures": 2, "prints": null}, "pc": {"value": 6e-13, "figures": 1, "prints": null}, "r_earth": {"value": 0.003, "figures": 1, "prints": null}, "r_sun": {"value": 3e-05, "figures": 1, "prints": null}},
+              "uncertainty": "5",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MARS_CRUST_THICKNESS_INSIGHT_SECOND_KM",
+              "source": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: beneath InSight's landing site, 20 +/- 5 km if the second interface is the crust's base, 39 +/- 8 km if the third is, https://pubmed.ncbi.nlm.nih.gov/34437117/"
+            },
+            "crust_thickness_insight_third_km": {
+              "value": 39.0,
+              "unit": "km",
+              "in": {"au": {"value": 3e-07, "figures": 1, "prints": null}, "km": {"value": 39.0, "figures": 2, "prints": null}, "pc": {"value": 1e-12, "figures": 1, "prints": null}, "r_earth": {"value": 0.006, "figures": 1, "prints": null}, "r_sun": {"value": 6e-05, "figures": 1, "prints": null}},
+              "uncertainty": "8",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MARS_CRUST_THICKNESS_INSIGHT_THIRD_KM",
+              "source": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: beneath InSight's landing site, 20 +/- 5 km if the second interface is the crust's base, 39 +/- 8 km if the third is, https://pubmed.ncbi.nlm.nih.gov/34437117/"
+            },
+            "crust_thickness_average_low_km": {
+              "value": 24.0,
+              "unit": "km",
+              "in": {"au": {"value": 1.6e-07, "figures": 2, "prints": null}, "km": {"value": 24.0, "figures": 2, "prints": null}, "pc": {"value": 8e-13, "figures": 1, "prints": null}, "r_earth": {"value": 0.0038, "figures": 2, "prints": null}, "r_sun": {"value": 3.4e-05, "figures": 2, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MARS_CRUST_THICKNESS_AVERAGE_LOW_KM",
+              "source": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: the average thickness of the martian crust lies between 24 and 72 km, https://pubmed.ncbi.nlm.nih.gov/34437117/"
+            },
+            "crust_thickness_average_high_km": {
+              "value": 72.0,
+              "unit": "km",
+              "in": {"au": {"value": 4.8e-07, "figures": 2, "prints": null}, "km": {"value": 72.0, "figures": 2, "prints": null}, "pc": {"value": 2.3e-12, "figures": 2, "prints": null}, "r_earth": {"value": 0.0113, "figures": 3, "prints": null}, "r_sun": {"value": 0.000103, "figures": 3, "prints": null}},
+              "figures": 2,
+              "orrery_constant": "constants_new.py::MARS_CRUST_THICKNESS_AVERAGE_HIGH_KM",
+              "source": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: the average thickness of the martian crust lies between 24 and 72 km, https://pubmed.ncbi.nlm.nih.gov/34437117/"
+            },
+            "color": "rgb(188, 39, 50)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::MARS_MEAN_RADIUS_KM",
+            "source": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Mars row: mean radius 3389.50 +/- 0.2 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22). https://ssd.jpl.nasa.gov/planets/phys_par.html"
+          },
+          "planet_radius": {
+            "value": 3389.5,
+            "unit": "km",
+            "in": {"au": {"value": 2.2657e-05, "figures": 5, "prints": null}, "km": {"value": 3389.5, "figures": 6, "prints": null}, "pc": {"value": 1.0985e-10, "figures": 5, "prints": null}, "r_earth": {"value": 0.5314, "figures": 4, "prints": null}, "r_sun": {"value": 0.004872, "figures": 4, "prints": null}},
+            "uncertainty": "0.2",
+            "figures": 6,
+            "orrery_constant": "constants_new.py::MARS_MEAN_RADIUS_KM",
+            "source": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Mars row: mean radius 3389.50 +/- 0.2 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22). https://ssd.jpl.nasa.gov/planets/phys_par.html"
+          }
+        }
+      }
     },
     {
       "slug": "uranus", "name": "Uranus", "horizons_id": "799", "id_type": "majorbody",
@@ -1578,7 +2017,129 @@
         "source": "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. (2014), \"The Planetary and Lunar Ephemerides DE430 and DE431\", IPN Progress Report 42-196, https://ipnpr.jpl.nasa.gov/progress_report/42-196/196C.pdf -- abstract: the orbits of Uranus, Neptune and Pluto are determined mainly from astrometry, which limits position accuracies to several thousand kilometers.",
         "orrery_constant": "constants_new.py::DE430_URANUS_NEPTUNE_PLUTO_POSITION_PLACE_KM"
       },
-      "features": {}
+      "features": {
+        "interior": {
+          "one_bar_level": {
+            "name": "1 Bar Level",
+            "description": "Uranus has no true surface. This ball marks the level where the pressure is {giant_radius_level_bar_plain} bar. One bar is close to the pressure of the air at sea level on Earth. Where a giant planet's atmosphere ends and its interior begins is difficult to determine. By convention, its radius is given at this level. Images from the Voyager cameras showed a greenish-blue world with faint bands and very few distinct features. The color comes from methane, which absorbs red light. Observations from Voyager, from the ground and from space telescopes have revealed a delicately banded atmosphere, with storms, waves and dark vortices.",
+            "measure": "Uranus's equatorial radius at this level is {radius} km, give or take {radius_unc} km, and its polar radius is {polar_radius_km} km, give or take {polar_radius_km_unc} km. This ball is drawn at the equatorial radius. The equator's figure comes from Voyager 2's radio occultation. A radio occultation uses a signal that passes through an atmosphere. The atmosphere changes the signal. The way the signal is changed gives the temperature and the pressure in the atmosphere. The technique has been part of the exploration of Venus, Mars and the outer planets. Voyager 2's radio measurements gave a temperature of {1bar_temperature_k_plain} kelvin at this level, give or take {1bar_temperature_k_unc} kelvin. Higher up, near the level where the pressure is {tropopause_pressure_mbar_plain} millibar, a tenth of a bar, the temperature is {tropopause_temperature_k_plain} kelvin, give or take {tropopause_temperature_k_unc} kelvin. That level is called the tropopause.",
+            "about": "Voyager 2's radio measurements are consistent with a layer of methane cloud below this level, centered where the pressure is {methane_cloud_pressure_bar_plain} bar. A 2014 study found Uranus's average temperatures several degrees warmer than one set of temperatures worked out from Voyager 2's radio measurements. Another set from the same measurements matches the 2014 study where the pressure is between roughly {orton_match_low_bar_plain} and {orton_match_high_bar_plain} bar. It does not match higher up, where the pressure is between {orton_mismatch_bottom_bar_plain} bar and {orton_mismatch_top_mbar_plain} millibar. A 2021 paper concludes that hydrogen sulfide ice forms an important cloud layer deeper down, near where the pressure is {h2s_cloud_low_bar_plain} to {h2s_cloud_high_bar_plain} bar. A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers.",
+            "info_url": "https://en.wikipedia.org/wiki/Atmosphere_of_Uranus",
+            "radius": {
+              "value": 25559.0,
+              "unit": "km",
+            "in": {"au": {"value": 0.0001709, "figures": 4, "prints": null}, "km": {"value": 25559.0, "figures": 5, "prints": null}, "pc": {"value": 8.283e-10, "figures": 4, "prints": null}, "r_earth": {"value": 4.007, "figures": 4, "prints": null}, "r_sun": {"value": 0.03674, "figures": 4, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5
+            },
+            "giant_radius_level_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "prints": 1,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_RADIUS_LEVEL_BAR",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "polar_radius_km": {
+              "value": 24973.0,
+              "unit": "km",
+              "in": {"au": {"value": 0.0001669, "figures": 4, "prints": null}, "km": {"value": 24973.0, "figures": 5, "prints": null}, "pc": {"value": 8.09e-10, "figures": 3, "prints": null}, "r_earth": {"value": 3.92, "figures": 3, "prints": null}, "r_sun": {"value": 0.0359, "figures": 3, "prints": null}},
+              "uncertainty": "20",
+              "figures": 5,
+              "orrery_constant": "constants_new.py::URANUS_POLAR_RADIUS_KM",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's polar radius at the one-bar surface, 24973 +/- 20 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "1bar_temperature_k": {
+              "value": 76.0,
+              "unit": "k",
+              "uncertainty": "2",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::URANUS_1BAR_TEMPERATURE_K",
+              "source": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune, https://arxiv.org/abs/2302.07656"
+            },
+            "tropopause_pressure_mbar": {
+              "value": 100.0,
+              "unit": "mbar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_TROPOPAUSE_PRESSURE_MBAR",
+              "source": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: the tropopause, near the 100-mbar level, at 53 +/- 1 K, https://earthref.org/ERR/30306/"
+            },
+            "tropopause_temperature_k": {
+              "value": 53.0,
+              "unit": "k",
+              "uncertainty": "1",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::URANUS_TROPOPAUSE_TEMPERATURE_K",
+              "source": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: the tropopause, near the 100-mbar level, at 53 +/- 1 K, https://earthref.org/ERR/30306/"
+            },
+            "methane_cloud_pressure_bar": {
+              "value": 1.2,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::URANUS_METHANE_CLOUD_PRESSURE_BAR",
+              "source": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: a methane cloud layer centered at the 1.2-bar level, https://earthref.org/ERR/30306/"
+            },
+            "orton_match_low_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_ORTON_MATCH_LOW_BAR",
+              "source": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar, https://arxiv.org/abs/1407.2120"
+            },
+            "orton_match_high_bar": {
+              "value": 2.0,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_ORTON_MATCH_HIGH_BAR",
+              "source": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar, https://arxiv.org/abs/1407.2120"
+            },
+            "orton_mismatch_bottom_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_ORTON_MISMATCH_BOTTOM_BAR",
+              "source": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar, https://arxiv.org/abs/1407.2120"
+            },
+            "orton_mismatch_top_mbar": {
+              "value": 200.0,
+              "unit": "mbar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_ORTON_MISMATCH_TOP_MBAR",
+              "source": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar, https://arxiv.org/abs/1407.2120"
+            },
+            "h2s_cloud_low_bar": {
+              "value": 2.0,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_H2S_CLOUD_LOW_BAR",
+              "source": "Fletcher, L.N. 2021, \"The Atmosphere of Uranus\", Oxford Research Encyclopedia of Planetary Science: hydrogen sulfide ice forms an important cloud deck near 2-4 bars, https://arxiv.org/abs/2105.06377"
+            },
+            "h2s_cloud_high_bar": {
+              "value": 4.0,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::URANUS_H2S_CLOUD_HIGH_BAR",
+              "source": "Fletcher, L.N. 2021, \"The Atmosphere of Uranus\", Oxford Research Encyclopedia of Planetary Science: hydrogen sulfide ice forms an important cloud deck near 2-4 bars, https://arxiv.org/abs/2105.06377"
+            },
+            "color": "rgb(173, 216, 230)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::URANUS_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's equatorial radius at the one-bar surface, 25559 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "planet_radius": {
+            "value": 25559.0,
+            "unit": "km",
+            "in": {"au": {"value": 0.0001709, "figures": 4, "prints": null}, "km": {"value": 25559.0, "figures": 5, "prints": null}, "pc": {"value": 8.283e-10, "figures": 4, "prints": null}, "r_earth": {"value": 4.007, "figures": 4, "prints": null}, "r_sun": {"value": 0.03674, "figures": 4, "prints": null}},
+            "uncertainty": "4",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::URANUS_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's equatorial radius at the one-bar surface, 25559 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          }
+        }
+      }
     },
     {
       "slug": "neptune", "name": "Neptune", "horizons_id": "899", "id_type": "majorbody",
@@ -1601,7 +2162,107 @@
         "source": "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. (2014), \"The Planetary and Lunar Ephemerides DE430 and DE431\", IPN Progress Report 42-196, https://ipnpr.jpl.nasa.gov/progress_report/42-196/196C.pdf -- abstract: the orbits of Uranus, Neptune and Pluto are determined mainly from astrometry, which limits position accuracies to several thousand kilometers.",
         "orrery_constant": "constants_new.py::DE430_URANUS_NEPTUNE_PLUTO_POSITION_PLACE_KM"
       },
-      "features": {}
+      "features": {
+        "interior": {
+          "one_bar_level": {
+            "name": "1 Bar Level",
+            "description": "Neptune has no solid surface. This ball marks the level where the pressure is {giant_radius_level_bar_plain} bar. One bar is close to the pressure of the air at sea level on Earth. Where a giant planet's atmosphere ends and its interior begins is difficult to determine. By convention, its radius is given at this level. Its atmosphere is made up mostly of hydrogen, helium and methane. The methane absorbs other colors and reflects blue. Astronomers have found a link between how much cloud Neptune shows and the solar cycle.",
+            "measure": "Neptune's equatorial radius at this level is {radius} km, give or take {radius_unc} km, and its polar radius is {polar_radius_km} km, give or take {polar_radius_km_unc} km. This ball is drawn at the equatorial radius. The figures come from Voyager 2's radio occultation. A radio occultation uses a signal that passes through an atmosphere. The atmosphere changes the signal. The way the signal is changed gives the temperature and the pressure in the atmosphere. The technique has been part of the exploration of Venus, Mars and the outer planets. Voyager 2's radio measurements gave a temperature of {1bar_temperature_k_plain} kelvin at this level, give or take {1bar_temperature_k_unc} kelvin. Clouds tracked in Voyager images moved at speeds from {cloud_wind_east_m_s_plain} meters per second eastward to {cloud_wind_west_m_s_plain} meters per second westward. The speeds are computed with respect to a rotation period of {radio_rotation_period_hours_plain} hours, the figure that study used. That figure comes from Voyager's radio astronomy experiment.",
+            "about": "The temperature at {giant_radius_level_bar_plain} bar is not a direct measurement. A 2022 study finds that it needs to add a thin layer of methane ice particles where the pressure is about {methane_ice_layer_bar_plain} bar, above this level. A deeper cloud, where the pressure is {h2s_cloud_low_bar_plain} to {h2s_cloud_high_bar_plain} bar, is likely to be mainly hydrogen sulfide ice. A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers.",
+            "info_url": "https://en.wikipedia.org/wiki/Atmosphere_of_Neptune",
+            "radius": {
+              "value": 24764.0,
+              "unit": "km",
+            "in": {"au": {"value": 0.0001655, "figures": 4, "prints": null}, "km": {"value": 24764.0, "figures": 5, "prints": null}, "pc": {"value": 8.03e-10, "figures": 3, "prints": null}, "r_earth": {"value": 3.88, "figures": 3, "prints": null}, "r_sun": {"value": 0.0356, "figures": 3, "prints": null}},
+            "uncertainty": "15",
+            "figures": 5
+            },
+            "giant_radius_level_bar": {
+              "value": 1.0,
+              "unit": "bar",
+              "prints": 1,
+              "figures": "exact",
+              "orrery_constant": "constants_new.py::GIANT_RADIUS_LEVEL_BAR",
+              "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+            },
+            "polar_radius_km": {
+              "value": 24341.0,
+              "unit": "km",
+              "in": {"au": {"value": 0.000163, "figures": 3, "prints": null}, "km": {"value": 24341.0, "figures": 5, "prints": null}, "pc": {"value": 7.89e-10, "figures": 3, "prints": null}, "r_earth": {"value": 3.82, "figures": 3, "prints": null}, "r_sun": {"value": 0.035, "figures": 3, "prints": null}},
+              "uncertainty": "30",
+              "figures": 5,
+              "orrery_constant": "constants_new.py::NEPTUNE_POLAR_RADIUS_KM",
+              "source": "Lindal, G.F. et al. 1990, \"The atmosphere of Neptune: Results of radio occultation measurements with the Voyager 2 spacecraft\", Geophysical Research Letters 17: the 1 bar surface's polar radius, 24,341 +/- 30 km, https://earthref.org/ERR/11978/"
+            },
+            "1bar_temperature_k": {
+              "value": 72.0,
+              "unit": "k",
+              "uncertainty": "2",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::NEPTUNE_1BAR_TEMPERATURE_K",
+              "source": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune, https://arxiv.org/abs/2302.07656"
+            },
+            "cloud_wind_east_m_s": {
+              "value": 20.0,
+              "unit": "m_s",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::NEPTUNE_CLOUD_WIND_EAST_M_S",
+              "source": "Hammel, H.B. et al. 1989, \"Neptune's wind speeds obtained by tracking clouds in Voyager images\": from 20 meters per second eastward to 325 meters per second westward, computed with respect to the 16.05-hour radio period, https://ntrs.nasa.gov/citations/19890067149"
+            },
+            "cloud_wind_west_m_s": {
+              "value": 325.0,
+              "unit": "m_s",
+              "figures": 3,
+              "orrery_constant": "constants_new.py::NEPTUNE_CLOUD_WIND_WEST_M_S",
+              "source": "Hammel, H.B. et al. 1989, \"Neptune's wind speeds obtained by tracking clouds in Voyager images\": from 20 meters per second eastward to 325 meters per second westward, computed with respect to the 16.05-hour radio period, https://ntrs.nasa.gov/citations/19890067149"
+            },
+            "radio_rotation_period_hours": {
+              "value": 16.05,
+              "unit": "hours",
+              "figures": 4,
+              "orrery_constant": "constants_new.py::NEPTUNE_RADIO_ROTATION_PERIOD_HOURS",
+              "source": "Hammel, H.B. et al. 1989, \"Neptune's wind speeds obtained by tracking clouds in Voyager images\": from 20 meters per second eastward to 325 meters per second westward, computed with respect to the 16.05-hour radio period, https://ntrs.nasa.gov/citations/19890067149"
+            },
+            "methane_ice_layer_bar": {
+              "value": 0.2,
+              "unit": "bar",
+              "figures": 1,
+              "orrery_constant": "constants_new.py::NEPTUNE_METHANE_ICE_LAYER_BAR",
+              "source": "Irwin, P.G.J. et al. 2022, \"Hazy blue worlds: A holistic aerosol model for Uranus and Neptune, including Dark Spots\": a thin layer of methane ice particles at about 0.2 bar on Neptune, https://arxiv.org/abs/2201.04516"
+            },
+            "h2s_cloud_low_bar": {
+              "value": 2.5,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::NEPTUNE_H2S_CLOUD_LOW_BAR",
+              "source": "Irwin, P.G.J. et al., \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
+            },
+            "h2s_cloud_high_bar": {
+              "value": 3.5,
+              "unit": "bar",
+              "figures": 2,
+              "orrery_constant": "constants_new.py::NEPTUNE_H2S_CLOUD_HIGH_BAR",
+              "source": "Irwin, P.G.J. et al., \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
+            },
+            "color": "rgb(0, 128, 255)",
+            "opacity": 1.0,
+            "n_points": 40,
+            "marker_size": 3.0,
+            "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
+            "orrery_constant": "constants_new.py::NEPTUNE_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Neptune's equatorial radius at the one-bar surface, 24764 +/- 15 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "planet_radius": {
+            "value": 24764.0,
+            "unit": "km",
+            "in": {"au": {"value": 0.0001655, "figures": 4, "prints": null}, "km": {"value": 24764.0, "figures": 5, "prints": null}, "pc": {"value": 8.03e-10, "figures": 3, "prints": null}, "r_earth": {"value": 3.88, "figures": 3, "prints": null}, "r_sun": {"value": 0.0356, "figures": 3, "prints": null}},
+            "uncertainty": "15",
+            "figures": 5,
+            "orrery_constant": "constants_new.py::NEPTUNE_RADIUS_KM",
+            "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Neptune's equatorial radius at the one-bar surface, 24764 +/- 15 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          }
+        }
+      }
     },
     {
       "slug": "moon", "name": "Moon", "horizons_id": "301", "id_type": "majorbody",

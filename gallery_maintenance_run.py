@@ -84,9 +84,10 @@ site serving different bytes than your working copy is UNREACHABLE, not
 a pass, because the thing you meant to check is not the thing that
 answered.
 
-THE WALKS (L-545). Six rows, "Drawer walk", "Clock walk", "Reset walk",
+THE WALKS (L-545). Seven rows, "Drawer walk", "Clock walk", "Reset walk",
 "Held walk", "Encounter walk" (those three since Dec 12, 2026, L-578
-part H) and "Scene walk" (since L-578's push 4, the same evening), are
+part H), "Scene walk" (since L-578's push 4, the same evening) and
+"Surface walk" (since Dec 16, 2026, L-558), are
 of the runner kind "walk": tools/headless/run_walk.py, run under this
 Python, which walks the real interactive.html under jsdom and then a
 planted copy that must fail (the scene walk's plant is in a copy of the
@@ -339,6 +340,11 @@ rows whose failure can be one body's served data -- Solar System figures,
 View centre, Curve error, Compose children -- each printing BODY FAULT
 lines when every failure it found is one body's; body_faults reads them
 for the night (daily_run.py), and anything else stays red.)
+Module updated: December 16, 2026 with Anthropic's Claude Opus 5.5
+(L-558, the website's half of seven planets' surfaces): the row "Surface
+walk", tools/headless/run_walk.py surface, holds each planet's surface's
+i panel to the orrery's sentences; its dashboard button is owed in the
+orrery, with the Scene walk's (L-550).)
 """
 
 import hashlib
@@ -1047,6 +1053,20 @@ OFFLINE_CHECKERS = [
     # button is owed in the orrery (L-550). Gate.
     ("Scene walk", "walk",
      ["tools/headless/run_walk.py", "scene"], ".", "SCENE WALK:", False),
+
+    # L-558 (Dec 16, 2026; the brief's Part 2, the sentences check): each
+    # planet's surface's i panel, opened as a visitor opens it, says the
+    # orrery's sentences under its three headings, to the letter and in
+    # number (156 today), from the record tools/surface_words.py keeps,
+    # documentation/fixture_surface_words_L558.json; Pluto's named as
+    # waiting on L-587. Where the orrery is beside the website, as on
+    # Tony's computer, the orrery's words now are held to that record
+    # first; at night its line says the record stands unchecked. Planted:
+    # the panel printing "What we infer" under "What we measure", and in
+    # the walk a changed word in Mercury's served words. Its dashboard
+    # button is owed in the orrery, with the Scene walk's (L-550). Gate.
+    ("Surface walk", "walk",
+     ["tools/headless/run_walk.py", "surface"], ".", "SURFACE WALK:", False),
 
     # L-281 (2026-09-26): the lobby's guest book. It renders the real
     # data/guestbook.json with the real gallery/guestbook.js and fails
