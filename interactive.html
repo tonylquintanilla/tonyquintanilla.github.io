@@ -1279,8 +1279,20 @@
         .drawer-btn .chev {
             color: var(--text-dim); font-size: 10px; transition: transform 0.2s;
         }
-        /* L-578 push 6: "1 outside" after the arrow, never cut short. */
-        .drawer-btn .dcount { white-space: nowrap; flex-shrink: 0; }
+        /* L-593 item 7 (Tony, Dec 17, 2026: "the visitor read the button as
+           one button. I would suggest two ovals one with the name and a
+           second if there are outside objects"): the list button is two
+           ovals in one row, the name's and the count's ("2 outside", since
+           L-578 push 6). The rooms' chrome rule (body.sun-exhibit
+           .sun-chrome) had made the bar a block, so the one button sat at
+           the left; both ovals stay there. The name gives way, cut short
+           with an ellipsis; the count is never cut. */
+        body.sun-exhibit .drawer-bar.sun-chrome {
+            display: flex; justify-content: flex-start; gap: 8px;
+        }
+        .drawer-bar .drawer-btn { flex: 0 1 auto; min-width: 0; }
+        .drawer-btn .dname { min-width: 0; }
+        .drawer-bar .drawer-count { flex: none; max-width: none; white-space: nowrap; }
         .drawer-btn.open .chev { transform: rotate(180deg); }
 
         .sun-scrim {
@@ -2119,8 +2131,12 @@
                     <span class="chev" id="sun-drawer-chev-lead" style="display: none;">&#9660;</span>
                     <span class="dname" id="sun-drawer-label">In this scene</span>
                     <span class="chev" id="sun-drawer-chev">&#9660;</span>
-                    <span class="dcount" id="sun-drawer-outside" style="display: none;"></span>
                 </button>
+                <!-- L-593 item 7: the count, an oval of its own beside the
+                     name's, shown only when something ticked is outside
+                     the picture and the button names a row. -->
+                <button class="drawer-btn drawer-count" type="button" id="sun-drawer-outside"
+                        aria-expanded="false" aria-controls="sun-drawer" style="display: none;"></button>
             </div>
             <!-- Frame HUD (L-289): which way is which, and how far the
                  grid lines are apart. Filled by sunHud*; hidden unless
@@ -3580,7 +3596,8 @@ let roomViewKey = null;    // the step shown
 // held back for the guide's next card ("Now tick the Moon"). While the
 // middle is Earth this room's views are Earth's (roomViewsGuest); the
 // middle moved anywhere else puts the room back as it was (viewShiftTo,
-// roomViewsGuestOff). Center on Earth outside the guide is unchanged.
+// roomViewsLeave, since L-593 the rooms' rule too). Center on Earth outside
+// the guide is unchanged.
 let roomViewsGuest = false;
 let roomViewGuestWorldR = 0;   // the World view's own frame, for the Moon's tick
 function roomViewsBody() { return ROOM_VIEWS_BODY || (roomViewsGuest ? "earth" : null); }
@@ -6323,7 +6340,16 @@ function roomViewSet(key, opening) {
     roomViewsMount();
     const shown = sunShownRestyle();
     return sunLabelClose()
-        .then(function () { return roomViewGrid(step.grid); })
+        // L-593 item 5: the grid on in all three views since Dec 17, 2026;
+        // a step that keeps the grid as it is shown draws nothing again
+        // (each relayout costs the guide's swing to Halley about a second),
+        // but still updates the readout and the list button's outside
+        // count, as roomViewGrid ends by doing (sunHudUpdate).
+        .then(function () {
+            const bare = document.body.classList.contains("room-view-bare");
+            return (!!step.grid === !bare) ? null : roomViewGrid(step.grid);
+        })
+        .then(function () { sunHudUpdate(); })
         .then(function () {
             return shown ? Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx) : null;
         })
@@ -6359,15 +6385,20 @@ function roomViewSet(key, opening) {
 // (viewFitR). A guide (the rotation axis, the day-night line) sets no
 // frame. 0 with nothing to frame.
 function roomViewFrameR(keys) {
-    let r = 0;
+    // L-593, Build 2: each shell around the middle at SHELL_FRAME_MARGIN,
+    // the Moon's orbit at the room's 20 percent; where a shell is the
+    // farthest, the upright phone's narrow side holds its margin too.
+    let r = 0, farShell = false;
     const framed = [];
     keys.forEach(function (key) {
         const i = ssIndex(key);
         if (i < 0) { return; }
-        r = Math.max(r, sunGroupRadius(i) * sunFrameMargin());
+        const ri = sunGroupRadius(i) * sunGroupMargin(i);
+        if (ri > r) { r = ri; farShell = sunGroupWideShell(i); }
         framed.push(i);
     });
-    return r > 0 ? viewFitR(r, framed, true, NAV_SUN_CAMERA) : 0;
+    return r > 0 ? viewFitR(r, framed, true, NAV_SUN_CAMERA,
+                            farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN) : 0;
 }
 
 // L-578 (Dec 10): the frame an opening needs to hold the Sun line's cross,
@@ -6457,25 +6488,44 @@ function roomViewsGuestOpen() {
             .then(function () { renderSunDrawer(); sunHudUpdate(); sceneAddressWrite(); });
     });
 }
-// The middle has left Earth: the bar gone, the grid back, every box whole.
-// The rows stay ticked, as every move keeps them.
-function roomViewsGuestOff() {
+// L-593 item 8 (Tony's rulings of Dec 17, 2026, L-593; "The 3 views are an
+// entry point only not a menu."): World, Measured and Everything are an
+// entry aid. When the middle leaves the starting body (roomViewCentre:
+// Earth, or the Sun in the Sun's room) by any control -- Center on, Go To,
+// Home, the trail -- the bar goes and does not come back when the middle
+// returns; Reset brings it back, World pressed (roomViewReset), as does a
+// new entry. Nothing ticked changes, the starting body's guide lines
+// included, and every box is whole, as with no view pressed. One mechanism
+// for the Sun's and Earth's rooms and the guide's Earth (L-578 push 7): in
+// the rooms the served steps are kept for Reset (roomViewsGone); the
+// guide's Earth ends as it did, its steps let go. Called from viewShiftTo.
+let roomViewsGone = false;
+function roomViewsLeaving(key) {
+    const on = roomViewsGuest || (ROOM_VIEWS_ON && !!roomViews && !roomViewsGone);
+    return on && (key || window.SolarSystemDrawer.SUN_KEY) !== roomViewCentre();
+}
+// The middle has left the starting body: the bar gone, the grid back where
+// a view had left it off, every box whole. The rows stay ticked, as every
+// move keeps them.
+function roomViewsLeave() {
+    const guest = roomViewsGuest;
     roomViewsGuest = false;
     roomViewGuestWorldR = 0;
-    roomViews = null;
+    if (guest) { roomViews = null; } else { roomViewsGone = true; }
     roomViewKey = null;
     const el = document.getElementById("room-views");
     if (el) { el.hidden = true; el.textContent = ""; }
     document.body.classList.remove("room-views-on");
-    // The grid back only where the view left it off (World); Measured and
-    // Everything draw it already, and a second relayout costs the swing to
-    // Halley about a second (the guide walk, Dec 13).
+    // The grid back only where a view left it off (World until L-593's
+    // Build 2, Dec 17, 2026; since then no served view does); a second
+    // relayout costs the swing to Halley about a second (the guide walk,
+    // Dec 13).
     return document.body.classList.contains("room-view-bare") ? roomViewGrid(true) : Promise.resolve();
 }
 
 // Reset in a room with views: the room's body at the middle again (Earth
-// by Center on; the Sun by moving the middle back to it), the step's own
-// opening; after a shared scene, with no step pressed, the first step's.
+// by Center on; the Sun by moving the middle back to it), the first step's
+// opening, World (L-593 item 10; until Dec 17, 2026 the step pressed).
 // As every Reset puts back what its room opened on (L-482, Tony's ruling
 // of 2026-10-24), every row the room did not open on is unticked first --
 // a body, a planet's shell, a fold's child the visitor ticked -- and the
@@ -6492,12 +6542,16 @@ function roomViewReset() {
     });
     ssDrawer.open = null;
     setSunDrawer(false);
+    // L-593 item 10: Reset puts everything back as the line opened it, the
+    // three buttons too, World pressed, whichever view was pressed or none.
+    roomViewsGone = false;
+    roomViewKey = null;
     const back = ROOM_VIEWS_BODY === "sun"
         ? viewShiftTo([0, 0, 0], window.SolarSystemDrawer.SUN_KEY)
         : ssCentreOn(ssIndex("earth"));
     return back.then(function () {
-        return roomViewSet(roomViewKey || roomViews.steps[0].key, true);
-    });
+        return roomViewSet(roomViews.steps[0].key, true);
+    }).then(ssStartFrameNote);
 }
 
 // The words a tapped box shows: in a room with views, a feature of the
@@ -6759,7 +6813,23 @@ function sunFrameMargin() {
 // (viewFitPoints) on a shell's tick and Go To (sunFrameOn, viewFoldFrameR),
 // since on an upright phone that fit, not this margin, sets the frame.
 // A view's opening and Reset frame by roomViewFrameR and are not touched.
-const SHELL_FRAME_MARGIN = 1.2;
+// L-578 and L-593, Build 2 (Tony, Dec 17, 2026, after his phone look of
+// Build 1, the 20 percent looking as before: "I think one tick out
+// works."; the brief COORD_L593_five_controls_build_brief_20261217.md, item
+// 6): a shell that sets the frame is held one zoom tap wider than Build 1's
+// 20 percent -- SHELL_FRAME_BASE times one tap of + and - (NAV_ZOOM_FACTOR),
+// 1.92 times the shell -- for a tick, Go To, the upright phone's fit for
+// those, and now a view's opening and Reset too (roomViewFrameR: Tony,
+// Dec 17, 20:34, "Yes"). Only a shell AROUND THE MIDDLE (sunGroupWideShell;
+// Tony's ruling 4 of Dec 17 on Part 1): a shell around another body is
+// framed as a body is, at the room's 20 percent. A body, a moon's orbit and
+// any orbit keep 20 percent; with both drawn the farther, as framed, decides
+// (sunOutermostShown). A centre's own opening (Center on, a planet's line,
+// viewCentreFrameR) keeps SHELL_FRAME_BASE: nothing in a planet's scene
+// changes in this build (Tony, Dec 17).
+const NAV_ZOOM_FACTOR = 1.6;          // one tap of + or -; about six taps per decade
+const SHELL_FRAME_BASE = 1.2;         // a shell's margin from Dec 17 to Build 2
+const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE * NAV_ZOOM_FACTOR;
 function sunTraceIsShell(t) {
     return !!(t && t.meta && (typeof t.meta.shell_key === "string" ||
                               t.meta.frame_element === true));
@@ -6770,8 +6840,22 @@ function sunGroupIsShell(k) {
     if (!grp || !data) { return false; }
     return grp.indices.some(function (i) { return sunTraceIsShell(data[i]); });
 }
+// L-593 (Tony's ruling 4 of Dec 17, 2026): a shell around the middle, the
+// one kind that takes SHELL_FRAME_MARGIN. A shell's body is the row it sits
+// under, the Sun's shells under none; it is around the middle when that
+// body is the middle (viewMid). Seen from the Sun, Earth's crust is not:
+// its reach of about 1 AU times 1.92 would outframe Earth's own orbit.
+// A room with no drawer keeps every shell around the middle, as before.
+function sunGroupWideShell(k) {
+    if (!sunGroupIsShell(k)) { return false; }
+    if (!ssDrawer || !ssDrawer.byKey) { return true; }
+    const SUN = window.SolarSystemDrawer.SUN_KEY;
+    const row = ssDrawer.byKey[sunGroups[k].key];
+    const body = (row && row.under) ? row.under : SUN;
+    return body === ((viewMid && viewMid.key) || SUN);
+}
 function sunGroupMargin(k) {
-    return sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();
+    return sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();
 }
 
 // Tick spacing, 1/2/5 per decade. Without it the grid keeps whatever
@@ -6804,7 +6888,7 @@ function sunFrameOn(k, whole) {
         // L-578, Dec 17: a shell that sets the frame keeps its 20 percent
         // across an upright phone's narrow side too (SHELL_FRAME_MARGIN).
         r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera(),
-                     sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);
+                     sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);
     }
     const d = sunGridDtick(2 * r);
     return Plotly.relayout(sunPlotDiv, sunKeepCamera(sunPlotDiv, {
@@ -7075,9 +7159,11 @@ function viewCrossFill() {
 // name it the middle. Nothing is drawn differently but where it sits.
 function viewShiftTo(at, key) {
     const SSD = window.SolarSystemDrawer;
-    // L-578 push 7: the guide's Earth view ends where the middle leaves Earth.
-    if (roomViewsGuest && key !== "earth") {
-        return roomViewsGuestOff().then(function () { return viewShiftTo(at, key); });
+    // L-593 item 8: World, Measured and Everything leave when the middle
+    // leaves the starting body, by any control; the guide's Earth view
+    // (L-578 push 7) by the same rule (roomViewsLeave).
+    if (roomViewsLeaving(key)) {
+        return roomViewsLeave().then(function () { return viewShiftTo(at, key); });
     }
     const same = at.every(function (v, i) { return v === viewMid.at[i]; });
     viewMid = { key: key || SSD.SUN_KEY, at: at.slice() };
@@ -7146,7 +7232,8 @@ function viewCentreFrameR(centreKey, keys, anyRow, cam) {
         const i = ssIndex(key);
         if (i < 0 || key === centreKey) { return; }
         if (sunGroupIsShell(i)) {
-            r = Math.max(r, sunGroupRadius(i) * SHELL_FRAME_MARGIN);
+            // L-593: a centre's opening keeps Build 1's margin (above).
+            r = Math.max(r, sunGroupRadius(i) * SHELL_FRAME_BASE);
             framed.push(i);
         } else if (anyRow || circling.indexOf(key) >= 0) {
             // A link's moon, or a child the opening ticks: whole orbit, at
@@ -7287,7 +7374,7 @@ function viewFoldFrameR(centre) {
         if (!g.shown || !viewInFold(g.key, centre)) { continue; }
         if (g.indices.some(function (ti) { return sunLineTraces.indexOf(ti) >= 0; })) { continue; }
         const ri = sunGroupRadius(i) * sunGroupMargin(i);
-        if (ri > r) { r = ri; farShell = sunGroupIsShell(i); }
+        if (ri > r) { r = ri; farShell = sunGroupWideShell(i); }
         framed.push(i);
     }
     return r > 0 ? viewFitR(r, framed, false, viewLiveCamera(),
@@ -7447,7 +7534,8 @@ function viewTrailMount() {
 // Everything here is Plotly.relayout on public layout keys. No
 // synthetic wheel events, nothing reaching into gl-plot3d.
 
-const NAV_ZOOM_FACTOR = 1.6;          // about six taps per decade
+// NAV_ZOOM_FACTOR, one tap (1.6, about six taps per decade), is defined
+// beside SHELL_FRAME_MARGIN, which is derived from it (L-593, Build 2).
 const NAV_HALF_RANGE_MIN_AU = 1e-5;   // ~1500 km: past the core's detail
 const NAV_HALF_RANGE_MAX_AU = 5e3;    // past the Sun's gravitational edge
 let navArrivalR = null;               // arrival half-range, either room
@@ -7515,6 +7603,17 @@ function navFrameZoom(direction) {
 // frameR (L-518): the half-range to return to, from Reset (sunReset hands
 // it the frame of what it put back); Home's button passes an event, and
 // Home keeps the frame the room opened on.
+// L-593 item 9 (Tony's rulings 2 and 3 of Dec 17, 2026): the Home button.
+// In a line with its own starting body (ssStartHomes: Earth's, the seven
+// planets', the Pluto system's) it goes to that body at the frame the line
+// opened on (ssHomeAtStart); elsewhere it is Home as before. Center on the
+// Sun, the trail's "Solar system" and the guide call navHome itself: they
+// go to the Sun.
+function navHomeButton() {
+    if (ssDrawer && ssStartHomes()) { return ssHomeAtStart(); }
+    return navHome();
+}
+
 function navHome(frameR) {
     const gd = navPlotDiv();
     if (!gd || !window.Plotly) { return Promise.resolve(); }
@@ -7629,7 +7728,7 @@ function mountNavCluster() {
     navCluster = GalleryNav.mount(document.querySelector(".viz-area"), {
         zoomIn:  function () { navFrameZoom(-1); },
         zoomOut: function () { navFrameZoom(+1); },
-        home:    function () { navHome(); },
+        home:    function () { navHomeButton(); },   // L-593
         // L-310: the four arrows; every exhibit room is a 3D scene.
         stepLeft:  function () { navCameraStep("left"); },
         stepRight: function () { navCameraStep("right"); },
@@ -8171,8 +8270,11 @@ async function initSunExhibit() {
                 if (vis === "legendonly" || vis === false) { continue; }
                 if (sunLineOf(traces[i])) { continue; }   // L-515: sets no frame
                 if (traces[i].meta && traces[i].meta.direction_arrow) { continue; }
-                far = Math.max(far, extents[i] * (sunTraceIsShell(traces[i])
-                    ? SHELL_FRAME_MARGIN : sunFrameMargin()));
+                // L-593: only a shell around the Sun, the middle here; a
+                // planet's ring or shell is framed as a body is.
+                const m = traces[i].meta || {};
+                far = Math.max(far, extents[i] * ((sunTraceIsShell(traces[i]) &&
+                    !m.child_of && !m.place_key) ? SHELL_FRAME_MARGIN : sunFrameMargin()));
             }
             arrivalR = far > 0 ? far : EX.halfRangeAu;
         } else if (arrival.applied && arrivalR > 0) {
@@ -8391,6 +8493,8 @@ async function initSunExhibit() {
         // L-578 push 4: a front-page line's scene, drawn now, leaves its
         // group unfolded in the closed list and its button naming it.
         if (ssDrawer && ssScene) { ssSceneMark(); }
+        // L-593 item 1: the starting body, and the frame the room opened on.
+        if (ssDrawer) { ssStartMark(); }
         // L-518: the room is open; the address now mirrors the scene, and a
         // shared link that could not be met in full says so.
         sceneAddressOpened();
@@ -10951,7 +11055,8 @@ function ssReset() {
     if (!ssScene) {
         return sunLabelClose().then(function () { return ssHome(gd, true); });
     }
-    return sunLabelClose().then(function () { return ssHome(gd, true); }).then(ssSceneReset);
+    return sunLabelClose().then(function () { return ssHome(gd, true); }).then(ssSceneReset)
+        .then(ssStartFrameNote);   // L-593: Home's frame in a line, as Reset put it back
 }
 
 // Home, as Tony settled it on 2026-10-03 (option 2): the opening camera
@@ -10967,8 +11072,64 @@ function ssReset() {
 // Sun's view": the middle the Sun again, the trail "Solar system" alone.
 function ssHome(gd, reset) {
     ssDrawer.trailFocus = null;
+    // (Since Dec 17, 2026, L-593, the Home button in a line with its own
+    // starting body goes to that body instead: navHomeButton, ssHomeAtStart.
+    // Reset, Center on the Sun and the trail's "Solar system" still come here.)
     return viewShiftTo([0, 0, 0], window.SolarSystemDrawer.SUN_KEY)
         .then(function () { return ssHomeAtSun(gd, reset); });
+}
+
+// L-593 item 1: THE STARTING BODY, the body the page started on, read from
+// its address once the room has opened (ssStartMark, at boot): Earth on
+// ?exhibit=earth (Earth's line); on a front-page line's scene centred on a
+// body, that body (the seven planets' lines, the Pluto system's
+// barycenter); else the Sun (the Sun's line, a scene of a group -- the
+// belts, the comets, the spacecraft -- Explore, Everything, Show me around
+// and the plain address). An address carrying show= is read the same way.
+// ssStartFrameR: the frame the line opened on, noted again after Reset.
+let ssStartKey = null;
+let ssStartFrameR = 0;
+function ssStartMark() {
+    const SSD = window.SolarSystemDrawer;
+    let key = SSD.SUN_KEY;
+    if (EXHIBIT_ASKED === "earth") { key = "earth"; }
+    else if (ssScene && ssScene.centre && ssIndex(ssScene.centre) >= 0) { key = ssScene.centre; }
+    ssStartKey = key;
+    ssStartFrameNote();
+}
+function ssStartFrameNote() {
+    const sc = sunPlotDiv && sunPlotDiv.layout && sunPlotDiv.layout.scene;
+    const r = sc && sc.xaxis && sc.xaxis.range;
+    ssStartFrameR = (Array.isArray(r) && r[1] > 0) ? r[1] : 0;
+}
+// Home goes to the starting body where it is not the Sun (Tony's ruling 2
+// of Dec 17, 2026, on Part 1: Earth's line, the seven planets' and the
+// Pluto system's).
+function ssStartHomes() {
+    return !!(ssStartKey && ssStartKey !== window.SolarSystemDrawer.SUN_KEY &&
+              ssIndex(ssStartKey) >= 0);
+}
+// L-593 item 9, with Tony's ruling 3 of Dec 17 on Part 1: Home moves the
+// middle back to the starting body, at the frame the line opened on, not
+// the frame of every ticked body; nothing ticked changes. The opening
+// camera angle, the list closed, the handle naming the last row ticked
+// that is still ticked, as Home does in the Sun-centred openings.
+function ssHomeAtStart() {
+    const SSD = window.SolarSystemDrawer;
+    const key = ssStartKey;
+    const at = viewMarkerAbs(key);
+    if (!at || !sunPlotDiv || !window.Plotly) { return navHome(); }
+    ssDrawer.trailFocus = key;
+    const target = SSD.homeTarget(ssDrawer.order, ssShownByKey());
+    sunFocusIdx = target !== null ? ssIndex(target) : sunOutermostShown();
+    ssDrawer.open = null;
+    setSunDrawer(false);
+    return viewShiftTo(at, key)
+        .then(function () {
+            return viewFrame(ssStartFrameR > 0 ? ssStartFrameR
+                                               : viewCentreFrameR(key, [], false), true);
+        })
+        .then(function () { renderSunDrawer(); });
 }
 
 function ssHomeAtSun(gd, reset) {
@@ -11761,20 +11922,20 @@ function setSunDrawer(open) {
     const b = document.getElementById("sun-drawer-btn");
     b.classList.toggle("open", open);
     b.setAttribute("aria-expanded", open ? "true" : "false");
+    const c = document.getElementById("sun-drawer-outside");   // L-593 item 7
+    if (c) { c.setAttribute("aria-expanded", open ? "true" : "false"); }
     guideSignal("drawer", null, open);   // L-527: the menu opened
 }
 
 function wireSunDrawer() {
     const btn = document.getElementById("sun-drawer-btn");
-    btn.onclick = function (ev) {
+    // L-578 push 6: a count on the button, and the list opens at its first
+    // row (ssButtonLanding), its folds opened first. L-592: only a tap on
+    // the count itself, where the button also names a row; a tap on the
+    // name opens at that row. L-593 item 7: the count is its own oval.
+    const tap = function (onCount) {
         const open = !document.getElementById("sun-drawer")
             .classList.contains("open");
-        // L-578 push 6: a count on the button, and the list opens at its
-        // first row (ssButtonLanding), its folds opened first.
-        // L-592: only a tap on the count itself, where the button also
-        // names a row; a tap on the name opens at that row.
-        const t = ev && ev.target;
-        const onCount = !!(t && typeof t.closest === "function" && t.closest("#sun-drawer-outside"));
         const land = open && typeof ssButtonLanding === "function" ? ssButtonLanding(onCount) : null;
         if (land) {
             ssOpenTo(land);
@@ -11783,6 +11944,9 @@ function wireSunDrawer() {
         }
         setSunDrawer(open);
     };
+    btn.onclick = function () { tap(false); };
+    const countBtn = document.getElementById("sun-drawer-outside");
+    if (countBtn) { countBtn.onclick = function () { tap(true); }; }
     // Tony, 2026-09-15: a tap outside the open drawer closes the drawer
     // AND the text box. The scrim is everything outside the open drawer;
     // with the drawer shut, a tap in the scene already closed the text

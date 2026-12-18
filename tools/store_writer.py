@@ -216,6 +216,13 @@ prints the three under their headings. tools/surface_words.py writes
 the seven planets' through this writer; the exhibit store editor offers
 it on any served shell, as it offers the others. Updated December 16,
 2026 with Anthropic's Claude Opus 5.5.
+
+THE GRID IN WORLD (L-593, Build 2; Tony, Dec 17, 2026: "the World view
+should have the grid. This is the most glaring change."): both rooms'
+World steps serve grid true, written through edit() on the allow list,
+and each room's record gains the sentence GRID_IN_WORLD, restated with
+restate_views(). Updated December 17, 2026 with Anthropic's Claude Opus
+5.5.
 """
 
 import json
@@ -350,6 +357,13 @@ VIEWS_DECLARED = (
 # it carries. Earth's replaced the pilot's sentence, "read by the page
 # only behind ?views=pilot", through restate_views(); the Sun's was
 # written with its block by add_views().
+# L-593, Build 2 (Dec 17, 2026): the sentence both records end with since
+# the grid is on in World.
+GRID_IN_WORLD = (
+    " The grid is on in all three views since 2026-12-17, World included: "
+    "Tony's words of 2026-12-17, \"the World view should have the grid. "
+    "This is the most glaring change.\" (L-593), and the brief "
+    "COORD_L593_five_controls_build_brief_20261217.md.")
 EARTH_VIEWS_DECLARED = (
     "Drawing choices for Earth's three views (L-578), read by the page on "
     "every ?exhibit=earth since 2026-12-11 (a pilot behind ?views=pilot "
@@ -357,7 +371,7 @@ EARTH_VIEWS_DECLARED = (
     "link. " + VIEWS_DECLARED.split("link. ", 1)[1] + " Tony's rulings of "
     "2026-12-09 (the design record's section A room's three views, and "
     "the pilot brief) and 2026-12-10 (the three views on every Earth room "
-    "address, the lobby brief's amendment B).")
+    "address, the lobby brief's amendment B)." + GRID_IN_WORLD)
 SUN_VIEWS_DECLARED = (
     "Drawing choices for the Sun's three views (L-578), read by the page "
     "on every ?exhibit=sun since 2026-12-11, not measurements, so there is "
@@ -367,7 +381,7 @@ SUN_VIEWS_DECLARED = (
     "rulings of 2026-12-11 (10:10, 10:22 and 10:29, the cut; and his "
     "approval of the survey, which placed the rotation axis in Measured "
     "and Everything and the galactic plane in Everything) and the brief "
-    "BRIEF_L578_sun_views_20261211.md.")
+    "BRIEF_L578_sun_views_20261211.md." + GRID_IN_WORLD)
 
 
 class WriteRefused(Exception):

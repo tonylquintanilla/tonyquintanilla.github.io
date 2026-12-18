@@ -87,6 +87,9 @@
 // while its box prints to 1,000 km. Each moon is held to half the last
 // place its own box prints, Tony's ruling of Dec 12; the planted fault
 // still caught by name; a one-moon failure printed as a BODY FAULT line.)
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593,
+// Build 2): a tick's fit at the shell's margin only for a shell around
+// the middle (sunGroupWideShell).
 
 "use strict";
 const fs = require("fs");
@@ -431,7 +434,7 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["if (r > 0) { return viewFitR(r, framed, true, cam || NAV_SUN_CAMERA); }", "Center on a centre with shells, or a shared link's moon, is not fitted"],
  ["return r > 0 ? viewFitR(r, framed, true, cam || NAV_SUN_CAMERA) : EX.halfRangeAu;", "Center on a centre framed on its moons' orbits is not fitted"],
  ["return r > 0 ? viewFitR(r, framed, false, viewLiveCamera(),\n                            farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)", "a tick in a centred view's fold is not fitted"],
- ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera(),\n                     sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);\n    }\n    const d = sunGridDtick(2 * r);", "a tick or Go To (an untick sets no frame since Tony's ruling of Dec 13, 18:37) is not fitted, or its grid spacing is worked out before the fit"],
+ ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera(),\n                     sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);\n    }\n    const d = sunGridDtick(2 * r);", "a tick or Go To (an untick sets no frame since Tony's ruling of Dec 13, 18:37) is not fitted, or its grid spacing is worked out before the fit"],
  ["r = viewFitR(r, viewShownGroups(), false, NAV_SUN_CAMERA);", "Home and Reset in the Solar System room are not fitted"],
  ["const r = isSun ? viewFitR(homeR, viewShownGroups(), false, NAV_SUN_CAMERA) : homeR;\n        const d = sunGridDtick(2 * r);", "Home and Reset in a room of shells are not fitted, or the grid is worked out before the fit"],
  ["const fitR = viewFitPoints(gd, arrivalR, pts, NAV_SUN_CAMERA);", "a room's opening is not fitted"],

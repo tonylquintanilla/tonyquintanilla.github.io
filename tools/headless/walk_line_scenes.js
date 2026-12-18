@@ -60,6 +60,16 @@
 // scene, so the rule "every feature served in its fold" leaves them out
 // (surfaceAddrs); a planted copy of the config with Jupiter's 1 Bar Level
 // added to Jupiter's scene is caught by name.
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593 and
+// L-578, Build 2; the brief COORD_L593_five_controls_build_brief_20261217.md
+// and Tony's rulings 1 to 5 on its Part 1): the starting body read from the
+// address; World, Measured and Everything gone when the middle leaves it and
+// back, World pressed, on Reset; Home to the starting body at the line's
+// opening frame in Earth's, the planets' and the Pluto system's lines, the
+// Sun-centred openings unchanged; the grid on in World; a shell around the
+// middle framed at 1.92 times its reach, around another body at the room's
+// margin; the count its own oval. Each broken once on a planted page (the
+// grid on a planted config), caught by name.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -462,6 +472,231 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
        "a planted config with Jupiter's 1 Bar Level in Jupiter's scene was not caught by name (" + caught + ")");
     console.log("planted surface (Jupiter's 1 Bar Level in its scene): drawn and not listed, " + caught + ", caught");
   }
+
+  // L-593, Build 2 (the brief COORD_L593_five_controls_build_brief_20261217.md;
+  // Tony's rulings 1 to 5 of Dec 17 on its Part 1): the five controls, the
+  // grid in World and a shell's wider frame, each walked on the real page,
+  // then each rule broken once on a planted copy of the page (or of the
+  // served config, for the grid), which must turn it red.
+  const bc = await (async function () {
+    const os = require("os");
+    const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+    const R = (w) => w.eval("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const mid = (w) => w.eval("viewMid.key");
+    const ticked = (w) => w.eval("Object.keys(ssShownByKey()).filter(function (k) { return ssShownByKey()[k]; }).sort().join(',')");
+    const barOn = (w) => { const el = w.document.getElementById("room-views");
+      return !!el && !el.hidden && w.document.body.classList.contains("room-views-on"); };
+    const pressed = (w) => { const b = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+      return b ? b.textContent : null; };
+    const gridOn = (w) => !w.document.body.classList.contains("room-view-bare") &&
+      w.eval("sunPlotDiv.layout.scene.xaxis.visible") !== false;
+    const homeBtn = async (w) => {
+      const b = Array.from(w.document.querySelectorAll(".nav-btn")).filter(x => x.getAttribute("aria-label") === "Home")[0];
+      if (!b) { return false; }
+      b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await settle(); await settle();
+      return true;
+    };
+    const press = async (w, label) => {
+      const b = Array.from(w.document.querySelectorAll("#room-views button")).filter(x => x.textContent === label)[0];
+      if (b) { b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await settle(); }
+      return !!b;
+    };
+    const boot = async (room, q, page, serve) => {
+      const o = Object.assign(opts(q), page ? { page: page } : {});
+      if (serve) { o.serve = serve; }
+      const w = await h.boot(root, room, payload, o);
+      await settle();
+      return w;
+    };
+    const centreOn = async (w, key) => { await w.eval("ssCentreOn(ssIndex(" + JSON.stringify(key) + "))"); await settle(); await settle(); };
+    const shellIdx = (w, name) => w.eval("sunGroups.findIndex(function (g) { return g.name === " + JSON.stringify(name) + "; })");
+
+    // Each case returns the first wrong thing it reads, or null; the real
+    // page must give null, its planted page a sentence.
+    const C = {};
+    // 1. The starting body, read from the address.
+    C.start = async (page) => {
+      const want = [["earth", "", "earth"], ["sun", "", "center"], ["solar-system", "", "center"],
+                    ["solar-system", "&scene=mars", "mars"], ["solar-system", "&scene=pluto", "pluto_barycenter"],
+                    ["solar-system", "&scene=belt", "center"]];
+      for (const c of want) {
+        const w = await boot(c[0], c[1], page);
+        const k = w.eval("ssStartKey");
+        console.log("  starting body, " + c[0] + c[1] + ": " + k);
+        if (k !== c[2]) { return c[0] + c[1] + " starts on " + k + ", not " + c[2]; }
+      }
+      return null;
+    };
+    // 8. The three buttons leave with the middle and do not come back.
+    C.leave = async (page) => {
+      const w = await boot("earth", "", page);
+      if (!barOn(w)) { return "Earth's room opens with no views bar"; }
+      const before = ticked(w);
+      await centreOn(w, "mercury");
+      console.log("  Earth's room, Center on Mercury: the bar " + (barOn(w) ? "shown" : "gone"));
+      if (barOn(w)) { return "Center on Mercury left the views bar on Earth's room"; }
+      // Read here: Center on Earth below ticks Earth's own opening rows, as
+      // it did before this build (its rotation axis among them).
+      const after = ticked(w).split(","), was = before.split(",");
+      const moved = after.filter(k => was.indexOf(k) < 0 && k !== "mercury")
+        .concat(was.filter(k => after.indexOf(k) < 0).map(k => "-" + k));
+      if (moved.length) { return "the bar leaving changed what is ticked: " + moved.join(", "); }
+      await centreOn(w, "earth");
+      if (barOn(w)) { return "Center on Earth again brought the views bar back"; }
+      // Home brings the middle back and not the buttons (the brief's checks).
+      await centreOn(w, "mercury");
+      const t2 = ticked(w);
+      await homeBtn(w);
+      console.log("  Earth's room, then Home: centred on " + mid(w) + ", the bar " + (barOn(w) ? "shown" : "gone"));
+      if (mid(w) !== "earth" || barOn(w)) { return "Home in Earth's room centred on " + mid(w) + (barOn(w) ? ", the bar back" : ""); }
+      if (ticked(w) !== t2) { return "Home in Earth's room changed what is ticked"; }
+      // Go To moves the middle too (Tony, Dec 17, 20:31, "1. Yes"): to a
+      // moon of the starting body it stays; to Mars it leaves.
+      const g = await boot("earth", "", page);
+      await g.eval("ssGo(ssIndex('moon'))"); await settle(); await settle();
+      console.log("  Earth's room, Go To the Moon: centred on " + mid(g) + ", the bar " + (barOn(g) ? "shown" : "gone"));
+      if (!barOn(g)) { return "Go To the Moon took the views bar off Earth's room"; }
+      await g.eval("ssGo(ssIndex('mars'))"); await settle(); await settle();
+      console.log("  Earth's room, Go To Mars: centred on " + mid(g) + ", the bar " + (barOn(g) ? "shown" : "gone"));
+      if (barOn(g)) { return "Go To Mars left the views bar on Earth's room"; }
+      const s = await boot("sun", "", page);
+      await centreOn(s, "earth");
+      console.log("  the Sun's room, Center on Earth: the bar " + (barOn(s) ? "shown" : "gone"));
+      if (barOn(s)) { return "Center on Earth left the views bar on the Sun's room"; }
+      await homeBtn(s);
+      console.log("  the Sun's room, then Home: centred on " + mid(s) + ", the bar " + (barOn(s) ? "shown" : "gone"));
+      if (mid(s) !== "center" || barOn(s)) { return "Home in the Sun's room centred on " + mid(s) + (barOn(s) ? ", the bar back" : ""); }
+      return null;
+    };
+    // 10. Reset: World pressed, whatever was pressed or none.
+    C.reset = async (page) => {
+      for (const room of ["earth", "sun"]) {
+        const w = await boot(room, "", page);
+        await press(w, "Everything");
+        await click(w, "sun-drawer-all"); await settle();
+        console.log("  " + room + ", Everything then Reset: " + (barOn(w) ? pressed(w) + " pressed" : "no bar"));
+        if (!barOn(w) || pressed(w) !== "World") { return room + ": Reset after Everything shows " + (barOn(w) ? pressed(w) : "no bar") + ", not World"; }
+        await centreOn(w, room === "earth" ? "mercury" : "earth");
+        await click(w, "sun-drawer-all"); await settle();
+        console.log("  " + room + ", the bar gone then Reset: " + (barOn(w) ? pressed(w) + " pressed" : "no bar"));
+        if (!barOn(w) || pressed(w) !== "World") { return room + ": Reset after the bar left shows " + (barOn(w) ? pressed(w) : "no bar") + ", not World"; }
+      }
+      return null;
+    };
+    // 9. Home: to the starting body at the line's opening frame, nothing
+    // ticked changed; the Sun-centred openings as before.
+    C.home = async (page) => {
+      for (const c of [["earth", ""], ["solar-system", "&scene=jupiter"], ["solar-system", "&scene=pluto"]]) {
+        const w = await boot(c[0], c[1], page);
+        const k0 = mid(w), r0 = R(w);
+        await w.eval("ssTick(ssIndex('mars'), true)"); await settle();
+        await centreOn(w, "mars");
+        const t = ticked(w);
+        if (!(await homeBtn(w))) { return "no Home button"; }
+        console.log("  " + c[0] + c[1] + ", Mars ticked, Center on Mars, Home: centred on " + mid(w) + ", frame " + R(w).toPrecision(4) + " (opened " + r0.toPrecision(4) + ")");
+        if (mid(w) !== k0) { return c[0] + c[1] + ": Home centred on " + mid(w) + ", not " + k0; }
+        if (Math.abs(R(w) - r0) > 1e-9 * r0) { return c[0] + c[1] + ": Home's frame is " + R(w) + ", not the opening's " + r0; }
+        if (ticked(w) !== t) { return c[0] + c[1] + ": Home changed what is ticked"; }
+      }
+      const w = await boot("solar-system", "&scene=belt", page);
+      await centreOn(w, "mars");
+      await homeBtn(w);
+      console.log("  the belt's line, Center on Mars, Home: centred on " + mid(w));
+      return mid(w) === "center" ? null : "the belt's line: Home centred on " + mid(w) + ", not the Sun";
+    };
+    // The grid in World (L-593 item 5).
+    C.grid = async (page, serve) => {
+      for (const room of ["earth", "sun"]) {
+        const w = await boot(room, "", page, serve);
+        console.log("  " + room + ", World: the grid " + (gridOn(w) ? "on" : "off"));
+        if (pressed(w) !== "World" || !gridOn(w)) { return room + ": World opens with the grid off"; }
+      }
+      return null;
+    };
+    // 6. The wider frame: a shell around the middle at 1.92 times its
+    // reach, the same shell around another body at the room's margin.
+    C.shell = async (page) => {
+      const w = await boot("sun", "", page);
+      const ci = shellIdx(w, "Sun: Chromosphere");
+      const ratio = R(w) / w.eval("sunGroupRadius(" + ci + ")");
+      console.log("  the Sun's World: the frame is " + ratio.toFixed(4) + " times the chromosphere");
+      if (Math.abs(ratio - 1.92) > 1e-6) { return "the Sun's World frames its chromosphere at " + ratio.toFixed(4) + " times, not 1.92"; }
+      const e = await boot("earth", "", page);
+      const ki = shellIdx(e, "Earth: Crust");
+      const atEarth = e.eval("sunGroupMargin(" + ki + ")");
+      await centreOn(e, "mercury");
+      const away = e.eval("sunGroupMargin(" + ki + ")"), room = e.eval("sunFrameMargin()");
+      console.log("  Earth's crust: margin " + atEarth.toFixed(2) + " around Earth, " + away.toFixed(2) + " with Mercury in the middle");
+      if (Math.abs(atEarth - 1.92) > 1e-9) { return "Earth's crust around Earth takes " + atEarth + ", not 1.92"; }
+      return Math.abs(away - room) > 1e-9 ? "Earth's crust with Mercury in the middle takes " + away + ", not the room's " + room : null;
+    };
+    // 7. Two ovals: the count its own button beside the name's.
+    C.ovals = async (page) => {
+      const w = await boot("earth", "", page);
+      const d = w.document, c = d.getElementById("sun-drawer-outside"), b = d.getElementById("sun-drawer-btn");
+      const two = !!c && c.tagName === "BUTTON" && !b.contains(c) && c.parentNode === b.parentNode;
+      console.log("  the list button: " + (two ? "two ovals, the count its own button" : "one button"));
+      if (!two) { return "the outside count is not an oval of its own beside the name's"; }
+      await press(w, "Measured");
+      const words = c.style.display !== "none" ? c.textContent : "";
+      return words === "1 outside" ? null : "Earth's Measured count oval reads \"" + words + "\", not \"1 outside\"";
+    };
+
+    const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals"];
+    for (const k of order) {
+      console.log("L-593, " + k + ", the real page:");
+      const wrong = await C[k](null);
+      ok(wrong === null, "L-593 " + k + ": " + wrong);
+    }
+
+    // Each rule broken once.
+    const PLANT = [
+      ["start", "    if (EXHIBIT_ASKED === \"earth\") { key = \"earth\"; }", "    if (EXHIBIT_ASKED === \"earth\") { key = SSD.SUN_KEY; }", "the starting body read as the Sun on Earth's line"],
+      ["leave", "    if (roomViewsLeaving(key)) {", "    if (roomViewsGuest && roomViewsLeaving(key)) {", "the bar left on when the middle leaves"],
+      ["reset", "        return roomViewSet(roomViews.steps[0].key, true);", "        return roomViewSet(roomViews.steps[roomViews.steps.length - 1].key, true);", "Reset pressing the last view, not World"],
+      ["home", "    if (ssDrawer && ssStartHomes()) { return ssHomeAtStart(); }", "", "Home going to the Sun in every line"],
+      ["home", "            return viewFrame(ssStartFrameR > 0 ? ssStartFrameR", "            return viewFrame(ssStartFrameR > 0 ? ssStartFrameR * 1.6", "Home a zoom tap wider than the opening"],
+      ["shell", "const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE * NAV_ZOOM_FACTOR;", "const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE;", "the shell's frame at Build 1's 20 percent"],
+      ["shell", "    if (!ssDrawer || !ssDrawer.byKey) { return true; }\n    const SUN", "    return true;\n    const SUN", "every shell wide, around the middle or not"],
+      ["ovals", "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                </button>",
+                "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                    <span class=\"dcount\" id=\"sun-drawer-outside\" style=\"display: none;\"></span>\n                </button>",
+                "the count back inside the name's button", ["id=\"sun-drawer-outside\"\n", "id=\"sun-drawer-outside-was\"\n"]],
+    ];
+    for (const p of PLANT) {
+      const n1 = pageText.split(p[1]).length - 1;
+      if (!ok(n1 === 1, "L-593 planted (" + p[3] + "): its cut is found " + n1 + " times in the page, not once")) { continue; }
+      let text = pageText.replace(p[1], p[2]);
+      if (p[4]) { text = text.replace(p[4][0], p[4][1]); }
+      const tmp = path.join(os.tmpdir(), "walk_line_scenes_l593_" + process.pid + ".html");
+      let wrong = null;
+      try {
+        fs.writeFileSync(tmp, text);
+        console.log("L-593 planted, " + p[3] + ":");
+        wrong = await C[p[0]](tmp);
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+      console.log("planted (" + p[3] + "): " + (wrong || "NOT CAUGHT"));
+      ok(wrong !== null, "L-593: a planted page with " + p[3] + " was not caught");
+    }
+    // The grid is served, so its planted copy is of the config.
+    {
+      const cfgText = fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8");
+      const cut = "{\"key\": \"world\", \"label\": \"World\", \"drawn\": [\"crust\"]";
+      const at = cfgText.indexOf(cut), stop = at >= 0 ? cfgText.indexOf("\"grid\": true", at) : -1;
+      const tmp = path.join(os.tmpdir(), "walk_line_scenes_l593_grid_" + process.pid + ".json");
+      let wrong = null;
+      if (ok(at >= 0 && stop > at && stop - at < 400, "L-593 planted grid: Earth's World step not found in the config")) {
+        try {
+          fs.writeFileSync(tmp, cfgText.slice(0, stop) + "\"grid\": false" + cfgText.slice(stop + 12));
+          console.log("L-593 planted, Earth's World served with the grid off:");
+          wrong = await C.grid(null, { "data/objects_config.json": tmp });
+        } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+        console.log("planted (Earth's World with the grid off): " + (wrong || "NOT CAUGHT"));
+        ok(wrong !== null, "L-593: a config serving Earth's World with the grid off was not caught");
+      }
+    }
+    return true;
+  })();
+  ok(bc === true, "L-593: the five controls' cases did not finish");
 
   if (fails.length) {
     console.log("LINE SCENES: " + fails.length + " of " + n + " checks FAIL");

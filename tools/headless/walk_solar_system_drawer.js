@@ -272,6 +272,11 @@
 // surfaces (surfaces): each row there, unticked on its planet's scene and
 // after Center on, drawn when ticked with the frame holding it, and a
 // planted opening that ticks Mercury's crust caught by name.
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593 and
+// L-578, Build 2): the outside count an oval of its own beside the name's;
+// a shell around the middle framed at 1.92 times its reach (1.2 times one
+// zoom tap, 1.6), the heliopause, the Alfven surface and Mars's crust on
+// an upright phone held there.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -1512,9 +1517,14 @@ async function countLineLists(root, given) {
   // right, a page element of its own.
   const list = d.getElementById("sun-drawer-list");
   ok(list.firstElementChild === row("center"), "the drawer's list does not start with the Sun");
-  // L-578 push 6: the count line retired, its count on the list button.
-  ok(!d.getElementById("ss-outside") && !!d.querySelector("#sun-drawer-btn #sun-drawer-outside"),
-     "the count line is not retired, or the list button has no place for its outside count (L-578 push 6)");
+  // L-578 push 6: the count line retired, its count on the list button;
+  // since L-593 item 7 (Dec 17, 2026), an oval of its own beside the name's.
+  const ovalOwn = (function () {
+    const c = d.getElementById("sun-drawer-outside"), b = d.getElementById("sun-drawer-btn");
+    return !!c && c.tagName === "BUTTON" && !b.contains(c) && c.parentNode === b.parentNode;
+  })();
+  ok(!d.getElementById("ss-outside") && ovalOwn,
+     "the count line is not retired, or the list button's outside count is not an oval of its own (L-578 push 6, L-593)");
   // 17. L-472 (Tony's ruling of 2026-10-23): the count line. Worked out
   // here, from each ticked body's marker and the scene's three ranges,
   // and the words written out here, not by the page's helpers.
@@ -2331,21 +2341,24 @@ async function countLineLists(root, given) {
     // Ticked beside Earth (the walk's opening), the Alfven surface draws
     // and Earth, at 20 percent, still sets the frame.
     // L-578 (Tony, Dec 17, 2026: "argues for a +20% framing"): a ticked
-    // shell and Go To on a shell are framed whole at 20 percent, not 10.
-    const SHELL_AT = 1.2;
+    // shell and Go To on a shell are framed whole at 20 percent, not 10;
+    // since Build 2 (L-593, Tony's "I think one tick out works." and his
+    // ruling 4 of Dec 17), a shell around the middle, here the Sun, one
+    // zoom tap wider: 1.2 times 1.6, 1.92 times its reach.
+    const SHELL_AT = 1.2 * 1.6;
     await pick(alf);
     ok(shown(alf) && near(range(), Math.max(radius("earth"), extent(alf) * SHELL_AT)),
        "the Alfven surface ticked beside Earth: frame " + range());
     // The heliopause is framed whole, at 20 percent.
     await pick(helio);
-    ok(near(range(), extent(helio) * SHELL_AT), "the heliopause is not framed whole at 20 percent: " +
+    ok(near(range(), extent(helio) * SHELL_AT), "the heliopause is not framed whole at 1.92 times: " +
        range() + " vs " + extent(helio) * SHELL_AT);
     ok(outsideOn(d) === "", "the list button's outside count counts a shell or misses Earth");
     await pick(helio);
     // Go To on the Alfven surface fits its whole shape and opens its box.
     await click(row(alf).querySelector(".go"));
     ok(near(range(), extent(alf) * SHELL_AT) && E("sunLabelGroup") === idx(alf),
-       "Go To on the Alfven surface does not fit it at 20 percent with its box open");
+       "Go To on the Alfven surface does not fit it at 1.92 times with its box open");
     // The search finds a shell by its name.
     E("ssFindSet('alfven'); renderSunDrawer()");
     ok(!row(alf).hidden && row("mercury").hidden, "the search does not find the Alfven surface");
@@ -3332,10 +3345,12 @@ async function countLineLists(root, given) {
       out.goTo = frame("[ssIndex('deimos')]", true);
       // L-578 (Tony, Dec 17, 2026): Go To on a shell, Mars's crust, fits
       // its whole shape across the width with 20 percent to spare; then
-      // unticked, which keeps the view, so Home below is as before.
+      // unticked, which keeps the view, so Home below is as before. Since
+      // Build 2 (L-593), Mars in the middle, its crust a shell around the
+      // middle: 1.92 times (1.2 times one zoom tap, 1.6).
       if (row("Mars: Crust")) {
         await clk(row("Mars: Crust").querySelector(".go"));
-        out.shellGoTo = frame("[ssIndex('Mars: Crust')]", true, 1.2);
+        out.shellGoTo = frame("[ssIndex('Mars: Crust')]", true, 1.2 * 1.6);
         await clk(row("Mars: Crust").querySelector(".pick"));
       }
       EF("ssHome(sunPlotDiv, false)");
@@ -3359,8 +3374,8 @@ async function countLineLists(root, given) {
     ok(phone.root === plain.root, "the opening moved when the picture was handed over after it: " + phone.root + " / " + plain.root);
     ok(!!phone.shellGoTo && phone.shellGoTo.r > plain.shellGoTo.r && phone.shellGoTo.n > 0 && just(phone.shellGoTo) &&
        phone.shellGoTo.w * 1.1 < 1 - 0.05 && phone.shellGoTo.grid,
-       "on an upright phone Go To on Mars's crust does not fit it across the width with 20 percent to spare, just " +
-       "(L-578, Dec 17), on the grid it earns: " + JSON.stringify(phone.shellGoTo) + " (without the picture " +
+       "on an upright phone Go To on Mars's crust does not fit it across the width at 1.92 times, just " +
+       "(L-578, Dec 17; L-593), on the grid it earns: " + JSON.stringify(phone.shellGoTo) + " (without the picture " +
        JSON.stringify(plain.shellGoTo) + ")");
     const x = (a, b) => (a.r / b.r).toFixed(3);
     console.log("  38: upright phone -- Centre on Mars " + x(phone.centre, plain.centre) + " times wider, " +

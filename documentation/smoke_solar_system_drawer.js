@@ -149,6 +149,10 @@
 // Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578 push
 // 6, Tony's option A of Dec 13): the count line retired; the wiring read
 // is the list button's outside count and its tap's landing.
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593 and
+// L-578, Build 2): the count's own oval and its tap; a shell's margin
+// one zoom tap wider (SHELL_FRAME_BASE times NAV_ZOOM_FACTOR) and only
+// around the middle (sunGroupWideShell).
 
 "use strict";
 const fs = require("fs");
@@ -1111,12 +1115,14 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
 [["ssOutsideUpdate();   // L-472", "the outside count is not updated at every frame change"],
  // L-578 push 6 (Tony's option A of Dec 13): the count line is retired;
  // its count is on the list button, and a tap lands on its first row.
- ['<span class="dcount" id="sun-drawer-outside" style="display: none;"></span>', "the list button has no place for its outside count (L-578 push 6)"],
+ // L-593 item 7 (Dec 17, 2026): the count an oval of its own, its own button.
+ ['<button class="drawer-btn drawer-count" type="button" id="sun-drawer-outside"', "the list button's outside count is not an oval of its own (L-578 push 6, L-593)"],
  ["    sunDrawerButtonWords();\n}", "the outside count does not reach the list button at every frame change (L-578 push 6)"],
  // L-592 (Tony's "B", Dec 17): the count lands only when tapped itself,
  // where the button also names a row; the drawer walk's section 39b walks it.
  ["const land = open && typeof ssButtonLanding === \"function\" ? ssButtonLanding(onCount) : null;", "the list button's tap does not land on the first row its counts refer to (L-578 push 6)"],
- ["const onCount = !!(t && typeof t.closest === \"function\" && t.closest(\"#sun-drawer-outside\"));", "the list button does not tell a tap on its outside count from a tap on its name (L-592)"],
+ ["btn.onclick = function () { tap(false); };", "the list button's name oval does not open the list at its own row (L-592, L-593)"],
+ ["if (countBtn) { countBtn.onclick = function () { tap(true); }; }", "the list button does not tell a tap on its outside count from a tap on its name (L-592, L-593)"],
  ["window.SolarSystemDrawer.WORDS.reset;", "the top bar's button does not read Reset in this room (L-477)"],
  ["if (ssDrawer) { ssReset(); return; }", "the top bar's button does not call Reset in this room (L-477)"],
  ["return ssHome(gd, true);", "Reset does not put back what the room opened on (L-477)"],
@@ -1180,7 +1186,8 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
  ["let r = rad > 0 ? rad * sunGroupMargin(k) :", "a shell in the root is not framed at its own margin"],
  // L-558 Part 4: the one rule. A shell at its own margin, a body at
  // the room's margin, each measured whole.
- ["return sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();", "a shell in the root is not framed at its own margin, or a body not at the room's"],
+ // L-593 (Tony's ruling 4 of Dec 17, 2026): only a shell around the middle.
+ ["return sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();", "a shell around the middle is not framed at its own margin, or a body, or another body's shell, not at the room's"],
  ["return sunLabelClose().then(function () { return ssHome(gd, true); });", "the root's Reset leaves a text box open"],
  ["SSD.inOpening(row, want)", "Reset does not put back a shell the opening ticked"]
 ].forEach(function (c) {
@@ -1191,8 +1198,12 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
 // (the drawer walk's 38 measures it on Mars's crust); and L-558, the i
 // panel closed by a tap elsewhere (walk 22c) and holding every sentence of
 // its whole box (walk 47).
-[["const SHELL_FRAME_MARGIN = 1.2;", "a ticked shell, or Go To on a shell, is not framed at 20 percent"],
- ["sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);", "a shell's tick or Go To does not keep its 20 percent across an upright phone"],
+// Build 2 (L-593, Dec 17, 2026; Tony: "I think one tick out works."):
+// one zoom tap wider, 1.2 times 1.6, and only around the middle; the
+// Scene walk's L-593 "shell" case measures it.
+[["const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE * NAV_ZOOM_FACTOR;", "a ticked shell, or Go To on a shell, is not framed one zoom tap wider than 20 percent (L-593)"],
+ ["const SHELL_FRAME_BASE = 1.2;", "a shell's base margin is not Build 1's 20 percent (L-593)"],
+ ["sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);", "a shell's tick or Go To does not keep its margin across an upright phone"],
  ["farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)", "a shell ticked in a centred view does not keep its 20 percent across an upright phone"],
  ["    infoPanelTapAway();\n}", "the i panel is not closed by a tap elsewhere (L-558, Dec 17)"],
  ["    sunInfoBoxLines(grp, box, head);", "the i panel does not print the sentences of its whole box (L-558, Dec 17)"]

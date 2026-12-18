@@ -75,6 +75,13 @@
 // Updated December 13, 2026, night (Tony's ruling of 18:37, B): after the
 // guide, his own case, zoomed in, the Moon and Mars unticked, the view
 // kept; Mars ticked, reframed (untickCase); the old reframe planted.
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593, Build
+// 2; the brief COORD_L593_five_controls_build_brief_20261217.md): the
+// guide's Earth step shows the grid and it is never turned on again on the
+// way to Halley (Tony's ruling 1 of Dec 17 on Part 1; goFaults, and a
+// planted page with World's grid off); the list button's two ovals, one
+// row, 8 px apart, the count whole, in both rooms' views at 320 to 375 px
+// and at the longest name, a planted page with the bar a block caught.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -286,7 +293,10 @@ function earthStepRead(page) {
       view: !bar || bar.hidden ? "" : Array.from(bar.querySelectorAll("button"))
         .filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })
         .map(function (b) { return b.textContent; }).join(),
-      grid: !!sunPlotDiv.layout.scene.xaxis.visible,
+      // L-593: the grid as drawn, Plotly's axes visible unless set false
+      // (World no longer sets them, its grid on from the start).
+      grid: sunPlotDiv.layout.scene.xaxis.visible !== false &&
+            !document.body.classList.contains("room-view-bare"),
       r: sunPlotDiv.layout.scene.xaxis.range[1],
       crustR: (function () {
         const c = sunGroups.filter(function (g) { return g.name === "Earth: Crust"; })[0];
@@ -318,7 +328,8 @@ async function earthRoomRead(browser, size) {
 // rows by name as the Earth line draws them, the Moon held back, World
 // pressed, the grid as the room has it; Earth's crust close up (Tony's
 // phone look of Dec 13, 15:17: the frame between the crust's reach and
-// twice it); the Moon's row at the top of the list.
+// twice it, since Build 2, L-593, 1.92 times both); the Moon's row at the
+// top of the list.
 function earthStepFaults(g, ref) {
   const out = [];
   if (g.earthRows.join(", ") !== ref.earthRows.join(", ")) {
@@ -327,8 +338,14 @@ function earthStepFaults(g, ref) {
   if (g.moon) { out.push("the Moon is already ticked, so the Moon's card has nothing to ask"); }
   if (g.view !== ref.view) { out.push("the views bar shows " + (g.view || "nothing pressed or no bar") + ", not " + ref.view); }
   if (g.grid !== ref.grid) { out.push("the grid is " + (g.grid ? "on" : "off") + ", not as the Earth room has it"); }
-  if (!(g.crustR > 0 && g.r >= g.crustR && g.r <= 2 * g.crustR)) {
-    out.push("the frame is " + g.r + " AU, not Earth's crust close up (its reach " + g.crustR + ")");
+  // L-593 item 5 (Tony's ruling 1 of Dec 17, 2026): the Earth step shows the grid.
+  if (!g.grid) { out.push("the grid is off at the guide's Earth step, not on as World has it since Dec 17"); }
+  // L-593, Build 2: the close-up is framed by the views' rule
+  // (roomViewFrameR), a shell around the middle at 1.92 since Dec 17, so
+  // the bounds, Build 1's reach to twice it, widen by the same zoom tap.
+  const CLOSE = 1.2 * 1.6;
+  if (!(g.crustR > 0 && g.r >= CLOSE * g.crustR * (1 - 1e-6) && g.r <= 2 * CLOSE * g.crustR)) {
+    out.push("the frame is " + g.r + " AU, not Earth's crust close up, 1.92 to 3.84 times its reach " + g.crustR);
   }
   if (g.moonTop === null || Math.abs(g.moonTop) > 2) {
     out.push("the Moon's row is " + (g.moonTop === null ? "not shown" : g.moonTop + " px below the list's top") + ", not at the top");
@@ -528,12 +545,13 @@ async function goRead(page, tapIt) {
   }, { ended: ended, card: card });
 }
 // The swing ends on time: within the longest step (its redraw and its
-// breath) and 50 ms of GUIDE_SWING_MS, either side; the grid turned on
-// once from Center on Earth to Halley (by Measured; leaving Earth after
-// it turns it on no more); Halley's card at the swing's end.
+// breath) and 50 ms of GUIDE_SWING_MS, either side; the grid never turned
+// on from Center on Earth to Halley, since it shows all the way (L-593,
+// Tony's ruling 1 of Dec 17, 2026: World has the grid, so the Earth step
+// shows it; until then once, by Measured); Halley's card at the swing's end.
 function goFaults(r) {
   if (!r.ended) { return "the swing never ended"; }
-  if (r.gridOn !== 1) { return "the grid was turned on " + r.gridOn + " times, not once"; }
+  if (r.gridOn !== 0) { return "the grid was turned on " + r.gridOn + " times, not never (it shows all the way since L-593)"; }
   const slack = r.longest + r.gapMs + 50;
   if (r.swingMs > r.wantMs + slack || r.swingMs < r.wantMs - slack) {
     return "the swing took " + r.swingMs + " ms in " + r.steps + " steps, not " + r.wantMs +
@@ -568,7 +586,11 @@ async function earthStepPlanted(browser) {
     { what: "the Moon's tick framed by the fold's rule",
       cut: "const worldR = (on && roomViewsGuest", put: "const worldR = (false && on && roomViewsGuest" },
     { what: "the views bar's tap not told to the guide",
-      cut: "guideSignal(\"view\", s.key, ", put: "void (\"view\", s.key, " }
+      cut: "guideSignal(\"view\", s.key, ", put: "void (\"view\", s.key, " },
+    // L-593 item 5: World with the grid off, as before Build 2.
+    { what: "World's grid left off, as before Dec 17",
+      cut: "return (!!step.grid === !bare) ? null : roomViewGrid(step.grid);",
+      put: "return roomViewGrid(step.key === \"world\" ? false : step.grid);" }
   ];
   let good = true;
   const said = [];
@@ -774,7 +796,7 @@ async function fullWalk(browser, size) {
               "the picture's area is not scrolled") && good;
     good = ok(shown.mid === shown.sun && shown.ticked && shown.moon, "back in the Sun's view, Halley ticked, the Moon still ticked") && good;
     // Events, not a clock allowed (Tony, Dec 13): the swing's end, then
-    // Halley's card; the swing on time; the grid turned on once.
+    // Halley's card; the swing on time; the grid never turned on (L-593).
     const go = await goRead(page, function () { return null; });
     const goFault = goFaults(go);
     good = ok(goFault === null, "the swing took " + go.swingMs + " ms in " + go.steps + " steps, after " + go.setupMs +
@@ -1254,14 +1276,48 @@ async function barMeasure(browser, size, room, planted) {
       await page.waitForTimeout(500);
       const bar = await rect(page, "#room-views"), btn = await rect(page, "#sun-drawer-btn");
       const line = await page.evaluate(function () { return !!document.getElementById("ss-outside"); });
-      out.push({ label: label, bar: bar, btn: btn, line: line, gap: bar && btn ? Math.round(btn.top - bar.bottom) : null });
+      out.push({ label: label, bar: bar, btn: btn, line: line, gap: bar && btn ? Math.round(btn.top - bar.bottom) : null,
+                 ovals: await ovalsRead(page) });
     }
+    // L-593 item 7: the longest name a row has, on the name's oval, with
+    // the count showing (the last view pressed, Everything, has one).
+    await page.evaluate(function () {
+      const names = sunGroups.map(function (g) { return g.name; });
+      document.getElementById("sun-drawer-label").textContent =
+        names.reduce(function (a, b) { return b.length > a.length ? b : a; }, "");
+    });
+    await page.waitForTimeout(100);
+    out.longest = await ovalsRead(page);
     return out;
   } finally { await context.close(); }
 }
+// L-593 item 7 (Tony, Dec 17, 2026: "two ovals one with the name and a
+// second if there are outside objects"): the name's oval and the count's,
+// read where both show. Returns null where the count does not show.
+async function ovalsRead(page) {
+  return page.evaluate(function () {
+    const n = document.getElementById("sun-drawer-btn"), c = document.getElementById("sun-drawer-outside");
+    if (!n || !c || c.style.display === "none") { return null; }
+    const a = n.getBoundingClientRect(), b = c.getBoundingClientRect();
+    return { name: [a.left, a.top, a.right, a.bottom], count: [b.left, b.top, b.right, b.bottom],
+             words: c.textContent, own: c.tagName === "BUTTON" && !n.contains(c),
+             countCut: c.scrollWidth > c.clientWidth + 1, width: window.innerWidth };
+  });
+}
+// The two ovals' faults: one row, apart, the count whole and on the page.
+function ovalsFaults(o) {
+  if (!o) { return null; }
+  if (!o.own) { return "the count is not an oval of its own"; }
+  const midA = (o.name[1] + o.name[3]) / 2, midB = (o.count[1] + o.count[3]) / 2;
+  if (Math.abs(midA - midB) > 2) { return "the ovals are not on one row (" + Math.round(midA) + " and " + Math.round(midB) + " px down)"; }
+  if (o.count[0] - o.name[2] < BAR_GAP - 0.5) { return "the ovals are " + Math.round(o.count[0] - o.name[2]) + " px apart, not " + BAR_GAP; }
+  if (o.countCut) { return "the count \"" + o.words + "\" is cut short"; }
+  if (o.count[2] > o.width) { return "the count runs off the page (" + Math.round(o.count[2]) + " of " + o.width + " px)"; }
+  return null;
+}
 async function barWalk(browser) {
   console.log("\n== The views bar and the list button (L-578 push 6), phones 320 to 375 px wide");
-  let good = true, least = Infinity, where = "";
+  let good = true, least = Infinity, where = "", ovalsSeen = 0;
   for (const size of BAR_SIZES) {
     for (const room of ["earth", "sun"]) {
       const m = await barMeasure(browser, size, room);
@@ -1272,7 +1328,18 @@ async function barWalk(browser) {
                   at + ": the views bar and the list button do not overlap, " + x.gap + " px apart (at least " + BAR_GAP + ")") && good;
         good = ok(!x.line, at + ": no count line on the page") && good;
         if (x.gap !== null && x.gap < least) { least = x.gap; where = at; }
+        if (x.ovals) {
+          const f = ovalsFaults(x.ovals);
+          good = ok(f === null, at + ": the list button's two ovals" + (f ? ": " + f : ", " + x.ovals.words + " beside the name")) && good;
+          good = ok(!overlaps(x.bar, { left: x.ovals.count[0], top: x.ovals.count[1], right: x.ovals.count[2], bottom: x.ovals.count[3] }),
+                    at + ": the views bar and the count's oval overlap") && good;
+          ovalsSeen++;
+        }
       }
+      const lf = ovalsFaults(m.longest);
+      good = ok(!!m.longest && lf === null, room + " at " + size.w + " x " + size.h + ", the longest name: the two ovals" +
+                (lf ? ": " + lf : (m.longest ? ", the name's oval " + Math.round(m.longest.name[2] - m.longest.name[0]) + " px, the count's " +
+                 Math.round(m.longest.count[2] - m.longest.count[0]) + " px" : ": the count did not show"))) && good;
     }
   }
   const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
@@ -1289,10 +1356,28 @@ async function barWalk(browser) {
   }
   good = ok(caught !== null, "the bar planted at push 5's 48 px is caught (" + caught + " px apart)") && good;
   console.log("  the least gap: " + least + " px (" + where + "); planted at 48 px: " + caught + " px, caught");
+  // L-593 planted: the list's bar a block again, as the rooms' chrome rule
+  // made it before Build 2; the ovals must then fail at 320 px.
+  const ocut = "display: flex; justify-content: flex-start; gap: 8px;";
+  let ocaught = null;
+  if (src.split(ocut).length === 2) {
+    const tmp = path.join(require("os").tmpdir(), "walk_ovals_planted_" + process.pid + ".html");
+    fs.writeFileSync(tmp, src.replace(ocut, "display: block;"));
+    try {
+      const m = await barMeasure(browser, BAR_SIZES[0], "earth", tmp);
+      ocaught = m.map(function (x) { return ovalsFaults(x.ovals); }).concat([ovalsFaults(m.longest)])
+        .filter(function (f) { return f !== null; })[0] || null;
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  good = ok(ocaught !== null, "the list's bar planted as a block, as before Build 2, is caught (" + ocaught + ")") && good;
+  good = ok(ovalsSeen >= 16, "the two ovals read in " + ovalsSeen + " views, of the 16 with a count (Measured and Everything, two rooms, four sizes)") && good;
+  console.log("  the two ovals read in " + ovalsSeen + " views and at the longest name; planted as a block: " + ocaught + ", caught");
   if (good) {
     stepsPassed.push("the views bar and the list button (push 6): never overlapping, at least " + BAR_GAP +
                      " px apart at 320 to 375 px in both rooms' three views, the least " + least +
-                     " px; the count line gone; the bar at push 5's 48 px planted, caught at " + caught + " px");
+                     " px; the count line gone; the bar at push 5's 48 px planted, caught at " + caught + " px; the list button's two" +
+                     " ovals on one row, 8 px apart, the count whole, in " + ovalsSeen + " views and at the longest name, planted as a" +
+                     " block, caught (" + ocaught + ")");
   }
 }
 

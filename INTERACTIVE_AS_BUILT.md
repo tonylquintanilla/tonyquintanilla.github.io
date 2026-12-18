@@ -53,7 +53,7 @@ the new exhibit brings its own.
 | Arrival frame: measure every trace once (`sunTraceExtentAu`), half-range = 1.1 x the largest visible, floored at the body's constant (`SUN_HALF_RANGE_AU` 0.25) | initSunExhibit | mechanism shared; the floor and what is visible on arrival are per-body rulings |
 | Layout builder: aspect 1:1:1 unless the body's physics says otherwise (the Sun's shells are spheres); axes state their unit; `tick0` 0 and `dtick` from `sunGridDtick(span)` | `buildSunLayout()` | per-body values, shared rules |
 | Drawer replacing the legend: rows from `legendgroup`, `legendonly` hides, Reset in every room (L-477, L-482: the Solar System room's puts back its served opening and folds its groups, `ssReset`; the Sun's and Earth's put back their arrival, `sunReset`), focus row. A row's whole left end -- edge, box and colour dot, the full row height, about 65 px -- ticks and unticks; rows are at least 44 px tall; the name or GO on an UNTICKED shell ticks it and then frames it (L-318 round 3, amending L-267's G2 in that one case; GO still never hides anything). Since L-429 (Tony, 2026-10-10: "For uniformity rename the Go buttons in all rooms to Go To and center") the button reads GO TO and sits in the true middle of every room's row: the row is a three-column grid, the left end and the name in the first, Go To in the second, the room button (Solar System room) in the third; a long name wraps onto more lines rather than being cut. Naming a DRAWN shell also opens its hover text as a text box: on the desktop and a landscape phone a scene annotation pinned to its info marker with an arrow; on a portrait phone (`sunPhonePortrait()`) a page annotation centred in the view with no arrow, same text and width (L-318 round 5). Since v1.28 (L-497, 6a) it is the ONE text box: a tap on a marker in the picture opens the same box with that marker's words, and on a desktop a mouse resting on a marker opens it and moving off closes a box the pointer opened (`plotly_hover`, `plotly_unhover`, deferred out of Plotly's event); Plotly's own hover box is off (below, One text box). A tap in the scene, on the box, or on the backdrop closes it; the backdrop also closes the drawer; unticking closes it too (L-318) Since v1.33 (L-515) one builder lists every room's rows from one plan, with a fixed row for the centre in each and the trail line at the top of a centre's drawer (One drawer for every centre) | `drawerBuildRows`, `buildSunDrawer`, `sunApplyVisibility`, `sunFocusOn`, `sunLabelShow`, `sunLabelInstall`, `sunLabelRefresh`, `sunPhonePortrait`; knobs `SUN_LABEL_WRAP_CHARS` (34), `SUN_LABEL_PHONE_X` / `_Y` (0.5), `SUN_LABEL_FONT_PX` (12) | shared |
-| Nav cluster: + / - / Home = FRAME zoom (range and dtick change together; the grid re-labels), plus four arrow buttons that turn the camera by a step scaled to the live eye distance, so a tap moves the same slice of screen at any zoom (L-310); on a portrait phone 768 px or narrower the arrow cross, Home with it, moves apart from + and - into its own holder, and the in-frame title stays (L-316). WHICH corner is set only by the `.nav-cross-apart` CSS rule in `nav_cluster.js` -- top right since round 4, after a round at the bottom left -- and the method that moves it, `crossApart(on)`, says nothing about the corner, so the next move is one CSS edit. The open drawer hides the cluster and the holder both. The page decides WHEN: `navPlaceCross()` asks `sunPhonePortrait()`, the same test the text box uses | gallery/nav_cluster.js (`crossApart`, `.nav-cross-apart`), `navFrameZoom`, `navHome`, `navCameraStep`, `navPlaceCross`, `sunPhonePortrait` | shared |
+| Nav cluster: + / - / Home = FRAME zoom (range and dtick change together; the grid re-labels), plus four arrow buttons that turn the camera by a step scaled to the live eye distance, so a tap moves the same slice of screen at any zoom (L-310); on a portrait phone 768 px or narrower the arrow cross, Home with it, moves apart from + and - into its own holder, and the in-frame title stays (L-316). WHICH corner is set only by the `.nav-cross-apart` CSS rule in `nav_cluster.js` -- top right since round 4, after a round at the bottom left -- and the method that moves it, `crossApart(on)`, says nothing about the corner, so the next move is one CSS edit. The open drawer hides the cluster and the holder both. The page decides WHEN: `navPlaceCross()` asks `sunPhonePortrait()`, the same test the text box uses | gallery/nav_cluster.js (`crossApart`, `.nav-cross-apart`), `navFrameZoom`, `navHomeButton` (L-593), `navHome`, `navCameraStep`, `navPlaceCross`, `sunPhonePortrait` | shared |
 | Click deferral: `plotly_click` -> `setTimeout(0)` -> focus | initSunExhibit | shared, CRITICAL (L-278) |
 | i-panel follows the focus; curated link per feature stamped into trace `meta` by `stampLink`; its last line, in every room, is "About Paloma's Orrery", opening the lobby's About card at index.html#about (L-475), and closing the card steps back to the room that opened it (L-480, index.html's `aboutFromRoom`). Under every focused feature, in every room, a "Report a problem" link with a line beside it (v1.28, L-458, talk D's approved words): it opens the guest book's Google Form with its message box already written, "Problem report -- <room> room, <feature>", two prompts, and "Page: <the room's address>"; the form's address and the box's field were read from the form's public page (`REPORT_FORM`), so no second form and no account. `tools/guestbook_updater.py` shows a message beginning "Problem report" to Tony as a report, private, never offered for the lobby | `renderSunInfo`, feature_renderers.js; `REPORT_FORM`, `REPORT_WORDS`, `sunReportMessage`, `sunReportLink` | shared mechanism; per-body copy and links |
 | Frame HUD: camera-following triad, Aries glyph with the frame note and its source, the ruler. A tap or hover anywhere on the triad opens the frame note, not on the Aries glyph alone; a tap on the ruler opens a note on what an AU is, its kilometres the served KM_PER_AU (IAU 2012 Resolution B2), its words resting on the IAU's Measuring the Universe page, both linked (v1.27, L-495). Since v1.29 (L-502) the HUD is a ROW across the bottom of every room (`.sun-hud`), 48 px above it, just clear of the drawer button, whose top was measured at 46.4 px on a 375 px page: the triad in its centre, drawn at three quarters (78 by 90 px over its 104 by 120 viewBox, its letters still printing at 11 px), the ruler at its right end. Since v1.30 (L-505, Tony's rulings of 2026-10-31) that end is a RULER, not a chip: its two x marks key the x marks on the three origin axis lines, a small x at every grid step and one twice the size at every second step, in the axis hue (Plotly's symbol "x"), with no hover and no drawer row, installed and restyled with the lines; its labels carry a thin dark halo. An x means nothing in the scene: circles are bodies, crosses are hover points (Tony, 2026-10-31, 20:43: "X is simply a graphical marker with no render significance"). Plotly's edge numbers are off in every room (`showticklabels: false`); the Explorer keeps its own. Mode 5 knobs, read once at load: `?tick=<minor>,<major>` (pixels, 3,6), `?ruler=<px>` (the line, 56), `?halo=<px>` (2, 0 for none); Tony kept all three as built (2026-11-02). The headless walk reads the spacing from the ruler's `data-spacing`. It is centred by `text-align`, because `body.sun-exhibit .sun-chrome` sets `display: block` and outweighs a flex rule on the HUD; the count line keeps to the triad's left (below) | `sunHud*`, `sunAuNote*`, `#sun-au-note`; `.sun-hud`, `.sun-triad`; the ruler `sunRulerX` | shared; reads the camera, never calls Plotly |
@@ -847,7 +847,8 @@ their own (Tony's ruling 14). The next section is the picture.
   own rule (`sunTicksFrameR`; the root's `ssHome`, `sunReset` through
   `navHome`), not the frame the page opened on (L-518's received note).
   Since v1.40 Home and Reset also return the view's middle to the Sun
-  (ruling 16). In the Earth room, `?exhibit=earth`, Reset centres on
+  (ruling 16); since Build 2 (L-593 item 9) Home in a line with its own
+  starting body goes to that body instead (A room's three views, below). In the Earth room, `?exhibit=earth`, Reset centres on
   Earth again at the pressed view's own opening (`roomViewReset`; the
   pilot's rule of Dec 9, every Earth visitor's since Dec 11, L-578: "A
   room's three views").
@@ -871,13 +872,19 @@ their own (Tony's ruling 14). The next section is the picture.
   trans-Neptunian objects, as in Tony's tree.
 - **How the root frames a shell** (method, v1.34). A body is framed by
   its whole drawn orbit at the room's 20 percent (the one rule, L-558
-  Part 4); a shell is framed by its whole drawn shape at 20 percent
-  (`sunGroupIsShell`, `sunGroupMargin`, `SHELL_FRAME_MARGIN` 1.2; L-578,
-  Tony's ruling of Dec 17, 2026, below); the frame holds the farthest thing ticked, each
+  Part 4); a shell around the middle is framed by its whole drawn shape
+  at 1.92 times its reach, one zoom tap wider than 20 percent
+  (`sunGroupWideShell`, `sunGroupMargin`, `SHELL_FRAME_MARGIN`, which is
+  `SHELL_FRAME_BASE` 1.2 times `NAV_ZOOM_FACTOR` 1.6; L-578, Tony's ruling
+  of Dec 17, 2026, below, and Build 2, L-593: "I think one tick out
+  works."), and a shell around another body as a body is, at the room's
+  20 percent (Tony's ruling 4 of Dec 17 on Build 2's Part 1: seen from the
+  Sun, Earth's crust reaches about 1 AU, and at 1.92 would outframe Earth's
+  own orbit); the frame holds the farthest thing ticked, each
   compared as framed (`sunOutermostShown`). A shell is a trace with a
   served shell key or `frame_element`. The outside count counts no shell.
   So the Alfven surface ticked beside the inner planets is held, and a
-  heliopause ticked frames at 1.2 times its reach, the planets small in
+  heliopause ticked frames at 1.92 times its reach, the planets small in
   the middle.
 - **?exhibit=sun** (v1.34, ruling 7). The address is in
   `EXHIBIT_ADDRESSES` (`sun: "solar-system"`), which
@@ -1066,21 +1073,37 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   - Center on (`viewCentreFrameR`, the opening camera) and a tick inside
     a centred view's fold (`viewFoldFrameR`, the visitor's camera);
   - Home and Reset (`ssHomeAtSun`, and `navHome` in a room of shells; the
-    Explorer's frame, not a cube, is kept).
+    Explorer's frame, not a cube, is kept); Home in a line with its own
+    starting body sets no new frame but the line's opening one
+    (`ssHomeAtStart`, L-593).
   Where a shell sets the frame of a tick or a Go To (`sunFrameOn`;
   `viewFoldFrameR`, the farthest framed being a shell), the narrow side's
-  spare is the shell's own, `SHELL_FRAME_MARGIN` 1.2, not
-  `VIEW_FIT_MARGIN` (L-578, Tony's phone look of Dec 17, 2026: "I think
-  this view of the sun argues for a +20% framing."), so on an upright
-  phone, where this fit and not the margin sets the frame, a shell is
-  held at 20 percent too. Measured on the page Dec 17 at 375 x 812:
-  Mercury's crust ticked 2.387e-5 to 2.598e-5 AU; the Sun's photosphere,
-  Go To in Everything, 0.006767 to 0.007352; Earth's crust, Go To,
-  6.234e-5 to 6.786e-5; the openings, Home and Reset of both rooms the
-  same to the digit as before (Sun: World 0.0067876, Measured 177.074,
-  Everything 196098.47). Walked by the drawer walk's 38 (Go To on Mars's
-  crust on an upright picture reaches the width with 20 percent, just)
-  and its shell section (the Alfven surface and the heliopause at 1.2).
+  spare is the shell's own, `SHELL_FRAME_MARGIN`, not `VIEW_FIT_MARGIN`
+  (L-578, Tony's phone look of Dec 17, 2026: "I think this view of the
+  sun argues for a +20% framing."; 1.92 since Build 2, L-593, and only
+  for a shell around the middle), so on an upright phone, where this fit
+  and not the margin sets the frame, a shell is held at its margin too;
+  a view's opening and Reset likewise where a shell is the farthest
+  (`roomViewFrameR`). Measured in Chrome on Dec 17, Build 1 to Build 2,
+  at 375 x 812 (1440 x 900 after the slash): Mercury's crust ticked
+  2.606e-5 to 4.136e-5 AU (2.047e-5 to 3.275e-5); the Sun's photosphere,
+  Go To in Everything, 0.007373 to 0.01173 (0.005581 to 0.008929);
+  Earth's crust, Go To, 6.805e-5 to 1.080e-4 (5.346e-5 to 8.553e-5); the
+  heliopause ticked 193.3 to 306.5 (145.2 to 232.3). The rooms' openings:
+  the Sun's World 0.006806 to 0.01177 (0.005597 to 0.008956), its
+  Measured 177.6 to 306.5, its Everything 1.967e5 to 3.395e5 (each a
+  view's own opening, by Reset in Build 1); Earth's World 0.004372
+  unchanged (the Sun line's cross sets it), its Measured 0.01133 to
+  0.01868, its Everything 0.01470 to 0.02538. Unchanged: the Alfven
+  surface beside the inner planets, 2.266 (Mars sets it), and every
+  planet's line's opening (the centre's own, `viewCentreFrameR`, keeps
+  `SHELL_FRAME_BASE`: nothing in a planet's scene changes in this build,
+  Tony, Dec 17). Walked by the drawer walk's 38 (Go To on Mars's crust,
+  Mars in the middle, on an upright picture reaches the width at 1.92,
+  just), its shell section (the Alfven surface and the heliopause at
+  1.92), and the Scene walk's L-593 "shell" case (the Sun's World at 1.92
+  times its chromosphere; Earth's crust at 1.92 around Earth and the
+  room's 1.2 with Mercury in the middle), each planted once.
   **An untick keeps the view** (Tony's ruling of Dec 13, 18:37, B; L-514
   and L-578): an untick, a group's Reset and an encounter room's untick
   set no frame, the camera and the zoom as they are
@@ -1501,7 +1524,8 @@ Plotly.
   09:55). Zooming in stays a cutout in every room. When ticked bodies lie
   outside the view, or ticked layers reach past it, the list button says
   how many after its arrow: "Earth", the arrow, "1 outside"
-  (`#sun-drawer-outside`, written by `sunDrawerButtonWords`, which
+  (`#sun-drawer-outside`, since Build 2 an oval of its own, below;
+  written by `sunDrawerButtonWords`, which
   `ssOutsideUpdate` calls at the end of every frame change). A body is a
   row of a served object (it has a slug), outside when its marker is past
   the box on any axis (`outsideKeys`, by `outsideCount`'s rule); a layer is
@@ -1515,11 +1539,26 @@ Plotly.
   row ("Mars: Crust v 2 outside"), it has two targets (L-592, the list
   opens at the wrong row; Tony's "B" of Dec 17, 2026): a tap on its name
   opens the list at the row it names (`sunDrawerToHandle`, the ruling of
-  Nov 16), and a tap on its count (`#sun-drawer-outside`) lands as below;
-  so with Earth's and Mars's crusts ticked, a tap on "Mars: Crust" opens
-  at Mars's crust (walked by the drawer walk's 39b). A button
-  that leads with "N not drawn" names no row, and the whole button is its
-  count. ONE TAP on the count
+  Nov 16), and a tap on its count lands as below; so with Earth's and
+  Mars's crusts ticked, a tap on "Mars: Crust" opens at Mars's crust
+  (walked by the drawer walk's 39b). TWO OVALS (L-593 item 7, Tony, Dec
+  17, 2026: "the visitor read the button as one button. I would suggest
+  two ovals one with the name and a second if there are outside
+  objects"): the count is its own button, `#sun-drawer-outside`
+  (`.drawer-btn.drawer-count`), beside the name's `#sun-drawer-btn` in
+  the bar, which is a flex row from Build 2 (`body.sun-exhibit
+  .drawer-bar.sun-chrome`; the rooms' chrome rule had made it a block),
+  left where the one button sat, 8 px apart; the name's oval gives way,
+  cut with an ellipsis, the count's never; both carry `aria-expanded`;
+  `wireSunDrawer`'s one `tap(onCount)` serves both. The count's oval shows
+  only where the button names a row; a button that leads with "N not
+  drawn" names no row, and is one oval, its count after the arrow.
+  Measured at 320 px in Chrome (DM Sans): "2 outside" 87 px, the name's
+  oval 201 px, the longest row name ("Sun: Galactic Tide (sparse at the
+  plane and poles)") cut to 134 px of text. The guide walk reads both
+  ovals in both rooms' views at 320 to 375 px and at the longest name:
+  one row, 8 px apart, the count whole; a planted bar a block again
+  caught. ONE TAP on the count
   (`ssButtonLanding(onCount)`, `ssOpenTo`) opens the whole list at the first row
   either count refers to, in the list's own order (`listOrder`): its
   group, the groups above it and its planet's fold opened, the row
@@ -2194,8 +2233,9 @@ frames, in every room, the Solar System room included: the opening, a
 tick, Home, Reset, Center on and Go To all measure it the same way.
 `sunGroupRadius` measures a group whole, the widest coordinate of its
 traces as plotted (`sunExtents`, a far line by its full served reach,
-not the cut drawn); `sunGroupMargin` gives a shell its own 20 percent
-(`SHELL_FRAME_MARGIN` 1.2, L-578) and a body the room's (`sunFrameMargin()`, the
+not the cut drawn); `sunGroupMargin` gives a shell around the middle its
+own margin (`SHELL_FRAME_MARGIN`, 1.92 since Build 2, L-593;
+`sunGroupWideShell`) and a body, or a shell around another body, the room's (`sunFrameMargin()`, the
 Solar System room's `frameMargin: 1.2`); the farthest thing ticked,
 compared as framed (`sunOutermostShown`), sets the frame; the fit
 across the picture's narrow side (`viewFitR`, `viewTracePoints`) takes
@@ -2408,10 +2448,10 @@ on the Sun from the Solar System view never open the views.
   allow list, and the block's `_declared` is restated only by
   `store_writer.restate_views` (Earth's, Dec 11, from the pilot's "only
   behind ?views=pilot"). EARTH: World draws the crust, the day-night line
-  and the Sun line and the Moon, no grid; Measured the measured shells
+  and the Sun line and the Moon, the grid; Measured the measured shells
   (crust out to the belts and the magnetotail), the same guides, the
   grid; Everything every shell and guide. THE SUN: World the photosphere
-  and the chromosphere, no guide, no grid; Measured adds the corona, the
+  and the chromosphere, no guide, the grid; Measured adds the corona, the
   Alfven surface and its usual range, the streamer belt, the termination
   shock and the heliopause, the rotation axis (`sun-rotation-axis`, the
   Sun's one guide), the grid; Everything adds the core, the radiative
@@ -2420,6 +2460,13 @@ on the Sun from the Solar System view never open the views.
   dust leave the Sun's fold on its second pass (Tony, Dec 11; L-558). A
   shell is named by its served key, a guide by the key a shared link
   gives its row (`SceneAddress.rowKey`). Each step sits inside the next.
+  THE GRID IS ON IN ALL THREE VIEWS OF BOTH ROOMS since Dec 17 (L-593
+  item 5, Tony: "the World view should have the grid. This is the most
+  glaring change."): World's `grid` set true through the writer's allow
+  list and each block's `_declared` restated with `GRID_IN_WORLD`
+  (`store_writer.py`); served on the push alone, as the page reads the
+  block from `data/objects_config.json` and the cache carries no grid.
+  Until then World drew none.
 - THE LOGIC with no browser is `gallery/room_views.js` (`RoomViews`:
   `bodyOf`, `shown`, `read`, `stepOf`, `draws`, `boxText`), by L-338.
 - THE CONTROL, `#room-views`, three buttons with the served labels,
@@ -2441,18 +2488,23 @@ on the Sun from the Solar System view never open the views.
   on the first step (`roomViewsOpen`, after boot's Centre on Earth; on
   `?exhibit=sun` at the end of `ssFoldsAtOpening`, the room having ticked
   no body, `ownOpening`, and taken no kept ticks), framed by the room's
-  one rule, the farthest thing the step draws plus 20 percent
-  (`roomViewFrameR`, the room's margin `sunFrameMargin`): each shell by
+  one rule, the farthest thing the step draws plus 20 percent, a shell
+  around the middle at its own margin, 1.92 since Build 2
+  (`roomViewFrameR`, each row's `sunGroupMargin`, the upright phone's fit
+  at the shell's margin where a shell is the farthest; Tony, Dec 17,
+  20:34, "Yes"): each shell by
   its whole drawn shape, and the Moon's whole orbit when the step draws
   the Moon (Dec 10, Tony's phone look of Dec 9: World had framed the crust
   alone, the Moon's orbit was stowed outside the view, and "1 ticked body
   is outside this view" showed), then the Sun line's cross in World (the
   Sun line section). A guide sets no frame. A view's opening and its
-  Reset are at 20 percent in both rooms (Tony's decision D of Dec 11, "my
-  ruling of Dec 9 and 10"), and a tick or Go To on a shell at its own 20
-  (`SHELL_FRAME_MARGIN`; Tony's "+20% framing" of Dec 17, L-578), the
-  openings and Resets unmoved by it. Measured Dec 11 in jsdom: the Sun's World
-  at +/-0.005597 AU, 1.2 times the chromosphere. Measured on Dec 10, phone upright: World's half-range
+  Reset were at 20 percent in both rooms from Tony's decision D of Dec 11
+  ("my ruling of Dec 9 and 10") to Build 2; since then a shell around the
+  middle sets them at its own margin, as it sets a tick or Go To on it
+  (`SHELL_FRAME_MARGIN`; Tony's "+20% framing" of Dec 17, L-578, and "I
+  think one tick out works.", L-593). Measured Dec 17 in Chrome at 1440 x
+  900: the Sun's World at +/-0.008956 AU, 1.92 times the chromosphere
+  (the numbers by view in the fit section above). Measured on Dec 10, phone upright: World's half-range
   1.74 times the Moon's orbit's far reach. The card seen over the room in
   the Dec 9 browser look was the i note (L-494), shown once on any first
   visit where the guide does not run, not the guide, which runs only in
@@ -2461,7 +2513,8 @@ on the Sun from the Solar System view never open the views.
   fold rows and the Moon, never removing a row (a body folded under Earth
   that is not the Moon is the visitor's); restyles; fits the Sun line;
   shows or hides the grid, the coloured axis lines and their ticks, and
-  the HUD (`roomViewGrid`, body class `room-view-bare`); closes an open
+  the HUD (`roomViewGrid`, body class `room-view-bare`; a step that keeps
+  the grid as shown draws nothing again, L-593); closes an open
   box; and writes the address. THE CAMERA AND THE ZOOM ARE KEPT (Tony:
   "I'll judge the framing on my phone"). The rows a step decides are the
   room's own (`roomViewRows`, `roomViewOwnTrace`): Earth's fold and the
@@ -2470,7 +2523,39 @@ on the Sun from the Solar System view never open the views.
   planet's shell, a fold's child the visitor ticked; L-482's rule, Dec 11,
   after the shell Reset walk found them kept), closes the drawer, puts
   the room's body at the middle again (Centre on Earth; the Sun by
-  `viewShiftTo`) and frames the step's own opening.
+  `viewShiftTo`) and frames the first step's opening, World pressed,
+  whichever view was pressed or none, the three buttons back if they had
+  left (L-593 item 10, Tony's rulings of Dec 17; until then the step
+  pressed). Reset notes the frame again for Home (`ssStartFrameNote`).
+- THE STARTING BODY, AND THE BUTTONS LEAVE WITH IT (L-593 items 1, 8
+  and 9; Tony's rulings of Dec 17, 2026, the brief
+  COORD_L593_five_controls_build_brief_20261217.md (the orrery) and his rulings 2 to
+  4 on its Part 1: "The 3 views are an entry point only not a menu.").
+  THE STARTING BODY is the body the page started on, read from its address
+  once the room has opened (`ssStartMark`, at boot, after `ssSceneMark`;
+  `ssStartKey`): Earth on `?exhibit=earth`; on a front-page line's scene
+  centred on a body, that body (the seven planets' lines, the Pluto
+  system's barycenter); else the Sun (the Sun's line, a group's scene --
+  the belts, the comets, the spacecraft -- Explore, Everything, Show me
+  around, the plain address). `ssStartFrameR` is the frame the line
+  opened on, noted again after Reset. THE BUTTONS LEAVE when the middle
+  leaves the starting body by any control -- Center on, Go To, Home,
+  the trail -- one mechanism in `viewShiftTo` (`roomViewsLeaving`,
+  `roomViewsLeave`): the bar gone, `room-views-on` off, every box whole,
+  nothing ticked changed; they do not come back when the middle returns
+  (`roomViewsGone`), only on Reset, World pressed, or a new entry. The
+  guide's Earth (L-578 push 7) leaves by the same rule, its steps let go
+  as before. HOME (`navHomeButton`), in a line with its own starting body
+  (`ssStartHomes`: Earth's, the seven planets', the Pluto system's), goes
+  to that body at the frame the line opened on (`ssHomeAtStart`; not the
+  frame of every ticked body, Tony's ruling 3), the opening camera, the
+  list closed, nothing ticked changed, the buttons not back; elsewhere
+  Home is as before (`navHome`), and Center on the Sun, the trail's
+  "Solar system" and the guide still go to the Sun. Measured in Chrome
+  Dec 17: Earth's room, Center on Mercury, then Home, centred on Earth at
+  0.004372 AU, the opening's (1.481 at the Sun before); Mars's line, Earth
+  ticked, Home, Mars at 0.0002286 (2.266 at the Sun before); the belt's
+  line, Home, the Sun as before.
 - A SHARED SCENE (`?exhibit=earth&show=...` or `?exhibit=sun&show=...`,
   Dec 11) keeps its rows: `roomViewsOpen(linkRows)` mounts the control
   with no step pressed (`roomViewKey` null), so boxes are whole and the
@@ -2496,8 +2581,15 @@ on the Sun from the Solar System view never open the views.
 - CHECKS. `smoke_arrival.js`'s views section, for both rooms (every name
   against the real scene, the nesting, the cuts, the views read on every
   Earth or Sun room address and no other, a shared scene kept, the
-  opening's 20 percent, planted breaks for each room, the Sun's a
-  misspelt key); `walk_scene_address.js` steps 7 and 10;
+  opening's margin by row, planted breaks for each room, the Sun's a
+  misspelt key); `walk_line_scenes.js`'s L-593 cases (the starting body
+  of six addresses; the bar gone on Center on in both rooms and not back
+  on Center on Earth, nothing ticked changed; Reset World in both rooms
+  after Everything and after the bar left; Home in Earth's, Jupiter's and
+  the Pluto system's lines to the starting body at the opening frame, the
+  belt's to the Sun; World's grid in both rooms; the shell's 1.92 around
+  the middle only; the count's own oval), each rule broken once on a
+  planted page, the grid on a planted config; `walk_scene_address.js` steps 7 and 10;
   `walk_solar_system_drawer.js` sections 27 and 34;
   `walk_shell_reset.js`, both rooms;
   `smoke_hover_budget.js` (the box goes through `roomViewBoxText`, the
@@ -3019,8 +3111,9 @@ choice is kept.
   the middle is Earth, Earth's three views work here as in the Earth room
   (`roomViewsOnNow`: the views bar, each box cut to the view's depth); the
   middle moved anywhere else (Take me there's `navHome`, Reset, another
-  Center on) ends it first (`viewShiftTo`, `roomViewsGuestOff`: the bar
-  gone, the grid back, every box whole, the rows kept). Center on Earth
+  Center on) ends it first (`viewShiftTo`, `roomViewsLeave`, since L-593
+  the rooms' rule too: the bar gone, the grid back where a view left it
+  off, every box whole, the rows kept). Center on Earth
   outside the guide is unchanged. Checked by the guide walk, in Chrome:
   at each phone size, Earth's rows drawn by name, the view, the grid and
   the frame held to the Earth room opened at the same size, the Moon held
@@ -3034,7 +3127,10 @@ choice is kept.
   three scene types when we do the moon", and his "Yes, build it with
   those words"). With the Moon held back, the view is framed by the
   room's rule on what it draws now, Earth's crust close up (0.00007 AU on
-  Dec 13, the Sun line's cross as short as the crust), the World view's
+  Dec 13, the Sun line's cross as short as the crust; since Build 2, L-593,
+  one zoom tap wider with the views' rule, as the Sun's World is: 1.08e-4
+  AU at 390 x 844 in Chrome, 2.43 times the crust, the guide walk holding
+  it between 1.92 and 3.84 times), the World view's
   own frame kept (`roomViewGuestWorldR`). The Moon's card waits
   `GUIDE_EARTH_LOOK_MS` (3000) after the view reaches Earth, not 1200, so
   the close-up is seen. The Moon's tick frames the World view's own frame
@@ -3047,20 +3143,26 @@ choice is kept.
   pause timed in the page from the view reaching Earth to the Moon's card
   (2.5 s at least), and four more planted pages are caught by name: the
   pause back at 1.2 s, the close-up left out, the Moon's tick framed by
-  the fold's rule, the bar's tap not told to the guide.
-  Leaving Earth (`roomViewsGuestOff`) puts the grid back only where the
-  view left it off (World); after Measured or Everything it is on already,
-  and a second relayout cost Take me there about a second. The walk times
+  the fold's rule, the bar's tap not told to the guide; and since L-593
+  World's grid left off, as before Dec 17.
+  Leaving Earth (`roomViewsLeave`) puts the grid back only where a view
+  left it off; since L-593 no served view does, and a step that keeps
+  the grid as shown draws nothing again (`roomViewSet`; it still updates
+  the readout and the outside count, `sunHudUpdate`), as a second
+  relayout cost Take me there about a second. The walk times
   Take me there by the page's events, not a clock allowed (Tony, Dec 13,
-  before his commit; `watchArm`, `goRead`, `goFaults`): the grid turned on
-  once from Center on Earth to Halley; the swing timed from its first
+  before his commit; `watchArm`, `goRead`, `goFaults`): the grid never
+  turned on from Center on Earth to Halley, as it shows all the way
+  (Tony's ruling 1 of Dec 17 on Build 2; until then once, by Measured);
+  the swing timed from its first
   camera move to its last, held to `GUIDE_SWING_MS` within its longest
   move, its length printed; Halley's card as it ends. Measured Dec 13 in
   headless Chrome (no graphics card): 908 ms in 5 moves at 390 x 844, 929
   ms in 6 at 375 x 667, the longest redraw 116 ms; then about 250 ms for
   the readout (`sunHudUpdate`) before the card. Under the old 18 moves it
   took 2.8 to 4.5 s there. Planted, each caught by name: the swing timed
-  by its 18 moves (2785 ms), the grid turned on twice.
+  by its 18 moves (2785 ms), the grid turned on again on leaving Earth
+  (once, where it should be never).
 - **Take me there** (`guideGo`, Tony's "Yes, C"; since L-578 push 4
   Halley sits in Closed orbits, the fold below opened in its place): the text box closed;
   `navHome`, the trail line's "Solar system", the Sun's view with the ticks

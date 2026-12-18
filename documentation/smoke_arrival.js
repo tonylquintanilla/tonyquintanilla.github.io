@@ -56,6 +56,9 @@
 // steps as it checks Earth's, against the real Sun scene, with a planted
 // misspelt Sun key; ?exhibit=sun opens on the Sun's views; a view's
 // opening frames what the step draws plus 20 percent, roomViewFrameR.)
+// Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593 and
+// L-578, Build 2): a view's opening frames each row at its own margin
+// (sunGroupMargin), a shell around the middle one zoom tap wider.
 
 "use strict";
 const fs = require("fs");
@@ -574,11 +577,14 @@ require(path.join(root, "gallery", "room_views.js"));
   const reads = page.split("RoomViews.read(").length - 1;
   if (reads !== 1) { fail("views: the page reads the views " + reads + " times, not once (roomViewsOpen)"); }
   // Decision D (Tony, Dec 11, his ruling of Dec 9 and 10): a view's
-  // opening frames the farthest thing the step draws plus 20 percent.
+  // opening frames the farthest thing the step draws plus 20 percent;
+  // since Build 2 (L-593, Tony, Dec 17, 20:34, "Yes"), a shell around the
+  // middle one zoom tap wider, its margin set per row (sunGroupMargin).
   const framer = /function roomViewFrameR\(keys\) \{[\s\S]*?\n\}/.exec(page);
-  if (!framer || !/sunGroupRadius\(i\) \* sunFrameMargin\(\)/.test(framer[0]) ||
+  if (!framer || !/sunGroupRadius\(i\) \* sunGroupMargin\(i\)/.test(framer[0]) ||
+      !/farShell \? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN/.test(framer[0]) ||
       page.indexOf("const r = roomViewFrameR(keys) || viewCentreFrameR(centre, keys, false);") < 0) {
-    fail("views: a view's opening is not framed on what the step draws plus the room's 20 percent (roomViewFrameR)");
+    fail("views: a view's opening is not framed on what the step draws plus the room's 20 percent, a shell around the middle at its own margin (roomViewFrameR)");
   }
 
   // Planted.
