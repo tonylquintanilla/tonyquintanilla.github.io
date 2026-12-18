@@ -345,10 +345,14 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       (vis("sun-drawer-chev") ? " \u25BC" : "") +
       (vis("sun-drawer-outside") ? " " + d.getElementById("sun-drawer-outside").textContent : "");
   };
+  // L-592 (Tony's "B", Dec 17): where the button names a row and shows
+  // "N outside" beside it, the count is its own target, so the tap is on
+  // the count; a button that leads with "N not drawn" is tapped whole.
   const tapLands = async (w) => {
     let hit = null;
     w.Element.prototype.scrollIntoView = function () { hit = this; };
-    await click(w, "sun-drawer-btn");
+    const countShown = w.document.getElementById("sun-drawer-outside").style.display !== "none";
+    await click(w, countShown ? "sun-drawer-outside" : "sun-drawer-btn");
     const name = hit && hit.dataset && hit.dataset.k !== undefined && !hit.hidden
       ? w.eval("sunGroups[" + Number(hit.dataset.k) + "].name") : null;
     w.eval("setSunDrawer(false)"); await settle();

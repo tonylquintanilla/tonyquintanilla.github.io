@@ -424,12 +424,14 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["if (ssFoldNeeds(h)) { setTimeout(function () { ssFoldBuild(h); }, 0); }", "Find on a centre does not draw its fold, so Earth's shells are not found with it"],
  // L-514 session 2 (Tony's rulings of 2026-11-15): every place that sets
  // a frame calls the fit, and the grid spacing follows the frame widened.
- ["const fit = ViewCentre.fitAcross(pts, r, c, box.width, box.height, VIEW_FIT_MARGIN);", "the fit is not worked out from the picture's own width and height"],
+ // L-578 (Dec 17, 2026): the spare is VIEW_FIT_MARGIN unless a caller
+ // names another (a shell's tick and Go To, SHELL_FRAME_MARGIN).
+ ["const fit = ViewCentre.fitAcross(pts, r, c, box.width, box.height,\n                                     typeof margin === \"number\" ? margin : VIEW_FIT_MARGIN);", "the fit is not worked out from the picture's own width and height"],
  ["const VIEW_FIT_MARGIN = 1.1;", "the fit's margin is not 10 percent"],
  ["if (r > 0) { return viewFitR(r, framed, true, cam || NAV_SUN_CAMERA); }", "Center on a centre with shells, or a shared link's moon, is not fitted"],
  ["return r > 0 ? viewFitR(r, framed, true, cam || NAV_SUN_CAMERA) : EX.halfRangeAu;", "Center on a centre framed on its moons' orbits is not fitted"],
- ["return r > 0 ? viewFitR(r, framed, false, viewLiveCamera())", "a tick in a centred view's fold is not fitted"],
- ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera());\n    }\n    const d = sunGridDtick(2 * r);", "a tick or Go To (an untick sets no frame since Tony's ruling of Dec 13, 18:37) is not fitted, or its grid spacing is worked out before the fit"],
+ ["return r > 0 ? viewFitR(r, framed, false, viewLiveCamera(),\n                            farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)", "a tick in a centred view's fold is not fitted"],
+ ["r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera(),\n                     sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);\n    }\n    const d = sunGridDtick(2 * r);", "a tick or Go To (an untick sets no frame since Tony's ruling of Dec 13, 18:37) is not fitted, or its grid spacing is worked out before the fit"],
  ["r = viewFitR(r, viewShownGroups(), false, NAV_SUN_CAMERA);", "Home and Reset in the Solar System room are not fitted"],
  ["const r = isSun ? viewFitR(homeR, viewShownGroups(), false, NAV_SUN_CAMERA) : homeR;\n        const d = sunGridDtick(2 * r);", "Home and Reset in a room of shells are not fitted, or the grid is worked out before the fit"],
  ["const fitR = viewFitPoints(gd, arrivalR, pts, NAV_SUN_CAMERA);", "a room's opening is not fitted"],

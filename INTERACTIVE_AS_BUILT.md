@@ -871,13 +871,13 @@ their own (Tony's ruling 14). The next section is the picture.
   trans-Neptunian objects, as in Tony's tree.
 - **How the root frames a shell** (method, v1.34). A body is framed by
   its whole drawn orbit at the room's 20 percent (the one rule, L-558
-  Part 4); a shell is framed by its whole drawn shape at 10 percent, as the Sun
-  room framed it (`sunGroupIsShell`, `sunGroupMargin`,
-  `SHELL_FRAME_MARGIN`); the frame holds the farthest thing ticked, each
+  Part 4); a shell is framed by its whole drawn shape at 20 percent
+  (`sunGroupIsShell`, `sunGroupMargin`, `SHELL_FRAME_MARGIN` 1.2; L-578,
+  Tony's ruling of Dec 17, 2026, below); the frame holds the farthest thing ticked, each
   compared as framed (`sunOutermostShown`). A shell is a trace with a
   served shell key or `frame_element`. The outside count counts no shell.
   So the Alfven surface ticked beside the inner planets is held, and a
-  heliopause ticked frames at 1.1 times its reach, the planets small in
+  heliopause ticked frames at 1.2 times its reach, the planets small in
   the middle.
 - **?exhibit=sun** (v1.34, ruling 7). The address is in
   `EXHIBIT_ADDRESSES` (`sun: "solar-system"`), which
@@ -1067,6 +1067,20 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
     a centred view's fold (`viewFoldFrameR`, the visitor's camera);
   - Home and Reset (`ssHomeAtSun`, and `navHome` in a room of shells; the
     Explorer's frame, not a cube, is kept).
+  Where a shell sets the frame of a tick or a Go To (`sunFrameOn`;
+  `viewFoldFrameR`, the farthest framed being a shell), the narrow side's
+  spare is the shell's own, `SHELL_FRAME_MARGIN` 1.2, not
+  `VIEW_FIT_MARGIN` (L-578, Tony's phone look of Dec 17, 2026: "I think
+  this view of the sun argues for a +20% framing."), so on an upright
+  phone, where this fit and not the margin sets the frame, a shell is
+  held at 20 percent too. Measured on the page Dec 17 at 375 x 812:
+  Mercury's crust ticked 2.387e-5 to 2.598e-5 AU; the Sun's photosphere,
+  Go To in Everything, 0.006767 to 0.007352; Earth's crust, Go To,
+  6.234e-5 to 6.786e-5; the openings, Home and Reset of both rooms the
+  same to the digit as before (Sun: World 0.0067876, Measured 177.074,
+  Everything 196098.47). Walked by the drawer walk's 38 (Go To on Mars's
+  crust on an upright picture reaches the width with 20 percent, just)
+  and its shell section (the Alfven surface and the heliopause at 1.2).
   **An untick keeps the view** (Tony's ruling of Dec 13, 18:37, B; L-514
   and L-578): an untick, a group's Reset and an encounter room's untick
   set no frame, the camera and the zoom as they are
@@ -1497,8 +1511,16 @@ Plotly.
   and the Sun line are neither. The count is bodies and layers together,
   one number; at zero there are no words. Where a scene's "N not drawn"
   also applies (below), both share the words after the arrow, "3 not
-  drawn, 1 outside", never added together. ONE TAP on the button
-  (`ssButtonLanding`, `ssOpenTo`) opens the whole list at the first row
+  drawn, 1 outside", never added together. Where the button also names a
+  row ("Mars: Crust v 2 outside"), it has two targets (L-592, the list
+  opens at the wrong row; Tony's "B" of Dec 17, 2026): a tap on its name
+  opens the list at the row it names (`sunDrawerToHandle`, the ruling of
+  Nov 16), and a tap on its count (`#sun-drawer-outside`) lands as below;
+  so with Earth's and Mars's crusts ticked, a tap on "Mars: Crust" opens
+  at Mars's crust (walked by the drawer walk's 39b). A button
+  that leads with "N not drawn" names no row, and the whole button is its
+  count. ONE TAP on the count
+  (`ssButtonLanding(onCount)`, `ssOpenTo`) opens the whole list at the first row
   either count refers to, in the list's own order (`listOrder`): its
   group, the groups above it and its planet's fold opened, the row
   scrolled into view with its Go To; with no count, the tap only opens
@@ -2172,8 +2194,8 @@ frames, in every room, the Solar System room included: the opening, a
 tick, Home, Reset, Center on and Go To all measure it the same way.
 `sunGroupRadius` measures a group whole, the widest coordinate of its
 traces as plotted (`sunExtents`, a far line by its full served reach,
-not the cut drawn); `sunGroupMargin` gives a shell its own 10 percent
-(`SHELL_FRAME_MARGIN`) and a body the room's (`sunFrameMargin()`, the
+not the cut drawn); `sunGroupMargin` gives a shell its own 20 percent
+(`SHELL_FRAME_MARGIN` 1.2, L-578) and a body the room's (`sunFrameMargin()`, the
 Solar System room's `frameMargin: 1.2`); the farthest thing ticked,
 compared as framed (`sunOutermostShown`), sets the frame; the fit
 across the picture's narrow side (`viewFitR`, `viewTracePoints`) takes
@@ -2425,11 +2447,11 @@ on the Sun from the Solar System view never open the views.
   the Moon (Dec 10, Tony's phone look of Dec 9: World had framed the crust
   alone, the Moon's orbit was stowed outside the view, and "1 ticked body
   is outside this view" showed), then the Sun line's cross in World (the
-  Sun line section). A guide sets no frame. Shells were framed at 10
-  percent until Dec 11; Tony's decision D of that day ("my ruling of Dec
-  9 and 10") puts a view's opening and its Reset at 20 percent in both
-  rooms, while a tick or Go To on a shell in the Solar System room keeps
-  its 10 (`SHELL_FRAME_MARGIN`). Measured Dec 11 in jsdom: the Sun's World
+  Sun line section). A guide sets no frame. A view's opening and its
+  Reset are at 20 percent in both rooms (Tony's decision D of Dec 11, "my
+  ruling of Dec 9 and 10"), and a tick or Go To on a shell at its own 20
+  (`SHELL_FRAME_MARGIN`; Tony's "+20% framing" of Dec 17, L-578), the
+  openings and Resets unmoved by it. Measured Dec 11 in jsdom: the Sun's World
   at +/-0.005597 AU, 1.2 times the chromosphere. Measured on Dec 10, phone upright: World's half-range
   1.74 times the Moon's orbit's far reach. The card seen over the room in
   the Dec 9 browser look was the i note (L-494), shown once on any first
@@ -2871,6 +2893,30 @@ keeps its place after. The text box a tap opens is unchanged. Walked by
 the Scene walk, which prints the marked rows by name. A planet's surface
 prints its words in three headed parts instead of its `about` (L-558; A
 planet's surface, above).
+
+**The panel holds the whole box** (L-558, Tony, Dec 17, 2026: "the i
+panel should consistently hold all the words of the 3 views too.").
+For a shell or a feature (`sunGroupIsShell`), after the panel is built,
+`sunInfoBoxLines` reads the info cross's whole text (no view pressed),
+cut as the box cuts it (`GalleryTextBox.bullets`), and prints each
+sentence the panel does not already hold in a list under the panel's
+name (`.info-box-lines`), in the box's order, word for word; the panel's
+own parts stay where they were. Measured Dec 17 on the page: 189 such
+sentences over all 56 served shells and features, among them each
+surface's radius line ("Radius: 2,439.4 km (0.0000163 AU)"); none
+missing after. Walked by the drawer walk's 47 (every shell's panel
+holds every sentence of its box, the added ones in order, under the
+name); the Surface walk's three parts are unchanged.
+
+**A tap elsewhere closes the panel** (L-558, Tony, Dec 17, 2026: "we
+should be able to close the i panel with a tap elsewhere like the
+hover."). `infoPanelTapAway`, wired once from `wireInfoToggle`: a tap
+anywhere outside the open panel, the i button and the first visit's
+note closes the panel and clears the i button, and the tap still does
+its own job (a box, the list, a view). A tap is the text box's own test
+(`GalleryTapHover.isTap`, `SUN_LABEL_TAP_PX`, `SUN_LABEL_TAP_MS`), so a
+drag that turns the picture leaves the panel open. The i button still opens and
+closes it; a link inside it still opens. Walked by the drawer walk's 22c.
 
 ## A first visit's guide
 

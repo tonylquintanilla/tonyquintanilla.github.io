@@ -1078,6 +1078,45 @@ async function surfaces(root, given) {
   console.log("  46: planted opening (Mercury's crust in its drawn): " + caught + ", caught");
 }
 
+// 47. L-558 (Tony, Dec 17, 2026: "the i panel should consistently hold
+// all the words of the 3 views too."): on a fresh page with every fold
+// built, each shell's and feature's i panel holds every sentence its whole
+// text box holds (the info cross's own text, read as the box reads it,
+// GalleryTextBox.bullets), word for word; the sentences the panel printed
+// before are where they were, and the rest stand in a list under the
+// panel's name, in the box's order. Prints the shells read, the sentences
+// held and how many the list adds (189 over 56 on the served cache, Dec
+// 17). WALK_FULL_PAGE (a planted copy, by hand) reaches it too.
+async function infoWords(root, given) {
+  const w = await h.boot(root, "solar-system", given,
+    process.env.WALK_FULL_PAGE ? { page: process.env.WALK_FULL_PAGE } : undefined);
+  for (let i = 0; i < 6; i++) { await h.done(); }
+  await w.eval("(async function () { var ks = Object.keys((ssFoldPayload && ssFoldPayload.fold_features) || {}); " +
+    "for (var i = 0; i < ks.length; i++) { if (ssFoldNeeds(ks[i])) { await ssFoldBuild(ks[i]); } } })()");
+  for (let i = 0; i < 6; i++) { await h.done(); }
+  const r = w.eval("(function () { var norm = function (s) { var d = document.createElement('div'); d.innerHTML = s; " +
+    "return (d.textContent || '').replace(/\\u2022/g, '').replace(/\\s+/g, ' ').trim(); }; " +
+    "var box = document.getElementById('sun-info-focus'); var out = { shells: 0, held: 0, added: 0, bad: [] }; " +
+    "for (var k = 0; k < sunGroups.length; k++) { if (!sunGroupIsShell(k)) { continue; } var g = sunGroups[k]; " +
+    "var ti = GalleryFeatures.labelTraceIndex(sunPlotDiv.data, g.indices); var m = ti >= 0 ? sunPlotDiv.data[ti] : null; " +
+    "if (!m || !Array.isArray(m.text) || typeof m.text[0] !== 'string') { continue; } out.shells++; " +
+    "var lines = GalleryTextBox.bullets(m.text[0]).split('<br>').slice(1).map(norm).filter(Boolean); " +
+    "renderSunInfo(g); var pt = norm(box.innerHTML); " +
+    "var miss = lines.filter(function (l) { return pt.indexOf(l) < 0; }); out.held += lines.length - miss.length; " +
+    "var add = Array.prototype.map.call(box.querySelectorAll('.info-box-lines li'), function (li) { return norm(li.innerHTML); }); " +
+    "out.added += add.length; var at = add.map(function (s) { return lines.indexOf(s); }); " +
+    "var ordered = at.every(function (x, i) { return x >= 0 && (i === 0 || x > at[i - 1]); }); " +
+    "var first = box.children[1]; var under = !add.length || (first && first.classList.contains('info-box-lines')); " +
+    "if (miss.length || !ordered || !under) { out.bad.push(g.key + ': ' + (miss.length ? 'missing \\'' + miss[0] + '\\'' + " +
+    "(miss.length > 1 ? ' and ' + (miss.length - 1) + ' more' : '') : (!ordered ? 'added out of the box\\'s order or reworded' : 'added not under the name'))); } } " +
+    "return out; })()");
+  ok(r.shells > 0 && r.held > 0, "47: no shell's i panel was read: " + JSON.stringify(r));
+  ok(r.bad.length === 0, "47: an i panel does not hold every sentence of its whole box, word for word, in the box's order " +
+     "(L-558, Dec 17): " + r.bad.slice(0, 4).join("; ") + (r.bad.length > 4 ? "; and " + (r.bad.length - 4) + " more" : ""));
+  ok(h.errors.length === 0, "47: errors: " + h.errors.join(" | "));
+  console.log("  47: " + r.shells + " shells' i panels hold all " + r.held + " sentences of their whole boxes; " +
+              r.added + " added under the name, in the box's order");
+}
 async function countLineLists(root, given) {
   const fs = require("fs"), path = require("path");
   // 44a. The Solar System room's own opening.
@@ -1116,12 +1155,14 @@ async function countLineLists(root, given) {
   // the first of those rows, in the list's order, the row shown, its Go To there.
   const order = E("SolarSystemDrawer.listOrder(ssDrawer.rows).map(r => r.key)");
   const first = want.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
+  // L-592 (Tony's "B", Dec 17): the button names the Sun and counts the
+  // layers beside it, so the tap that lands on the count is on the count.
   let hit = null;
   w.Element.prototype.scrollIntoView = function () { hit = this; };
-  await click(d.getElementById("sun-drawer-btn"));
+  await click(d.getElementById("sun-drawer-outside"));
   const hitKey = hit && hit.dataset && hit.dataset.k !== undefined ? E("sunGroups[" + Number(hit.dataset.k) + "].key") : null;
   ok(d.body.classList.contains("sun-drawer-open") && hitKey === first && !hit.hidden,
-     "one tap on the list button does not open the list at " + first + ", the first layer past the view in the list: " + hitKey);
+     "one tap on the list button's count does not open the list at " + first + ", the first layer past the view in the list: " + hitKey);
   ok(hit && hit.querySelector(".go") && !hit.querySelector(".go").hidden, "the row the tap lands on has no Go To");
   ok(d.getElementById("sun-find-count").hidden, "the tap opened a list of its own, not the whole list");
   // 44e. Go To on the farthest: it is framed, the list closes, and
@@ -1932,7 +1973,35 @@ async function countLineLists(root, given) {
     if (d.getElementById("info-panel").classList.contains("open") !== panelWas) {
       await click(d.getElementById("info-toggle"));
     }
-    const pointed = E("sunPlotDiv.data").filter(t => /button top right/.test(String(t.text || "")));
+    // 22c. L-558 (Tony, Dec 17, 2026: "close the i panel with a tap
+    // elsewhere like the hover."): a tap in the picture closes the open i
+    // panel; a tap inside it, a drag that turns the picture, and the i
+    // button itself do as before.
+    {
+      const pan = d.getElementById("info-panel"), tog = d.getElementById("info-toggle");
+      const isOpen = () => pan.classList.contains("open");
+      const press = async (el, x0, x1) => {
+        el.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: x0, clientY: 100 }));
+        el.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true, cancelable: true, clientX: x1, clientY: 100 }));
+        await h.done();
+      };
+      const plot = w.eval("sunPlotDiv");
+      if (!isOpen()) { await click(tog); }
+      ok(isOpen(), "22c: the i button did not open the i panel");
+      await press(pan, 100, 100);
+      ok(isOpen(), "22c: a tap inside the i panel closed it");
+      await press(plot, 100, 160);
+      ok(isOpen(), "22c: a drag across the picture closed the i panel");
+      await press(plot, 100, 101);
+      ok(!isOpen() && !tog.classList.contains("active"), "22c: a tap in the picture did not close the i panel");
+      if (isOpen()) { await click(tog); }
+      await click(tog);
+      const reopened = isOpen();
+      await click(tog);
+      ok(reopened && !isOpen(), "22c: the i button no longer opens and closes the i panel");
+      if (isOpen() !== panelWas) { await click(tog); }
+    }
+    const pointed =E("sunPlotDiv.data").filter(t => /button top right/.test(String(t.text || "")));
     ok(pointed.length === 0, "a text box still ends with the old pointer sentence: " +
        pointed.map(t => t.legendgroup).join(", "));
 
@@ -2261,19 +2330,22 @@ async function countLineLists(root, given) {
        "the heliopause is not listed after Pluto and the trans-Neptunian objects: " + at(helio));
     // Ticked beside Earth (the walk's opening), the Alfven surface draws
     // and Earth, at 20 percent, still sets the frame.
+    // L-578 (Tony, Dec 17, 2026: "argues for a +20% framing"): a ticked
+    // shell and Go To on a shell are framed whole at 20 percent, not 10.
+    const SHELL_AT = 1.2;
     await pick(alf);
-    ok(shown(alf) && near(range(), Math.max(radius("earth"), extent(alf) * 1.1)),
+    ok(shown(alf) && near(range(), Math.max(radius("earth"), extent(alf) * SHELL_AT)),
        "the Alfven surface ticked beside Earth: frame " + range());
-    // The heliopause is framed whole, at 10 percent.
+    // The heliopause is framed whole, at 20 percent.
     await pick(helio);
-    ok(near(range(), extent(helio) * 1.1), "the heliopause is not framed whole at 10 percent: " +
-       range() + " vs " + extent(helio) * 1.1);
+    ok(near(range(), extent(helio) * SHELL_AT), "the heliopause is not framed whole at 20 percent: " +
+       range() + " vs " + extent(helio) * SHELL_AT);
     ok(outsideOn(d) === "", "the list button's outside count counts a shell or misses Earth");
     await pick(helio);
     // Go To on the Alfven surface fits its whole shape and opens its box.
     await click(row(alf).querySelector(".go"));
-    ok(near(range(), extent(alf) * 1.1) && E("sunLabelGroup") === idx(alf),
-       "Go To on the Alfven surface does not fit it at 10 percent with its box open");
+    ok(near(range(), extent(alf) * SHELL_AT) && E("sunLabelGroup") === idx(alf),
+       "Go To on the Alfven surface does not fit it at 20 percent with its box open");
     // The search finds a shell by its name.
     E("ssFindSet('alfven'); renderSunDrawer()");
     ok(!row(alf).hidden && row("mercury").hidden, "the search does not find the Alfven surface");
@@ -3235,16 +3307,18 @@ async function countLineLists(root, given) {
   // browser. That the sum is Plotly's own is smoke_view_centre.js's.
   if (data.children && data.children.phobos === "mars" && data.children.deimos === "mars") {
     const walkFit = async function (picture) {
-      const wF = await h.boot(root, "solar-system", payload);
+      // L-578: WALK_FULL_PAGE (the planted copy, by hand) reaches 38 too.
+      const wF = await h.boot(root, "solar-system", payload,
+        process.env.WALK_FULL_PAGE ? { page: process.env.WALK_FULL_PAGE } : undefined);
       const dF = wF.document, EF = (s) => wF.eval(s);
       const clk = async (el) => { el.dispatchEvent(new wF.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
       const row = (k) => dF.querySelector('#sun-drawer-list .sun-row[data-k="' + EF("ssIndex(" + JSON.stringify(k) + ")") + '"]');
       // The frame, whether its grid spacing is the one it earns, and how far
       // across the half-width what it frames reaches with the margin.
-      const frame = (groups, whole) => EF("(function () { const r = sunPlotDiv.layout.scene.xaxis.range[1]; " +
+      const frame = (groups, whole, m) => EF("(function () { const r = sunPlotDiv.layout.scene.xaxis.range[1]; " +
         "const pts = viewGroupPoints(" + groups + ", " + whole + "); let w = 0, n = 0; " +
         "pts.forEach(function (p) { if (p.every(isFinite)) { n++; w = Math.max(w, ViewCentre.fitNdc(p, r, NAV_SUN_CAMERA, 331 / 689, true)); } }); " +
-        "return { r: r, grid: sunPlotDiv.layout.scene.xaxis.dtick === sunGridDtick(2 * r), n: n, reach: w * 1.1 }; })()");
+        "return { r: r, grid: sunPlotDiv.layout.scene.xaxis.dtick === sunGridDtick(2 * r), n: n, reach: w * " + (m || 1.1) + ", w: w }; })()");
       if (picture) {
         EF("sunPlotDiv._fullLayout = { scene: { _scene: { container: { getBoundingClientRect: function () { " +
            "return { width: 331, height: 689 }; } } } } }");
@@ -3256,6 +3330,14 @@ async function countLineLists(root, given) {
       await clk(row("deimos").querySelector(".pick"));
       await clk(row("deimos").querySelector(".go"));
       out.goTo = frame("[ssIndex('deimos')]", true);
+      // L-578 (Tony, Dec 17, 2026): Go To on a shell, Mars's crust, fits
+      // its whole shape across the width with 20 percent to spare; then
+      // unticked, which keeps the view, so Home below is as before.
+      if (row("Mars: Crust")) {
+        await clk(row("Mars: Crust").querySelector(".go"));
+        out.shellGoTo = frame("[ssIndex('Mars: Crust')]", true, 1.2);
+        await clk(row("Mars: Crust").querySelector(".pick"));
+      }
       EF("ssHome(sunPlotDiv, false)");
       for (let i = 0; i < 6; i++) { await h.done(); }
       out.home = frame("viewShownGroups()", false);
@@ -3275,11 +3357,17 @@ async function countLineLists(root, given) {
        "on an upright phone Home does not hold every body drawn inside the width with 10 percent to spare, " +
        "on the grid it earns: " + JSON.stringify(phone.home) + " (without the picture " + JSON.stringify(plain.home) + ")");
     ok(phone.root === plain.root, "the opening moved when the picture was handed over after it: " + phone.root + " / " + plain.root);
+    ok(!!phone.shellGoTo && phone.shellGoTo.r > plain.shellGoTo.r && phone.shellGoTo.n > 0 && just(phone.shellGoTo) &&
+       phone.shellGoTo.w * 1.1 < 1 - 0.05 && phone.shellGoTo.grid,
+       "on an upright phone Go To on Mars's crust does not fit it across the width with 20 percent to spare, just " +
+       "(L-578, Dec 17), on the grid it earns: " + JSON.stringify(phone.shellGoTo) + " (without the picture " +
+       JSON.stringify(plain.shellGoTo) + ")");
     const x = (a, b) => (a.r / b.r).toFixed(3);
     console.log("  38: upright phone -- Centre on Mars " + x(phone.centre, plain.centre) + " times wider, " +
                 "Go To Deimos " + x(phone.goTo, plain.goTo) + ", Home " + x(phone.home, plain.home) +
                 "; what each frames reaches " + phone.centre.reach.toFixed(5) + ", " + phone.goTo.reach.toFixed(5) +
-                ", " + phone.home.reach.toFixed(5) + " of the half-width with 10 percent; each grid the one it earns");
+                ", " + phone.home.reach.toFixed(5) + " of the half-width with 10 percent; Go To on Mars's crust " +
+                (phone.shellGoTo ? phone.shellGoTo.reach.toFixed(5) : "?") + " with 20 percent; each grid the one it earns");
   }
   // 39. Tony's ruling of 2026-11-16 (recorded on L-535): the drawer opens at
   // the row its handle names, scrolled to the top of the list, highlighted.
@@ -3289,7 +3377,9 @@ async function countLineLists(root, given) {
   // opening (Earth, the served highlight), a tap on Venus in the picture,
   // a tap on the Sun, and Centre on Mars with its fold open below it.
   {
-    const wD = await h.boot(root, "solar-system", payload);
+    // L-592: WALK_FULL_PAGE (the planted copy, by hand) reaches 39b too.
+    const wD = await h.boot(root, "solar-system", payload,
+      process.env.WALK_FULL_PAGE ? { page: process.env.WALK_FULL_PAGE } : undefined);
     const dD = wD.document, ED = (s) => wD.eval(s);
     const clkD = async (el) => { el.dispatchEvent(new wD.MouseEvent("click", { bubbles: true, cancelable: true })); for (let i = 0; i < 4; i++) { await h.done(); } };
     ED("(function () {" +
@@ -3329,6 +3419,44 @@ async function countLineLists(root, given) {
     await clkD(rowD("mars").querySelector("a.enter"));
     await open("mars", "Centre on Mars");
     ok(!rowD("phobos").hidden && !rowD("deimos").hidden, "Centre on Mars: its fold is not open below its row");
+    // 39b. L-592 (Tony's bug of Dec 17 and his "B"): two bodies' shells
+    // ticked, Earth's crust and Mars's, centred on Mars; a tap on Mars's
+    // Crust names it on the button, which also counts Earth and its crust
+    // outside the view. A tap on the button's name opens the list at Mars's
+    // Crust, scrolled by the handle's own rule, nothing scrolled into view
+    // by the count's; a tap on the count opens it at the first row outside,
+    // in the list's order. Until the fix the name's tap landed on Earth.
+    ED("ssBodyFold('earth')");
+    for (let i = 0; i < 8; i++) { await h.done(); }
+    const crustE = rowD("Earth: Crust"), crustM = rowD("Mars: Crust");
+    ok(!!crustE && !!crustM, "39b: Earth's or Mars's Crust has no row in the list after Earth's fold opened");
+    if (crustE && crustM) {
+      await clkD(crustE.querySelector(".pick"));
+      await clkD(crustM.querySelector(".pick"));
+      await clkD(crustM.querySelector(".rname"));
+      const outKeys = ED("ssOutsideNow ? ssOutsideNow.bodies.concat(ssOutsideNow.layers) : []");
+      ok(handle() === "Mars: Crust" && outKeys.indexOf("Earth: Crust") >= 0,
+         "39b: after a tap on Mars's Crust the button does not name it and count Earth's crust outside: handle " +
+         handle() + ", outside " + outKeys.join(", "));
+      let hit39 = null;
+      wD.Element.prototype.scrollIntoView = function () { hit39 = this; };
+      ED("setSunDrawer(false)"); await h.done();
+      await clkD(dD.getElementById("sun-drawer-btn"));
+      const nameTop = atTop(), nameHit = hit39 ? ED("sunGroups[" + Number(hit39.getAttribute("data-k")) + "].key") : null;
+      ok(nameTop === "Mars: Crust" && nameHit === null,
+         "39b: a tap on the button's name does not open the list at Mars: Crust: top row " + nameTop +
+         ", scrolled into view " + nameHit);
+      ED("setSunDrawer(false)"); await h.done();
+      hit39 = null;
+      const order39 = ED("SolarSystemDrawer.listOrder(ssDrawer.rows).map(r => r.key)");
+      const firstOut = outKeys.slice().sort((a, b) => order39.indexOf(a) - order39.indexOf(b))[0];
+      await clkD(dD.getElementById("sun-drawer-outside"));
+      const countHit = hit39 ? ED("sunGroups[" + Number(hit39.getAttribute("data-k")) + "].key") : null;
+      ok(countHit === firstOut && countHit !== "Mars: Crust",
+         "39b: a tap on the button's count does not open the list at " + firstOut + ", the first row outside: " + countHit);
+      ED("setSunDrawer(false)"); await h.done();
+      seen.push("two crusts, the name's tap " + nameTop + ", the count's " + countHit);
+    }
     console.log("  39: the drawer opens at its handle's row -- " + seen.join("; "));
   }
   // 40. L-533 (ESCAPADE's path): ESCAPADE-Blue's loiter, named in its box
@@ -3371,6 +3499,8 @@ async function countLineLists(root, given) {
   await openLinks(root, given);
   // 46. L-558: the seven planets' surfaces.
   await surfaces(root, given);
+  // 47. L-558: each shell's i panel holds its whole box.
+  await infoWords(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

@@ -690,6 +690,19 @@
         the sources (renderSunInfo; the headings are
         GalleryFeatures.SURFACE_PARTS, the page's one copy).
         INTERACTIVE_AS_BUILT.md, "A planet's surface".)
+     Updated: December 17, 2026 with Anthropic's Claude Opus 5.5
+       (Tony's phone look of Dec 17; brief COORD_L558_planet_views_build_
+        brief_20261217.md, Build 1. L-592, THE LIST OPENS AT THE ROW IT
+        NAMES: a tap on the list button's name opens the list at that row;
+        a tap on its "N outside" count lands on what is outside, as before
+        (ssButtonLanding(onCount)). L-578, A SHELL FRAMED AT 20 PERCENT: a
+        ticked shell and Go To on a shell, in every room, the upright
+        phone's narrow side included (SHELL_FRAME_MARGIN, the one
+        constant; a view's opening and Reset untouched). L-558, THE I
+        PANEL CLOSES WITH A TAP ELSEWHERE (infoPanelTapAway); AND IT
+        HOLDS THE WHOLE BOX: every sentence a shell's whole text box
+        holds that the panel lacked, under its name, in the box's order
+        (sunInfoBoxLines). INTERACTIVE_AS_BUILT.md, each part's section.)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2365,6 +2378,43 @@ function wireInfoToggle() {
     });
     const ok = document.getElementById('info-hint-ok');
     if (ok) { ok.addEventListener('click', infoHintDone); }
+    infoPanelTapAway();
+}
+
+// L-558 (Tony, Dec 17, 2026: "we should be able to close the i panel with
+// a tap elsewhere like the hover."): a TAP anywhere outside the open panel,
+// its i button and the first visit's note closes the panel, and the tap
+// still does its own job (a marker's box, the list, a view). A tap is the
+// text box's own test (GalleryTapHover.isTap, SUN_LABEL_TAP_PX and _MS),
+// so a drag that turns the picture leaves the panel open. The i button
+// still opens and closes it; a link inside it still opens. Wired once.
+let infoTapAwayWired = false;
+function infoPanelTapAway() {
+    if (infoTapAwayWired) { return; }
+    infoTapAwayWired = true;
+    const keep = function (t) {
+        return !!(t && typeof t.closest === 'function' &&
+                  t.closest('#info-panel, #info-toggle, #info-hint'));
+    };
+    const presses = new Map();
+    window.addEventListener('pointerdown', function (ev) {
+        presses.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(),
+                                    multi: presses.size > 0, keep: keep(ev.target) });
+    }, true);
+    const lift = function (ev) {
+        const p = presses.get(ev.pointerId);
+        presses.delete(ev.pointerId);
+        if (!p || p.keep || ev.type !== 'pointerup' || keep(ev.target)) { return; }
+        const panel = document.getElementById('info-panel');
+        if (!panel || !panel.classList.contains('open')) { return; }
+        if (!window.GalleryTapHover || !GalleryTapHover.isTap(p, ev.clientX, ev.clientY,
+                Date.now(), SUN_LABEL_TAP_PX, SUN_LABEL_TAP_MS)) { return; }
+        panel.classList.remove('open');
+        const btn = document.getElementById('info-toggle');
+        if (btn) { btn.classList.remove('active'); }
+    };
+    window.addEventListener('pointerup', lift, true);
+    window.addEventListener('pointercancel', lift, true);
 }
 
 // L-494 (Tony's choice of 2026-10-26, option C): the first visit's note
@@ -4803,7 +4853,8 @@ const EXHIBITS = {
         // body is now, plus 20 percent). The farthest thing ticked sets
         // the frame; the opening, a tick, Home, Reset and Go To all
         // measure it the same way (sunGroupRadius). A shell keeps its own
-        // measure, its whole shape at 10 percent (sunGroupMargin). No
+        // measure, its whole shape at SHELL_FRAME_MARGIN, 20 percent since
+        // Dec 17, 2026 (sunGroupMargin). No
         // ceiling: ticking C/2025 K1-C opens the view to over 10,000 AU.
         frameMargin: 1.2,
         // L-443 build B: the spacecraft among its rows are drawn from
@@ -6690,8 +6741,8 @@ function sunFrameMargin() {
 // SHELL BESIDE THE PLANETS. A body is framed by its whole drawn orbit or
 // path, at the room's 20 percent (L-558 Part 4, the one rule; until then
 // by where it was now, Tony 2026-10-02). A shell is framed by its whole
-// drawn shape at 10 percent, as the Sun room framed
-// it, so the Alfven surface ticked beside the inner planets is held
+// drawn shape at SHELL_FRAME_MARGIN (10 percent, as the Sun room framed
+// it, until Dec 17, 2026; 20 since), so the Alfven surface ticked beside the inner planets is held
 // whole, and ?exhibit=sun opens at the Sun room's opening frame. The
 // frame holds the farthest thing ticked by its own measure and margin
 // (sunOutermostShown compares the two framed), so a 120 AU heliopause
@@ -6700,7 +6751,15 @@ function sunFrameMargin() {
 // line does not count a shell. A shell is a trace carrying a served
 // shell's key or marked a frame element (the Sun's rotation axis): the
 // Sun's features, never a body.
-const SHELL_FRAME_MARGIN = 1.1;
+// L-578 (Tony, Dec 17, 2026, after his phone look of the Sun's
+// photosphere: "I think this view of the sun argues for a +20% framing."):
+// a ticked shell, and Go To on a shell, are framed whole at 20 percent in
+// every room, replacing the 10 of Dec 9 and 10. The one constant for it:
+// this margin, and the same margin for the upright phone's narrow side
+// (viewFitPoints) on a shell's tick and Go To (sunFrameOn, viewFoldFrameR),
+// since on an upright phone that fit, not this margin, sets the frame.
+// A view's opening and Reset frame by roomViewFrameR and are not touched.
+const SHELL_FRAME_MARGIN = 1.2;
 function sunTraceIsShell(t) {
     return !!(t && t.meta && (typeof t.meta.shell_key === "string" ||
                               t.meta.frame_element === true));
@@ -6742,7 +6801,10 @@ function sunFrameOn(k, whole) {
     let r = rad > 0 ? rad * sunGroupMargin(k) : (EX ? EX.halfRangeAu : SUN_HALF_RANGE_AU);
     if (rad > 0) {
         const all = ssDrawer && !whole && k === sunOutermostShown();
-        r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera());
+        // L-578, Dec 17: a shell that sets the frame keeps its 20 percent
+        // across an upright phone's narrow side too (SHELL_FRAME_MARGIN).
+        r = viewFitR(r, all ? viewShownGroups() : [k], !!whole, viewLiveCamera(),
+                     sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);
     }
     const d = sunGridDtick(2 * r);
     return Plotly.relayout(sunPlotDiv, sunKeepCamera(sunPlotDiv, {
@@ -7056,7 +7118,8 @@ function viewFrame(r, opening) {
 }
 
 // What a centre's opening is framed on (method): the shells it ticked,
-// each by its whole drawn shape at 10 percent, as ?exhibit=sun frames the
+// each by its whole drawn shape at SHELL_FRAME_MARGIN (20 percent since
+// Dec 17, 2026; 10 until then), as ?exhibit=sun frames the
 // Sun's; with none (Jupiter, Saturn: the symbol alone, L-514 ruling 1),
 // the whole orbits of what circles it, at the room's 20 percent, so the
 // symbol sits in the middle of its moons' reach; with neither, the room's
@@ -7168,7 +7231,9 @@ function viewLiveCamera() {
 // r fitted on these points, in gd's scene box, from cam. With no box to
 // read (no Plotly scene yet, a page with none), a picture wider than
 // tall, a scene not a cube, or an orthographic camera, r is kept.
-function viewFitPoints(gd, r, pts, cam) {
+// margin: the narrow side's spare, VIEW_FIT_MARGIN unless a caller names
+// another (a shell's tick and Go To, SHELL_FRAME_MARGIN; L-578, Dec 17).
+function viewFitPoints(gd, r, pts, cam, margin) {
     if (!(r > 0) || !gd) { return r; }
     let box = null, full = null;
     try {
@@ -7181,11 +7246,12 @@ function viewFitPoints(gd, r, pts, cam) {
     if (ar && (Math.abs(ar.x - ar.y) > 1e-9 || Math.abs(ar.y - ar.z) > 1e-9)) { return r; }
     const c = cam || NAV_SUN_CAMERA;
     if (!c.eye || (c.projection && c.projection.type === "orthographic")) { return r; }
-    const fit = ViewCentre.fitAcross(pts, r, c, box.width, box.height, VIEW_FIT_MARGIN);
+    const fit = ViewCentre.fitAcross(pts, r, c, box.width, box.height,
+                                     typeof margin === "number" ? margin : VIEW_FIT_MARGIN);
     return fit === null ? r : fit;
 }
-function viewFitR(r, groups, whole, cam) {
-    return viewFitPoints(sunPlotDiv, r, viewGroupPoints(groups, whole), cam);
+function viewFitR(r, groups, whole, cam, margin) {
+    return viewFitPoints(sunPlotDiv, r, viewGroupPoints(groups, whole), cam, margin);
 }
 
 // L-515 step 2b, Tony's phone look of 2026-11-10: whether a row sits in a
@@ -7206,22 +7272,26 @@ function viewInFold(key, centre) {
 
 // What a centred view frames on after a tick in its fold: the farthest
 // row ticked in the fold, each by the room's own measure and margin (a
-// moon by its whole orbit at 20 percent, a shell whole at 10, as
-// sunOutermostShown compares them), about the middle; with nothing in the
-// fold ticked, what its opening frames on (viewCentreFrameR).
+// moon by its whole orbit at 20 percent, a shell whole at
+// SHELL_FRAME_MARGIN, as sunOutermostShown compares them), about the
+// middle; with nothing in the fold ticked, what its opening frames on
+// (viewCentreFrameR).
 // L-514 session 2: fitted across the picture's narrow side on the rows it
-// framed, seen from the visitor's own camera, which the tick keeps.
+// framed, seen from the visitor's own camera, which the tick keeps; where
+// a shell sets the frame, at the shell's margin (L-578, Dec 17).
 function viewFoldFrameR(centre) {
-    let r = 0;
+    let r = 0, farShell = false;
     const framed = [];
     for (let i = 0; i < sunGroups.length; i++) {
         const g = sunGroups[i];
         if (!g.shown || !viewInFold(g.key, centre)) { continue; }
         if (g.indices.some(function (ti) { return sunLineTraces.indexOf(ti) >= 0; })) { continue; }
-        r = Math.max(r, sunGroupRadius(i) * sunGroupMargin(i));
+        const ri = sunGroupRadius(i) * sunGroupMargin(i);
+        if (ri > r) { r = ri; farShell = sunGroupIsShell(i); }
         framed.push(i);
     }
-    return r > 0 ? viewFitR(r, framed, false, viewLiveCamera())
+    return r > 0 ? viewFitR(r, framed, false, viewLiveCamera(),
+                            farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)
         : viewCentreFrameR(centre, [], false, viewLiveCamera());
 }
 
@@ -8091,8 +8161,9 @@ async function initSunExhibit() {
             // distance now (Tony, 2026-10-02). Only the Sun drawn: the
             // room's own half-range.
             // L-515 part 3: a Sun shell drawn on opening (?exhibit=sun)
-            // is framed by its whole shape at 10 percent, as the Sun room
-            // framed it (sunGroupMargin), so that address opens at the
+            // is framed by its whole shape at SHELL_FRAME_MARGIN (20 percent
+            // since Dec 17, 2026), as the Sun room framed it
+            // (sunGroupMargin), so that address opens at the
             // Sun room's opening frame.
             let far = 0;
             for (let i = 0; i < traces.length; i++) {
@@ -11218,8 +11289,15 @@ function sunDrawerButtonWords() {
 // refers to, in the list's own order (SolarSystemDrawer.listOrder): the
 // first body not drawn (ssScene.firstLeft, the first of its count in that
 // order) or any ticked body or layer outside the view. Null with no count.
-function ssButtonLanding() {
+// L-592 (Tony's "B", Dec 17, 2026): a button that names a row and counts
+// what is outside the view ("Mars: Crust v 2 outside") has two targets. A
+// tap on its count (onCount) lands as above; a tap anywhere else on it
+// opens the list at the row it names, by the ruling of Nov 16
+// (sunDrawerToHandle), so null here. A button that leads with "N not
+// drawn" names no row: the whole button is its count, as before.
+function ssButtonLanding(onCount) {
     if (!ssDrawer || !(ssButtonNow.left || ssButtonNow.out)) { return null; }
+    if (!ssButtonNow.left && !onCount) { return null; }
     let keys = [];
     if (ssButtonNow.left && ssScene && ssScene.firstLeft) { keys.push(ssScene.firstLeft); }
     if (ssButtonNow.out) { keys = keys.concat(ssOutsideNow.bodies, ssOutsideNow.layers); }
@@ -11449,6 +11527,40 @@ function renderSunInfo(grp) {
     // reader should still be able to find.
     if (grp.note) { sunSentenceList(box, grp.note); }   // L-487
     sunReportLink(box, grp);   // L-458
+    sunInfoBoxLines(grp, box, head);   // L-558, Dec 17
+}
+
+// L-558 (Tony, Dec 17, 2026: "the i panel should consistently hold all the
+// words of the 3 views too."): for a shell or a feature, every sentence its
+// whole text box holds (no view pressed: the info cross's own text, read as
+// the box reads it, GalleryTextBox.bullets) that the panel does not already
+// print is printed under the panel's name, in the box's order, one to a
+// bullet, word for word. Measured Dec 17: 189 such sentences over all 56
+// served shells and features, among them each surface's radius line.
+function sunInfoBoxLines(grp, box, head) {
+    const k = sunGroups.indexOf(grp);
+    if (k < 0 || !sunPlotDiv || !Array.isArray(sunPlotDiv.data) || !sunGroupIsShell(k) ||
+        !window.GalleryTextBox || !window.GalleryFeatures) { return; }
+    const ti = GalleryFeatures.labelTraceIndex(sunPlotDiv.data, grp.indices);
+    const t = ti >= 0 ? sunPlotDiv.data[ti] : null;
+    if (!t || !Array.isArray(t.text) || typeof t.text[0] !== "string") { return; }
+    const plain = function (html) {
+        const d = document.createElement("div");
+        d.innerHTML = html;
+        return (d.textContent || "").replace(/^\s*\u2022\s*/, "").replace(/\s+/g, " ").trim();
+    };
+    const has = (box.textContent || "").replace(/\s+/g, " ");
+    const lines = GalleryTextBox.bullets(t.text[0]).split("<br>").slice(1)
+        .map(plain).filter(function (s) { return s && has.indexOf(s) < 0; });
+    if (!lines.length) { return; }
+    const ul = document.createElement("ul");
+    ul.className = "info-sources info-box-lines";
+    lines.forEach(function (s) {
+        const li = document.createElement("li");
+        sunAppendLinked(li, s);
+        ul.appendChild(li);
+    });
+    box.insertBefore(ul, head.nextSibling);
 }
 
 // L-458 (Tony's idea, 2026-10-20; the words approved at talk D of
@@ -11654,12 +11766,16 @@ function setSunDrawer(open) {
 
 function wireSunDrawer() {
     const btn = document.getElementById("sun-drawer-btn");
-    btn.onclick = function () {
+    btn.onclick = function (ev) {
         const open = !document.getElementById("sun-drawer")
             .classList.contains("open");
         // L-578 push 6: a count on the button, and the list opens at its
         // first row (ssButtonLanding), its folds opened first.
-        const land = open && typeof ssButtonLanding === "function" ? ssButtonLanding() : null;
+        // L-592: only a tap on the count itself, where the button also
+        // names a row; a tap on the name opens at that row.
+        const t = ev && ev.target;
+        const onCount = !!(t && typeof t.closest === "function" && t.closest("#sun-drawer-outside"));
+        const land = open && typeof ssButtonLanding === "function" ? ssButtonLanding(onCount) : null;
         if (land) {
             ssOpenTo(land);
             ssSceneScroll = { key: land };

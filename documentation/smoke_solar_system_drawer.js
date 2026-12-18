@@ -1113,7 +1113,10 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
  // its count is on the list button, and a tap lands on its first row.
  ['<span class="dcount" id="sun-drawer-outside" style="display: none;"></span>', "the list button has no place for its outside count (L-578 push 6)"],
  ["    sunDrawerButtonWords();\n}", "the outside count does not reach the list button at every frame change (L-578 push 6)"],
- ["const land = open && typeof ssButtonLanding === \"function\" ? ssButtonLanding() : null;", "the list button's tap does not land on the first row its counts refer to (L-578 push 6)"],
+ // L-592 (Tony's "B", Dec 17): the count lands only when tapped itself,
+ // where the button also names a row; the drawer walk's section 39b walks it.
+ ["const land = open && typeof ssButtonLanding === \"function\" ? ssButtonLanding(onCount) : null;", "the list button's tap does not land on the first row its counts refer to (L-578 push 6)"],
+ ["const onCount = !!(t && typeof t.closest === \"function\" && t.closest(\"#sun-drawer-outside\"));", "the list button does not tell a tap on its outside count from a tap on its name (L-592)"],
  ["window.SolarSystemDrawer.WORDS.reset;", "the top bar's button does not read Reset in this room (L-477)"],
  ["if (ssDrawer) { ssReset(); return; }", "the top bar's button does not call Reset in this room (L-477)"],
  ["return ssHome(gd, true);", "Reset does not put back what the room opened on (L-477)"],
@@ -1175,13 +1178,26 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
  // L-514 session 2 (2026-11-15): `let`, as the frame is then fitted across
  // the picture's narrow side (viewFitR); the margin it starts from is kept.
  ["let r = rad > 0 ? rad * sunGroupMargin(k) :", "a shell in the root is not framed at its own margin"],
- // L-558 Part 4: the one rule. A shell at its own 10 percent, a body at
+ // L-558 Part 4: the one rule. A shell at its own margin, a body at
  // the room's margin, each measured whole.
  ["return sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();", "a shell in the root is not framed at its own margin, or a body not at the room's"],
  ["return sunLabelClose().then(function () { return ssHome(gd, true); });", "the root's Reset leaves a text box open"],
  ["SSD.inOpening(row, want)", "Reset does not put back a shell the opening ticked"]
 ].forEach(function (c) {
   if (page.indexOf(c[0]) < 0) { failures.push(c[1] + " (L-515 part 3)"); }
+});
+// L-578 (Tony, Dec 17, 2026): a ticked shell and Go To on a shell framed
+// at 20 percent, the same constant setting an upright phone's narrow side
+// (the drawer walk's 38 measures it on Mars's crust); and L-558, the i
+// panel closed by a tap elsewhere (walk 22c) and holding every sentence of
+// its whole box (walk 47).
+[["const SHELL_FRAME_MARGIN = 1.2;", "a ticked shell, or Go To on a shell, is not framed at 20 percent"],
+ ["sunGroupIsShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);", "a shell's tick or Go To does not keep its 20 percent across an upright phone"],
+ ["farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)", "a shell ticked in a centred view does not keep its 20 percent across an upright phone"],
+ ["    infoPanelTapAway();\n}", "the i panel is not closed by a tap elsewhere (L-558, Dec 17)"],
+ ["    sunInfoBoxLines(grp, box, head);", "the i panel does not print the sentences of its whole box (L-558, Dec 17)"]
+].forEach(function (c) {
+  if (page.indexOf(c[0]) < 0) { failures.push(c[1].indexOf("(L-558") >= 0 ? c[1] : c[1] + " (L-578, Dec 17)"); }
 });
 // 12. (Tony, 2026-11-07, night) Parent groups on the page.
 [["!SSD.rowVisible(served, ssDrawer.rows, shown, ssDrawer.folds));", "a sub-group's row shows while its parent is folded"],
