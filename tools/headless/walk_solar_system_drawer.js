@@ -57,7 +57,8 @@
 // the row after Earth's from the last of Earth's moons.
 //
 // Section 37 (2026-11-15, L-514 session 2): Mars's fold lists Phobos then
-// Deimos; Centre on Mars opens on its symbol alone, both moons off; Go To
+// Deimos; Centre on Mars opens on its World rows, both moons on (until
+// Build 3, its symbol alone, both moons off); Go To
 // on each moon opens its own box, its distance from Mars in tens of
 // kilometres by JPL's published accuracy, and its period. Section 38
 // (same day, Tony's rulings): handed an upright phone's picture, Centre on
@@ -277,6 +278,13 @@
 // a shell around the middle framed at 1.92 times its reach (1.2 times one
 // zoom tap, 1.6), the heliopause, the Alfven surface and Mars's crust on
 // an upright phone held there.
+// Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+// L-593, Build 3; Tony's rulings 2 to 5 of Dec 18): Center on opens on the
+// body's World rows (Earth's crust, Sun Direction, terminator and Moon,
+// its rotation axis off; Jupiter's 1 Bar Level and rings; Mars's, Uranus's
+// and Neptune's World moons) in sections 33 to 37c, 39b and 46; Earth's
+// Sun Direction row in its fold, unticked, in the Solar System room
+// (section 34); section 46's plant is Mercury's World without its crust.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -987,12 +995,14 @@ async function openLinks(root, given) {
 // Part 2, the drawer walk). The surfaces are read from the served config:
 // each planet's "interior" group, its one member beside planet_radius.
 // For each of the seven: on its planet's scene the row is there and
-// unticked; from the plain opening, Center on the planet leaves it
-// unticked; ticked, it draws (its dots shown) and the frame holds it, as a
-// number, the frame's half-width over the surface's served radius in AU;
-// unticked, the view is kept. Mercury's and Venus's rows offer Center on.
-// Planted: Mercury's opening ticking its crust, in a copy of the config
-// served to the page, must show the crust ticked after Center on, caught
+// ticked (Build 3, L-558 and L-593: the line opens on World, the surface in
+// it); from the plain opening, Center on the planet ticks it, as World
+// draws it (Tony's rulings of Dec 18); unticked, the view is kept; ticked
+// again, it draws (its dots shown) and the frame holds it, as a number,
+// the frame's half-width over the surface's served radius in AU. Mercury's
+// and Venus's rows offer Center on.
+// Planted: Mercury's World without its crust, in a copy of the config
+// served to the page, must show the crust unticked after Center on, caught
 // by name.
 async function surfaces(root, given) {
   const fs = require("fs"), path = require("path"), os = require("os");
@@ -1030,7 +1040,7 @@ async function surfaces(root, given) {
     const wS = await h.boot(root, "solar-system", given, { query: "&scene=" + slug });
     await settle();
     const gS = find(wS, slug);
-    ok(!!gS && gS.shown === false, "46: " + label + " on " + s.name + "'s scene: " + (gS ? "ticked" : "no row"));
+    ok(!!gS && gS.shown === true, "46: " + label + " on " + s.name + "'s scene: " + (gS ? "unticked" : "no row"));
     // From the plain opening, Center on the planet.
     const w = await h.boot(root, "solar-system", given);
     await settle();
@@ -1041,11 +1051,18 @@ async function surfaces(root, given) {
     await click(w, inl.querySelector("a"));
     const mid = w.eval("(viewMid && viewMid.key) || ''");
     const g = find(w, slug);
-    ok(mid === slug && !!g && g.shown === false,
+    ok(mid === slug && !!g && g.shown === true,
        "46: after Center on " + s.name + ": centred on " + mid + ", " + label + " " + (g ? (g.shown ? "ticked" : "unticked") : "no row"));
     if (!g) { continue; }
-    // Ticked: drawn, and the frame holds it.
+    // Unticked: the view kept.
     const row = rowOf(w, g.key);
+    const frame0 = w.eval("sunPlotDiv.layout.scene.xaxis.range[1]");
+    const cam0 = JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null);
+    await click(w, row.querySelector(".pick"));
+    ok(w.eval("sunGroups[" + g.i + "].shown") === false && w.eval("sunPlotDiv.layout.scene.xaxis.range[1]") === frame0 &&
+       JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null) === cam0,
+       "46: unticking " + label + " did not keep the view");
+    // Ticked again: drawn, and the frame holds it.
     await click(w, row.querySelector(".pick"));
     const dots = w.eval("sunGroups[" + g.i + "].indices.filter(function(j){var t=sunPlotDiv.data[j];" +
       "return t.visible===true&&t.x&&t.x.length;}).length");
@@ -1054,33 +1071,27 @@ async function surfaces(root, given) {
     const times = (typeof rAu === "number" && rAu > 0) ? frame / rAu : null;
     ok(w.eval("sunGroups[" + g.i + "].shown") === true && dots > 0, "46: " + label + " ticked is not drawn");
     ok(times !== null && times >= 1, "46: with " + label + " ticked the frame, " + frame + " au, does not hold it (" + rAu + " au)");
-    // Unticked: the view kept.
-    const cam = JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null);
-    await click(w, row.querySelector(".pick"));
-    ok(w.eval("sunGroups[" + g.i + "].shown") === false && w.eval("sunPlotDiv.layout.scene.xaxis.range[1]") === frame &&
-       JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null) === cam,
-       "46: unticking " + label + " did not keep the view");
     ok(h.errors.length === 0, "46: errors at " + label + ": " + h.errors.join(" | "));
     said.push(label + " " + (times === null ? "?" : times.toFixed(3)));
   }
-  console.log("  46: surfaces unticked on their scenes and after Center on; ticked, the frame over the surface: " + said.join(", "));
-  // Planted: Mercury's opening ticks its crust.
-  const cut = /("slug": "mercury"[\s\S]*?"arrival": \{[\s\S]*?"drawn": )\[\]/;
+  console.log("  46: surfaces ticked on their scenes and after Center on; unticked, the view kept; ticked again, the frame over the surface: " + said.join(", "));
+  // Planted: Mercury's World without its crust.
+  const cut = /("slug": "mercury"[\s\S]*?"views": \{[\s\S]*?\{"key": "world", "label": "World", "drawn": )\["crust"\]/;
   let caught = null;
   if (cut.test(cfgText) && served.mercury) {
     const tmp = path.join(os.tmpdir(), "walk_drawer_surface_" + process.pid + ".json");
-    fs.writeFileSync(tmp, cfgText.replace(cut, '$1["' + served.mercury.key + '"]'));
+    fs.writeFileSync(tmp, cfgText.replace(cut, '$1[]'));
     try {
       const w = await h.boot(root, "solar-system", given, { serve: { "data/objects_config.json": tmp } });
       await settle();
       const inl = rowOf(w, "mercury").querySelector(".open-inline");
       if (inl && inl.querySelector("a")) { await click(w, inl.querySelector("a")); }
       const g = find(w, "mercury");
-      caught = g && g.shown ? "Mercury: " + served.mercury.member.name + " ticked after Center on" : null;
+      caught = g && !g.shown ? "Mercury: " + served.mercury.member.name + " unticked after Center on" : null;
     } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
   }
-  ok(!!caught, "46: a planted opening that ticks Mercury's crust was not caught");
-  console.log("  46: planted opening (Mercury's crust in its drawn): " + caught + ", caught");
+  ok(!!caught, "46: a planted World without Mercury's crust was not caught");
+  console.log("  46: planted World (Mercury's without its crust): " + caught + ", caught");
 }
 
 // 47. L-558 (Tony, Dec 17, 2026: "the i panel should consistently hold
@@ -2662,7 +2673,7 @@ async function countLineLists(root, given) {
     const trail = () => d.getElementById("sun-trail").textContent;
     const cross = () => d.getElementById("sun-frame-cross").textContent;
     const mid = () => E("viewMid.key");
-    const absOf = (k) => { const t = E("sunPlotDiv.data").find(t => t.legendgroup === k && t.meta && t.meta.label_target); return [t.x[0], t.y[0], t.z[0]]; };
+    const absOf = (k) => { const t = E("sunPlotDiv.data").find(t => t.legendgroup === k && t.meta && t.meta.label_target); return t ? [t.x[0], t.y[0], t.z[0]] : null; };
     const jAbs = absOf("jupiter"), ioAbs = absOf("io");
     const before = E("sunGroups.filter(g => g.shown).map(g => g.key)");
     ok(trail() === "Solar system" && mid() === "center" && cross() === "In this view the lines cross at the Sun.",
@@ -2677,8 +2688,11 @@ async function countLineLists(root, given) {
     const ioErrSun = Math.hypot(...ioAbs.map(v => Math.fround(v) - v)) * E("GalleryFeatures._KM_PER_AU");
     ok(ioErrKm < 0.5 && ioErrSun > 1, "the shift does not take Io's 32-bit error under half a kilometre: " + ioErrKm + " (from the Sun " + ioErrSun + ")");
     const after = E("sunGroups.filter(g => g.shown).map(g => g.key)");
-    ok(before.every(k => after.indexOf(k) >= 0) && after.indexOf("jupiter") >= 0 && after.indexOf("io") < 0,
-       "Center on Jupiter unticked something, did not tick Jupiter, or ticked Io: " + after.join(","));
+    // L-558 and L-593, Build 3 (Tony's rulings of Dec 18): Center on ticks
+    // the body's World rows, its moons (Io among them) and its surface.
+    ok(before.every(k => after.indexOf(k) >= 0) && after.indexOf("jupiter") >= 0 && after.indexOf("io") >= 0 &&
+       after.indexOf("Jupiter: 1 Bar Level") >= 0,
+       "Center on Jupiter unticked something, or did not tick Jupiter's World rows (Io, its 1 Bar Level): " + after.join(","));
     // Its opening, the symbol alone: framed on what circles it (its moons'
     // whole orbits, about the middle, at the room's 20 percent). L-558
     // (Dec 2, 2026): eight moons now, so the farthest's orbit, Callisto's.
@@ -2696,7 +2710,7 @@ async function countLineLists(root, given) {
        "the x axis line does not run through the middle across the view: " + Math.min(...axis) + ".." + Math.max(...axis));
     const r = range();
     const outsideHere = after.filter(k => k !== "center" && k !== "jupiter").filter(k => {
-      const p = absOf(k); return p.some(v => Math.abs(v) > r);
+      const p = absOf(k); return !!p && p.some(v => Math.abs(v) > r);
     }).length;
     ok(outsideOn(d) === (outsideHere ? outsideHere + " outside" : ""),
        "the list button does not count the ticked bodies outside the centred view: " + (outsideOn(d) || "(no count)") + " vs " + outsideHere);
@@ -2772,29 +2786,35 @@ async function countLineLists(root, given) {
        fold.indexOf("moon") < fold.indexOf("Earth: Hill Sphere (gravitational dominance over the Sun)") &&
        fold.every(k => !rowE(k).hidden && rowE(k).classList.contains("member")),
        "Earth's fold does not list its shells and the Moon by distance, shown and indented: " + fold.join(" / "));
-    ok(!fold.some(k => /Sun Direction/.test(k)), "the Earth room's Sun line is drawn in the root");
+    // Build 3 (Tony's ruling 4 of Dec 18): the Sun Direction row in Earth's
+    // fold everywhere, unticked.
+    ok(fold.some(k => /Sun Direction/.test(k)) && !EE("sunGroups[ssIndex('Earth: Sun Direction')].shown"),
+       "Earth's Sun Direction row is not in its fold, unticked: " + fold.filter(k => /Sun/.test(k)).join(", "));
     const earthAt = EE("viewMarkerAbs('earth')");
     const crust = EE("sunPlotDiv.data").filter(t => t.legendgroup === "Earth: Crust" && (t.x || []).length > 10)[0] ||
       { x: [NaN], y: [NaN], z: [NaN] };
     const mean = ["x", "y", "z"].map(a => crust[a].filter(v => v !== null).reduce((s, v) => s + v, 0) / crust[a].filter(v => v !== null).length);
     ok(mean.every((v, i) => Math.abs(v - earthAt[i]) < 2e-5), "Earth's crust is not drawn at Earth's place: " + mean.join(",") + " vs " + earthAt.join(","));
     await clk(rowE("earth").querySelector("a.enter"));
-    // L-535 (Tony's ruling of 2026-11-15, "the crust view is a legacy
-    // default. we should remove it"): Earth's symbol alone, the crust and
-    // the Moon off; the crust is the visitor's to tick, then Go To.
+    // L-558 and L-593, Build 3 (Tony's rulings 2 and 3 of Dec 18; until
+    // then L-535's symbol alone): Earth's World rows, the crust, the Sun
+    // Direction, the terminator and the Moon, and not the rotation axis.
     const ticked = EE("sunGroups.filter(g => g.shown).map(g => g.key)");
     ok(dE.getElementById("sun-trail").textContent === "Solar system > Earth" && EE("viewMid.key") === "earth" &&
-       ticked.indexOf("earth") >= 0 && ticked.indexOf("Earth: Crust") < 0 && ticked.indexOf("moon") < 0,
-       "Center on Earth does not open on Earth's symbol alone, the crust and the Moon off: " +
+       ["earth", "Earth: Crust", "Earth: Sun Direction", "Earth: Terminator (day-night line)", "moon"]
+         .every(k => ticked.indexOf(k) >= 0) && ticked.indexOf("Earth: Rotation Axis and Equator") < 0,
+       "Center on Earth does not open on Earth's World rows, the rotation axis off: " +
        dE.getElementById("sun-trail").textContent + " | " + ticked.join(","));
     // Its frame holds the Moon's whole orbit, as Mars's holds its moons'.
     const moonR = EE("viewCentreFrameR('earth', [], false)");
     ok(EE("sunPlotDiv.layout.scene.xaxis.range[1]") >= moonR * 0.999,
        "Center on Earth does not frame what its opening frames: " + EE("sunPlotDiv.layout.scene.xaxis.range[1]") + " vs " + moonR);
-    // A shell ticked by the visitor is still keyed earth.<key>.
-    await clk(rowE("Earth: Crust").querySelector(".pick"));
+    // A shell ticked by the visitor is still keyed earth.<key> (Build 3:
+    // the crust is World's, so the geostationary belt is ticked here).
+    await clk(rowE("Earth: Geostationary Belt (GEO)").querySelector(".pick"));
     const addr = wE.location.search;
-    ok(/[?&]show=[^&]*earth\.crust/.test(addr), "the address does not key Earth's crust earth.crust: " + addr);
+    ok(/[?&]show=[^&]*earth\.crust/.test(addr) && /[?&]show=[^&]*earth\.geostationary_ring/.test(addr),
+       "the address does not key Earth's crust earth.crust and its belt earth.geostationary_ring: " + addr);
     // ?exhibit=earth: the root, centred on Earth, on Earth's first served
     // view (L-578, Dec 11: the three views on every Earth room visit),
     // read here from data/objects_config.json: World draws the crust and
@@ -2890,9 +2910,11 @@ async function countLineLists(root, given) {
          box.slice(0, 160) + " / " + cites.slice(0, 160));
     }
     await clk(rowJ("jupiter").querySelector("a.enter"));
-    ok(EJ("sunGroups.filter(g => g.shown && /^Jupiter: /.test(g.key)).length") === 0 &&
+    // Build 3: on its World rows, its surface and four rings, not its belts.
+    const jOn = EJ("sunGroups.filter(g => g.shown && /^Jupiter: /.test(g.key)).map(g => g.key)");
+    ok(jOn.length === 5 && jOn.indexOf("Jupiter: 1 Bar Level") >= 0 && !jOn.some(k => /Radiation Belt/.test(k)) &&
        dJ.getElementById("sun-trail").textContent === "Solar system > Jupiter",
-       "Center on Jupiter, its fold drawn, does not still open on its symbol alone");
+       "Center on Jupiter, its fold drawn, does not open on its World rows (its 1 Bar Level and four rings): " + jOn.join(", "));
     // The Pluto system.
     const pl = rowJ("pluto_barycenter");
     const mk = EJ("sunPlotDiv.data").find(t => t.legendgroup === "pluto_barycenter" && t.meta && t.meta.label_target);
@@ -2944,6 +2966,8 @@ async function countLineLists(root, given) {
     await clk(rowK("jupiter").querySelector("a.enter"));
     const r0 = EK("sunPlotDiv.layout.scene.xaxis.range[1]");
     await clk(rowK("jupiter").querySelector(".bfold"));
+    // Build 3: Center on ticked Io (World); unticked first, then ticked.
+    if (EK("sunGroups[ssIndex('io')].shown")) { await clk(rowK("io").querySelector(".pick")); }
     await clk(rowK("io").querySelector(".pick"));
     const r1 = EK("sunPlotDiv.layout.scene.xaxis.range[1]");
     // L-558: with eight moons Jupiter opens on Callisto's reach; ticking
@@ -2954,7 +2978,7 @@ async function countLineLists(root, given) {
        dK.getElementById("sun-trail").textContent === "Solar system > Jupiter > Io",
        "ticking Io with Jupiter at the middle does not keep the view on Jupiter's fold and end the trail on Io: " +
        r0 + " -> " + r1 + " AU, " + dK.getElementById("sun-trail").textContent);
-    const ring = EK("ssDrawer.rows.filter(r => r.under === 'jupiter' && r.isShell).map(r => r.key)")[0];
+    const ring = EK("ssDrawer.rows.filter(r => r.under === 'jupiter' && r.isShell && !sunGroups[ssIndex(r.key)].shown).map(r => r.key)")[0];
     if (ring) {
       await clk(rowK(ring).querySelector(".pick"));
       const r2 = EK("sunPlotDiv.layout.scene.xaxis.range[1]");
@@ -2993,7 +3017,7 @@ async function countLineLists(root, given) {
   // 37. L-514 session 2 (Tony's rulings 1 to 5, and step 2b's 14 to 16):
   // Mars and its two moons, on a fresh page. Mars's fold lists Phobos,
   // then Deimos, nearest first; Centre on Mars puts Mars at the middle on
-  // its symbol alone, both moons off; Go To on each moon opens that moon's
+  // its World rows, both moons on (Build 3); Go To on each moon opens that moon's
   // own box (ruling 4): its name, its distance from Mars to the place the
   // larger of the drift and JPL's published accuracy earns (worked out
   // here, the accuracy read from the payload), the sentence saying which,
@@ -3017,10 +3041,10 @@ async function countLineLists(root, given) {
     const mkM = EM("sunPlotDiv.data").find(t => t.legendgroup === "mars" && t.meta && t.meta.label_target);
     const atMid = mkM ? [mkM.x[0], mkM.y[0], mkM.z[0]] : [NaN, NaN, NaN];
     ok(mid === "mars" && trailM === "Solar system > Mars" && shownM("mars") === true &&
-       shownM("phobos") === false && shownM("deimos") === false &&
+       shownM("phobos") === true && shownM("deimos") === true &&
        atMid.every(v => Math.abs(v) < 1e-12) &&
        dM.getElementById("sun-frame-cross").textContent === "In this view the lines cross at Mars.",
-       "Centre on Mars does not put Mars at the middle on its symbol alone, both moons off: " +
+       "Centre on Mars does not put Mars at the middle on its World rows, both moons on (Build 3): " +
        mid + " " + trailM + " phobos " + shownM("phobos") + " deimos " + shownM("deimos") + " at " + atMid.join(","));
     // L-535 (Tony, 2026-11-15): Centre on opens the body's own fold, so
     // the drawer lists Phobos and Deimos (shut before, above).
@@ -3032,7 +3056,7 @@ async function countLineLists(root, given) {
     for (const moon of ["phobos", "deimos"]) {
       const name = moon === "phobos" ? "Phobos" : "Deimos";
       if (rowM(moon).hidden) { await clk(rowM("mars").querySelector(".bfold")); }
-      await clk(rowM(moon).querySelector(".pick"));
+      if (!shownM(moon)) { await clk(rowM(moon).querySelector(".pick")); }
       await clk(rowM(moon).querySelector(".go"));
       const mk = EM("(sunLabelMarker(ssIndex('" + moon + "')) || {}).text") || [""];
       // The box's lines, each wrapped line joined back to its bullet's.
@@ -3071,7 +3095,7 @@ async function countLineLists(root, given) {
       said[moon] = meas ? printed + " million km" + (past ? " (past what the night checked)" : "")
                         : "no distance (no miss served)";
     }
-    console.log("  37: Mars's fold " + fold.join(", ") + "; Centre on Mars at the middle, moons off, its fold open; Go To Phobos " +
+    console.log("  37: Mars's fold " + fold.join(", ") + "; Centre on Mars at the middle, its World's moons on, its fold open; Go To Phobos " +
                 said.phobos + ", Go To Deimos " + said.deimos);
   }
   // 37b. L-558, Uranus's fold, Part 4 (Dec 5, 2026), on a fresh page.
@@ -3104,14 +3128,14 @@ async function countLineLists(root, given) {
     const mkUr = EU("sunPlotDiv.data").find(t => t.legendgroup === "uranus" && t.meta && t.meta.label_target);
     const atMid = mkUr ? [mkUr.x[0], mkUr.y[0], mkUr.z[0]] : [NaN, NaN, NaN];
     ok(EU("viewMid.key") === "uranus" && dU.getElementById("sun-trail").textContent === "Solar system > Uranus" &&
-       shownU("uranus") === true && fold.every(k => shownU(k) === false) && atMid.every(v => Math.abs(v) < 1e-12) &&
+       shownU("uranus") === true && fold.every(k => shownU(k) === true) && atMid.every(v => Math.abs(v) < 1e-12) &&
        dU.getElementById("sun-frame-cross").textContent === "In this view the lines cross at Uranus." &&
        fold.every(k => !rowU(k).hidden),
-       "Centre on Uranus does not put Uranus at the middle on its symbol alone, every moon off, its fold open: " +
+       "Centre on Uranus does not put Uranus at the middle on its World rows, every moon on (Build 3), its fold open: " +
        EU("viewMid.key") + " " + dU.getElementById("sun-trail").textContent + " at " + atMid.join(","));
     const saidU = {};
     for (const moon of ["ariel", "portia"].filter(s => uKids.indexOf(s) >= 0)) {
-      await clk(rowU(moon).querySelector(".pick"));
+      if (!shownU(moon)) { await clk(rowU(moon).querySelector(".pick")); }
       await clk(rowU(moon).querySelector(".go"));
       const mk = EU("sunPlotDiv.data").find(t => t.legendgroup === moon && t.mode === "markers" &&
                                               t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
@@ -3130,7 +3154,7 @@ async function countLineLists(root, given) {
       saidU[moon] = ((/([\d.,]+) million km from Uranus \(/.exec(box) || [0, "?"])[1]) + " million km, " +
                     (accItems.length ? "cites its row" : "no row cited");
     }
-    console.log("  37b: Uranus's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Uranus at the middle, moons off, " +
+    console.log("  37b: Uranus's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Uranus at the middle, its World's moons on, " +
                 "its fold open; Go To Ariel " + saidU.ariel + ", Go To Portia " + saidU.portia);
   }
   // 37c. L-558, Neptune's fold, Part 4 (Dec 7, 2026), on a fresh page, as
@@ -3163,14 +3187,14 @@ async function countLineLists(root, given) {
     const mkNe = EN("sunPlotDiv.data").find(t => t.legendgroup === "neptune" && t.meta && t.meta.label_target);
     const atMid = mkNe ? [mkNe.x[0], mkNe.y[0], mkNe.z[0]] : [NaN, NaN, NaN];
     ok(EN("viewMid.key") === "neptune" && dN.getElementById("sun-trail").textContent === "Solar system > Neptune" &&
-       shownN("neptune") === true && fold.every(k => shownN(k) === false) && atMid.every(v => Math.abs(v) < 1e-12) &&
+       shownN("neptune") === true && fold.every(k => shownN(k) === (k !== "nereid")) && atMid.every(v => Math.abs(v) < 1e-12) &&
        dN.getElementById("sun-frame-cross").textContent === "In this view the lines cross at Neptune." &&
        fold.every(k => !rowN(k).hidden),
-       "Centre on Neptune does not put Neptune at the middle on its symbol alone, every moon off, its fold open: " +
+       "Centre on Neptune does not put Neptune at the middle on its World rows, every moon on but Nereid (Build 3), its fold open: " +
        EN("viewMid.key") + " " + dN.getElementById("sun-trail").textContent + " at " + atMid.join(","));
     const saidN = {};
     for (const moon of ["triton", "galatea"].filter(s => nKids.indexOf(s) >= 0)) {
-      await clk(rowN(moon).querySelector(".pick"));
+      if (!shownN(moon)) { await clk(rowN(moon).querySelector(".pick")); }
       await clk(rowN(moon).querySelector(".go"));
       const mk = EN("sunPlotDiv.data").find(t => t.legendgroup === moon && t.mode === "markers" &&
                                               t.meta && Array.isArray(t.meta.rel_au)) || { text: [""], meta: {} };
@@ -3189,7 +3213,7 @@ async function countLineLists(root, given) {
                     (accItems.length ? "cites a row" : "no row cited") +
                     (/Retrograde/.test(desc) ? ", its retrograde sentence" : "");
     }
-    console.log("  37c: Neptune's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Neptune at the middle, moons off, " +
+    console.log("  37c: Neptune's fold " + fold.join(", ") + " (" + fold.length + " moons); Centre on Neptune at the middle, its World's moons on, " +
                 "its fold open; Go To Triton " + saidN.triton + ", Go To Galatea " + saidN.galatea);
   }
   // 37d. L-558, Pluto's fold, Part 4 (Dec 8, 2026), on a fresh page. The
@@ -3446,7 +3470,12 @@ async function countLineLists(root, given) {
     const crustE = rowD("Earth: Crust"), crustM = rowD("Mars: Crust");
     ok(!!crustE && !!crustM, "39b: Earth's or Mars's Crust has no row in the list after Earth's fold opened");
     if (crustE && crustM) {
-      await clkD(crustE.querySelector(".pick"));
+      // Build 3: Center on Mars ticked its crust already (World).
+      const onD = (k) => ED("sunGroups[ssIndex(" + JSON.stringify(k) + ")].shown");
+      // Mars's ticked after Earth's, as the bug's steps were: unticked
+      // first, then ticked.
+      if (!onD("Earth: Crust")) { await clkD(crustE.querySelector(".pick")); }
+      if (onD("Mars: Crust")) { await clkD(crustM.querySelector(".pick")); }
       await clkD(crustM.querySelector(".pick"));
       await clkD(crustM.querySelector(".rname"));
       const outKeys = ED("ssOutsideNow ? ssOutsideNow.bodies.concat(ssOutsideNow.layers) : []");

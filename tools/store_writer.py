@@ -223,6 +223,21 @@ World steps serve grid true, written through edit() on the allow list,
 and each room's record gains the sentence GRID_IN_WORLD, restated with
 restate_views(). Updated December 17, 2026 with Anthropic's Claude Opus
 5.5.
+
+A PLANET'S THREE VIEWS (L-558 and L-593, Build 3; the orrery's brief
+COORD_L558_build3_planet_views_brief_20261218.md and Tony's rulings of
+Dec 18 on its Part 1). add_views() gives the seven planets their blocks.
+A step may carry `children`, the moons it draws by slug, each one of the
+planet's own (child_slugs), written after `moon`; it is on the allow
+list, held to the same rule. A planet's step may name, beside the
+shells arrival_choices() lists, its rings by their own keys and its
+radiation belts by "radiation_belts", the keys the renderers stamp
+(view_keys). VIEW_BOXES gains see, measure and infer, a surface's three
+parts: the box as built, the name and what we measure, the name and what
+we infer. PLANET_VIEWS_DECLARED is the seven planets' record. The World
+step is the one store of what a planet opens on (Tony's ruling 5): the
+Arrival check fails a planet's scene or opening that names rows. Updated
+December 18, 2026 with Anthropic's Claude Opus 5.5.
 """
 
 import json
@@ -338,7 +353,11 @@ REQUIRED_WORDS = ("name",)
 # print the feature's numbers; whole: the box as it is without the pilot.
 VIEWS = "views"
 VIEW_STEP_FIELDS = ("key", "label", "drawn", "guides", "moon", "grid", "box")
-VIEW_BOXES = ("description", "figures", "whole")
+# L-558, Build 3: a member a step may carry besides, written after `moon`.
+VIEW_STEP_OPTIONAL = ("children",)
+# Build 3: see, measure and infer, a surface's three parts, each a whole
+# box of its own (gallery/room_views.js, boxText).
+VIEW_BOXES = ("description", "figures", "whole", "see", "measure", "infer")
 # A guide's key: its row's name as a shared link writes it
 # (gallery/scene_address.js, slugOf): lower case, digits and dashes.
 GUIDE_KEY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789-"
@@ -382,6 +401,23 @@ SUN_VIEWS_DECLARED = (
     "approval of the survey, which placed the rotation axis in Measured "
     "and Everything and the galactic plane in Everything) and the brief "
     "BRIEF_L578_sun_views_20261211.md." + GRID_IN_WORLD)
+# L-558 and L-593, Build 3 (Dec 18, 2026): the seven planets' record.
+PLANET_VIEWS_DECLARED = (
+    "Drawing choices for a planet's three views (L-558, L-593), read by the "
+    "page on the planet's front-page line (?scene=<planet>) and by Center "
+    "on, since 2026-12-18, not measurements, so there is no orrery_constant "
+    "link. Each step names the served shells it draws, by key (the surface, "
+    "the rings, the radiation belts); the moons it draws, by slug "
+    "(children); whether the grid is shown; and how far a tapped feature's "
+    "box goes: see (the box as built: the name, what we see and the radius "
+    "line), measure (the name and what we measure) or infer (the name and "
+    "what we infer). The label is the control's word for the step. The "
+    "World step is the one store of what the planet opens on: its line's "
+    "scene and its opening name no rows. Tony's rulings of 2026-12-17 (the "
+    "three views for the planets, the box by the view, the grid in all "
+    "three, his \"A\" of 11:10) and 2026-12-18 (14:41, 14:43 and 15:09 on "
+    "Center on; 1 to 6 on Part 1) and the brief "
+    "COORD_L558_build3_planet_views_brief_20261218.md.")
 
 
 class WriteRefused(Exception):
@@ -519,7 +555,8 @@ def editable_paths(config_value):
             for field, kind in (("label", "string"), ("box", "string"),
                                 ("drawn", "string_list"),
                                 ("guides", "string_list"),
-                                ("moon", "flag"), ("grid", "flag")):
+                                ("moon", "flag"), ("grid", "flag"),
+                                ("children", "string_list")):
                 if field in step:
                     out[here + field] = kind
         features = entry.get("features") or {}
@@ -617,6 +654,25 @@ def drawable_keys(config_value, slug):
                in arrival_choices(config_value, slug))
 
 
+def view_keys(config_value, slug):
+    """The keys a views step's `drawn` list may name (L-558, Build 3):
+    drawable_keys(), and the keys the renderers stamp on what serves no
+    display name, a ring by its own key and a planet's radiation belts by
+    their group's, "radiation_belts" (gallery/feature_renderers.js,
+    renderRingSystem and renderBelts)."""
+    keys = drawable_keys(config_value, slug)
+    index = object_index(config_value, slug)
+    if index is None:
+        return keys
+    features = config_value["objects"][index].get("features", {}) or {}
+    rings = features.get("ring_system")
+    if isinstance(rings, dict):
+        keys |= set(k for k, v in rings.items() if isinstance(v, dict))
+    if isinstance(features.get("radiation_belts"), dict):
+        keys.add("radiation_belts")
+    return keys
+
+
 def plan(text, changes):
     """[(start, end, piece, path, new)], one per change, unsorted.
 
@@ -660,9 +716,19 @@ def plan(text, changes):
             # L-578: a view's guides, box and label have rules of their
             # own; its drawn is held to the room's shells just below.
             _check_view_value(field, new, path)
+        if len(steps) > 3 and steps[2] == VIEWS and field == "children":
+            room = _slug_at(config_value, steps)
+            strays = sorted(set(new) - set(child_slugs(config_value, room)))
+            if strays:
+                raise WriteRefused(
+                    "%s names %s, which does not circle %s"
+                    % (path, ", ".join(repr(s) for s in strays), room))
         if kind == "string_list" and field == "drawn":
             room = _slug_at(config_value, steps)
-            unknown = sorted(set(new) - drawable_keys(config_value, room))
+            known = (view_keys(config_value, room)
+                     if len(steps) > 3 and steps[2] == VIEWS
+                     else drawable_keys(config_value, room))
+            unknown = sorted(set(new) - known)
             if unknown and steps[0] == ROOMS:
                 raise WriteRefused(
                     "%s names %s, which is not a row %s can tick. Every "
@@ -1001,8 +1067,9 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED,
 def add_views(text, slug, steps, declared=VIEWS_DECLARED):
     """The config text with a `views` block added after a room's arrival
     block, or WriteRefused (L-578, the pilot of a room's three views).
-    steps: a list of dicts, each holding exactly VIEW_STEP_FIELDS. Nothing
-    else in the text moves."""
+    steps: a list of dicts, each holding exactly VIEW_STEP_FIELDS, and
+    may hold VIEW_STEP_OPTIONAL (Build 3: `children`, the moons by slug,
+    each circling the room). Nothing else in the text moves."""
     node = parse_with_spans(text)
     config_value = node.value
     index = object_index(config_value, slug)
@@ -1017,13 +1084,24 @@ def add_views(text, slug, steps, declared=VIEWS_DECLARED):
                            "through plan()" % slug)
     if not isinstance(steps, list) or not steps:
         raise WriteRefused("%s's views need at least one step" % slug)
-    shells = drawable_keys(config_value, slug)
+    shells = view_keys(config_value, slug)
+    kids = set(child_slugs(config_value, slug))
     seen = []
     for at, step in enumerate(steps):
         where = "/objects/%d/%s/steps/%d" % (index, VIEWS, at)
-        if not isinstance(step, dict) or set(step) != set(VIEW_STEP_FIELDS):
-            raise WriteRefused("%s must hold exactly %s" % (
-                where, ", ".join(VIEW_STEP_FIELDS)))
+        if (not isinstance(step, dict)
+                or not set(VIEW_STEP_FIELDS) <= set(step)
+                or not set(step) <= set(VIEW_STEP_FIELDS + VIEW_STEP_OPTIONAL)):
+            raise WriteRefused("%s must hold exactly %s, and may hold %s" % (
+                where, ", ".join(VIEW_STEP_FIELDS),
+                ", ".join(VIEW_STEP_OPTIONAL)))
+        if "children" in step:
+            _check_string_list(step["children"], where + "/children")
+            strays = sorted(set(step["children"]) - kids)
+            if strays:
+                raise WriteRefused("%s/children names %s, which does not "
+                                   "circle %s" % (where, ", ".join(
+                                       repr(s) for s in strays), slug))
         key = step["key"]
         if (not isinstance(key, str) or not key or key in seen
                 or any(c not in "abcdefghijklmnopqrstuvwxyz" for c in key)):
@@ -1053,7 +1131,7 @@ def add_views(text, slug, steps, declared=VIEWS_DECLARED):
     for step in steps:
         rows.append(inner + "  {" + ", ".join(
             '"%s": %s' % (field, render(step[field]))
-            for field in VIEW_STEP_FIELDS) + "}")
+            for field in _step_order(step)) + "}")
     piece = (sep + '"%s": {\n' % VIEWS +
              inner + '"_declared": ' + render(declared) + ",\n" +
              inner + '"steps": [\n' + ",\n".join(rows) + "\n" +
@@ -1066,7 +1144,7 @@ def add_views(text, slug, steps, declared=VIEWS_DECLARED):
         raise WriteRefused("the result would not parse as JSON: %s" % err)
     got = reread["objects"][index].get(VIEWS)
     want = {"_declared": declared,
-            "steps": [dict((f, s[f]) for f in VIEW_STEP_FIELDS) for s in steps]}
+            "steps": [dict((f, s[f]) for f in _step_order(s)) for s in steps]}
     if got != want:
         raise WriteRefused("%s's views block reads back as %r" % (slug, got))
     before = json.loads(text)
@@ -1080,6 +1158,15 @@ def add_views(text, slug, steps, declared=VIEWS_DECLARED):
         raise WriteRefused(
             "the result would put a non-ASCII byte in the file: %s" % err)
     return out
+
+
+def _step_order(step):
+    """A step's members in the order they are written: `children`, where
+    given, after `moon` (Build 3)."""
+    order = list(VIEW_STEP_FIELDS)
+    if "children" in step:
+        order.insert(order.index("moon") + 1, "children")
+    return order
 
 
 def restate_views(text, slug, declared):

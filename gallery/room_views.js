@@ -38,12 +38,31 @@
 // Updated December 11, 2026 with Anthropic's Claude Opus 5.5 (L-578, the
 // lobby build's second push: bodyOf names the room whose views an address
 // opens, Earth's or the Sun's; shown is true for both).
+// Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+// L-593, Build 3; the orrery's brief
+// COORD_L558_build3_planet_views_brief_20261218.md and Tony's rulings of
+// Dec 18 on its Part 1): the seven planets serve views too, read on their
+// front-page lines (?scene=<planet>), not by bodyOf, which stays the two
+// rooms' address rule. A step may name its moons by slug (`children`,
+// Saturn's nine of twelve, Neptune's five of six); with none, `moon` says
+// whether the Moon is drawn, as Earth's do. Three more box depths, for a
+// row that serves a surface's three parts: see (the box as built: name,
+// what we see, the radius line), measure (the name and what we measure)
+// and infer (the name and what we infer), each the renderers' own text
+// (meta.box_parts); a row without them keeps its whole box. worldKeys
+// names a step's rows by the keys a shared link gives them, the one way
+// a planet's line and Center on read what World draws.
 
 (function (global) {
   "use strict";
 
-  var BOXES = ["description", "figures", "whole"];
+  // The depths in order, shallow to deep: Earth's and the Sun's first
+  // three; then a surface's three parts (Build 3), each a whole box of its
+  // own, not a cut of the next.
+  var BOXES = ["description", "figures", "whole", "see", "measure", "infer"];
   var STEP_FIELDS = ["key", "label", "drawn", "guides", "moon", "grid", "box"];
+  // Build 3: a member a step may carry besides, the moons it draws by slug.
+  var STEP_OPTIONAL = ["children"];
 
   // The rooms that serve views, by the address's exhibit key; the served
   // block is read from the body of the same slug.
@@ -93,13 +112,16 @@
       if (typeof s.moon !== "boolean") { bad.push("moon"); }
       if (typeof s.grid !== "boolean") { bad.push("grid"); }
       if (BOXES.indexOf(s.box) < 0) { bad.push("box"); }
+      if ("children" in s && !isStringList(s.children)) { bad.push("children"); }
       if (bad.length) {
         out.problems.push("step " + n + ": " + bad.join(", "));
         return;
       }
-      out.steps.push({ key: s.key, label: s.label, drawn: s.drawn.slice(),
-                       guides: s.guides.slice(), moon: s.moon, grid: s.grid,
-                       box: s.box });
+      var step = { key: s.key, label: s.label, drawn: s.drawn.slice(),
+                   guides: s.guides.slice(), moon: s.moon, grid: s.grid,
+                   box: s.box };
+      if ("children" in s) { step.children = s.children.slice(); }
+      out.steps.push(step);
     });
     return out;
   }
@@ -113,10 +135,14 @@
   // Does the step draw this row? row: {key, shellKey, isMoon}. shellKey is
   // the served shell key the renderers stamped (meta.shell_key); a row
   // with none is a guide, matched by its address key (keyOf: SceneAddress
-  // .rowKey, so a view names a guide exactly as a shared link does).
+  // .rowKey, so a view names a guide exactly as a shared link does). A
+  // body circling the room's own (isMoon) is drawn if the step names it in
+  // `children`; a step with no `children` draws the Moon by `moon`.
   function draws(step, row, keyOf) {
     if (!step || !row) { return null; }
-    if (row.isMoon) { return !!step.moon; }
+    if (row.isMoon) {
+      return Array.isArray(step.children) ? step.children.indexOf(row.key) >= 0 : !!step.moon;
+    }
     if (typeof row.shellKey === "string" && row.shellKey) {
       return step.drawn.indexOf(row.shellKey) >= 0;
     }
@@ -131,7 +157,14 @@
   // with no marks (a guide, the Moon, Earth's own row) shows its whole box.
   function boxText(text, meta, box) {
     var t = String(text == null ? "" : text);
-    if (box === "whole" || !meta || typeof meta !== "object") { return t; }
+    if (box === "whole" || box === "see" || !meta || typeof meta !== "object") { return t; }
+    // Build 3: a surface's Measured and Everything boxes, built whole by
+    // the renderers (feature_renderers.js, box_parts); a row with none
+    // keeps its whole box.
+    if (box === "measure" || box === "infer") {
+      var parts = meta.box_parts;
+      return (parts && typeof parts[box] === "string" && parts[box]) ? parts[box] : t;
+    }
     var cut = meta.box_cut;
     if (!cut || typeof cut !== "object") { return t; }
     var at = box === "description" ? cut.description
@@ -140,9 +173,27 @@
     return t.slice(0, at).replace(/(\s|<br>|<br soft>)+$/, "");
   }
 
+  // Build 3: the rows a step draws around `body`, by the keys a shared
+  // link gives them (gallery/scene_address.js): the body itself, each
+  // shell as "<body>.<shell key>", each guide by its own key, and the
+  // moons, by `children` or, with none, the Moon where `moon` is true.
+  // The one store a planet's line opens on and Center on ticks (Tony's
+  // ruling 5 of Dec 18 on Build 3's Part 1).
+  function worldKeys(step, body) {
+    if (!step || !body) { return []; }
+    var out = [body];
+    function add(k) { if (out.indexOf(k) < 0) { out.push(k); } }
+    step.drawn.forEach(function (k) { add(body + "." + k); });
+    step.guides.forEach(add);
+    if (Array.isArray(step.children)) { step.children.forEach(add); }
+    else if (step.moon) { add("moon"); }
+    return out;
+  }
+
   global.RoomViews = {
-    BOXES: BOXES, STEP_FIELDS: STEP_FIELDS, ROOMS: ROOMS,
-    bodyOf: bodyOf, shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText
+    BOXES: BOXES, STEP_FIELDS: STEP_FIELDS, STEP_OPTIONAL: STEP_OPTIONAL, ROOMS: ROOMS,
+    bodyOf: bodyOf, shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText,
+    worldKeys: worldKeys
   };
 
 })(typeof window !== "undefined" ? window : globalThis);

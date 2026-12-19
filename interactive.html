@@ -703,6 +703,22 @@
         HOLDS THE WHOLE BOX: every sentence a shell's whole text box
         holds that the panel lacked, under its name, in the box's order
         (sunInfoBoxLines). INTERACTIVE_AS_BUILT.md, each part's section.)
+     Updated: December 18, 2026 with Anthropic's Claude Opus 5.5
+       (L-558 and L-593, Build 3; brief COORD_L558_build3_planet_views_
+        brief_20261218.md and Tony's rulings 1 to 6 of Dec 18 on its Part
+        1. A PLANET'S THREE VIEWS: the seven planets' lines open on World,
+        with World, Measured and Everything, one mechanism for every body
+        that serves views (roomViewsLineBody); the line's rows are its
+        World step's, the one store (sceneLineApply, RoomViews.worldKeys).
+        A surface's box follows the view: see, measure, infer. THE NEW
+        CENTER ON: a body that serves views gets its World rows ticked,
+        the globe included, framed as its line opens, nothing unticked,
+        no buttons (ssCentreOn, roomViewsWorld); Center on Earth outside
+        the guide the same, its Sun line at 1.3 with its cross framed
+        (ssCentreWorld, sunLineWorld), Earth's rotation axis no longer
+        drawn by it; Earth's Sun Direction row in its fold everywhere,
+        unticked (ssFoldTraces). INTERACTIVE_AS_BUILT.md, "A room's three
+        views" and "The Earth room's Sun line".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2615,7 +2631,17 @@ function sceneLineApply(cfgTree, built) {
     }
     const room = ((cfgTree && cfgTree.rooms) || {})["solar-system"] || {};
     const sc = (room.scenes && typeof room.scenes === "object") ? room.scenes[SCENE_ASKED] : null;
-    const drawn = (sc && Array.isArray(sc.drawn))
+    // L-558 and L-593, Build 3 (Tony's ruling 5 of Dec 18 on Part 1): a
+    // line centred on a body that serves views opens on its World view,
+    // the one store of what it opens on; its scene names no rows.
+    const world = (sc && typeof sc.centre === "string" && sc.centre)
+        ? roomViewsWorld(sc.centre, cfgTree) : null;
+    if (world && Array.isArray(sc.drawn)) {
+        console.warn(EXHIBIT + " exhibit: scene=" + SCENE_ASKED + " names rows of its own; " +
+                     sc.centre + "'s World view is what its line opens on, so they are not read");
+    }
+    const drawn = world ? window.RoomViews.worldKeys(world, sc.centre)
+        : (sc && Array.isArray(sc.drawn))
         ? sc.drawn.filter(function (k) { return typeof k === "string" && k; }) : [];
     if (!drawn.length) {
         console.warn(EXHIBIT + " exhibit: scene=" + SCENE_ASKED +
@@ -2627,10 +2653,15 @@ function sceneLineApply(cfgTree, built) {
                 group: (typeof sc.group === "string" && sc.group) ? sc.group : null,
                 focus: null, label: null };
     built.drawer.drawn = drawn.slice();
-    built.drawer.highlight = drawn[drawn.length - 1];
+    built.drawer.highlight = world ? sc.centre : drawn[drawn.length - 1];
     built.drawer.order = null;
     built.focusGroup = null;
     const st = sceneAddrState;
+    // Build 3: a shared link from a planet's view names its rows (show=),
+    // and keeps them with no view pressed, as Earth's room does (Tony's
+    // ruling 6 of Dec 18); a line opened from the front page names none.
+    ssScene.linkRows = !!(st && st.show);
+    if (world) { roomViewsLineBody = sc.centre; }
     if (st && !st.show) { st.show = drawn.slice(); }
     if (st && !st.centre && ssScene.centre) { st.centre = ssScene.centre; }
 }
@@ -3600,8 +3631,23 @@ let roomViewKey = null;    // the step shown
 // the guide is unchanged.
 let roomViewsGuest = false;
 let roomViewGuestWorldR = 0;   // the World view's own frame, for the Moon's tick
-function roomViewsBody() { return ROOM_VIEWS_BODY || (roomViewsGuest ? "earth" : null); }
-function roomViewsOnNow() { return ROOM_VIEWS_ON || roomViewsGuest; }
+// L-558 and L-593, Build 3: the body whose front-page line opens on its
+// own views (the seven planets; any body whose line is centred on it and
+// that serves a views block), set when the line's scene is read
+// (sceneLineApply); null elsewhere.
+let roomViewsLineBody = null;
+function roomViewsBody() { return ROOM_VIEWS_BODY || roomViewsLineBody || (roomViewsGuest ? "earth" : null); }
+function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || roomViewsGuest; }
+// Build 3: the page's one reader of a body's served views (null with no
+// block), and its first step, World. cfg: the served config, its text or
+// its tree; the room's own text by default.
+function roomViewsOf(body, cfg) {
+    return body && window.RoomViews ? window.RoomViews.read(cfg || ssFoldCfgText, body) : null;
+}
+function roomViewsWorld(body, cfg) {
+    const v = roomViewsOf(body, cfg);
+    return (v && v.steps.length) ? v.steps[0] : null;
+}
 
 // Half-range of the arrival view, in AU.  Tony's ruling, 2026-08-29:
 // core through outer corona (0.2325 AU), with the whole streamer belt
@@ -6211,6 +6257,11 @@ async function ssFoldsAtOpening() {
     if (ROOM_VIEWS_BODY === "sun") {
         await roomViewsOpen(!!(st && (st.show || st.centre)));
     }
+    // L-558 and L-593, Build 3: a planet's line opens on its World view;
+    // a shared link from one keeps its rows, no view pressed (ruling 6).
+    if (roomViewsLineBody) {
+        await roomViewsOpen(!!(ssScene && ssScene.linkRows));
+    }
 }
 
 // ====================================================================
@@ -6243,7 +6294,8 @@ function roomViewRows() {
     if (ROOM_VIEWS_BODY === "sun") {
         return ssDrawer.rows.filter(function (r) { return SSD.isShell(r) && !r.under; });
     }
-    return SSD.foldChildren(ssDrawer.rows, "earth");
+    // Earth's fold, or a planet's (Build 3): its shells and its moons.
+    return SSD.foldChildren(ssDrawer.rows, roomViewsBody());
 }
 
 // Is this trace the room's own feature? Earth's carry child_of "earth";
@@ -6254,7 +6306,7 @@ function roomViewOwnTrace(t) {
     if (ROOM_VIEWS_BODY === "sun") {
         return sunTraceIsShell(t) && !m.child_of && !m.place_key;
     }
-    return m.child_of === "earth";
+    return m.child_of === roomViewsBody();
 }
 
 // The rows the steps decide: in the Earth room its fold's own shells and
@@ -6265,6 +6317,11 @@ function roomViewRow(r) {
     const i = ssIndex(r.key);
     if (i < 0 || !window.SolarSystemDrawer.tickable(r.key)) { return null; }
     if (r.key === "moon") { return { i: i, key: r.key, shellKey: null, isMoon: true }; }
+    // Build 3: a body folded under a planet is one of its moons, decided by
+    // the step's children (RoomViews.draws); under Earth, only the Moon is.
+    if (roomViewsBody() !== "earth" && !window.SolarSystemDrawer.isShell(r)) {
+        return { i: i, key: r.key, shellKey: null, isMoon: true };
+    }
     const data = (sunPlotDiv && sunPlotDiv.data) || [];
     let own = false, shellKey = null;
     sunGroups[i].indices.forEach(function (ti) {
@@ -6326,7 +6383,7 @@ function roomViewSet(key, opening) {
     const step = RV.stepOf(roomViews, key);
     if (!step || !ssDrawer) { return Promise.resolve(); }
     roomViewKey = key;
-    const shells = [];
+    const shells = [], moons = [];
     roomViewRows().forEach(function (r) {
         const row = roomViewRow(r);
         if (!row) { return; }
@@ -6336,6 +6393,7 @@ function roomViewSet(key, opening) {
         ssDrawer.order = want ? SSD.orderAdd(ssDrawer.order, row.key)
                               : SSD.orderRemove(ssDrawer.order, row.key);
         if (want && row.shellKey) { shells.push(row.key); }
+        if (want && row.isMoon) { moons.push(row.key); }
     });
     roomViewsMount();
     const shown = sunShownRestyle();
@@ -6367,7 +6425,9 @@ function roomViewSet(key, opening) {
             // too at 20 percent, not the 10 a shell ticked in the Solar
             // System view gets (Tony's ruling of Dec 9 and 10, decision D
             // of the Sun's survey, Dec 11): roomViewFrameR.
-            const keys = step.moon ? shells.concat(["moon"]) : shells;
+            // Build 3: each moon the step draws by its whole orbit, as the
+            // Moon's (Earth's moon is its one).
+            const keys = shells.concat(moons);
             const r = roomViewFrameR(keys) || viewCentreFrameR(centre, keys, false);
             return viewFrame(Math.max(r, roomViewLineR()), true);
         })
@@ -6409,7 +6469,7 @@ function roomViewFrameR(keys) {
 // frame (measured Dec 10: cut at the picture's edge from 1.15). 0 when
 // no line is drawn.
 function roomViewLineR() {
-    if (!roomViewIsOpening() || !sunLineTraces.length || !(sunLineLen > 0) ||
+    if (!sunLineWorld() || !sunLineTraces.length || !(sunLineLen > 0) ||
         !sunPlotDiv) { return 0; }
     const pts = [];
     sunLineTraces.forEach(function (ti) {
@@ -6431,7 +6491,7 @@ function roomViewLineR() {
 // Dec 11; the pilot had opened World over a shared scene's rows).
 function roomViewsOpen(linkRows) {
     const body = roomViewsBody();   // L-578 push 7: the guide's Earth view too
-    roomViews = window.RoomViews.read(ssFoldCfgText, body);
+    roomViews = roomViewsOf(body);
     if (!roomViews || !roomViews.steps.length) {
         console.warn(body + " exhibit: the " + body + " serves no views to show");
         return Promise.resolve();
@@ -6501,7 +6561,7 @@ function roomViewsGuestOpen() {
 // guide's Earth ends as it did, its steps let go. Called from viewShiftTo.
 let roomViewsGone = false;
 function roomViewsLeaving(key) {
-    const on = roomViewsGuest || (ROOM_VIEWS_ON && !!roomViews && !roomViewsGone);
+    const on = roomViewsGuest || ((ROOM_VIEWS_ON || !!roomViewsLineBody) && !!roomViews && !roomViewsGone);
     return on && (key || window.SolarSystemDrawer.SUN_KEY) !== roomViewCentre();
 }
 // The middle has left the starting body: the bar gone, the grid back where
@@ -6546,8 +6606,13 @@ function roomViewReset() {
     // three buttons too, World pressed, whichever view was pressed or none.
     roomViewsGone = false;
     roomViewKey = null;
+    // Build 3: a planet's line puts back its scene, as every line's Reset
+    // does (ssReset), then World; the move to the Sun inside it lets the
+    // buttons go, so they are marked back before World is shown.
     const back = ROOM_VIEWS_BODY === "sun"
         ? viewShiftTo([0, 0, 0], window.SolarSystemDrawer.SUN_KEY)
+        : roomViewsLineBody
+        ? ssReset().then(function () { roomViewsGone = false; })
         : ssCentreOn(ssIndex("earth"));
     return back.then(function () {
         return roomViewSet(roomViews.steps[0].key, true);
@@ -6923,8 +6988,17 @@ function roomViewIsOpening() {
     return !!(roomViewsOnNow() && roomViews && roomViews.steps.length &&
               roomViewKey === roomViews.steps[0].key);
 }
+// L-558 and L-593, Build 3 (Tony's ruling 2 of Dec 18 on Part 1): Center
+// on Earth outside the guide draws Earth's World rows, its Sun line at
+// 1.3 times the farthest thing drawn, the cross framed, as Earth's
+// front-page line does. ssCentreWorld: the body Center on opened on its
+// World rows, while it is the middle (cleared in viewShiftTo).
+let ssCentreWorld = null;
+function sunLineWorld() {
+    return roomViewIsOpening() || ssCentreWorld === "earth";
+}
 function sunLinePast() {
-    return roomViewIsOpening() ? SUN_LINE_PAST_WORLD : SUN_LINE_PAST;
+    return sunLineWorld() ? SUN_LINE_PAST_WORLD : SUN_LINE_PAST;
 }
 
 function sunLineOf(t) {
@@ -6994,6 +7068,14 @@ function sunLineFit() {
         return Promise.resolve();
     }
     const data = sunPlotDiv.data;
+    // L-558 and L-593, Build 3: a fold's line is fitted only while its body
+    // is the view's middle, where what it measures (each drawn trace's
+    // extent from the middle) is its reach from that body; elsewhere it
+    // keeps its length (Earth's Sun line is in its fold everywhere since
+    // Tony's ruling 4 of Dec 18).
+    const first = data[sunLineTraces[0]];
+    const owner = first && first.meta && typeof first.meta.child_of === "string" ? first.meta.child_of : null;
+    if (owner && viewMid && viewMid.key && viewMid.key !== owner) { return Promise.resolve(); }
     const p = sunLinePlan(data, function (i) {
         const g = sunTraceGroup[i];
         if (typeof g === "number" && sunGroups[g]) { return !!sunGroups[g].shown; }
@@ -7165,6 +7247,8 @@ function viewShiftTo(at, key) {
     if (roomViewsLeaving(key)) {
         return roomViewsLeave().then(function () { return viewShiftTo(at, key); });
     }
+    // Build 3: Center on's World ends when the middle leaves its body.
+    if (ssCentreWorld && (key || SSD.SUN_KEY) !== ssCentreWorld) { ssCentreWorld = null; }
     const same = at.every(function (v, i) { return v === viewMid.at[i]; });
     viewMid = { key: key || SSD.SUN_KEY, at: at.slice() };
     viewCrossFill();
@@ -7420,7 +7504,7 @@ function ssCentreOn(k, linkTicks) {
         console.warn("solar-system exhibit: " + grp.name + " has no position to centre on");
         return Promise.resolve();
     }
-    const op = ssDrawer.openingTicks[key] || ViewCentre.openingKeys(key, ssDrawer.openings[key] || null,
+    let op = ssDrawer.openingTicks[key] || ViewCentre.openingKeys(key, ssDrawer.openings[key] || null,
         ssDrawer.centreShells[key] || [],
         SSD.foldChildren(ssDrawer.rows, key).map(function (r) { return r.key; }));
     op.unknown = op.unknown || [];
@@ -7428,6 +7512,34 @@ function ssCentreOn(k, linkTicks) {
         console.warn("solar-system exhibit: " + grp.name + "'s opening names \"" + u +
                      "\", which is not a row this room draws");
     });
+    // L-558 and L-593, Build 3 (Tony's rulings of Dec 18, 14:41, 14:43 and
+    // 15:09; 2 and 3 on Part 1): Center on a body that serves views ticks
+    // its World rows, the globe included, by the one store its line opens
+    // on, and frames as its line opens; it unticks nothing and shows no
+    // buttons. Center on Earth outside the guide the same, its Sun line
+    // among them. Not a shared link's centre (linkTicks), the guide's
+    // Earth (roomViewsGuest), nor the Earth and Sun rooms' own body, which
+    // open their views themselves.
+    const world = (!linkTicks && !(roomViewsGuest && key === "earth") && key !== ROOM_VIEWS_BODY)
+        ? roomViewsWorld(key) : null;
+    const worldFrame = [];
+    if (world) {
+        const byAddr = sceneAddrRows(), keys = [key];
+        window.RoomViews.worldKeys(world, key).forEach(function (a) {
+            if (a === key) { return; }
+            const got = byAddr[a] || [];
+            if (!got.length) {
+                console.warn("solar-system exhibit: " + grp.name + "'s World view names \"" + a +
+                             "\", which is not a row this room draws");
+            }
+            got.forEach(function (g) {
+                if (keys.indexOf(g) < 0) { keys.push(g); }
+                if (world.guides.indexOf(a) < 0 && worldFrame.indexOf(g) < 0) { worldFrame.push(g); }
+            });
+        });
+        op = { keys: keys, focus: op.focus, unknown: [] };
+    }
+    ssCentreWorld = world ? key : null;
     // A shared link opened centred on a body (?exhibit=earth&show=...) keeps
     // the link's rows: the opening ticks nothing more than the body itself,
     // the fixed row its room had.
@@ -7462,6 +7574,15 @@ function ssCentreOn(k, linkTicks) {
                 .map(function (r) { return r.key; })
                 .filter(function (kk) { const i = ssIndex(kk); return i >= 0 && sunGroups[i].shown; })
                 : op.keys;
+            // Build 3: framed as the body's line opens, by the room's one
+            // rule on what World draws (roomViewFrameR); for Earth after
+            // its Sun line is fitted, its cross held (roomViewLineR).
+            if (world) {
+                return Promise.resolve(key === "earth" ? sunLineFit() : null).then(function () {
+                    const r = Math.max(roomViewFrameR(worldFrame), roomViewLineR());
+                    return viewFrame(r > 0 ? r : viewCentreFrameR(key, keys, false), true);
+                });
+            }
             return viewFrame(viewCentreFrameR(key, keys, !!linkTicks), true);
         })
         .then(function () {
@@ -10410,12 +10531,11 @@ function ssFoldTraces(key, at, data, kids) {
     // Earth's fold draws the Sun line again, in all three views",
     // reversing his Nov 10 "leave it out"; the pilot became the room on
     // Dec 11). Centre on Earth from the Solar System view still drops it.
+    // L-558 and L-593, Build 3 (Tony's ruling 4 of Dec 18 on Part 1): the
+    // Sun line is kept in Earth's fold everywhere, its row unticked until
+    // Center on Earth or a view ticks it; until then it was dropped outside
+    // the Earth room and the guide's Earth.
     const dropGroups = { center: true, moon: true };
-    built.traces.forEach(function (t) {
-        if (roomViewsBody() !== "earth" && t && t.meta && t.meta.sun_line) {
-            dropGroups[t.legendgroup] = true;
-        }
-    });
     const traces = built.traces.filter(function (t) {
         return t && t.legendgroup && !dropGroups[t.legendgroup];
     });
@@ -10523,7 +10643,7 @@ async function ssFoldBuild(key) {
     plotT.forEach(function (t, j) { sunExtents[n0 + j] = sunTraceExtentAu(t); });
     // L-578: in the Earth room, Earth's Sun line is drawn in its fold; it
     // follows the ticks as the Earth room's did (sunLineFit).
-    if (roomViewsBody() === "earth" && key === "earth") {
+    if (key === "earth") {
         sunLineTraces = [];
         sunPlotDiv.data.forEach(function (t, i) { if (sunLineOf(t)) { sunLineTraces.push(i); } });
         sunLineLen = null;
@@ -11960,7 +12080,7 @@ function wireSunDrawer() {
         // System room's puts back its served opening and folds its groups;
         // the Sun's and Earth's put back their arrival.
         // L-578: in the Earth room, Reset returns to the view's own opening.
-        if (ssDrawer && ROOM_VIEWS_ON && roomViews) { roomViewReset(); return; }
+        if (ssDrawer && (ROOM_VIEWS_ON || roomViewsLineBody) && roomViews) { roomViewReset(); return; }
         if (ssDrawer) { ssReset(); return; }
         sunReset();
     };

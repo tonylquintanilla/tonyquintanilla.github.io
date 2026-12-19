@@ -64,6 +64,13 @@ editor manifest's section 6.
      Fails if a room with no views block, an empty or non-string record
      or an unknown room gets through, if a non-ASCII record puts a
      non-ASCII byte in the file, or if anything else in the file moves.
+ 15. A planet's three views (L-558 and L-593, Build 3, Dec 18, 2026). A
+     step may carry `children`, the moons by slug, written after `moon`
+     and on the allow list; it may name the planet's rings and radiation
+     belts by the keys the renderers stamp; its box may be see, measure
+     or infer. Fails if a child that does not circle the planet, a ring
+     the planet does not serve, an unknown member or a box outside the
+     six gets through, by add_views() or by edit().
 
   THE REAL CONFIG is then read, if it is there, and checks 1, 2 and 5
   run against it as well, and 13 and 14 for the Sun's views and Earth's
@@ -86,6 +93,9 @@ check 11, an object's parent written only as its fetched centre; the
 real config's "nothing outside a room" sweep sets the tree field aside.)
 Updated December 9, 2026 with Anthropic's Claude Opus 5.5 (L-578: check
 13, a room's views block for the pilot of its three views.)
+Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+L-593, Build 3: check 15, a planet's three views, `children`, its rings
+and belts, and the box depths see, measure and infer.)
 """
 
 import difflib
@@ -682,6 +692,60 @@ def fixture_checks():
           json.loads(eout)["objects"][0][W.VIEWS]["_declared"] == "caf\u00e9")
     refuses("14: edit() still refuses a _declared",
             lambda: W.edit(vout, [("/objects/0/views/_declared", "x")]))
+
+    # 15. A planet's three views (L-558 and L-593, Build 3, Dec 18, 2026).
+    pcfg = json.loads(ctext)
+    pcfg["objects"][0]["features"] = {
+        "interior": {"crust": {"name": "Crust", "radius": {"value": 1, "unit": "km"}}},
+        "ring_system": {"main_ring": {"inner_radius_km": 1, "outer_radius_km": 2}},
+        "radiation_belts": {"belt_distances": [2, 3]}}
+    ptext = W.add_arrival(json.dumps(pcfg, indent=2) + "\n", "giant", [], False)
+    psteps = [
+        {"key": "world", "label": "World", "drawn": ["crust", "main_ring"],
+         "guides": [], "moon": False, "children": ["littlemoon"], "grid": True,
+         "box": "see"},
+        {"key": "measured", "label": "Measured",
+         "drawn": ["crust", "main_ring", "radiation_belts"], "guides": [],
+         "moon": False, "children": ["littlemoon"], "grid": True, "box": "measure"},
+        {"key": "everything", "label": "Everything",
+         "drawn": ["crust", "main_ring", "radiation_belts"], "guides": [],
+         "moon": False, "children": [], "grid": True, "box": "infer"}]
+    pout = W.add_views(ptext, "giant", psteps, W.PLANET_VIEWS_DECLARED)
+    pgot = json.loads(pout)["objects"][0].get(W.VIEWS)
+    check("15: a planet is given its views, children, rings and belts "
+          "included, and they read back",
+          pgot == {"_declared": W.PLANET_VIEWS_DECLARED, "steps": psteps}, repr(pgot))
+    check("15: children is written after moon",
+          pout.index('"moon": false, "children": ["littlemoon"], "grid"') > 0)
+    pallowed = W.editable_paths(json.loads(pout))
+    check("15: a step's children is on the allow list",
+          "/objects/0/views/steps/0/children" in pallowed)
+    pmoved = W.edit(pout, [("/objects/0/views/steps/2/children", ["littlemoon"])])
+    check("15: a step's children writes, and reads back",
+          json.loads(pmoved)["objects"][0]["views"]["steps"][2]["children"] ==
+          ["littlemoon"])
+    refuses("15: children naming a body that does not circle the planet is "
+            "refused by edit()",
+            lambda: W.edit(pout, [("/objects/0/views/steps/0/children", ["rock"])]),
+            expect_in="does not circle")
+    refuses("15: children naming a body that does not circle the planet is "
+            "refused on adding",
+            lambda: W.add_views(ptext, "giant", [dict(psteps[0], children=["rock"])]),
+            expect_in="does not circle")
+    refuses("15: a ring the planet does not serve is refused",
+            lambda: W.add_views(ptext, "giant", [dict(psteps[0], drawn=["halo_ring"])]),
+            expect_in="does not draw")
+    refuses("15: an arrival block still may not name a ring (its own rule)",
+            lambda: W.edit(pout, [("/objects/0/arrival/drawn", ["main_ring"])]),
+            expect_in="does not draw")
+    refuses("15: a member no step may carry is refused",
+            lambda: W.add_views(ptext, "giant", [dict(psteps[0], rings=["main_ring"])]),
+            expect_in="exactly")
+    refuses("15: a box outside the six is refused",
+            lambda: W.edit(pout, [("/objects/0/views/steps/0/box", "surface")]),
+            expect_in="must be one of")
+    check("15: see, measure and infer are boxes a step may take",
+          all(b in W.VIEW_BOXES for b in ("see", "measure", "infer")))
 
     # Nothing above touched the fixture text itself.
     check("the fixture text is unchanged by all of that", text == FIXTURE)

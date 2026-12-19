@@ -70,6 +70,18 @@
 // middle framed at 1.92 times its reach, around another body at the room's
 // margin; the count its own oval. Each broken once on a planted page (the
 // grid on a planted config), caught by name.
+// Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+// L-593, Build 3; the brief COORD_L558_build3_planet_views_brief_20261218.md
+// and Tony's rulings 1 to 6 of Dec 18 on its Part 1): a planet's line opens
+// on its World view, its rows held to World's list typed here from Part 1
+// (the planet, its surface, its rings, the moons R4 named), World pressed;
+// the buttons leave on Center on another body and come back on Reset; a
+// shared link keeps its rows, no view pressed; Center on a planet ticks
+// its World rows with no buttons; Center on Earth draws its Sun line at
+// 1.3, the cross framed, without the rotation axis; Earth's Sun Direction
+// row in its fold everywhere, unticked. Each broken once on a planted page,
+// caught by name; the runner's planted Nereid is in Neptune's World now,
+// and the walk's own plant puts Jupiter's belts in Jupiter's World.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -80,25 +92,32 @@ function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } 
 // besides and is not listed.
 const EXPECT = {
   // R3: a planet's line draws its system; Mercury and Venus have no moons.
-  mercury: { centre: "mercury", rows: ["mercury"], features: true },
-  venus: { centre: "venus", rows: ["venus"], features: true },
+  // Build 3: a planet's line opens on its World view; world is what it
+  // draws besides, typed from Part 1 (Tony's "Go ahead" of Dec 18): the
+  // surface and the rings, by their shared-link keys.
+  mercury: { centre: "mercury", rows: ["mercury"], world: ["mercury.crust"] },
+  venus: { centre: "venus", rows: ["venus"], world: ["venus.crust"] },
   // R4: "Mars, with no round moon, draws both."
-  mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], features: true },
+  mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], world: ["mars.crust"] },
   // R2: "the belt's cloud alone; the named asteroids, Ceres among them, in the list".
   belt: { group: "belt", rows: ["drawing:main_belt"], left: [7, "Dinkinesh"] },
   // R4: "Jupiter: all eight; Callisto sets the frame."
   jupiter: { centre: "jupiter", rows: ["jupiter", "metis", "adrastea", "amalthea", "thebe",
-                                       "io", "europa", "ganymede", "callisto"], features: true },
+                                       "io", "europa", "ganymede", "callisto"],
+             world: ["jupiter.one_bar_level", "jupiter.halo_ring", "jupiter.main_ring",
+                     "jupiter.amalthea_gossamer", "jupiter.thebe_gossamer"] },
   // R4: Pan to Titan; "Hyperion, Iapetus and Phoebe in the list".
   saturn: { centre: "saturn", rows: ["saturn", "pan", "prometheus", "pandora", "mimas", "enceladus",
-                                     "tethys", "dione", "rhea", "titan"], features: true,
+                                     "tethys", "dione", "rhea", "titan"],
+            world: ["saturn.one_bar_level", "saturn.d_ring", "saturn.c_ring", "saturn.b_ring",
+                    "saturn.a_ring", "saturn.f_ring", "saturn.g_ring", "saturn.e_ring"],
             left: [3, "Hyperion"] },
   // R4: "Uranus: all seven."
   uranus: { centre: "uranus", rows: ["uranus", "portia", "mab", "miranda", "ariel", "umbriel",
-                                     "titania", "oberon"], features: true },
+                                     "titania", "oberon"], world: ["uranus.one_bar_level"] },
   // R4: "Despina, Galatea, Larissa, Proteus, Triton. Nereid in the list."
   neptune: { centre: "neptune", rows: ["neptune", "despina", "galatea", "larissa", "proteus", "triton"],
-             features: true, left: [1, "Nereid"] },
+             world: ["neptune.one_bar_level"], left: [1, "Nereid"] },
   // R2: "the IAU's four dwarf planets beyond Neptune, the Pluto system,
   // Haumea, Makemake and Eris"; the Pluto system's mark without its fold
   // (Tony's change 3 of Dec 12).
@@ -196,6 +215,23 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     // What is expected, in the page's keys: the brief's rows, and for a
     // planet's line every feature served in its fold.
     let want = x.rows.slice();
+    if (x.world) {
+      // Build 3: the rows of the planet's fold whose shared-link keys World
+      // names, every one of them found.
+      const got = E(SSD + ".foldChildren(ssDrawer.rows, " + JSON.stringify(x.centre) + ")" +
+        ".map(r => r.key).filter(kk => { const g = sunGroups[ssIndex(kk)]; return g && !!sceneShellKeyOf(g) && " +
+        JSON.stringify(x.world) + ".indexOf(SceneAddress.rowKey(g.key, sceneShellKeyOf(g))) >= 0; })");
+      const groupsOf = E("(function () { const a = sceneAddrRows(); return " + JSON.stringify(x.world) +
+        ".map(function (k) { return (a[k] || []).length; }); })()");
+      ok(groupsOf.every(c => c > 0), k + ": World names a row the room does not draw (" +
+         x.world.filter((kk, i) => !groupsOf[i]).join(", ") + ")");
+      want = want.concat(got);
+      // The three buttons, World pressed.
+      const pressedNow = (function () { const bt = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+        return bt ? bt.textContent : null; })();
+      ok(w.document.body.classList.contains("room-views-on") && pressedNow === "World",
+         k + ": its line opens with " + (pressedNow ? pressedNow + " pressed" : "no view pressed or no buttons") + ", not World");
+    }
     if (x.features) {
       // L-558: but not a surface, which joins no scene.
       want = want.concat(E(SSD + ".foldChildren(ssDrawer.rows, " + JSON.stringify(x.centre) + ")" +
@@ -448,29 +484,29 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     console.log("planted untick (the words left): Saturn with Titan unticked reads " + caught + ", caught");
   }
 
-  // L-558, planted: Jupiter's 1 Bar Level added to Jupiter's served
-  // scene, in a copy of the config served to the page. The narrowed rule
-  // must name it as drawn and not listed.
+  // Build 3, planted: Jupiter's radiation belts added to Jupiter's World
+  // (Measured's, not World's, by Part 1), in a copy of the config served
+  // to the page. World's typed list must name them as drawn and not listed.
   {
     const os = require("os");
     const cfgText = fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8");
-    const cut = '"jupiter.radiation_belts"] }';
-    const tmp = path.join(os.tmpdir(), "walk_line_scenes_surface_" + process.pid + ".json");
+    const cut = '"thebe_gossamer"], "guides"';
+    const tmp = path.join(os.tmpdir(), "walk_line_scenes_world_" + process.pid + ".json");
     let caught = null;
     if (cfgText.split(cut).length === 2) {
-      fs.writeFileSync(tmp, cfgText.replace(cut, '"jupiter.radiation_belts", "jupiter.one_bar_level"] }'));
+      fs.writeFileSync(tmp, cfgText.replace(cut, '"thebe_gossamer", "radiation_belts"], "guides"'));
       try {
         const w = await h.boot(root, "solar-system", payload, { query: "&scene=jupiter", serve: { "data/objects_config.json": tmp } });
         await settle();
         const drawn = w.eval("sunGroups.filter(g => g.shown && sceneShellKeyOf(g)).map(g => " +
           "[SceneAddress.rowKey(g.key, sceneShellKeyOf(g)), g.name])");
-        const hitSurface = drawn.filter(d => SURFACES.indexOf(d[0]) >= 0).map(d => d[1]);
-        caught = hitSurface.length ? hitSurface.join(", ") : null;
+        const hit = drawn.filter(d => EXPECT.jupiter.world.indexOf(d[0]) < 0).map(d => d[1]);
+        caught = hit.length ? hit.join(", ") : null;
       } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
     }
-    ok(caught === "Jupiter: 1 Bar Level",
-       "a planted config with Jupiter's 1 Bar Level in Jupiter's scene was not caught by name (" + caught + ")");
-    console.log("planted surface (Jupiter's 1 Bar Level in its scene): drawn and not listed, " + caught + ", caught");
+    ok(!!caught && /Radiation Belt/.test(caught),
+       "a planted config with Jupiter's radiation belts in Jupiter's World was not caught by name (" + caught + ")");
+    console.log("planted World (Jupiter's radiation belts in its World): drawn and not listed, " + caught + ", caught");
   }
 
   // L-593, Build 2 (the brief COORD_L593_five_controls_build_brief_20261217.md;
@@ -538,7 +574,11 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       // Read here: Center on Earth below ticks Earth's own opening rows, as
       // it did before this build (its rotation axis among them).
       const after = ticked(w).split(","), was = before.split(",");
-      const moved = after.filter(k => was.indexOf(k) < 0 && k !== "mercury")
+      // Build 3 (Tony's rulings of Dec 18): Center on ticks the body's World
+      // rows, Mercury's crust; nothing else may move.
+      const worldRows = w.eval("(function () { const a = sceneAddrRows(); return RoomViews.worldKeys(roomViewsWorld('mercury'), 'mercury')" +
+        ".reduce(function (o, k) { return o.concat(a[k] || []); }, []); })()");
+      const moved = after.filter(k => was.indexOf(k) < 0 && k !== "mercury" && worldRows.indexOf(k) < 0)
         .concat(was.filter(k => after.indexOf(k) < 0).map(k => "-" + k));
       if (moved.length) { return "the bar leaving changed what is ticked: " + moved.join(", "); }
       await centreOn(w, "earth");
@@ -642,7 +682,87 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       return words === "1 outside" ? null : "Earth's Measured count oval reads \"" + words + "\", not \"1 outside\"";
     };
 
-    const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals"];
+    // L-558 and L-593, Build 3 (Tony's rulings 1 to 6 of Dec 18 on Part 1).
+    const shown = (w, key) => w.eval("(function () { const i = ssIndex(" + JSON.stringify(key) + "); return i >= 0 && !!sunGroups[i].shown; })()");
+    const shownName = (w, name) => w.eval("sunGroups.some(function (g) { return g.shown && g.name === " + JSON.stringify(name) + "; })");
+    // The buttons on a planet's line: leave with the middle, back on Reset.
+    C.line = async (page) => {
+      const w = await boot("solar-system", "&scene=mars", page);
+      const t0 = ticked(w), r0 = R(w);
+      console.log("  Mars's line: " + (barOn(w) ? pressed(w) + " pressed" : "no bar"));
+      if (!barOn(w) || pressed(w) !== "World") { return "Mars's line opens with " + (barOn(w) ? pressed(w) + " pressed" : "no buttons") + ", not World"; }
+      await press(w, "Everything");
+      await centreOn(w, "jupiter");
+      console.log("  Mars's line, Center on Jupiter: the bar " + (barOn(w) ? "shown" : "gone"));
+      if (barOn(w)) { return "Center on Jupiter left Mars's buttons on"; }
+      await click(w, "sun-drawer-all"); await settle();
+      console.log("  then Reset: " + (barOn(w) ? pressed(w) + " pressed" : "no bar") + ", centred on " + mid(w));
+      if (!barOn(w) || pressed(w) !== "World") { return "Reset on Mars's line shows " + (barOn(w) ? pressed(w) : "no buttons") + ", not World"; }
+      if (mid(w) !== "mars" || ticked(w) !== t0 || Math.abs(R(w) - r0) > 1e-9 * r0) {
+        return "Reset on Mars's line does not put back its opening (centred on " + mid(w) + ")";
+      }
+      return null;
+    };
+    // A shared link from a planet's view: its rows kept, no view pressed.
+    C.link = async (page) => {
+      const w = await boot("solar-system", "&scene=mars&show=mars,mars.crust,phobos", page);
+      const t = ticked(w);
+      console.log("  Mars's line from a link naming mars, mars.crust, phobos: " + (barOn(w) ? (pressed(w) || "no view") + " pressed" : "no bar") +
+                  "; Deimos " + (shown(w, "deimos") ? "drawn" : "not drawn"));
+      if (!barOn(w)) { return "a shared link from Mars's view opens with no buttons"; }
+      if (pressed(w) !== null) { return "a shared link from Mars's view presses " + pressed(w); }
+      if (shown(w, "deimos") || !shown(w, "phobos")) { return "a shared link from Mars's view does not keep its rows (" + t + ")"; }
+      return null;
+    };
+    // Center on a planet: its World rows, the globe included, no buttons.
+    C.centre = async (page) => {
+      const w = await boot("solar-system", "", page);
+      await centreOn(w, "mars");
+      const crust = shownName(w, "Mars: Crust"), moons = shown(w, "phobos") && shown(w, "deimos");
+      console.log("  Explore, Center on Mars: Mars: Crust " + (crust ? "ticked" : "not ticked") + ", Phobos and Deimos " +
+                  (moons ? "ticked" : "not both ticked") + ", the bar " + (barOn(w) ? "shown" : "gone"));
+      if (!crust || !moons) { return "Center on Mars does not tick its World rows"; }
+      if (barOn(w)) { return "Center on Mars shows the buttons"; }
+      const j = await boot("solar-system", "&scene=mars", page);
+      await centreOn(j, "jupiter");
+      const all = EXPECT.jupiter.rows.every(k => shown(j, k)) && shownName(j, "Jupiter: 1 Bar Level") &&
+        shownName(j, "Jupiter: Main Ring") && !shownName(j, "Jupiter: Inner Radiation Belt");
+      console.log("  Mars's line, Center on Jupiter: Jupiter's World rows " + (all ? "ticked, its belts not" : "not as World draws them") +
+                  "; Mars: Crust " + (shownName(j, "Mars: Crust") ? "still ticked" : "unticked"));
+      if (!all) { return "Center on Jupiter does not tick Jupiter's World rows alone"; }
+      if (!shownName(j, "Mars: Crust")) { return "Center on Jupiter unticked Mars's rows"; }
+      return null;
+    };
+    // Center on Earth outside the guide: World's rows, the Sun line at 1.3
+    // times the farthest thing drawn, its cross framed; no rotation axis.
+    C.earth = async (page) => {
+      const w = await boot("solar-system", "", page);
+      await centreOn(w, "earth");
+      const axis = shownName(w, "Earth: Rotation Axis and Equator"), dir = shownName(w, "Earth: Sun Direction");
+      const past = w.eval("sunLinePast()"), len = w.eval("sunLineLen"), moon = w.eval("sunGroupRadius(ssIndex('moon'))");
+      console.log("  Explore, Center on Earth: rotation axis " + (axis ? "ticked" : "not ticked") + ", Sun Direction " +
+                  (dir ? "ticked" : "not ticked") + "; the line " + (len / moon).toFixed(4) + " times the Moon's reach" +
+                  " (past " + past + "), the frame " + (R(w) / len).toFixed(3) + " times the line");
+      if (axis) { return "Center on Earth draws the rotation axis"; }
+      if (!dir || !shown(w, "moon")) { return "Center on Earth does not draw its World rows"; }
+      if (!(Math.abs(len / moon - 1.3) < 1e-6)) { return "Center on Earth's Sun line is " + (len / moon).toFixed(4) + " times the Moon's reach, not 1.3"; }
+      if (!(R(w) >= len)) { return "Center on Earth's frame does not hold the line's cross"; }
+      return null;
+    };
+    // Earth's Sun Direction row in its fold everywhere, unticked.
+    C.direction = async (page) => {
+      const w = await boot("solar-system", "&scene=mars", page);
+      await w.eval("ssFoldBuild('earth')"); await settle();
+      const i = w.eval("sunGroups.findIndex(function (g) { return g.name === 'Earth: Sun Direction'; })");
+      const under = i >= 0 ? w.eval("(ssDrawer.rows.filter(function (r) { return r.key === sunGroups[" + i + "].key; })[0] || {}).under") : null;
+      console.log("  Mars's line, Earth's fold drawn: Sun Direction " + (i < 0 ? "no row" : "under " + under + ", " +
+                  (w.eval("sunGroups[" + i + "].shown") ? "ticked" : "unticked")));
+      if (i < 0 || under !== "earth") { return "Earth's Sun Direction has no row in its fold on Mars's line"; }
+      return w.eval("sunGroups[" + i + "].shown") ? "Earth's Sun Direction arrives ticked on Mars's line" : null;
+    };
+
+    const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals",
+                   "line", "link", "centre", "earth", "direction"];
     for (const k of order) {
       console.log("L-593, " + k + ", the real page:");
       const wrong = await C[k](null);
@@ -658,6 +778,14 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       ["home", "            return viewFrame(ssStartFrameR > 0 ? ssStartFrameR", "            return viewFrame(ssStartFrameR > 0 ? ssStartFrameR * 1.6", "Home a zoom tap wider than the opening"],
       ["shell", "const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE * NAV_ZOOM_FACTOR;", "const SHELL_FRAME_MARGIN = SHELL_FRAME_BASE;", "the shell's frame at Build 1's 20 percent"],
       ["shell", "    if (!ssDrawer || !ssDrawer.byKey) { return true; }\n    const SUN", "    return true;\n    const SUN", "every shell wide, around the middle or not"],
+      ["line", "    if (world) { roomViewsLineBody = sc.centre; }\n", "", "a planet's line with no views"],
+      ["line", "        : roomViewsLineBody\n        ? ssReset().then(function () { roomViewsGone = false; })\n", "", "Reset on a planet's line going to Earth"],
+      ["link", "    ssScene.linkRows = !!(st && st.show);", "    ssScene.linkRows = false;", "a shared link's rows replaced by World"],
+      ["centre", "        ? roomViewsWorld(key) : null;", "        ? null : null;", "Center on ticking the old opening, not World"],
+      ["earth", "    return roomViewIsOpening() || ssCentreWorld === \"earth\";", "    return roomViewIsOpening();", "Center on Earth's Sun line at 1.1"],
+      ["direction", "    const dropGroups = { center: true, moon: true };\n",
+                    "    const dropGroups = { center: true, moon: true };\n    built.traces.forEach(function (t) { if (roomViewsBody() !== \"earth\" && t && t.meta && t.meta.sun_line) { dropGroups[t.legendgroup] = true; } });\n",
+                    "Earth's Sun Direction dropped outside the Earth room"],
       ["ovals", "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                </button>",
                 "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                    <span class=\"dcount\" id=\"sun-drawer-outside\" style=\"display: none;\"></span>\n                </button>",
                 "the count back inside the name's button", ["id=\"sun-drawer-outside\"\n", "id=\"sun-drawer-outside-was\"\n"]],

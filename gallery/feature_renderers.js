@@ -278,6 +278,10 @@
  *   measure", is filled like `about` and rides to the i panel with the
  *   filled description; SURFACE_PARTS holds the panel's three headings,
  *   the page's one copy.)
+ * Module updated: December 18, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-558 and L-593, Build 3: a surface's marker carries box_parts, its
+ *   Measured box, the name and what we measure, and its Everything box,
+ *   the name and what we infer, for a planet's three views.)
  */
 
 (function (global) {
@@ -3918,6 +3922,18 @@
       stampLink([marker], cfg);
       stampShell([marker], key);
       markBox([marker], cutDescription, cutFigures);
+      // L-558 and L-593, Build 3 (Tony's "A" of Dec 17, 11:10): a surface's
+      // Measured box is its name and what we measure, its Everything box
+      // its name and what we infer, each built here from the words the
+      // panel prints (filled, every number from its row) and wrapped as
+      // the box is; the page picks one by the view (RoomViews.boxText).
+      if (typeof cfg.measure === "string" && cfg.measure) {
+        marker.meta.box_parts = {
+          measure: withTail(label + "<br><br>" + wrapHover(cfg.measure)),
+          infer: (typeof cfg.about === "string" && cfg.about)
+            ? withTail(label + "<br><br>" + wrapHover(cfg.about)) : null
+        };
+      }
       traces.push(marker);
       drawn += 1;
     }

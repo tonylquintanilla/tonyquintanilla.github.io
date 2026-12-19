@@ -144,6 +144,9 @@ ORRERY_NAMES.
 Module updated: December 16, 2026 with Anthropic's Claude Opus 5.5
 (L-558, seven planets' surfaces): the brief and the two orrery modules the
 interactive page's new section names, in its ORRERY_NAMES.
+Module updated: December 18, 2026 with Anthropic's Claude Opus 5.5
+(L-558, a planet's three views, Build 3): the brief the interactive page's
+new section names, in its ORRERY_NAMES.
 """
 
 import os
@@ -202,6 +205,8 @@ ORRERY_NAMES = {
         # orrery's modules tools/surface_words.py reads the words from.
         "documentation/COORD_L558_surfaces_build_brief_20261213.md",
         "planet_visualization_utilities.py", "shell_configs.py",
+        # L-558 (a planet's three views), 2026-12-18: Build 3's brief.
+        "documentation/COORD_L558_build3_planet_views_brief_20261218.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

@@ -59,6 +59,10 @@
 // Updated December 17, 2026 with Anthropic's Claude Opus 5.5 (L-593 and
 // L-578, Build 2): a view's opening frames each row at its own margin
 // (sunGroupMargin), a shell around the middle one zoom tap wider.
+// Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+// L-593, Build 3): the seven planets' three views, and the one store
+// (Tony's ruling 5 of Dec 18): no scene or opening of a body serving
+// views names rows; the views read once, by roomViewsOf.
 
 "use strict";
 const fs = require("fs");
@@ -571,11 +575,14 @@ require(path.join(root, "gallery", "room_views.js"));
   if (/ROOM_VIEWS_PILOT\s*(&&|\)|=)/.test(page)) { fail("views: the page still reads the pilot's old switch"); }
   const opener = /function roomViewsOpen\(linkRows\) \{[\s\S]*?\n\}/.exec(page);
   if (!opener || !/if \(linkRows\) \{\s*roomViewKey = null;\s*roomViewsMount\(\);\s*return Promise\.resolve\(\);\s*\}/.test(opener[0]) ||
-      !/RoomViews\.read\(ssFoldCfgText, body\)/.test(opener[0])) {
-    fail("views: a shared scene is not kept, or the room's own block is not read (roomViewsOpen)");
+      !/roomViews = roomViewsOf\(body\);/.test(opener[0]) ||
+      !/function roomViewsOf\(body, cfg\) \{\s*return body && window\.RoomViews \? window\.RoomViews\.read\(cfg \|\| ssFoldCfgText, body\) : null;\s*\}/.test(page)) {
+    fail("views: a shared scene is not kept, or the room's own block is not read (roomViewsOpen, roomViewsOf)");
   }
+  // Build 3: one reader, roomViewsOf, for the rooms, a planet's line and
+  // Center on alike.
   const reads = page.split("RoomViews.read(").length - 1;
-  if (reads !== 1) { fail("views: the page reads the views " + reads + " times, not once (roomViewsOpen)"); }
+  if (reads !== 1) { fail("views: the page reads the views " + reads + " times, not once (roomViewsOf)"); }
   // Decision D (Tony, Dec 11, his ruling of Dec 9 and 10): a view's
   // opening frames the farthest thing the step draws plus 20 percent;
   // since Build 2 (L-593, Tony, Dec 17, 20:34, "Yes"), a shell around the
@@ -605,6 +612,158 @@ require(path.join(root, "gallery", "room_views.js"));
   }
   console.log("  views planted: Earth's misspelled guide key and changed shell key, and the Sun's " +
               "misspelt photospere, are each caught");
+})();
+
+// ---------------------------------------------------------------------
+// L-558 and L-593, Build 3: a planet's three views (the orrery's brief
+// COORD_L558_build3_planet_views_brief_20261218.md; Tony's rulings 1 to 6
+// of Dec 18 on its Part 1). Each of the seven planets serves a views
+// block; its line (?scene=<planet>) opens on World, and Center on ticks
+// World's rows. What makes this section fail, for each planet:
+//   - no block, a step that does not read, or not World, Measured and
+//     Everything, in that order
+//   - a step naming a shell the planet does not serve (its surface, a
+//     ring by its own key, "radiation_belts"), or a moon that does not
+//     circle it (children), or a guide (a planet has none)
+//   - a step that does not sit inside the next (shells and moons)
+//   - a box that is not see, measure and infer, in that order, or a
+//     surface with no Measured or Everything words (measure, about)
+// and for every body that serves views outside the Earth and Sun rooms,
+// the one store (Tony's ruling 5): its line's scene names no rows, and
+// its opening (arrival) names no shells, no moons and no children; the
+// page reading the line's rows anywhere but the World step.
+// Planted: a scene naming rows (Mars), a ring Mercury does not serve and
+// a moon of Saturn's under Jupiter must each be caught by name.
+// ---------------------------------------------------------------------
+(function () {
+  const RV = global.RoomViews;
+  console.log("");
+  if (!RV) { fail("planet views: gallery/room_views.js did not attach"); return; }
+  const PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"];
+  const KEYS = ["world", "measured", "everything"];
+  const BOXES = ["see", "measure", "infer"];
+  const byslug = {};
+  cfg.objects.forEach(function (o) { if (o && o.slug) { byslug[o.slug] = o; } });
+  const scenes = ((cfg.rooms || {})["solar-system"] || {}).scenes || {};
+
+  // What a planet may draw: its surface and the served shells with a
+  // name, each ring by its own key, its radiation belts as one.
+  function servedKeys(o) {
+    const keys = {};
+    const f = (o && o.features) || {};
+    Object.keys(f).forEach(function (fk) {
+      const block = f[fk];
+      if (!block || typeof block !== "object") { return; }
+      if (fk === "ring_system") {
+        Object.keys(block).forEach(function (k) { if (block[k] && typeof block[k] === "object") { keys[k] = true; } });
+      } else if (fk === "radiation_belts") {
+        keys.radiation_belts = true;
+      } else {
+        Object.keys(block).forEach(function (k) {
+          if (block[k] && typeof block[k] === "object" && typeof block[k].name === "string") { keys[k] = true; }
+        });
+      }
+    });
+    return keys;
+  }
+  function moonsOf(slug) {
+    return cfg.objects.filter(function (o) { return o && o.center_slug === slug && o.slug !== slug; })
+      .map(function (o) { return o.slug; });
+  }
+  // A step's names that are not the planet's: returns ["shell x", ...].
+  function strangers(slug, step) {
+    const keys = servedKeys(byslug[slug]), moons = moonsOf(slug), out = [];
+    (step.drawn || []).forEach(function (k) { if (!keys[k]) { out.push("shell " + k); } });
+    (step.children || []).forEach(function (k) { if (moons.indexOf(k) < 0) { out.push("moon " + k); } });
+    (step.guides || []).forEach(function (k) { out.push("guide " + k); });
+    return out;
+  }
+  // The one store: a scene or an opening that names rows.
+  function storeBreaks(slug, scene, arrival) {
+    const out = [];
+    if (scene && Object.prototype.hasOwnProperty.call(scene, "drawn")) { out.push("its scene names rows"); }
+    if (arrival && ((arrival.drawn || []).length || arrival.moon || arrival.children)) {
+      out.push("its opening names rows");
+    }
+    return out;
+  }
+  function inside(a, b) { return (a || []).every(function (k) { return (b || []).indexOf(k) >= 0; }); }
+
+  const parsed = {};
+  PLANETS.forEach(function (slug) {
+    const views = RV.read(cfgText, slug);
+    if (!views) { fail("planet views: " + slug + " serves no views block"); return; }
+    parsed[slug] = views;
+    views.problems.forEach(function (p) { fail("planet views: " + slug + "'s step does not read -- " + p); });
+    const keys = views.steps.map(function (s) { return s.key; });
+    if (keys.join() !== KEYS.join()) { fail("planet views: " + slug + "'s steps are " + keys.join(", ") + ", not " + KEYS.join(", ")); }
+    views.steps.forEach(function (s, i) {
+      strangers(slug, s).forEach(function (x) { fail("planet views: " + slug + "'s " + s.key + " names " + x + ", which is not the planet's"); });
+      if (s.box !== BOXES[i]) { fail("planet views: " + slug + "'s " + s.key + " box is " + s.box + ", not " + BOXES[i]); }
+      if (s.moon) { fail("planet views: " + slug + "'s " + s.key + " sets moon; a planet names its moons (children)"); }
+      if (!Array.isArray(s.children)) { fail("planet views: " + slug + "'s " + s.key + " names no children list"); }
+      const next = views.steps[i + 1];
+      if (next && (!inside(s.drawn, next.drawn) || !inside(s.children, next.children))) {
+        fail("planet views: " + slug + "'s " + s.key + " does not sit inside " + next.key);
+      }
+    });
+    const surf = ["crust", "one_bar_level"].map(function (k) {
+      return ((byslug[slug].features || {}).interior || {})[k];
+    }).filter(Boolean)[0];
+    if (!surf || typeof surf.measure !== "string" || typeof surf.about !== "string") {
+      fail("planet views: " + slug + "'s surface has no words for its Measured or Everything box (measure, about)");
+    }
+    const w = views.steps[0] || {};
+    console.log("  planet views, " + slug + ": World draws " + (w.drawn || []).length + " shell(s) (" +
+                (w.drawn || []).join(", ") + ") and " + (w.children || []).length + " moon(s)" +
+                ((w.children || []).length ? " (" + w.children.join(", ") + ")" : "") +
+                "; Measured adds " + ((views.steps[1] || {}).drawn || []).filter(function (k) {
+                  return (w.drawn || []).indexOf(k) < 0; }).join(", ").replace(/^$/, "nothing") +
+                "; boxes " + views.steps.map(function (s) { return s.box; }).join(", "));
+  });
+
+  // The one store, for every body serving views outside the two rooms.
+  cfg.objects.forEach(function (o) {
+    if (!o || !o.views || o.slug === "earth" || o.slug === "sun") { return; }
+    const sceneOf = Object.keys(scenes).filter(function (k) {
+      return scenes[k] && typeof scenes[k] === "object" && scenes[k].centre === o.slug;
+    }).map(function (k) { return scenes[k]; })[0] || null;
+    storeBreaks(o.slug, sceneOf, o.arrival).forEach(function (x) {
+      fail("one store: " + o.slug + " serves views, and " + x + " (Tony's ruling 5 of Dec 18)");
+    });
+  });
+  const lineApply = /function sceneLineApply\([\s\S]*?\n\}/.exec(page);
+  if (!lineApply ||
+      !/const world = \(sc && typeof sc\.centre === "string" && sc\.centre\)\s*\? roomViewsWorld\(sc\.centre, cfgTree\) : null;/.test(lineApply[0]) ||
+      !/const drawn = world \? window\.RoomViews\.worldKeys\(world, sc\.centre\)/.test(lineApply[0]) ||
+      page.indexOf("if (roomViewsLineBody) {\n        await roomViewsOpen(!!(ssScene && ssScene.linkRows));") < 0) {
+    fail("one store: a planet's line does not open on its World step (sceneLineApply, roomViewsWorld), " +
+         "or its views are not opened at the boot");
+  }
+  const centre = /function ssCentreOn\(k, linkTicks\) \{[\s\S]*?\n\}/.exec(page);
+  if (!centre || !/\? roomViewsWorld\(key\) : null;/.test(centre[0]) ||
+      !/window\.RoomViews\.worldKeys\(world, key\)/.test(centre[0])) {
+    fail("one store: Center on does not tick a body's World rows (ssCentreOn, roomViewsWorld)");
+  }
+  console.log("  one store: every body serving views outside the Earth and Sun rooms names no rows in its " +
+              "scene or its opening; its line and Center on read its World step");
+
+  // Planted.
+  const planted = [];
+  if (storeBreaks("mars", { centre: "mars", drawn: ["mars", "phobos"] }, byslug.mars.arrival).indexOf("its scene names rows") < 0) {
+    planted.push("Mars's scene naming rows");
+  }
+  if (parsed.mercury && strangers("mercury", Object.assign({}, parsed.mercury.steps[0], { drawn: ["crust", "main_ring"] }))
+      .indexOf("shell main_ring") < 0) {
+    planted.push("a ring Mercury does not serve (main_ring)");
+  }
+  if (parsed.jupiter && strangers("jupiter", Object.assign({}, parsed.jupiter.steps[0], { children: ["io", "titan"] }))
+      .indexOf("moon titan") < 0) {
+    planted.push("Saturn's Titan under Jupiter");
+  }
+  planted.forEach(function (p) { fail("planet views planted: " + p + " was not caught by name"); });
+  console.log("  planet views planted: Mars's scene naming rows, a ring Mercury does not serve (main_ring) " +
+              "and Saturn's Titan under Jupiter are each caught by name");
 })();
 
 console.log("");

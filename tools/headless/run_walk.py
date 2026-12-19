@@ -128,6 +128,9 @@ walk_surface_sentences.js, each planet's surface's i panel held to the
 orrery's sentences through documentation/fixture_surface_words_L558.json;
 before it, where the orrery is beside the website, tools/surface_words.py
 holds the orrery's words now to that record ("orrery_words").
+Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+L-593, Build 3): the scene walk's planted Nereid is in Neptune's World
+moons, a planet's line drawing its World view since.
 """
 
 import datetime
@@ -225,9 +228,11 @@ WALKS = {
         "cases": [["<scene>"]],
         "planted_case": ["<scene>"],
         "plant_file": "data/objects_config.json",
-        "fault": "Nereid added to Neptune's scene",
-        "old": '"neptune": { "centre": "neptune", "drawn": ["neptune", "despina", "galatea", "larissa", "proteus", "triton"] }',
-        "new": '"neptune": { "centre": "neptune", "drawn": ["neptune", "despina", "galatea", "larissa", "proteus", "triton", "nereid"] }',
+        # Build 3 (Dec 18, 2026): a planet's line draws its World view, the
+        # one store, so Nereid is planted in Neptune's World moons.
+        "fault": "Nereid added to Neptune's World",
+        "old": '"children": ["despina", "galatea", "larissa", "proteus", "triton"], "grid": true, "box": "see"',
+        "new": '"children": ["despina", "galatea", "larissa", "proteus", "triton", "nereid"], "grid": true, "box": "see"',
         "caught": "FAIL neptune",
     },
     # L-558 (Dec 16, 2026; the brief's Part 2, the sentences check): each

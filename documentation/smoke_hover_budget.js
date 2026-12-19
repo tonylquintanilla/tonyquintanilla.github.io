@@ -85,6 +85,12 @@
 // "interior" group is measured, its surface's box among the rest, and the
 // seven boxes' lines are printed, at the hover's width and on the phone,
 // by name; the ceiling stays 17.)
+// Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
+// L-593, Build 3: each surface's Measured and Everything boxes, the name
+// and what we measure, the name and what we infer (box_parts), are
+// measured under the same ceiling and printed by name; a planet's
+// front-page line cuts its boxes as the rooms do, its body set in one
+// place, sceneLineApply.)
 
 "use strict";
 
@@ -316,21 +322,42 @@ if (sunObj && sunObj.features) {
 //     at the planet's place. Fewer than seven is a failure: a box not
 //     measured is not a box within the budget.
 const surfaceHovers = [];
+const partHovers = [];
 {
     const planets = storeObjects.filter(o => o && o.features && o.features.interior);
     for (const o of planets) {
         const bodies = {};
         bodies[o.slug] = { name: o.name, position: [0, 0, 0] };
         const before = hovers.length;
-        collect(o.slug + " surface", GF.buildFeatureTraces(
+        const built = GF.buildFeatureTraces(
             [{ object: o.slug, feature: "interior", params: o.features.interior }],
-            bodies, { sceneHalfRangeAu: 1 }).traces);
+            bodies, { sceneHalfRangeAu: 1 }).traces;
+        collect(o.slug + " surface", built);
         hovers.slice(before).forEach(h => surfaceHovers.push(h));
+        // Build 3: the surface's Measured and Everything boxes, each a box
+        // of its own, under the same ceiling.
+        for (const t of built) {
+            const parts = t && t.meta && t.meta.box_parts;
+            if (!parts) { continue; }
+            [["measure", "Measured"], ["infer", "Everything"]].forEach(function (p) {
+                const txt = parts[p[0]];
+                if (typeof txt !== "string" || !txt) { return; }
+                const h = { scene: o.slug + " surface", ours: true,
+                            name: (t.legendgroup || o.name) + " (" + p[1] + ")",
+                            lines: txt.split(/<br[^>]*>/i).length, txt: txt,
+                            chars: txt.length, pointed: false };
+                hovers.push(h);
+                partHovers.push(h);
+            });
+        }
     }
     check("the seven planets' surfaces were measured",
           planets.length === 7 && surfaceHovers.length === 7,
           planets.length + " served, " + surfaceHovers.length + " boxes: " +
           surfaceHovers.map(h => h.name).join(", "));
+    check("the seven surfaces' Measured and Everything boxes were measured",
+          partHovers.length === 14,
+          partHovers.length + " boxes: " + partHovers.map(h => h.name).join(", "));
 }
 
 // 4. L-529 (2026-11-20, guided encounters): the encounter, built by
@@ -504,11 +531,15 @@ if (pagePath) {
     // guide's Center on Earth opens the Earth room's World view in the
     // Solar System room, its boxes cut as that view cuts them, while the
     // middle is Earth (roomViewsGuest, set only under the guide's Center on
-    // Earth card). Everywhere else outside the two rooms, the whole text.
-    check("outside the Earth and Sun rooms, and the guide's Earth view, the box's " +
-          "words are the marker's own text (roomViewBoxText)",
+    // Earth card). L-558 and L-593, Build 3: a planet's front-page line
+    // the same, its body set only where the line's scene is read
+    // (roomViewsLineBody, sceneLineApply). Everywhere else, the whole text.
+    check("outside the Earth and Sun rooms, the guide's Earth view and a " +
+          "planet's line, the box's words are the marker's own text (roomViewBoxText)",
           /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!roomViewsOnNow\(\) \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page) &&
-          page.indexOf("function roomViewsOnNow() { return ROOM_VIEWS_ON || roomViewsGuest; }") >= 0 &&
+          page.indexOf("function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || roomViewsGuest; }") >= 0 &&
+          page.split("roomViewsLineBody = ").length === 3 &&
+          page.indexOf("if (world) { roomViewsLineBody = sc.centre; }") >= 0 &&
           page.split("roomViewsGuest = true;").length === 2 &&
           /guide\.card\(\) && guide\.card\(\)\.id === "centre"\) \{\s*roomViewsGuest = true;/.test(page),
           pagePath);
@@ -602,7 +633,7 @@ if (pagePath) {
         // L-558: the seven surfaces' boxes, by name, at the hover's width
         // and on the phone.
         console.log("  The seven surfaces' boxes (lines at " + 70 + " | on the phone at " + W + "):");
-        for (const h of surfaceHovers) {
+        for (const h of surfaceHovers.concat(partHovers)) {
             console.log("    " + String(h.lines).padStart(3) + " | " +
                         String(box(h.txt).split(/<br[^>]*>/i).length).padStart(3) + "  " + h.name);
         }

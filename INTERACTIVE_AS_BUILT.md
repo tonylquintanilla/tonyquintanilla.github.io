@@ -686,7 +686,9 @@ the Spacecraft's lines. A planet's moons are lists chosen once (R4),
 never worked out here. Today: Mercury and Venus alone; Mars with Phobos
 and Deimos; the belt's cloud; Jupiter's eight moons, rings and
 radiation belts; Saturn's Pan to Titan and rings; Uranus's seven;
-Neptune's Despina to Triton; the Pluto system, Haumea, Makemake and
+Neptune's Despina to Triton (since Build 3, below, a planet's scene
+names its centre alone and these moons are its World view's `children`,
+Jupiter's radiation belts its Measured view's); the Pluto system, Haumea, Makemake and
 Eris (the Pluto system's mark ticked, its fold shut: Pluto and Charon
 are not drawn); Pluto and Charon around the Pluto system; Halley and
 Encke; Voyager 1 and 2. The word is read once as the page loads
@@ -716,8 +718,9 @@ shared link ticked only the last of them. WALKED by the gallery run's
 Scene walk (`tools/headless/walk_line_scenes.js`, through
 `tools/headless/run_walk.py scene`): each line opened at its own address,
 the rows drawn printed by name on arrival and after Reset against R2's
-and R4's lists typed in the walk, a planet's served features with them
-but not its surface, which joins no scene (L-558, `surfaceAddrs`), the
+and R4's lists typed in the walk, a planet's World shells typed beside
+them since Build 3 (the surface and the rings; until then its served
+features but not its surface, L-558's `surfaceAddrs`), World pressed, the
 list closed, the button, the centre, the frame; the plain opening's
 Reset; and the rows marked `description_first` by name, each panel in
 order. Planted: Nereid added to Neptune's served scene, in a copy of the
@@ -2392,9 +2395,12 @@ EXCEPT IN THE EARTH ROOM, L-578: on `?exhibit=earth` (`ROOM_VIEWS_ON`)
 Earth's fold draws the line again, in all three views, Tony reversing his
 Nov 10 "leave it out" for the pilot on Dec 9, and the pilot becoming the
 Earth room on Dec 11 (his "connect the three views to the earth room",
-Dec 10). Centre on Earth from the Solar System view still draws none.
-`ssFoldTraces` keeps the `sun_line` groups then; `ssFoldBuild` registers
-the line in `sunLineTraces`; the line counts only its own fold's shells
+Dec 10). EVERYWHERE SINCE BUILD 3 (L-558 and L-593, Tony's ruling 4 of
+Dec 18 on its Part 1): Earth's fold keeps the line in every room, its
+row, "Earth: Sun Direction", unticked until a view or Center on ticks
+it; until then Centre on Earth from the Solar System view drew none.
+`ssFoldTraces` keeps the `sun_line` groups; `ssFoldBuild` registers
+the line in `sunLineTraces` whenever it builds Earth's fold; the line counts only its own fold's shells
 and the Moon (`sunLineCounts`, by `meta.child_of`), starts where it is
 drawn (its first point), and moves with the view's middle like the rest
 of the fold (`viewOwnedElsewhere` passes over a line that carries
@@ -2424,6 +2430,18 @@ Measured on Dec 10: inside the Moon's frame the cross was cut at the
 picture's edge from 1.15, the Sun lying almost flat across the screen.
 Measured and Everything, judged right on Dec 9, keep 1.1 and their own
 frames; so does a shared Earth scene opened with no view pressed.
+CENTER ON EARTH outside the guide (Build 3, Tony's ruling 2 of Dec 18:
+"Center on Earth's Sun line reaches 1.3 times the farthest thing drawn,
+and the frame holds its cross") ticks Earth's World rows and sets
+`ssCentreWorld` to Earth while Earth is the middle, so `sunLineWorld()`
+is true: the line is fitted at 1.3 (`sunLinePast`) and Center on frames
+the larger of `roomViewFrameR` and `roomViewLineR`. A fold's line is
+fitted only while its body is the middle (`sunLineFit`, by the line's
+`meta.child_of`): the extents it measures are from the middle, and with
+Mars there they had stretched it to about 1 AU; elsewhere it keeps its
+length. Measured in Chrome at 375 x 812, Dec 18: Center on Earth from
+Explore, the line 0.00351 AU, 1.3 times the Moon's reach, the frame
+0.00435 AU; Center on Mars after it, the line kept at 0.00351.
 
 ## A room's three views
 
@@ -2441,7 +2459,9 @@ we can see of the Sun, what we can measure, what we infer of its own
 structure. `ROOM_VIEWS_BODY` ("earth" or "sun", `RoomViews.bodyOf`) names
 the room and `ROOM_VIEWS_ON` is either; what is Earth's alone (its Sun
 line) reads the body. An encounter's address, Centre on Earth and Centre
-on the Sun from the Solar System view never open the views.
+on the Sun from the Solar System view never open the views; since
+Build 3 a planet's front-page line opens its own (A planet's three
+views, below), and Center on never shows the buttons.
 - SERVED STEPS. The room's `views` block in `data/objects_config.json`,
   after its arrival block, written by `store_writer.add_views`; each
   step's `label`, `drawn`, `guides`, `moon`, `grid` and `box` are on the
@@ -2598,6 +2618,89 @@ on the Sun from the Solar System view never open the views.
   the refusals; `restate_views`; on the real file, the Sun's block
   rebuilt byte for byte and a Sun step naming Earth's crust refused).
 
+## A planet's three views
+
+A PLANET'S THREE VIEWS (L-558 and L-593, Build 3, Dec 18, 2026; the
+orrery's brief `documentation/COORD_L558_build3_planet_views_brief_20261218.md`
+and Tony's rulings 1 to 6 of Dec 18 on its Part 1; his rulings of Dec 18,
+14:41, 14:43 and 15:09 on Center on). Mercury, Venus, Mars, Jupiter,
+Saturn, Uranus and Neptune each serve a `views` block, and the room's
+own machinery shows it: no second mechanism.
+- SERVED STEPS, by `store_writer.add_views` with `PLANET_VIEWS_DECLARED`.
+  World draws the surface (`crust` or `one_bar_level`), the rings by
+  their own keys (Jupiter's halo, main, Amalthea and Thebe gossamer;
+  Saturn's D to E rings) and the moons the scenes of Dec 12 named, now
+  the step's `children` (Mars two, Jupiter eight, Saturn Pan to Titan,
+  Uranus seven, Neptune Despina to Triton; Mercury and Venus none);
+  Measured the same, Jupiter adding its radiation belts
+  (`radiation_belts`, the key `renderBelts` stamps); Everything as
+  Measured. The grid in all three; no guides; `moon` false. A step's
+  `children` is on the writer's allow list, each a body that circles the
+  planet (`child_slugs`); a step may name a ring or the belts
+  (`view_keys`), an arrival block still may not.
+- THE ONE STORE (ruling 5). The World step is what the planet opens on:
+  its line's scene names its centre alone (the targeted edit of the
+  rooms section, by `parse_with_spans`; the scenes' `_declared` says
+  so) and its arrival block names no rows. `sceneLineApply` reads World
+  for a scene centred on a body with views (`roomViewsWorld`,
+  `RoomViews.worldKeys`: the body, `<body>.<shell>` for each shell, the
+  guides, the children) and sets `roomViewsLineBody`; a scene that
+  still names rows is warned about in the console and not read. The
+  Arrival check fails a scene or an opening that names rows.
+- THE LINE OPENS ON WORLD. `roomViewsBody()` and `roomViewsOnNow()`
+  count the line's body, so the room's own functions do the rest:
+  `roomViewsOpen` at the end of `ssFoldsAtOpening`, World pressed and
+  framed by `roomViewFrameR` (each shell by its whole shape, each moon the
+  step draws by its whole orbit, `roomViewSet`); the buttons leave when
+  the middle leaves the planet and come back on Reset
+  (`roomViewReset` runs the line's own `ssReset`, then World). The rows
+  a step decides are the planet's fold (`roomViewRows`); a body folded
+  under a planet is one of its moons, ticked by the step's `children`
+  (`RoomViews.draws`; under Earth only the Moon). One reader of the
+  served views, `roomViewsOf`, for the rooms, the lines and Center on.
+- A SHARED LINK from a planet's view works as Earth's (ruling 6): its
+  `show=` rows kept, the buttons mounted with no view pressed
+  (`ssScene.linkRows`, read before the scene fills `show` in).
+- THE BOX BY THE VIEW (Tony's "A" of Dec 17, 11:10). World shows the
+  surface's box as built (`see`: the name, what we see, the radius
+  line); Measured its name and what we measure; Everything its name and
+  what we infer (`measure`, `infer`), each a whole box of its own built
+  by the renderer from the filled words (`meta.box_parts`,
+  `feature_renderers.js`) and picked by `RoomViews.boxText`. A moon's or a
+  ring's box is whole in every view. Lines at 70 characters and on the
+  phone at 34 (the Hover budget prints them): Jupiter's Measured 16 and
+  35, Venus's Everything 16 and 36, the two tallest on a phone; the
+  ceiling of 17 holds.
+- THE NEW CENTER ON (Tony's rulings of Dec 18, 14:41, 14:43 and 15:09;
+  2 and 3 on Part 1). Center on a body that serves views, from anywhere
+  but the guide's Earth and the Earth and Sun rooms' own body, ticks its
+  World rows by the same store, the globe included, unticks nothing,
+  shows no buttons, and frames as the line opens (`ssCentreOn`,
+  `roomViewsWorld`; a shared link's centre keeps its own rows). Center
+  on Earth so draws Earth's crust, Sun Direction, terminator and Moon,
+  not its rotation axis (ruling 3), with the Sun line as the Earth
+  room's World draws it (The Earth room's Sun line). Earth's Sun
+  Direction row is in its fold everywhere, unticked (ruling 4).
+- CHECKS. `smoke_arrival.js`'s planet views section (each planet's
+  steps, names, nesting, boxes and words; the one store; planted: Mars's
+  scene naming rows, a ring Mercury does not serve, Titan under
+  Jupiter); `walk_line_scenes.js` (World's rows typed per planet, World
+  pressed; the Build 3 cases line, link, centre, earth and direction,
+  each broken once on a planted page; the runner's planted Nereid in
+  Neptune's World; Jupiter's belts planted in its World);
+  `walk_solar_system_drawer.js` sections 33 to 37c, 39b and 46 (Center
+  on's World rows; section 46's plant, Mercury's World without its
+  crust); `smoke_hover_budget.js` (the 14 Measured and Everything boxes
+  under the ceiling; the box rule, a planet's line body set in one
+  place); `test_store_writer.py` check 15.
+- TIME (ruling 1: "The time is accepted for now"). Center on Jupiter,
+  Saturn and Uranus in turn, each run a fresh Chrome window at 375 x 812
+  with software drawing, Dec 18, quiet machine: before Build 3 (website
+  47259cba) 1.34 to 1.74 s each; after it 2.07 to 2.34 s once warm, and
+  2.08, 2.24 and 3.02 s on the first run. The same six Plotly updates run
+  either way; the extra time is drawing the moons and rings World adds,
+  the new code about 25 ms of it. Tony judges it on his phone.
+
 ## A centre gets its opening
 
 A CENTRE GETS ITS OPENING (v1.40, L-515 step 2b, ruling 16). The writer's
@@ -2622,7 +2725,11 @@ the centre's children (`child_slugs`); `moon` true still ticks them all.
 It is not on the allow list, so the exhibit store editor does not show
 it. The Pluto system's block was written so, `children` Pluto and Charon;
 its row's `about` was removed and its `source_note` changed by the same
-targeted edit as its label.
+targeted edit as its label. SINCE BUILD 3 (L-558 and L-593, Tony's
+ruling 5 of Dec 18) a body that serves a views block opens under Center
+on on its World step, the one store (A planet's three views, below), and
+its arrival block names no rows: `drawn` none, `moon` false, no
+`children`; the Arrival check fails one that does.
 
 ## A planet's surface
 
@@ -2651,8 +2758,12 @@ choices. Its words are three fields: `description`, what we see;
 infer; and its `info_url`, the research report's geology or atmosphere
 page. Mercury and Venus gained an arrival block (`add_arrival`, `drawn`
 none, `moon` false, as Mars's), which makes each a room: its row offers
-"Center on". No scene draws a surface and no opening ticks one; a shared
-link names one `<planet>.<member>`, `jupiter.one_bar_level`.
+"Center on". Since Build 3 each planet's World view draws its surface, so
+its front-page line and Center on tick it (until then no scene drew a
+surface and no opening ticked one); a shared link names one
+`<planet>.<member>`, `jupiter.one_bar_level`. Its box in Measured is its
+name and what we measure, in Everything its name and what we infer (A
+planet's three views).
 
 THE WORDS ARE THE ORRERY'S, CARRIED BY A TOOL. The orrery writes each
 surface's three parts once, through `surface_box` in its
