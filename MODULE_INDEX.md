@@ -1,6 +1,6 @@
 # Paloma's Orrery - Module Index
 
-**Generated:** December 18, 2026 by `module_atlas.py`  
+**Generated:** December 19, 2026 by `module_atlas.py`  
 **Repository:** Paloma's Orrery - Solar System Visualization Suite  
 **Philosophy:** Data Preservation is Climate Action
 
@@ -11,7 +11,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 (functions, dependencies, consumers) meant for AI-assisted queries.
 
 **Total Python Files:** 67  
-**Total Lines of Code (non-blank):** 42,835  
+**Total Lines of Code (non-blank):** 42,840  
 **Total Public Functions/Classes:** 740
 
 ## Classification Coverage
@@ -153,7 +153,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 
 | Module | Description |
 |--------|-------------|
-| `check_as_built_names.py` | - every code name the as-built pages give in backticks is found in the code it belongs to: INTERACTIVE_AS_BUILT.md and CACHE_BUILDER_AS_BUILT.md (PAGES). (577 lines) |
+| `check_as_built_names.py` | - every code name the as-built pages give in backticks is found in the code it belongs to: INTERACTIVE_AS_BUILT.md and CACHE_BUILDER_AS_BUILT.md (PAGES). (582 lines) |
 | `check_encounters.py` | - the gallery run's Encounters row: every encounter card, its package under data/encounters/, and the plan it must agree with. (368 lines) |
 | `check_tree_parents.py` | - every object's parent in data/objects_config.json is the centre JPL is asked around for it. (195 lines) |
 | `encounter_fetch.py` | - ask JPL Horizons, fresh, for an encounter's bodies around its centre, and write the encounter's package under data/encounters/. (634 lines) |

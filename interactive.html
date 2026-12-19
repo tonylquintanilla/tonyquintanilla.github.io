@@ -719,6 +719,13 @@
         drawn by it; Earth's Sun Direction row in its fold everywhere,
         unticked (ssFoldTraces). INTERACTIVE_AS_BUILT.md, "A room's three
         views" and "The Earth room's Sun line".)
+     Updated: December 19, 2026 with Anthropic's Claude Opus 5.5
+       (L-598, the short website session's A; brief COORD_L597_L595_
+        short_website_session_brief_20261218.md: THE LIST'S SEARCH
+        STARTS AT THE TOP. When the typed words change, by typing or by
+        the Clear button, the list goes to its top, so the body named
+        first shows first, not a moon below it (ssFindType).
+        INTERACTIVE_AS_BUILT.md, the search's section.)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -10083,15 +10090,25 @@ function ssFindMount() {
     box.dataset.wired = "yes";
     const input = document.getElementById("sun-find-input");
     const clear = document.getElementById("sun-find-clear");
-    input.addEventListener("input", function () {
-        ssFindSet(input.value);
-        renderSunDrawer();
-    });
+    input.addEventListener("input", function () { ssFindType(input.value); });
     clear.addEventListener("click", function () {
-        ssFindSet("");
-        renderSunDrawer();
+        ssFindType("");
         input.focus();
     });
+}
+
+// L-598 (the list's search shows a moon's row; Tony, Dec 18 and 19): the
+// list opens scrolled to the highlighted body, and a search that shortens
+// it left that scroll, so the browser could only pull it back to the
+// bottom of the results, the planet's own row above the window. When the
+// typed words change, by typing or by the Clear button, the list goes to
+// its top, where the search puts the body named first.
+function ssFindType(value) {
+    const changed = !!ssDrawer && String(value || "") !== ssDrawer.query;
+    ssFindSet(value);
+    renderSunDrawer();
+    const list = document.getElementById("sun-drawer-list");
+    if (changed && list) { list.scrollTop = 0; }
 }
 
 function ssIndex(key) {

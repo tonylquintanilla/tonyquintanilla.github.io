@@ -285,6 +285,11 @@
 // and Neptune's World moons) in sections 33 to 37c, 39b and 46; Earth's
 // Sun Direction row in its fold, unticked, in the Solar System room
 // (section 34); section 46's plant is Mercury's World without its crust.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-598, the
+// list's search shows a moon's row): section 48 (searchTop) types Tony's
+// eight words with the list 806 pixels down, each putting it at its top
+// with the body's own row first, and the Clear button the same; planted,
+// the page without the line that moves the list, caught by name.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -1196,6 +1201,80 @@ async function countLineLists(root, given) {
      "with no count on the button, the tap still lands on " + first);
   console.log("  44: the room's opening and the Sun's World show no outside count; Everything's button counts " +
               want.length + " layers past the view (" + want.join(", ") + "); a tap lands on " + first + "; Go To on " + far + " quiets it");
+}
+
+// 48. L-598 (the list's search shows a moon's row; Tony's eight steps of
+// Dec 18): the list opens scrolled to the highlighted body, 806 pixels
+// down at Earth on a phone (measured Dec 19). With the list there, each of
+// Tony's eight words typed in the search puts the list at its top, the
+// first row shown the body's own (the Pluto system's for "Pluto"); and
+// the Clear button, the list scrolled again, puts it at its top with the
+// search empty. Planted: a copy of the page with the line that moves the
+// list taken out (today's page before L-598) must leave it where it was,
+// caught by name. WALK_FULL_PAGE (a planted copy, by hand) reaches it too.
+async function searchTop(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const settle = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
+  const WORDS = [["Mercury", "mercury"], ["Venus", "venus"], ["Earth", "earth"], ["Mars", "mars"],
+                 ["Jupiter", "jupiter"], ["Saturn", "saturn"], ["Uranus", "uranus"], ["Pluto", "pluto_barycenter"]];
+  const DEEP = 806;
+  const type = async (w, words) => {
+    const input = w.document.getElementById("sun-find-input");
+    input.value = words;
+    input.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await settle();
+  };
+  const firstShown = (w) => {
+    const r = Array.prototype.find.call(w.document.querySelectorAll("#sun-drawer-list .sun-row[data-k]"),
+                                        function (el) { return !el.hidden; });
+    return r ? w.eval("sunGroups[" + r.dataset.k + "].key") : null;
+  };
+  const walk = async (page) => {
+    const w = await h.boot(root, "solar-system", given, page ? { page: page } : undefined);
+    await settle();
+    const list = w.document.getElementById("sun-drawer-list");
+    const out = [];
+    for (const [words, key] of WORDS) {
+      await type(w, "");
+      list.scrollTop = DEEP;
+      await type(w, words);
+      out.push({ words: words, key: key, top: list.scrollTop, first: firstShown(w) });
+    }
+    list.scrollTop = DEEP;
+    w.document.getElementById("sun-find-clear").dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+    await settle();
+    out.push({ words: "Clear", top: list.scrollTop, query: w.eval("ssDrawer.query") });
+    return { w: w, out: out };
+  };
+  const full = process.env.WALK_FULL_PAGE || null;
+  const { w, out } = await walk(full);
+  out.forEach(function (o) {
+    if (o.words === "Clear") {
+      ok(o.top === 0 && o.query === "", "48: Clear left the list at " + o.top + " px, the search \"" + o.query + "\", not at its top and empty");
+    } else {
+      ok(o.top === 0, "48: \"" + o.words + "\" typed with the list " + DEEP + " px down left it at " + o.top + " px, not at its top");
+      ok(o.first === o.key, "48: \"" + o.words + "\" shows " + o.first + " first, not " + o.key);
+    }
+  });
+  ok(h.errors.length === 0, "48: errors: " + h.errors.join(" | "));
+  console.log("  48: the search from " + DEEP + " px down: " +
+              out.map(function (o) { return o.words + " " + o.top + (o.first ? " " + o.first : ""); }).join(", "));
+  if (full) { return; }
+  // Planted: the page without the line that moves the list.
+  const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const cut = "    if (changed && list) { list.scrollTop = 0; }\n";
+  let caught = null;
+  if (pageText.split(cut).length === 2) {
+    const tmp = path.join(os.tmpdir(), "walk_drawer_search_" + process.pid + ".html");
+    fs.writeFileSync(tmp, pageText.replace(cut, ""));
+    try {
+      const p = await walk(tmp);
+      const left = p.out.filter(function (o) { return o.top !== 0; });
+      caught = left.length ? left.map(function (o) { return o.words + " left at " + o.top + " px"; }).join(", ") : null;
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+  }
+  ok(!!caught, "48: a planted page that leaves the list where it was was not caught");
+  console.log("  48: planted page (the list not moved): " + caught + ", caught");
 }
 
 (async () => {
@@ -3545,6 +3624,8 @@ async function countLineLists(root, given) {
   await surfaces(root, given);
   // 47. L-558: each shell's i panel holds its whole box.
   await infoWords(root, given);
+  // 48. L-598: the search puts the list at its top.
+  await searchTop(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

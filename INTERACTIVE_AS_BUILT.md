@@ -1910,7 +1910,13 @@ Plotly.
   of a name. A group with a match opens and says how many of its bodies
   show ("1 of 10 shown"); a body found only by JPL's name or its id says
   which, under its name ("JPL's name: ATLAS (C/2025 K1)"). The clear
-  button or Reset empties the box. The logic is the drawer file's FIND
+  button or Reset empties the box. When the typed words change, by
+  typing or by the clear button, the list goes to its top (`ssFindType`;
+  L-598, Dec 19, 2026), so the body named first shows first: the list
+  opens scrolled to the highlighted body, and a search that shortened it
+  had left the planet's own row above the window, a moon showing. Drawer
+  walk section 48 types Tony's eight words with the list 806 pixels down,
+  with a planted page that leaves it there. The logic is the drawer file's FIND
   (`searchKey`, `searchNames`, `searchHits`, `searchVisible`,
   `searchGroupCount`, `searchVia`); checked by the drawer check, with two
   planted breaks, and walked.
