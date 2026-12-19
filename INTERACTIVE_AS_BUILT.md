@@ -2553,6 +2553,27 @@ views, below), and Center on never shows the buttons.
   whichever view was pressed or none, the three buttons back if they had
   left (L-593 item 10, Tony's rulings of Dec 17; until then the step
   pressed). Reset notes the frame again for Home (`ssStartFrameNote`).
+- A PRESS OPENS THE WORDS (L-597, Tony's rulings 1 to 3 of Dec 18; the
+  guide's Earth included, Dec 19). A press on World, Measured or
+  Everything, World included though already pressed, ends by opening the
+  surface's box in that view's words (`roomViewSurfaceShow`, after the
+  step is shown): the row whose shell is the World step's first `drawn`
+  key -- the photosphere in the Sun's room, the crust for Earth, Mercury,
+  Venus and Mars, the 1 bar level for the four giants -- opened as a tap
+  on its name opens it (`sunLabelShow`), cut by `roomViewBoxText`. The
+  opening, a line's World and Reset run `roomViewSet` with `opening` true
+  and open nothing. One tap on the picture closes the box, as any box.
+  Earth's and the Sun's boxes grow by view until L-588.
+- THE BUTTONS LEAVE ON A NEW TICK (L-597; Tony, Dec 19, 10:53: "The
+  buttons have done their job, introduce the visitor to the list."; 11:00,
+  Reset brings them back with World pressed). A tick or an untick by the
+  visitor, of any row, a row the view drew included, takes the three
+  buttons away as a move of the middle does (`roomViewsTickLeave`, then
+  `roomViewsLeave`): the tick box (`ssTick`), a group's Reset
+  (`ssGroupReset`) and Go To on a row not ticked (`ssGoHere`). A view's own
+  ticks (`roomViewSet`), the opening, Reset, Center on and a shared link
+  tick by other paths, and opening the list ticks nothing, so none of
+  them counts. In the guide's Earth the same (`roomViewsGuest`).
 - THE STARTING BODY, AND THE BUTTONS LEAVE WITH IT (L-593 items 1, 8
   and 9; Tony's rulings of Dec 17, 2026, the brief
   COORD_L593_five_controls_build_brief_20261217.md (the orrery) and his rulings 2 to
@@ -2616,7 +2637,14 @@ views, below), and Center on never shows the buttons.
   belt's to the Sun; World's grid in both rooms; the shell's 1.92 around
   the middle only; the count's own oval), each rule broken once on a
   planted page, the grid on a planted config; `walk_scene_address.js` steps 7 and 10;
-  `walk_solar_system_drawer.js` sections 27 and 34;
+  `walk_solar_system_drawer.js` sections 27 and 34, and since L-597
+  section 49 (the buttons on a press and the list opened, gone on a
+  tick, an untick of a view's row, Go To ticking a row and a group's
+  Reset, back with World on Reset, in Earth's room, Mars's line and the
+  Sun's room; each of the three doors planted out); `walk_line_scenes.js`'s
+  press case (L-597: on the nine lines no box on arrival, each press and
+  World again opening the surface's box in its view's words, a tap
+  closing it, Reset opening none; three planted pages);
   `walk_shell_reset.js`, both rooms;
   `smoke_hover_budget.js` (the box goes through `roomViewBoxText`, the
   marker's own text outside the Earth room);
@@ -3151,10 +3179,14 @@ choice is kept.
   the i note's yellow asking for one action and waiting for it, "Step n
   of 5" and one dot a step (`GalleryGuide.COUNTED`): 1, turn the
   picture; 2, tap Earth, a ring on it; 3, open the menu, Center on Earth;
-  4, tick the Moon, tap Measured on the views bar (L-578 push 7), then
-  "Take me there"; 5, tap Halley, a ring on it;
+  4, tap Measured on the views bar, tick Earth's Hill Sphere, then
+  "Take me there" (L-597, Tony's order of Dec 19); 5, tap Halley, a ring
+  on it;
   then the end card, "Explore". "Skip the guide" on every card but the end card, whose
-  Explore ends it the same way. The cards give instructions only. Every
+  Explore ends it the same way. The cards give instructions; one, step
+  4's Hill Sphere card, also says in a clause what the row is ("where
+  Earth's gravity outweighs the Sun's"), by Tony's approval of Dec 19,
+  14:06 (L-597); every other fact stays in the text boxes. Every
   word, the steps and what ends each one are `gallery/first_guide.js`
   (`GalleryGuide`: `STEPS`, `WORDS`, `create`, `doneBy`), a file of its own
   by L-338, loaded by a script tag and on the live check's file list.
@@ -3200,9 +3232,23 @@ choice is kept.
   not a turn). A card whose action is already done moves on at once
   (`settle`). The next card comes `GUIDE_PAUSE_MS` (900) later, by a timer,
   never inside a Plotly event (L-278).
-- **Steps 3 and 4's menu.** Center on closes the menu, so the Moon's card opens it
-  again after `GUIDE_REOPEN_MS` (1200), with Earth's fold open and the
-  Moon's row scrolled into view (`guideOpenAt`, `guideScrollTo`). The row is
+- **Steps 3 and 4's menu.** Center on closes the menu, so the Hill Sphere's
+  card opens it again, with Earth's fold open and
+  the row scrolled into view (`guideOpenAt`, `guideFoldsTo`,
+  `guideScrollTo`). A card names a row of a fold's shells by its address
+  key, `earth.hill_sphere`, the key a shared link gives it, since the row's
+  own key is its display name; the page finds the row (`guideGroupKey`) and
+  tells the guide a tick or a box by that key (`guideKeyOf`, in
+  `guideSignal` and `guideSnap`). The list the visitor opens with its own
+  button while a card points at a row lands on that row too, not on the
+  highlighted body (`sunDrawerToHandle`, `guideRowNow`; L-595 item 2, Tony's
+  ruling of Dec 18, built in L-597). Every card keeps clear of an open text
+  box where it can (`guideBlockers`, `guideBoxRect`: each annotation the
+  picture draws but the site credit), since the Hill Sphere's card had
+  covered the crust's box; the box is a soft blocker, as the frame row
+  is, so where no place clears both, the card's target wins (an open
+  Sun box at the ring's card at 375 x 667, the guide walk, Dec 19). The
+  row is
   scrolled in the menu's own list only: `scrollIntoView` also scrolls the
   picture's area, overflow hidden or not, and moved the drawer, the ring
   and the card off where they are measured (seen sideways in the walk).
@@ -3221,9 +3267,9 @@ choice is kept.
   rotation axis unticked, the grid off, the views bar on World, framed as
   the Earth room frames it (the Sun line as long as the Moon's orbit sets
   the frame, 0.0042 AU on Dec 13). The Moon, unless the visitor had ticked
-  it, is then unticked with the camera kept, held back for step 4, whose
-  words are unchanged; ticking it gives the Earth line's World view
-  exactly. The bodies ticked before stay ticked, as every Center on keeps
+  it, is then unticked with the camera kept; since L-597 no card asks for
+  it, and Measured, pressed at step 4, draws it as each of Earth's steps
+  does. The bodies ticked before stay ticked, as every Center on keeps
   them, so the list button reads "3 outside" (Mercury, Venus, Mars). While
   the middle is Earth, Earth's three views work here as in the Earth room
   (`roomViewsOnNow`: the views bar, each box cut to the view's depth); the
@@ -3247,21 +3293,38 @@ choice is kept.
   Dec 13, the Sun line's cross as short as the crust; since Build 2, L-593,
   one zoom tap wider with the views' rule, as the Sun's World is: 1.08e-4
   AU at 390 x 844 in Chrome, 2.43 times the crust, the guide walk holding
-  it between 1.92 and 3.84 times), the World view's
-  own frame kept (`roomViewGuestWorldR`). The Moon's card waits
-  `GUIDE_EARTH_LOOK_MS` (3000) after the view reaches Earth, not 1200, so
-  the close-up is seen. The Moon's tick frames the World view's own frame
-  (`ssTick`), its whole orbit and the Sun line's cross. Then a card of its
-  own, still step 4 (`views`, placed "views", just above the bar, which
-  every card now keeps clear of): "These three buttons show Earth three
-  ways: World, Measured and Everything. Tap Measured." It ends on a view
-  other than the room's first (the bar's tap signals "view"), and the
-  comet card follows. The guide walk drives it all at each phone size, the
-  pause timed in the page from the view reaching Earth to the Moon's card
-  (2.5 s at least), and four more planted pages are caught by name: the
-  pause back at 1.2 s, the close-up left out, the Moon's tick framed by
-  the fold's rule, the bar's tap not told to the guide; and since L-593
-  World's grid left off, as before Dec 17.
+  it between 1.92 and 3.84 times). STEP 4 SINCE L-597 (Tony's order of Dec
+  19, 12:09 to 13:07; his "Approved" of 14:06 to the words). The first
+  card waits `GUIDE_EARTH_LOOK_MS` (3000) after the view reaches Earth, so
+  the close-up is seen: `views`, placed "views", just above the bar,
+  "These three buttons show Earth three ways: World, Measured and
+  Everything. Tap Measured.", ended by a view other than the room's first.
+  The press opens Earth's crust box in Measured's words, as every press
+  does (A room's three views); the camera is kept, so Measured's shells
+  and the Moon are drawn mostly outside the close-up (measured Dec 19 at
+  375 x 812: the list button "10 outside"). Then `hill`, placed by its row
+  in the opened list, the row at the list's top, clear of the crust's
+  box: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the
+  Sun's." The tick is the visitor's own, so it takes the three buttons
+  away (`roomViewsTickLeave`) and frames Earth's fold (0.025 AU at 375 x
+  812). At 375 x 667 the row's long name wraps to five lines, 125 px,
+  taller than what is left of the list, so the row lands at the list's
+  top with its tick box shown and its last line under the screen's edge;
+  the walk holds the box on screen (`rowStarts`) and taps it. Then
+  `comet`: "Your tick put the buttons away. Next, a comet.",
+  its button "Take me there". The guide walk drives it all at each phone size
+  (`earthStepDrive`): the pause timed in the page from the view reaching
+  Earth to the views card (2.5 s at least); no box on arrival; Measured's
+  crust box in its words; the Hill Sphere's card clear of the box, the
+  list at its row and at its row again when the list is closed and opened
+  by its button, the buttons kept; the tick, the buttons gone, the frame
+  holding the Hill Sphere; the comet card's words. Its planted pages,
+  each caught by name: Center on Earth left plain, the old "just in view"
+  scroll, the pause back at 1.2 s, the close-up left out, the bar's tap
+  not told to the guide, World's grid left off (L-593), and since L-597 a
+  press opening no box, the card free to cover the box, the list's button
+  opening at the highlighted body, a row told to the guide by its own key,
+  a tick leaving the buttons.
   Leaving Earth (`roomViewsLeave`) puts the grid back only where a view
   left it off; since L-593 no served view does, and a step that keeps
   the grid as shown draws nothing again (`roomViewSet`; it still updates

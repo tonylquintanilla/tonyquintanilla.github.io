@@ -290,6 +290,10 @@
 // eight words with the list 806 pixels down, each putting it at its top
 // with the body's own row first, and the Clear button the same; planted,
 // the page without the line that moves the list, caught by name.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, the
+// buttons leave on a new tick; Tony, Dec 19, 10:53 and 11:00): section 49
+// (viewsTick) in Earth's room, Mars's line and the Sun's room; three
+// planted pages, each door of the rule taken out, caught by name.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -1275,6 +1279,109 @@ async function searchTop(root, given) {
   }
   ok(!!caught, "48: a planted page that leaves the list where it was was not caught");
   console.log("  48: planted page (the list not moved): " + caught + ", caught");
+}
+
+// 49. L-597 (the buttons leave on a new tick; Tony, Dec 19, 10:53: "Once
+// the visitor starts to change the selected rows that preset has been
+// changed and the buttons should go away unless the visitor goes back to
+// the front page."; 11:00, Reset brings them back with World pressed,
+// "Yes"). In Earth's room: a press on Measured (the view's own ticks) and
+// opening the list keep the three buttons; a tick of the Hill Sphere, an
+// untick of the Moon (a row the view drew), Go To on the Hill Sphere not
+// ticked, and a group's Reset each take them away, and Reset brings them
+// back with World pressed after each. Then Mars's line, Earth ticked, and
+// the Sun's room, the chromosphere unticked. Planted: each of the rule's
+// three doors taken out of a copy of the page must leave the buttons on
+// where a visitor's action should have taken them, caught by name.
+async function viewsTick(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const settle = async () => { for (let i = 0; i < 8; i++) { await h.done(); } };
+  const bar = (w) => {
+    const el = w.document.getElementById("room-views");
+    const b = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+    return !!el && !el.hidden && w.document.body.classList.contains("room-views-on") ? (b ? b.textContent : "none pressed") : "gone";
+  };
+  const click = async (w, el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); };
+  const rowOf = (w, expr) => w.eval("(function () { const i = " + expr + "; return i; })()");
+  const hill = "sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === 'earth.hill_sphere'; })";
+  const pick = async (w, expr) => {
+    const k = rowOf(w, expr);
+    const el = w.document.querySelector('#sun-drawer-list .sun-row[data-k="' + k + '"] .pick');
+    if (!el) { return false; }
+    await click(w, el);
+    return true;
+  };
+  const reset = async (w) => { await click(w, w.document.getElementById("sun-drawer-all")); await settle(); };
+  const view = async (w, label) => {
+    const b = Array.from(w.document.querySelectorAll("#room-views button")).filter(x => x.textContent === label)[0];
+    if (b) { await click(w, b); }
+  };
+  // Each case: [what, the action, the buttons wanted after it].
+  const walk = async (page) => {
+    const o = page ? { page: page } : undefined;
+    const out = [];
+    const w = await h.boot(root, "earth", given, o);
+    await settle();
+    out.push(["Earth's room opened", bar(w), "World"]);
+    await view(w, "Measured");
+    out.push(["a press on Measured", bar(w), "Measured"]);
+    await click(w, w.document.getElementById("sun-drawer-btn"));
+    out.push(["the list opened", bar(w), "Measured"]);
+    out.push(["the Hill Sphere ticked", (await pick(w, hill)) ? bar(w) : "no row", "gone"]);
+    await reset(w);
+    out.push(["Reset", bar(w), "World"]);
+    out.push(["the Moon, which World drew, unticked", (await pick(w, "ssIndex('moon')")) ? bar(w) : "no row", "gone"]);
+    await reset(w);
+    out.push(["Reset", bar(w), "World"]);
+    await w.eval("ssGo(" + hill + ")"); await settle();
+    out.push(["Go To on the Hill Sphere, not ticked", bar(w), "gone"]);
+    await reset(w);
+    out.push(["Reset", bar(w), "World"]);
+    await w.eval("ssGroupReset(ssDrawer.byKey.mercury.group)"); await settle();
+    out.push(["the Reset of Mercury's group", bar(w), "gone"]);
+    await reset(w);
+    out.push(["Reset", bar(w), "World"]);
+    const m = await h.boot(root, "solar-system", given, Object.assign({ query: "&scene=mars" }, o || {}));
+    await settle();
+    out.push(["Mars's line opened", bar(m), "World"]);
+    out.push(["Mars's line, Earth ticked", (await pick(m, "ssIndex('earth')")) ? bar(m) : "no row", "gone"]);
+    await reset(m);
+    out.push(["Mars's line, Reset", bar(m), "World"]);
+    const sn = await h.boot(root, "sun", given, o);
+    await settle();
+    out.push(["the Sun's room opened", bar(sn), "World"]);
+    out.push(["the Sun's room, the chromosphere unticked",
+              (await pick(sn, "sunGroups.findIndex(function (g) { return g.name === 'Sun: Chromosphere'; })")) ? bar(sn) : "no row", "gone"]);
+    await reset(sn);
+    out.push(["the Sun's room, Reset", bar(sn), "World"]);
+    return out;
+  };
+  const out = await walk(null);
+  out.forEach(function (c) { ok(c[1] === c[2], "49: " + c[0] + ": the buttons " + c[1] + ", not " + c[2]); });
+  ok(h.errors.length === 0, "49: errors: " + h.errors.join(" | "));
+  console.log("  49: " + out.map(function (c) { return c[0] + " -> " + c[1]; }).join("; "));
+  const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const PLANTS = [
+    ["the tick box", "    roomViewsTickLeave();   // L-597: the buttons leave on a new tick\n"],
+    ["Go To ticking a row", "        roomViewsTickLeave();   // L-597: Go To that ticks a row is a tick\n"],
+    ["a group's Reset", "    roomViewsTickLeave();   // L-597\n"]
+  ];
+  for (const [what, cut] of PLANTS) {
+    let caught = null;
+    const once = pageText.split(cut).length === 2;   // this walk's ok() returns nothing
+    ok(once, "49: the planted cut for " + what + " is not found once in the page");
+    if (once) {
+      const tmp = path.join(os.tmpdir(), "walk_drawer_views_tick_" + process.pid + ".html");
+      fs.writeFileSync(tmp, pageText.replace(cut, ""));
+      try {
+        const p = await walk(tmp);
+        const kept = p.filter(function (c) { return c[1] !== c[2]; });
+        caught = kept.length ? kept.map(function (c) { return c[0] + ": the buttons " + c[1]; }).join(", ") : null;
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(!!caught, "49: a planted page without " + what + " taking the buttons away was not caught");
+    console.log("  49: planted page (" + what + " leaves the buttons): " + caught + ", caught");
+  }
 }
 
 (async () => {
@@ -3626,6 +3733,8 @@ async function searchTop(root, given) {
   await infoWords(root, given);
   // 48. L-598: the search puts the list at its top.
   await searchTop(root, given);
+  // 49. L-597: the buttons leave on a new tick.
+  await viewsTick(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

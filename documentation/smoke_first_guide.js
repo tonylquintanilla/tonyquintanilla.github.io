@@ -55,6 +55,12 @@
 // Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578 push
 // 7): step 4's views card, its words, its "view" signal, the bar telling
 // the guide; a view already shown planted uncounted.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597):
+// step 4 in Tony's order of Dec 19, the views card first, then the Hill
+// Sphere's tick (keyed earth.hill_sphere), then Take me there, in his
+// words approved Dec 19, 14:06; the page's wiring for a card's row named
+// by its address key, a card kept clear of an open box, and the list
+// opened during a card landing on its row.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -77,10 +83,11 @@ const WORDS = {
   earth: "Find our home planet: tap Earth, the blue dot in the ring.",
   menu: "Open the menu, bottom left.",
   centre: "This is the menu. On Earth's row, tap Center on Earth to fly in.",
-  moon: "Now tick the Moon, to see its orbit around Earth.",
   // L-578 push 7, Tony's "Yes, build it with those words" (Dec 13).
   views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
-  comet: "There's the Moon's orbit around Earth. Next, a comet.",
+  // L-597, Tony's "Approved" (Dec 19, 14:06).
+  hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
+  comet: "Your tick put the buttons away. Next, a comet.",
   go: "Take me there",
   halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
   end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -135,7 +142,7 @@ function cases(G) {
   const eq = (got, want, what) => { if (got !== want) { f.push(what + ": got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want)); } };
 
   // ---- the steps, in order, each ended only by its own action ----
-  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,moon,views,comet,halley,end", "the cards in order");
+  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,views,hill,comet,halley,end", "the cards in order");
   const g = G.create();
   eq(g.card().id, "turn", "the guide opens on step 1");
   eq(G.label(g.card()), "Step 1 of 5", "step 1's label");
@@ -154,18 +161,23 @@ function cases(G) {
   eq(g.signal("drawer", null, true), true, "the menu card ends when it opens");
   eq(g.signal("centre", "jupiter"), false, "Center on Jupiter is not Center on Earth");
   eq(g.signal("centre", "earth"), true, "Center on Earth ends its card");
-  eq(G.label(g.card()), "Step 4 of 5", "the Moon's tick is step 4 (Tony's phone look of 2026-11-12, evening)");
-  eq(g.signal("tick", "moon", false), false, "the Moon unticked is not ticked");
-  eq(g.signal("tick", "mars", true), false, "Mars ticked is not the Moon");
-  eq(g.signal("tick", "moon", true), true, "the Moon ticked ends its card");
-  // L-578 push 7: the views card, step 4, ended by a view other than World.
-  eq(g.card().id, "views", "then the views card");
-  eq(G.label(g.card()), "Step 4 of 5", "the views card is still step 4");
+  // L-578 push 7: the views card, step 4, ended by a view other than World;
+  // first since L-597 (Tony's order of Dec 19).
+  eq(g.card().id, "views", "then the views card, step 4's first");
+  eq(G.label(g.card()), "Step 4 of 5", "the views card is step 4");
   eq(g.signal("view", "world", false), false, "World, the view already shown, does not end it");
-  eq(g.signal("tick", "mars", true), false, "a tick does not end the views card");
+  eq(g.signal("tick", "earth.hill_sphere", true), false, "a tick does not end the views card");
   eq(g.signal("view", "measured", true), true, "Measured ends the views card");
-  eq(G.doneBy(G.STEPS[5], { viewed: true }), true, "a view other than World already shown");
-  eq(G.doneBy(G.STEPS[5], { viewed: false }), false, "World still shown: the views card waits");
+  eq(G.doneBy(G.STEPS[4], { viewed: true }), true, "a view other than World already shown");
+  eq(G.doneBy(G.STEPS[4], { viewed: false }), false, "World still shown: the views card waits");
+  // L-597: the Hill Sphere's tick, named by its address key.
+  eq(g.card().id, "hill", "then the Hill Sphere's card");
+  eq(G.label(g.card()), "Step 4 of 5", "the Hill Sphere's tick is still step 4");
+  eq(g.card().row, "earth.hill_sphere", "its card points at the Hill Sphere's row");
+  eq(g.signal("tick", "earth.hill_sphere", false), false, "the Hill Sphere unticked is not ticked");
+  eq(g.signal("tick", "moon", true), false, "the Moon ticked is not the Hill Sphere");
+  eq(g.signal("view", "everything", true), false, "a view does not end the Hill Sphere's card");
+  eq(g.signal("tick", "earth.hill_sphere", true), true, "the Hill Sphere ticked ends its card");
   eq(g.card().id, "comet", "then step 4's Take me there card");
   eq(G.label(g.card()), "Step 4 of 5", "Take me there is still step 4");
   eq(g.card().button, "go", "Take me there has its button");
@@ -187,9 +199,10 @@ function cases(G) {
   s.signal("turn");
   eq(s.settle({ box: "earth", drawer: true, mid: "sun", ticked: {} }), 2, "Earth's box and the menu already open: two cards passed");
   eq(s.card().id, "centre", "and the card is Center on Earth");
-  eq(s.settle({ box: null, drawer: false, mid: "sun", ticked: { moon: true } }), 0, "not centred: nothing passed");
-  eq(G.doneBy(G.STEPS[0], { box: "earth", drawer: true, mid: "earth", ticked: { moon: true } }), false, "a turn is never already done");
-  eq(G.doneBy(G.STEPS[4], { ticked: { moon: true } }), true, "the Moon already ticked");
+  eq(s.settle({ box: null, drawer: false, mid: "sun", ticked: { "earth.hill_sphere": true } }), 0, "not centred: nothing passed");
+  eq(G.doneBy(G.STEPS[0], { box: "earth", drawer: true, mid: "earth", ticked: { "earth.hill_sphere": true } }), false, "a turn is never already done");
+  eq(G.doneBy(G.STEPS[5], { ticked: { "earth.hill_sphere": true } }), true, "the Hill Sphere already ticked");
+  eq(G.doneBy(G.STEPS[5], { ticked: { moon: true } }), false, "the Moon ticked: the Hill Sphere's card waits");
   const n = G.create(); n.next();
   eq(n.card().id, "earth", "next() passes one card");
 
@@ -650,6 +663,10 @@ const need = [
   ["Center on tells the guide", 'guideSignal("centre", key)', "ssCentreOn"],
   ["a tick tells the guide", 'guideSignal("tick", grp.key, on)', "ssTick"],
   ["the views bar tells the guide (push 7)", 'guideSignal("view", s.key, ', "roomViewsMount"],
+  ["a row is told to the guide by its address key (L-597)", 'guide.signal(signal, typeof key === "string" ? guideKeyOf(key) : key, on)', "guideSignal"],
+  ["a card's row is found by its address key (L-597)", "key = guideGroupKey(key);", "guideFoldsTo"],
+  ["a card keeps clear of an open box (L-597)", "const box = guideBoxRect(viz);", "guideBlockers"],
+  ["the list opened during a card lands on its row (L-595 item 2)", "const guideRow = guideRowNow();", "sunDrawerToHandle"],
   ["the camera watch runs the guide's frame", "guideFrame();", "sunHudWatch"],
   ["step 1 asks the file about the turn", "window.GalleryGuide.turned(", "guideFrame"],
   ["the ring asks the file's sum", "window.GalleryGuide.screenOf(sc.glplot.cameraParams, sc.dataScale,", "guideRingPlace"],

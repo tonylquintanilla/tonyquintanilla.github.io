@@ -71,6 +71,11 @@
 // Updated December 13, 2026 with Anthropic's Claude Opus 5.5 (L-578, push
 // 7): step 4's views card (WORDS.views, a "view" signal, the "views" place),
 // Tony's words of Dec 13.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, brief
+// COORD_L597_press_and_guide_brief_20261219.md): step 4 in Tony's order of
+// Dec 19 -- the views card first ("Tap Measured."), then a tick of Earth's
+// Hill Sphere (WORDS.hill, the "hill" card, keyed earth.hill_sphere), then
+// Take me there (WORDS.comet); the Moon's card is gone.
 (function (root) {
     "use strict";
 
@@ -92,11 +97,17 @@
         earth: "Find our home planet: tap Earth, the blue dot in the ring.",
         menu: "Open the menu, bottom left.",
         centre: "This is the menu. On Earth's row, tap Center on Earth to fly in.",
-        moon: "Now tick the Moon, to see its orbit around Earth.",
         // L-578 push 7 (Tony's "Yes, build it with those words", Dec 13):
         // with the Moon, the three views of the Earth room's bar.
         views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
-        comet: "There's the Moon's orbit around Earth. Next, a comet.",
+        // L-597 (Tony's "Approved", Dec 19, 14:06, after "These cards are
+        // supposed to be short and easy to grasp ... And people have no idea
+        // what a hill sphere is."): step 4 is the views card, then a tick of
+        // Earth's Hill Sphere, which puts the buttons away by the room's own
+        // rule, then Take me there. The Hill Sphere card glosses the term in
+        // his approved words; the box's served words carry the source.
+        hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
+        comet: "Your tick put the buttons away. Next, a comet.",
         go: "Take me there",
         halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
         end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -254,8 +265,10 @@
         { id: "earth",  step: 2, words: "earth",  wait: "box",     key: "earth",  ring: "earth",  place: "away" },
         { id: "menu",   step: 3, words: "menu",   wait: "drawer",  place: "menu" },
         { id: "centre", step: 3, words: "centre", wait: "centre",  key: "earth",  row: "earth",   place: "drawer" },
-        { id: "moon",   step: 4, words: "moon",   wait: "tick",    key: "moon",   row: "moon",    place: "drawer" },
         { id: "views",  step: 4, words: "views",  wait: "view",    place: "views" },
+        // L-597: a row of a fold's shells is named by its address key
+        // (the page's guideGroupKey finds its row).
+        { id: "hill",   step: 4, words: "hill",   wait: "tick",    key: "earth.hill_sphere", row: "earth.hill_sphere", place: "drawer" },
         { id: "comet",  step: 4, words: "comet",  wait: "go",      button: "go",  place: "top" },
         { id: "halley", step: 5, words: "halley", wait: "box",     key: "halley", ring: "halley", place: "away" },
         { id: "end",    step: 6, words: "end",    wait: "explore", button: "explore", place: "top" }

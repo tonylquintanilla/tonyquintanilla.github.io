@@ -82,6 +82,15 @@
 // row in its fold everywhere, unticked. Each broken once on a planted page,
 // caught by name; the runner's planted Nereid is in Neptune's World now,
 // and the walk's own plant puts Jupiter's belts in Jupiter's World.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, the
+// brief COORD_L597_press_and_guide_brief_20261219.md; Tony's rulings 1 to 3
+// of Dec 18): on each of the nine lines, no box on arrival; a press on
+// World, Measured and Everything, and on World again though pressed,
+// opening the surface's box (its name typed here) in that view's words,
+// the words not the same in all three; a tap on the picture closing it;
+// Reset leaving no box. Three planted pages: a press opening no box, a box
+// opened on arrival and Reset too, the surface read as the World step's
+// last drawn key.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -749,6 +758,52 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       if (!(R(w) >= len)) { return "Center on Earth's frame does not hold the line's cross"; }
       return null;
     };
+    // L-597 (Tony's rulings 1 to 3 of Dec 18): a press opens the surface's
+    // box in the view's words, on all nine lines; nothing on arrival or
+    // after Reset; a tap on the picture closes it. The surfaces' names are
+    // typed here.
+    C.press = async (page) => {
+      const LINES = [["sun", "", "Sun: Photosphere"], ["earth", "", "Earth: Crust"],
+                     ["solar-system", "&scene=mercury", "Mercury: Crust"], ["solar-system", "&scene=venus", "Venus: Crust"],
+                     ["solar-system", "&scene=mars", "Mars: Crust"], ["solar-system", "&scene=jupiter", "Jupiter: 1 Bar Level"],
+                     ["solar-system", "&scene=saturn", "Saturn: 1 Bar Level"], ["solar-system", "&scene=uranus", "Uranus: 1 Bar Level"],
+                     ["solar-system", "&scene=neptune", "Neptune: 1 Bar Level"]];
+      const box = (w) => w.eval("(function () {" +
+        " if (sunLabelGroup < 0 || !sunLabelApplied) { return null; }" +
+        " const m = sunLabelMarker(sunLabelGroup), st = window.RoomViews.stepOf(roomViews, roomViewKey);" +
+        " return { name: sunGroups[sunLabelGroup].name, words: roomViewBoxText(m)," +
+        "          want: st ? window.RoomViews.boxText(m.text[0], m.meta, st.box) : null }; })()");
+      const tapPicture = async (w) => {
+        const gd = w.eval("sunPlotDiv");
+        gd.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 60, clientY: 60 }));
+        w.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true, clientX: 60, clientY: 60 }));
+        await settle(); await settle();
+      };
+      for (const [room, q, surface] of LINES) {
+        const line = room === "solar-system" ? q.slice(7) + "'s line" : room + "'s room";
+        const w = await boot(room, q, page);
+        if (box(w) || w.eval("sunLabelGroup") >= 0) { return line + ": a box is open on arrival"; }
+        const words = [];
+        for (const label of ["World", "Measured", "Everything", "World"]) {
+          if (!(await press(w, label))) { return line + ": no " + label + " button"; }
+          const b = box(w);
+          if (!b) { return line + ", " + label + ": the press opened no box"; }
+          if (b.name !== surface) { return line + ", " + label + ": the press opened " + b.name + ", not " + surface; }
+          if (b.words !== b.want) { return line + ", " + label + ": the box is not in " + label + "'s words"; }
+          words.push(b.words);
+        }
+        if (words[0] === words[1] && words[1] === words[2]) { return line + ": the box's words are the same in all three views"; }
+        await tapPicture(w);
+        if (w.eval("sunLabelGroup") >= 0) { return line + ": a tap on the picture did not close the box"; }
+        await press(w, "Measured");
+        await click(w, "sun-drawer-all"); await settle();
+        if (w.eval("sunLabelGroup") >= 0) { return line + ": Reset left the box " + w.eval("sunGroups[sunLabelGroup].name") + " open"; }
+        if (pressed(w) !== "World") { return line + ": Reset shows " + (pressed(w) || "no view") + ", not World"; }
+        console.log("  " + line + ": no box on arrival; each press opened " + surface + " in its view's words (" +
+                    words.slice(0, 3).map(x => x.length).join(", ") + " characters); a tap closed it; Reset opened none");
+      }
+      return null;
+    };
     // Earth's Sun Direction row in its fold everywhere, unticked.
     C.direction = async (page) => {
       const w = await boot("solar-system", "&scene=mars", page);
@@ -762,7 +817,7 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     };
 
     const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals",
-                   "line", "link", "centre", "earth", "direction"];
+                   "line", "link", "centre", "earth", "direction", "press"];
     for (const k of order) {
       console.log("L-593, " + k + ", the real page:");
       const wrong = await C[k](null);
@@ -789,6 +844,13 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       ["ovals", "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                </button>",
                 "                    <span class=\"chev\" id=\"sun-drawer-chev\">&#9660;</span>\n                    <span class=\"dcount\" id=\"sun-drawer-outside\" style=\"display: none;\"></span>\n                </button>",
                 "the count back inside the name's button", ["id=\"sun-drawer-outside\"\n", "id=\"sun-drawer-outside-was\"\n"]],
+      // L-597.
+      ["press", "        .then(function () { return opening ? null : roomViewSurfaceShow(); });", "        .then(function () { return null; });",
+                "a press opening no box, as before L-597"],
+      ["press", "        .then(function () { return opening ? null : roomViewSurfaceShow(); });", "        .then(function () { return roomViewSurfaceShow(); });",
+                "a box opened on arrival and Reset too"],
+      ["press", "    const key = world && world.drawn && world.drawn[0];", "    const key = world && world.drawn && world.drawn[world.drawn.length - 1];",
+                "the surface read as the World step's last drawn key"],
     ];
     for (const p of PLANT) {
       const n1 = pageText.split(p[1]).length - 1;
