@@ -294,6 +294,11 @@
 // buttons leave on a new tick; Tony, Dec 19, 10:53 and 11:00): section 49
 // (viewsTick) in Earth's room, Mars's line and the Sun's room; three
 // planted pages, each door of the rule taken out, caught by name.
+// Updated December 19, 2026, night, with Anthropic's Claude Opus 5.5
+// (L-597, after Tony's phone look): section 50 (centreViews), Center on
+// bringing the buttons while nothing is changed, on the view last pressed;
+// a tick closing the view's box; Go To keeping the buttons; five planted
+// pages, caught by name.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -1381,6 +1386,109 @@ async function viewsTick(root, given) {
     }
     ok(!!caught, "49: a planted page without " + what + " taking the buttons away was not caught");
     console.log("  49: planted page (" + what + " leaves the buttons): " + caught + ", caught");
+  }
+}
+
+// 50. L-597, Dec 19 night (Tony's rulings of 18:12 to 18:49 as the brief
+// COORD_L597_look_fixes_brief_20261219.md sets them, his "Go ahead as you
+// proposed": "Center on's rule, with the view last pressed kept" and "a
+// tick closing the view's box"; ruling 9, 22:05). In the Solar System
+// room: Center on Earth, by its row's link, brings Earth's three buttons
+// on World; Measured opens the crust's box; a tap on a name (the
+// Magnetopause's) and Go To on it keep the buttons; Center on Mars,
+// nothing changed, opens on Measured, the view last pressed; Everything
+// opens Mars's crust box (a name opens its row; Go To on the ticked
+// Magnetopause, its box: the brief's "opening a row's box from the list
+// keeps the buttons"); a tick of Jupiter takes the buttons and closes
+// that box; Center on Jupiter then brings no buttons, its World rows
+// ticked (its 1 Bar Level); Reset, then Center on Saturn brings its
+// buttons on World. Planted, each caught by name: Center on bringing no
+// buttons; the view last pressed forgotten; a tick not counted as a
+// change; a tick leaving the view's box open; a tap on a name taking the
+// buttons.
+async function centreViews(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const settle = async () => { for (let i = 0; i < 8; i++) { await h.done(); } };
+  const bar = (w) => {
+    const el = w.document.getElementById("room-views");
+    const b = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+    return !!el && !el.hidden && w.document.body.classList.contains("room-views-on") ? (b ? b.textContent : "none pressed") : "gone";
+  };
+  const box = (w) => w.eval("sunLabelGroup >= 0 && sunGroups[sunLabelGroup] ? sunGroups[sunLabelGroup].name : 'none'");
+  const click = async (w, el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); };
+  const row = (w, expr) => w.document.querySelector('#sun-drawer-list .sun-row[data-k="' + w.eval(expr) + '"]');
+  const centre = async (w, key) => {
+    const r = row(w, "ssIndex(" + JSON.stringify(key) + ")");
+    const a = r && r.querySelector(".open-inline a");
+    if (!a) { return false; }
+    await click(w, a);
+    return true;
+  };
+  const view = async (w, label) => {
+    const b = Array.from(w.document.querySelectorAll("#room-views button")).filter(x => x.textContent === label)[0];
+    if (b) { await click(w, b); }
+  };
+  const walk = async (page) => {
+    const o = page ? { page: page } : undefined;
+    const out = [];
+    const w = await h.boot(root, "solar-system", given, o);
+    await settle();
+    out.push(["Center on Earth", (await centre(w, "earth")) ? bar(w) : "no link", "World"]);
+    await view(w, "Measured");
+    out.push(["a press on Measured, the box", box(w), "Earth: Crust"]);
+    const mp = row(w, "sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === 'earth.magnetopause'; })");
+    if (mp) { await click(w, mp.querySelector(".rname")); }
+    out.push(["a tap on the Magnetopause's name, the buttons", mp ? bar(w) : "no row", "Measured"]);
+    if (mp) { await click(w, mp.querySelector(".go")); }
+    out.push(["Go To on the Magnetopause, ticked, the buttons", mp ? bar(w) : "no row", "Measured"]);
+    out.push(["Go To on the Magnetopause, ticked, the box", box(w), "Earth: Magnetopause"]);
+    out.push(["Center on Mars, nothing changed", (await centre(w, "mars")) ? bar(w) : "no link", "Measured"]);
+    await view(w, "Everything");
+    out.push(["a press on Everything, the box", box(w), "Mars: Crust"]);
+    const ju = row(w, "ssIndex('jupiter')");
+    if (ju) { await click(w, ju.querySelector(".pick")); }
+    out.push(["Jupiter ticked, the buttons", ju ? bar(w) : "no row", "gone"]);
+    out.push(["Jupiter ticked, the box", box(w), "none"]);
+    out.push(["Center on Jupiter after the tick", (await centre(w, "jupiter")) ? bar(w) : "no link", "gone"]);
+    out.push(["Center on Jupiter after the tick, its 1 Bar Level",
+              w.eval("(function () { const g = sunGroups.filter(function (g) { return g.name === 'Jupiter: 1 Bar Level'; })[0]; " +
+                     "return g ? (g.shown ? 'ticked' : 'unticked') : 'no row'; })()"), "ticked"]);
+    await click(w, w.document.getElementById("sun-drawer-all")); await settle();
+    out.push(["Reset, then Center on Saturn", (await centre(w, "saturn")) ? bar(w) : "no link", "World"]);
+    return out;
+  };
+  const out = await walk(null);
+  out.forEach(function (c) { ok(c[1] === c[2], "50: " + c[0] + ": " + c[1] + ", not " + c[2]); });
+  ok(h.errors.length === 0, "50: errors: " + h.errors.join(" | "));
+  console.log("  50: " + out.map(function (c) { return c[0] + " -> " + c[1]; }).join("; "));
+  const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const PLANTS = [
+    ["Center on bringing no buttons", "    const guestNow = !!visitor && !linkTicks",
+     "    const guestNow = false && !!visitor && !linkTicks"],
+    ["the view last pressed forgotten", "    const last = roomViewsGuest && roomViewLast &&",
+     "    const last = false && roomViewsGuest && roomViewLast &&"],
+    ["a tick not counted as a change", "    roomViewsChanged = true;\n    const shown", "    const shown"],
+    ["a tick leaving the view's box open",
+     "    const closed = sunLabelClose();\n    return roomViewsLeave().then(function () { return closed; });",
+     "    return roomViewsLeave();"],
+    ["a tap on a name taking the buttons", "    sunLabelGroup = k;\n    sunLabelApplied = \"\";",
+     "    roomViewsTickLeave();\n    sunLabelGroup = k;\n    sunLabelApplied = \"\";"]
+  ];
+  for (const [what, cut, put] of PLANTS) {
+    let caught = null;
+    const once = pageText.split(cut).length === 2;
+    ok(once, "50: the planted cut for " + what + " is not found once in the page");
+    if (once) {
+      const tmp = path.join(os.tmpdir(), "walk_drawer_centre_views_" + process.pid + ".html");
+      fs.writeFileSync(tmp, pageText.replace(cut, put));
+      try {
+        const p = await walk(tmp);
+        const wrong = p.filter(function (c) { return c[1] !== c[2]; });
+        caught = wrong.length ? wrong.map(function (c) { return c[0] + ": " + c[1]; }).join(", ") : null;
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(!!caught, "50: a planted page with " + what + " was not caught");
+    console.log("  50: planted page (" + what + "): " + caught + ", caught");
   }
 }
 
@@ -3735,6 +3843,10 @@ async function viewsTick(root, given) {
   await searchTop(root, given);
   // 49. L-597: the buttons leave on a new tick.
   await viewsTick(root, given);
+  // 50. L-597, Dec 19 night: Center on brings the buttons while nothing is
+  // changed, on the view last pressed; a tick closes the view's box; a tap
+  // on a name keeps the buttons.
+  await centreViews(root, given);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

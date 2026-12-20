@@ -345,6 +345,11 @@ Module updated: December 16, 2026 with Anthropic's Claude Opus 5.5
 walk", tools/headless/run_walk.py surface, holds each planet's surface's
 i panel to the orrery's sentences; its dashboard button is owed in the
 orrery, with the Scene walk's (L-550).)
+Module updated: December 19, 2026 with Anthropic's Claude Opus 5.5
+(L-597, after Tony's phone look): the row "Box fit walk",
+tools/headless/run_walk.py fit, holds every text box of the nine lines,
+in every view, to the small phone's band; its dashboard button is owed
+in the orrery, with the Scene and Surface walks' (L-550).)
 """
 
 import hashlib
@@ -1067,6 +1072,17 @@ OFFLINE_CHECKERS = [
     # button is owed in the orrery, with the Scene walk's (L-550). Gate.
     ("Surface walk", "walk",
      ["tools/headless/run_walk.py", "surface"], ".", "SURFACE WALK:", False),
+
+    # L-597 (Dec 19, 2026; Tony's "Yes the Small phone", 20:59): every
+    # row's text box, in the nine lines (the Sun's room, the Earth room,
+    # the seven planets' lines), with no view pressed and in each view,
+    # wrapped as the phone wraps it, runs to no more lines than the small
+    # phone's band holds (SUN_LABEL_BAND_LINES, 21). Planted: the page
+    # showing the whole box where a short box is served, caught at
+    # Jupiter's line. Its dashboard button is owed in the orrery, with the
+    # Scene and Surface walks' (L-550). Gate.
+    ("Box fit walk", "walk",
+     ["tools/headless/run_walk.py", "fit"], ".", "BOX FIT WALK:", False),
 
     # L-281 (2026-09-26): the lobby's guest book. It renders the real
     # data/guestbook.json with the real gallery/guestbook.js and fails

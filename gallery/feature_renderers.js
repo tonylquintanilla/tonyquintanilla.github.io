@@ -282,6 +282,12 @@
  *   (L-558 and L-593, Build 3: a surface's marker carries box_parts, its
  *   Measured box, the name and what we measure, and its Everything box,
  *   the name and what we infer, for a planet's three views.)
+ * Module updated: December 19, 2026 with Anthropic's Claude Opus 5.5
+ *   (L-597, after Tony's phone look: a row's served box_short rides in its
+ *   meta (stampLink; a belt's from box_shorts; the Sun's axis from its
+ *   orientation group), so the page shows the short box; and an Earth
+ *   shell's "=" line, its radius in km, sits under the Radius line it
+ *   restates, the Altitude after it, in both places that build it.)
  */
 
 (function (global) {
@@ -1853,6 +1859,10 @@
         detailParts.push(params.details[i]);
       }
       if (detailParts.length) linkCfg.detail = detailParts.join(" ");
+      // L-597: this belt's short box, null where its box fits.
+      if (Array.isArray(params.box_shorts) && isDict(params.box_shorts[i])) {
+        linkCfg.box_short = params.box_shorts[i];
+      }
       traces.push(beltMarker);
       var beltTraces = peakBuilt ? [built.trace, peakBuilt.trace, beltMarker]
                                  : [built.trace, beltMarker];
@@ -2954,6 +2964,14 @@
       meta = meta || {};
       meta.note = cfg.note;
     }
+    // L-597 (Tony's rulings of Dec 19: every box fits the small phone; a
+    // short box is chosen sentences, stored as numbers beside the words):
+    // the row's served short box rides to the page, which shows those
+    // sentences of the box (RoomViews.shortOf); the i panel keeps them all.
+    if (isDict(cfg.box_short)) {
+      meta = meta || {};
+      meta.box_short = cfg.box_short;
+    }
     if (meta) {
       for (var i = 0; i < traceList.length; i++) {
         // L-334 stage B: each trace gets its OWN meta object, and a shell
@@ -3131,14 +3149,17 @@
                                  4);
       hover += "Radius: " + radiusText +
         (radiusText === "1" ? " Earth radius<br>" : " Earth radii<br>");
-      if (km && km.altitudeKm !== null) {
-        hover += "Altitude: " + (km.altitudeText ||
-          kmAndAu(km.altitudeKm, km.altitudeFigures)) + "<br>";
-      }
     }
+    // L-597 (Tony's "Go ahead as you proposed", Dec 19): the "=" line,
+    // the radius in km, sits under the Radius line it restates, and the
+    // Altitude after both, as on the Hill Sphere's box; no figure moved.
     hover += "= " + (km ? (km.radiusText ||
                            kmAndAu(km.radiusKm, km.radiusFigures))
                         : kmAndAu(radiusAu * KM_PER_AU)) + "<br>";
+    if (cfg.radius.unit === "r_earth" && km && km.altitudeKm !== null) {
+      hover += "Altitude: " + (km.altitudeText ||
+        kmAndAu(km.altitudeKm, km.altitudeFigures)) + "<br>";
+    }
     var cutFigures = hover.length;         // L-578: after the numbers
     // L-421: the ring's served hover words.
     hover += servedHover(cfg.hover, {}, where, warn);
@@ -3638,7 +3659,9 @@
       source: items.map(function (it) {
         return it.label + ": " + it.text;
       }).join(" "),
-      source_items: items
+      source_items: items,
+      // L-597: the axis box's short box, the orientation group's.
+      box_short: params.box_short
     });
     for (var i = 0; i < out.length; i++) {
       out[i].meta = out[i].meta || {};
@@ -3853,6 +3876,7 @@
       var km = shellKmLines(cfg, radiusAu, starRadiusKm, starRadiusFigures);
       var hover = label + "<br><br>" + descLine(cfg);
       var cutDescription = hover.length;   // L-578: the box's first cut
+      var altitudeLine = "";               // L-597: after the "=" line
       if (cfg.radius.unit === "r_sun") {
         // L-345: a served count prints by it (the chromosphere's 1.003);
         // with none the value prints exactly as it always has, never to a
@@ -3872,9 +3896,11 @@
         var rText = fmtServed(cfg.radius.value, servedFigures(cfg.radius), 4);
         hover += "Radius: " + rText +
           (rText === "1" ? " Earth radius<br>" : " Earth radii<br>");
+        // L-597: the Altitude follows the "=" line below, which restates
+        // this Radius line in km (the Hill Sphere's box; no figure moved).
         if (km && km.altitudeKm !== null) {
-          hover += "Altitude: " + (km.altitudeText ||
-            kmAndAu(km.altitudeKm, km.altitudeFigures)) + "<br>";
+          altitudeLine = "Altitude: " + (km.altitudeText ||
+            kmAndAu(km.altitudeKm, km.altitudeFigures));
         }
       }
       // L-456 (1), Tony's approved lines of 2026-10-18: a shell inside
@@ -3900,6 +3926,7 @@
                        : km ? (km.radiusText ||
                                kmAndAu(km.radiusKm, km.radiusFigures))
                             : kmAndAu(radiusAu * KM_PER_AU));
+      if (altitudeLine) { hover += "<br>" + altitudeLine; }
       var cutFigures = hover.length;       // L-578: after the numbers
       // L-345: a served sentence under the radius, where the number needs
       // one to be read rightly -- the crust at the mean radius, a little
@@ -4206,7 +4233,7 @@
                   source_items: mpW.source_items,
                   detail: panelDetail(mp, mpVals, mpS._model,
                                       where + "/magnetopause", warn),
-                  note: mpW.note });
+                  note: mpW.note, box_short: mp.box_short });
     }
 
     // --- Magnetotail, Slavin et al. (1985) ---------------------------------
@@ -4356,7 +4383,8 @@
                     { info_url: tl.info_url, source: tlW.source,
                       source_note: tlW.source_note,
                       source_items: tlW.source_items,
-                      about: tlW.about, note: tlW.note });
+                      about: tlW.about, note: tlW.note,
+                      box_short: tl.box_short });
         }
       }
     }
@@ -4440,7 +4468,7 @@
                   source_note: bs.source_note, about: bs.about,
                   detail: panelDetail(bs, bsVals, bsS._model,
                                       where + "/bow_shock", warn),
-                  note: bs.note });
+                  note: bs.note, box_short: bs.box_short });
 
       if (bsStand !== null && Math.abs(bsStand - S) > 0.02) {
         warn(where + "/bow_shock: the served standoff is " +

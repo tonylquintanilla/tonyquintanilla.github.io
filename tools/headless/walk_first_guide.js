@@ -359,27 +359,29 @@ async function earthRoomRead(browser, size) {
   } finally { await context.close(); }
 }
 // The guide's Earth step held to the Earth room. At the views card: Earth's
-// rows by name as the Earth line draws them, the Moon held back, World
-// pressed, the grid as the room has it; Earth's crust close up (Tony's
-// phone look of Dec 13, 15:17: the frame between the crust's reach and
-// twice it, since Build 2, L-593, 1.92 times both); no box open (L-597:
+// rows by name as the Earth line draws them, the Moon as it draws it, World
+// pressed, the grid as the room has it; framed as the Earth room opens
+// (L-597, Tony's ruling 9 of Dec 19, 22:05: "Drop it: the guide opens
+// framed on the Moon's orbit, like any Center on Earth."; until then
+// Earth's crust close up, the Moon held back); no box open (L-597:
 // nothing opens on arrival).
 function earthStepFaults(g, ref) {
   const out = [];
   if (g.earthRows.join(", ") !== ref.earthRows.join(", ")) {
     out.push("Earth's rows drawn are " + (g.earthRows.join(", ") || "none") + ", not the Earth line's " + ref.earthRows.join(", "));
   }
-  if (g.moon) { out.push("the Moon is already ticked at the guide's Earth step, not held back"); }
+  if (g.moon !== ref.moon) {
+    out.push("the Moon is " + (g.moon ? "" : "not ") + "ticked at the guide's Earth step; the Earth line " +
+             (ref.moon ? "draws" : "does not draw") + " it");
+  }
   if (g.view !== ref.view) { out.push("the views bar shows " + (g.view || "nothing pressed or no bar") + ", not " + ref.view); }
   if (g.grid !== ref.grid) { out.push("the grid is " + (g.grid ? "on" : "off") + ", not as the Earth room has it"); }
   // L-593 item 5 (Tony's ruling 1 of Dec 17, 2026): the Earth step shows the grid.
   if (!g.grid) { out.push("the grid is off at the guide's Earth step, not on as World has it since Dec 17"); }
-  // L-593, Build 2: the close-up is framed by the views' rule
-  // (roomViewFrameR), a shell around the middle at 1.92 since Dec 17, so
-  // the bounds, Build 1's reach to twice it, widen by the same zoom tap.
-  const CLOSE = 1.2 * 1.6;
-  if (!(g.crustR > 0 && g.r >= CLOSE * g.crustR * (1 - 1e-6) && g.r <= 2 * CLOSE * g.crustR)) {
-    out.push("the frame is " + g.r + " AU, not Earth's crust close up, 1.92 to 3.84 times its reach " + g.crustR);
+  // L-597: framed as the Earth line opens, on the Moon's orbit, within 5
+  // percent (the two rooms' pictures differ a little in shape).
+  if (!(ref.r > 0 && Math.abs(g.r - ref.r) <= 0.05 * ref.r)) {
+    out.push("the frame is " + g.r + " AU, not the Earth line's " + ref.r + " AU, framed on the Moon's orbit");
   }
   if (g.box) { out.push("the box " + g.box + " is open at the guide's Earth step; nothing opens on arrival"); }
   return out;
@@ -392,9 +394,12 @@ function earthStepFaults(g, ref) {
 // in Measured's words, the Moon drawn; the Hill Sphere's card clear of
 // that box, the list open with the row at its top; the list closed and
 // opened by its own button, at the row again, the buttons still there; the
-// Hill Sphere ticked, the buttons gone, the frame holding it, the comet
+// Hill Sphere ticked, the buttons gone, the frame holding it; L-597 (Tony's
+// rulings of Dec 19, 21:56 to 23:18): no box open after the tick,
+// the list opened by its button scrolled to the row in view (not opening
+// there), the Go To card, Go To opening the Hill Sphere's box, the comet
 // card. Returns the first fault met, by name, or null. drive.centre,
-// .press, .closeList, .openList and .tick do the visitor's actions.
+// .press, .closeList, .openList, .tick and .goto do the visitor's actions.
 const EARTH_LOOK_MIN_MS = 2500;
 async function earthStepDrive(page, ref, drive) {
   await page.evaluate(function () {
@@ -470,7 +475,15 @@ async function earthStepDrive(page, ref, drive) {
   if (c.open) { return "the list did not close"; }
   if (!c.buttons || c.view !== "Measured") { return "closing the list took the buttons away"; }
   await drive.openList();
-  await page.waitForTimeout(900);
+  // L-597 (Tony, Dec 19, 23:18: "have the guide visibly scroll the list to
+  // that row"): just opened, the list is where it lands with no card, not
+  // yet at the row; then the guide scrolls it there.
+  await page.waitForTimeout(150);
+  const early = await earthStepRead(page);
+  if (early.open && early.hillTop !== null && Math.abs(early.hillTop) <= 2) {
+    return "the list opened already at the Hill Sphere's row, not scrolled there in view";
+  }
+  await page.waitForTimeout(1600);
   const o = await earthStepRead(page);
   if (!o.open) { return "the list's button did not open the list"; }
   if (o.hillTop === null || Math.abs(o.hillTop) > 2) {
@@ -480,12 +493,24 @@ async function earthStepDrive(page, ref, drive) {
   if (!o.buttons) { return "opening the list took the buttons away"; }
   // The tick takes the buttons away (L-597, ruling 2; the guide the same).
   await drive.tick();
-  if (!(await waitCard(page, "comet", 6000))) { return "the Hill Sphere's tick did not bring the comet card"; }
+  if (!(await waitCard(page, "goto", 6000))) { return "the Hill Sphere's tick did not bring the Go To card"; }
   await page.waitForTimeout(600);
   const t = await earthStepRead(page);
   if (!t.hill) { return "the Hill Sphere is not ticked"; }
   if (t.buttons) { return "the three buttons are still there after the Hill Sphere's tick"; }
+  // No box is open after the tick. (The list was closed by a tap outside
+  // it above, which closes the crust's box too, so a tick closing the
+  // view's box is held by the drawer walk's section 50, not here.)
+  if (t.box) { return "the box " + t.box + " is still open after the tick took the buttons away"; }
   if (!(t.hillR > 0 && t.r >= t.hillR)) { return "the frame " + t.r + " AU does not hold the Hill Sphere's reach " + t.hillR; }
+  w = await words("goto");
+  if (w) { return w; }
+  // Go To on the same row opens its box, which ends the card.
+  await drive.goto();
+  if (!(await waitCard(page, "comet", 6000))) { return "Go To on the Hill Sphere's row did not bring the comet card"; }
+  await page.waitForTimeout(600);
+  const g2 = await earthStepRead(page);
+  if (!/Hill Sphere/.test(g2.box || "")) { return "Go To opened " + (g2.box || "no box") + ", not the Hill Sphere's"; }
   w = await words("comet");
   if (w) { return w; }
   return null;
@@ -650,17 +675,19 @@ async function earthStepPlanted(browser) {
   const ref = await earthRoomRead(browser, size);
   const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
   const plants = [
-    { what: "Center on Earth in the guide left plain",
-      cut: "            guide.card() && guide.card().id === \"centre\") {\n        roomViewsGuest = true;\n    }",
-      put: "            guide.card() && guide.card().id === \"centre\") {\n    }" },
+    // L-597: Center on as Build 3 built it, no buttons, the guide's too.
+    { what: "Center on Earth bringing no buttons, as before L-597",
+      cut: "    const guestNow = !!visitor && !linkTicks",
+      put: "    const guestNow = false && !!visitor && !linkTicks" },
     { what: "the card's row scrolled just into view, as before push 7",
       cut: "    list.scrollTop += (r.top - lr.top);\n}",
       put: "    if (r.top < lr.top) { list.scrollTop -= (lr.top - r.top); }\n" +
            "    else if (r.bottom > lr.bottom) { list.scrollTop += Math.min(r.bottom - lr.bottom, r.top - lr.top); }\n}" },
     { what: "the pause before the views card back to 1.2 s",
       cut: "const GUIDE_EARTH_LOOK_MS = 3000;", put: "const GUIDE_EARTH_LOOK_MS = 1200;" },
-    { what: "the crust's close-up left out",
-      cut: "                return r > 0 ? viewFrame(r, true) : null;", put: "                return null;" },
+    { what: "the World view framed three times wider",
+      cut: "            return viewFrame(Math.max(r, roomViewLineR()), true);",
+      put: "            return viewFrame(3 * Math.max(r, roomViewLineR()), true);" },
     { what: "the views bar's tap not told to the guide",
       cut: "guideSignal(\"view\", s.key, ", put: "void (\"view\", s.key, " },
     // L-593 item 5: World with the grid off, as before Build 2.
@@ -678,7 +705,11 @@ async function earthStepPlanted(browser) {
     { what: "a row told to the guide by its own key, not its address key",
       cut: 'guide.signal(signal, typeof key === "string" ? guideKeyOf(key) : key, on)', put: "guide.signal(signal, key, on)" },
     { what: "a tick leaving the buttons, as before L-597",
-      cut: "    roomViewsTickLeave();   // L-597: the buttons leave on a new tick\n", put: "" }
+      cut: "    roomViewsTickLeave();   // L-597: the buttons leave on a new tick\n", put: "" },
+    // L-597, Dec 19 night (Tony's rulings of 21:56 to 23:18).
+    { what: "the list opened already at the card's row, not scrolled there in view",
+      cut: "        guideScrollTimer = setTimeout(function () { guideScrollSmooth(guideRow); }, GUIDE_SETTLE_MS);",
+      put: "        guideScrollTo(guideRow);" }
   ];
   let good = true;
   const said = [];
@@ -728,6 +759,8 @@ async function earthStepPlanted(browser) {
         await d.press();
         await waitCard(page, "hill", 6000);
         await d.tick();
+        await waitCard(page, "goto", 6000);
+        await d.goto();
         await waitCard(page, "comet", 6000);
         const r = await goRead(page, function () { return page.evaluate(function () { guideGo(); }); });
         caught = goFaults(r);
@@ -743,13 +776,20 @@ async function earthStepPlanted(browser) {
 // planted page (L-597).
 function earthDriven(page) {
   return {
-    centre: function () { return page.evaluate(function () { ssCentreOn(ssIndex("earth")); }); },
+    // A visitor's Center on (L-597), as the row's link calls it.
+    centre: function () { return page.evaluate(function () { ssCentreOn(ssIndex("earth"), false, true); }); },
     press: function () { return page.evaluate(function () { document.querySelectorAll("#room-views button")[1].click(); }); },
     closeList: function () { return page.evaluate(function () { document.getElementById("sun-scrim").click(); }); },
     openList: function () { return page.evaluate(function () { document.getElementById("sun-drawer-btn").click(); }); },
     tick: function () {
       return page.evaluate(function () {
         return ssTick(sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === "earth.hill_sphere"; }), true);
+      });
+    },
+    goto: function () {
+      return page.evaluate(function () {
+        const k = sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === "earth.hill_sphere"; });
+        document.querySelector('#sun-drawer-list .sun-row[data-k="' + k + '"] .go').click();
       });
     }
   };
@@ -879,12 +919,18 @@ async function fullWalk(browser, size) {
                   "the Hill Sphere's row is in view, or at the list's top with its tick box shown") && good;
         good = (await cardClearOf(page, await rect(page, "#sun-drawer"), "the open menu and the Hill Sphere's row")) && good;
         return tap(page, sel + " .pick .box", 'ssTick(sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === "earth.hill_sphere"; }), true)');
+      },
+      // L-597: the Go To card; the finger taps the row's GO TO.
+      goto: async function () {
+        const sel = await hillSel();
+        return tap(page, sel + " .go", 'document.querySelector(' + JSON.stringify(sel + " .go") + ').click()');
       }
     });
-    good = ok(fault === null, "Center on Earth: the Earth line's World view, the crust close up 2.5 s and more, no box; " +
-              "the views card above the bar; Measured, the crust's box in Measured's words; the Hill Sphere's card clear " +
-              "of the box, the list at its row, again when opened by its button; its tick, the buttons gone, the frame " +
-              "holding it; the comet card" + (fault ? ": " + fault : "")) && good;
+    good = ok(fault === null, "Center on Earth: the Earth line's World view, framed on the Moon's orbit, 2.5 s and " +
+              "more, no box; the views card above the bar; Measured, the crust's box in Measured's words; the Hill Sphere's " +
+              "card clear of the box, the list at its row, scrolled there in view when opened by its button; its tick, the " +
+              "buttons and the box gone, the frame holding it; the Go To card, Go To opening its box; the comet card" +
+              (fault ? ": " + fault : "")) && good;
     good = ok(await page.evaluate(function () { return viewMid.key === "earth"; }), "the view is centred on Earth") && good;
     good = ok(await page.evaluate(function () { return !document.body.classList.contains("sun-drawer-open"); }),
               "the menu is out of the way to see the Hill Sphere") && good;

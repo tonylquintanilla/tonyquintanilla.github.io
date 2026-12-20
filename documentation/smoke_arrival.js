@@ -740,7 +740,9 @@ require(path.join(root, "gallery", "room_views.js"));
     fail("one store: a planet's line does not open on its World step (sceneLineApply, roomViewsWorld), " +
          "or its views are not opened at the boot");
   }
-  const centre = /function ssCentreOn\(k, linkTicks\) \{[\s\S]*?\n\}/.exec(page);
+  // L-597 (Dec 19): a visitor's Center on is told apart (visitor), so the
+  // function's head carries a third argument.
+  const centre = /function ssCentreOn\(k, linkTicks, visitor\) \{[\s\S]*?\n\}/.exec(page);
   if (!centre || !/\? roomViewsWorld\(key\) : null;/.test(centre[0]) ||
       !/window\.RoomViews\.worldKeys\(world, key\)/.test(centre[0])) {
     fail("one store: Center on does not tick a body's World rows (ssCentreOn, roomViewsWorld)");

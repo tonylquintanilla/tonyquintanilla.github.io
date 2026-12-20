@@ -70,6 +70,16 @@ Domain: gallery
 
 Module created: December 16, 2026 with Anthropic's Claude Opus 5.5
 (L-558, the website's half of seven planets' surfaces).
+Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, after
+Tony's phone look; his rulings of Dec 19, "Yes the Small phone" (20:59)
+and "A" (21:27)): the orrery's surface_box() takes `short`, the
+sentence numbers of each part that the short box keeps, so every box
+fits the small phone; this tool carries them across with the words: the
+record holds each planet's "short", the comparison names a difference
+in it, and --write gives the surface its `box_short` through
+tools/store_writer.py, keyed by the view's box depth (see, measure,
+infer: the same three names). The words themselves are never copied
+twice: the page picks the sentences by number.
 """
 import json
 import os
@@ -153,7 +163,10 @@ pvu.give_or_take = give_or_take
 calls = {}
 def recorder(see, measure, infer, **kw):
     mod = inspect.stack()[1].frame.f_globals.get("__name__")
-    calls[mod] = [list(see), list(measure), list(infer)]
+    short = kw.get("short")
+    calls[mod] = [list(see), list(measure), list(infer),
+                  None if short is None else
+                  {k: list(v) for k, v in short.items()}]
     return ""
 pvu.surface_box = recorder
 import shell_configs as sc
@@ -180,7 +193,8 @@ for p in __PLANETS__:
         "color": shell.get("color"), "opacity": shell.get("opacity"),
         "parts": None if words is None else [
             [{"template": s, "text": plain(s)} for s in part]
-            for part in words],
+            for part in words[:3]],
+        "short": None if words is None else words[3],
     }
 print("\x00" + json.dumps(out))
 '''
@@ -193,8 +207,11 @@ def orrery_dir(argv):
 
 
 def git(orrery, *args):
+    # L-597: only the end is trimmed. A status line opens with a space
+    # (" M file"), and trimming both ends cut the first file's first
+    # letter from the dirty list ("upiter_visualization_shells.py").
     return subprocess.run(["git", "-C", orrery] + list(args),
-                          capture_output=True, text=True).stdout.strip()
+                          capture_output=True, text=True).stdout.rstrip()
 
 
 def capture(orrery):
@@ -231,6 +248,8 @@ def record_of(got):
             "see": [s["text"] for s in parts[0]] if parts else None,
             "measure": [s["text"] for s in parts[1]] if parts else None,
             "infer": [s["text"] for s in parts[2]] if parts else None,
+            # L-597: the short box's sentence numbers, by part.
+            "short": entry.get("short"),
         }
         if p in WAITING:
             planets[p]["waiting"] = WAITING[p]
@@ -269,7 +288,7 @@ def compare(got, record):
                 if s != t:
                     out.append("%s, %s, sentence %d: the orrery's %r, the "
                                "record's %r" % (p, part, i + 1, s, t))
-        for f in ("key", "name"):
+        for f in ("key", "name", "short"):
             if a.get(f) != b.get(f):
                 out.append("%s: %s %r in the orrery, %r in the record"
                            % (p, f, a.get(f), b.get(f)))
@@ -427,6 +446,16 @@ def write(got, root):
             if member.get(field) != words:
                 text = store_writer.edit(text, [(base + field, words)])
                 said.append("%s: %s written" % (planet, field))
+        # L-597: the short box's numbers, the orrery's, beside the words.
+        short = entry.get("short")
+        if short is None and "box_short" in member:
+            raise SystemExit("REFUSED: %s's surface serves a short box the "
+                             "orrery no longer gives; this tool does not "
+                             "remove it" % planet)
+        if short is not None and member.get("box_short") != short:
+            text = store_writer.edit(text, [(base + "box_short", short)])
+            said.append("%s: box_short written (%s)" % (planet, ", ".join(
+                "%s %s" % (k, v) for k, v in sorted(short.items()))))
     with open(path, "wb") as handle:
         handle.write(text.encode("ascii"))
     return said

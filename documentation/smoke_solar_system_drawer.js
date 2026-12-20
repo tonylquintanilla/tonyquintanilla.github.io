@@ -1143,7 +1143,8 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
   ["payload.restoreText = treeTickMemoryTake();", "the root does not take back its kept ticks (L-515)"],
   // L-515 step 2b, part 2: Center on moves the view in the page, so the
   // ticks stay in it; the keeper still serves a saved picture's return.
-  ['if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k); return; }', "Center on does not move the view in the page (L-515 step 2b)"],
+  // L-597, Dec 19 night: the row's Center on is a visitor's (its buttons, ssCentreOn's third argument).
+  ['if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k, false, true); return; }', "Center on does not move the view in the page (L-515 step 2b)"],
   // L-529: a scene or an encounter keeps no ticks; a saved picture still does.
   ["if (EXHIBIT_ASKED === EXHIBIT && !entry.scene && !entry.encounter) { treeTickMemoryKeep(); }", "a saved picture opened from the root does not keep its ticks (L-515)"],
   ["drawerTrailMount();", "the trail line is never mounted (L-515)"],

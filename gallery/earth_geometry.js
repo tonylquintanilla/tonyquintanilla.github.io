@@ -108,6 +108,9 @@
  * from payload.moon (moonBox). The orbit's cross names the orbit and its
  * centre. Before this the Moon's two boxes printed only the assembler's
  * position line.)
+ * Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597:
+ * the axis box's short box, its sentence numbers beside the words built
+ * here, meta.box_short.)
  * Updated November 7, 2026 with Anthropic's Claude Opus 5.5 (L-515 step
  * 2a, one drawer: the assembler's centre marker is kept, first, as Earth's
  * fixed row, its box and panel the orrery's name, description and link
@@ -477,7 +480,15 @@
           { label: "Pole", text: pole.source || "pole source not served" }
         ].concat(period ? [{ label: "Period",
                              text: period.source || "source not served" }] : []),
-        detail: pole.orrery_constant ? "Store: " + pole.orrery_constant : null
+        detail: pole.orrery_constant ? "Store: " + pole.orrery_constant : null,
+        // L-597 (Tony's rulings of Dec 19: every box fits the small phone;
+        // a short box is chosen sentences, stored as numbers beside the
+        // words; this box's words are built here, so its numbers are too):
+        // the short box keeps sentences 1 (the pole), 2 (the tilt), 3 (the
+        // pole of date), 4 (the drawing length, kept by his "Yes" of 22:57)
+        // and 6 (the period); 5 (the arrows' sense) and 7 (not animated)
+        // stay in the i panel, 7 moved there so the box keeps to 21 lines.
+        box_short: { whole: [1, 2, 3, 4, 6] }
       } }));
     }
 

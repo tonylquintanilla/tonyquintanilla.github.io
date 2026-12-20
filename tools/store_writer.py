@@ -238,6 +238,27 @@ we infer. PLANET_VIEWS_DECLARED is the seven planets' record. The World
 step is the one store of what a planet opens on (Tony's ruling 5): the
 Arrival check fails a planet's scene or opening that names rows. Updated
 December 18, 2026 with Anthropic's Claude Opus 5.5.
+
+A SHORT BOX, AS SENTENCE NUMBERS (L-597, after Tony's phone look; his
+rulings of Dec 19, 2026: "Yes the Small phone" (20:59), every box fits
+the small phone, 375 x 667; "A" (21:27), a short box is chosen
+sentences, stored as sentence numbers beside the words, never a second
+copy; and the coordinating session's reading of his 18:10 and that
+ruling, that the numbers sit beside their words in this file and this
+writer learns to write them). `box_short` is a map from a view's box
+depth (one of VIEW_BOXES) to the numbers of the box's sentences that
+the short box keeps, counted from 1 as the page's box shows them,
+rising, none twice: {"whole": [1, 5, 6, 7]}. The page shows those
+sentences in the text box; the i panel keeps every word. It may sit
+on a served shell that carries a name, on the orientation group, on an
+object that serves its own description (a moon), and, as `box_shorts`,
+a list in step with `names` (null for a belt whose box is short
+enough), on a group served as parallel lists. Each is on the allow list
+as the kind "short" or "short_list", added beside the row's words when
+absent (after the last of its words), replaced when present, and a
+value that is not such a map is refused. A surface's numbers are the
+orrery's (surface_box(short=)), written here by tools/surface_words.py.
+Updated December 19, 2026 with Anthropic's Claude Opus 5.5.
 """
 
 import json
@@ -420,6 +441,11 @@ PLANET_VIEWS_DECLARED = (
     "COORD_L558_build3_planet_views_brief_20261218.md.")
 
 
+# L-597: a short box's numbers, beside the words they count (above).
+SHORT_FIELD = "box_short"
+SHORT_LIST_FIELD = "box_shorts"
+
+
 class WriteRefused(Exception):
     """A change this writer will not make. Nothing has been written."""
 
@@ -508,17 +534,61 @@ def _check_flag(new, path):
                            % (path, type(new).__name__))
 
 
+def _short_problem(new):
+    """Why new is not a short box's numbers, or None (L-597): a map whose
+    keys are box depths (VIEW_BOXES), each a non-empty list of whole
+    numbers counted from 1, rising, none twice."""
+    if not isinstance(new, dict) or not new:
+        return "a short box is a map from a box depth to sentence numbers"
+    for depth, numbers in new.items():
+        if depth not in VIEW_BOXES:
+            return "%r is not a box depth (%s)" % (depth, ", ".join(VIEW_BOXES))
+        if not isinstance(numbers, list) or not numbers:
+            return "%s's sentence numbers are not a non-empty list" % depth
+        for at, n in enumerate(numbers):
+            if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+                return ("%s's %r is not a sentence number, a whole number "
+                        "counted from 1" % (depth, n))
+            if at and n <= numbers[at - 1]:
+                return ("%s's numbers must rise, none twice: %r"
+                        % (depth, numbers))
+    return None
+
+
+def _check_short(new, path):
+    why = _short_problem(new)
+    if why:
+        raise WriteRefused("%s holds a short box's numbers; %s" % (path, why))
+
+
+def _check_short_list(new, path):
+    if not isinstance(new, list) or not new:
+        raise WriteRefused("%s holds one short box or null per entry, in "
+                           "step with names" % path)
+    for at, item in enumerate(new):
+        if item is None:
+            continue
+        why = _short_problem(item)
+        if why:
+            raise WriteRefused("%s, entry %d: %s" % (path, at, why))
+    if all(item is None for item in new):
+        raise WriteRefused("%s holds no short box at all" % path)
+
+
 _OPERATIONS = {
     "string": (str, _check_string),
     "string_list": (list, _check_string_list),
     "flag": (bool, _check_flag),
+    "short": (dict, _check_short),
+    "short_list": (list, _check_short_list),
 }
 
 
 def editable_paths(config_value):
     """{path: kind} -- every path this writer may write, and no other.
 
-    kind is "string", "string_list" or "flag". This is the writer's
+    kind is "string", "string_list", "flag", or, for a short box's
+    numbers (L-597), "short" or "short_list". This is the writer's
     whole editable surface AND the window's source for what to show, so
     the two cannot come to disagree about what is editable.
 
@@ -537,6 +607,10 @@ def editable_paths(config_value):
         if (isinstance(entry.get("parent"), str)
                 and isinstance(entry.get("center_slug"), str)):
             out["/objects/%d/%s" % (index, TREE_FIELD)] = "string"
+        # L-597: an object that serves its own description (a moon) may
+        # carry its box's short numbers beside it, room or not.
+        if isinstance(entry.get("description"), str):
+            out["/objects/%d/%s" % (index, SHORT_FIELD)] = "short"
         if not isinstance(entry.get("arrival"), dict):
             continue
         base = "/objects/%d" % index
@@ -566,6 +640,8 @@ def editable_paths(config_value):
                 for number_path in _linked_numbers(
                         params, "%s/features/%s" % (base, group)):
                     out[number_path + "/source_note"] = "string"
+                # L-597: the axis box's short numbers.
+                out["%s/features/%s/%s" % (base, group, SHORT_FIELD)] = "short"
                 continue
             if not isinstance(params, dict):
                 continue
@@ -577,6 +653,8 @@ def editable_paths(config_value):
                             continue
                         out["%s/features/%s/%s/%s" % (base, group, key, word)] = \
                             "string"
+                    out["%s/features/%s/%s/%s" % (base, group, key,
+                                                  SHORT_FIELD)] = "short"
             # L-452: the website's note beside any served number that
             # carries an orrery_constant, wherever it sits in the group.
             for number_path in _linked_numbers(
@@ -591,6 +669,8 @@ def editable_paths(config_value):
                     for position in range(len(held)):
                         out["%s/features/%s/%s/%d"
                             % (base, group, listname, position)] = "string"
+                out["%s/features/%s/%s" % (base, group, SHORT_LIST_FIELD)] = \
+                    "short_list"
     for room in section_rooms(config_value):
         arrival = config_value[ROOMS][room]["arrival"]
         base = "/%s/%s/arrival" % (ROOMS, room)
@@ -706,6 +786,14 @@ def plan(text, changes):
             planned.append(_plan_remove(node, steps, field, path))
             continue
         _OPERATIONS[kind][1](new, path)
+        if kind == "short_list":
+            names = _walk(config_value, steps[:-1]).get("names") or []
+            if len(new) != len(names):
+                raise WriteRefused(
+                    "%s holds %d entr%s, and the group serves %d name(s): "
+                    "one short box or null per name"
+                    % (path, len(new), "y" if len(new) == 1 else "ies",
+                       len(names)))
 
         if kind == "string":
             if field in REQUIRED_WORDS and not new.strip():
@@ -760,6 +848,11 @@ def plan(text, changes):
                     % (path, new, room))
 
         parent = _walk_node(node, steps[:-1], path)
+        if (kind in ("short", "short_list") and isinstance(parent.value, dict)
+                and field not in parent.members):
+            planned.append(_plan_insert_short(text, parent, steps, field,
+                                              new, path))
+            continue
         if isinstance(parent.value, dict) and field not in parent.members:
             if not new.strip():
                 raise WriteRefused(
@@ -772,7 +865,10 @@ def plan(text, changes):
         held = target.value
         held_kind = ("flag" if isinstance(held, bool)
                      else "string" if isinstance(held, str)
+                     else "short_list" if (kind == "short_list"
+                                           and isinstance(held, list))
                      else "string_list" if isinstance(held, list)
+                     else "short" if isinstance(held, dict)
                      else None)
         if held_kind != kind:
             raise WriteRefused(
@@ -833,7 +929,8 @@ def _not_editable(path, field):
     return ("%s is not something this editor changes. It writes a served "
             "shell's words (%s), a belt's parallel words, an arrival "
             "block's drawn and moon, a room's highlight, a view step's "
-            "label, drawn, guides, moon, grid and box, and an object's "
+            "label, drawn, guides, moon, grid and box, a short box's "
+            "numbers (box_short, box_shorts), and an object's "
             "parent, as its fetched centre. Everything "
             "else in this file -- "
             "slugs, colours, opacities, point counts, numbers and their "
@@ -897,6 +994,30 @@ def _plan_insert(text, parent, steps, field, new, path):
         raise WriteRefused(
             "%s carries none of the word fields to add beside"
             % ("/" + "/".join(steps[:-1])))
+    piece = '%s"%s": %s' % (_separator(text, anchor.end), field, render(new))
+    return (anchor.end, anchor.end, piece, path, new)
+
+
+def _plan_insert_short(text, parent, steps, field, new, path):
+    """L-597: the edit that ADDS a short box's numbers beside the words
+    they count: after an object's own description; after the last of a
+    shell's words or of a belt group's word lists; after the
+    orientation group's words (its sentences). One line, as json.dumps
+    writes it."""
+    members = parent.members
+    if field == SHORT_LIST_FIELD:
+        candidates = BELT_WORD_LISTS
+    elif steps[0] == "objects" and len(steps) == 3:
+        candidates = ("description",)
+    elif "words" in members and not isinstance(parent.value.get("name"), str):
+        candidates = ("words", "note")
+    else:
+        candidates = WORD_FIELDS
+    present = [members[c][0] for c in candidates if c in members]
+    if not present:
+        raise WriteRefused("%s carries none of the words a short box sits "
+                           "beside" % ("/" + "/".join(steps[:-1])))
+    anchor = max(present, key=lambda child: child.end)
     piece = '%s"%s": %s' % (_separator(text, anchor.end), field, render(new))
     return (anchor.end, anchor.end, piece, path, new)
 

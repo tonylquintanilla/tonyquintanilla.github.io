@@ -1255,9 +1255,9 @@ const RULE_PLANTS = [
   ["a Lagrange point given the craft's sentence",
    "      n = earned; note = JPL_STATES_NONE;", "      n = earned; note = WORDS_CRAFT;"],
   ["a moon's box keeping the retired whole-kilometre sentence",
-   "      if (dist.note) { lines.push(dist.note); }\n      if (dist.accuracyWhy)",
-   "      lines.push(\"This distance is shown to the whole kilometer.\");\n" +
-   "      if (dist.note) { lines.push(dist.note); }\n      if (dist.accuracyWhy)"]
+   "      if (dist.note) { put(dist.note, 5); }\n      if (dist.accuracyWhy)",
+   "      put(\"This distance is shown to the whole kilometer.\", 0);\n" +
+   "      if (dist.note) { put(dist.note, 5); }\n      if (dist.accuracyWhy)"]
 ];
 RULE_PLANTS.forEach(function (fault) {
   if (plantedFails(worked, loadWith(fault[1], fault[2])) === 0) {
@@ -1382,6 +1382,8 @@ RULE_PLANTS.forEach(function (fault) {
     selfFailures.push(fault[0] + " passed the point's worked cases");
   }
 });
+// (L-597, Dec 19: childBox numbers each line by kind, put(line, slot), so the
+// plants below name put, not lines.push; what each breaks is unchanged.)
 // L-515 step 2b, part 1: a moon's box (childBox), three breaks; L-557 and
 // L-558, seven more: the night's miss ignored, a distance with no miss,
 // the second figure where it is not larger than the distance's place and
@@ -1407,7 +1409,7 @@ RULE_PLANTS.forEach(function (fault) {
   ["Morgado's line dropped from the panel",
    "    var chk = checkWords(child && child.check, name);", "    var chk = null;"],
   ["the span sentence never printed",
-   "if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }", "if (false) { }"],
+   "if (past && span && dated) { put(SPAN_WORDS(span, dated), 0); }", "if (false) { }"],
   ["a moon's distance taken from where it is drawn, not from its parent",
    "var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,",
    "var dist = distanceLine({ x: rel[0] + 5, y: rel[1], z: rel[2] }, child.trust,"],
@@ -1415,10 +1417,10 @@ RULE_PLANTS.forEach(function (fault) {
   ["the prediction sentence never printed",
    "    var predicted = predictionSentence(child.prediction);", "    var predicted = null;"],
   ["the prediction sentence printed before the drawn-within line too",
-   "      lines.push(dist.line + \".\");\n      if (dist.drawnText) {",
-   "      lines.push(dist.line + \".\");\n      if (predicted) { lines.push(predicted); }\n      if (dist.drawnText) {"],
+   "      put(dist.line + \".\", 2);\n      if (dist.drawnText) {",
+   "      put(dist.line + \".\", 2);\n      if (predicted) { put(predicted, 4); }\n      if (dist.drawnText) {"],
   ["the prediction sentence dropped where no distance is shown",
-   "      if (predicted) { lines.push(predicted); }\n      warnings.push(name + \": no distance shown",
+   "      if (predicted) { put(predicted, 4); }\n      warnings.push(name + \": no distance shown",
    "      warnings.push(name + \": no distance shown"],
   ["the prediction's sources left off the panel",
    "    return out.concat(predictionCitations(child && child.prediction));", "    return out;"],

@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "b05ec10b2e7f4e163ae6878595633b98e98df000",
+ "orrery_sha": "7eaad8f4dd440279249ff04175b6c1d3df9a578d",
  "headings": [
   "What we see",
   "What we measure",
@@ -32,7 +32,16 @@
     "A 2020 study took the average thickness as 35 km, and also worked with 25 km and 45 km.",
     "The BepiColombo mission asks whether Mercury is geologically active today.",
     "It also asks whether Mercury is volcanically active."
-   ]
+   ],
+   "short": {
+    "infer": [
+     1,
+     2,
+     3,
+     5,
+     7
+    ]
+   }
   },
   "venus": {
    "key": "crust",
@@ -60,7 +69,15 @@
     "The 2024 study's authors replied that these objections do not account for their observations.",
     "How Venus's surface was renewed has two competing readings: all at once, or steadily, in local regions.",
     "Studies have shown that steady renewal fits the available crater data as well as renewal all at once."
-   ]
+   ],
+   "short": {
+    "infer": [
+     1,
+     2,
+     9,
+     10
+    ]
+   }
   },
   "mars": {
    "key": "crust",
@@ -89,7 +106,21 @@
     "Maps of Mars's gravity and of the height of its ground extend that one measurement to the whole planet.",
     "They put the average thickness of the crust between 24 and 72 km.",
     "Rock thrown out of Hellas adds to the height of the south."
-   ]
+   ],
+   "short": {
+    "measure": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "infer": [
+     2,
+     3,
+     4,
+     5
+    ]
+   }
   },
   "jupiter": {
    "key": "one_bar_level",
@@ -117,8 +148,8 @@
     "Deeper down, the Galileo probe found the atmosphere at 429 kelvin where the pressure was 22 bar."
    ],
    "infer": [
-    "The radio measurements refer directly to a higher level, where the pressure is 100 millibar, a tenth of a bar.",
-    "For the 1 bar level, the radius is extended beyond the measurements.",
+    "Radio signals passing through Jupiter's atmosphere give its radius directly at a higher level, where the pressure is 100 millibar, a tenth of a bar.",
+    "The radius at the 1 bar level, lower down, is worked out from the radius at that higher level, not measured directly.",
     "A later reading of the Voyager 1 radio measurements gives 170.3 kelvin at one place and 167.3 kelvin at another, at this level.",
     "Each figure is give or take 3.8 kelvin.",
     "Each of these temperatures was measured at one place.",
@@ -128,7 +159,21 @@
     "With new values, it says, the temperature rises by about 5 kelvin for Jupiter.",
     "NASA says the top cloud is probably made of ammonia ice.",
     "A 2025 study finds that the main clouds we see lie deeper than the level where ammonia ice forms."
-   ]
+   ],
+   "short": {
+    "measure": [
+     1,
+     2,
+     3,
+     8
+    ],
+    "infer": [
+     1,
+     2,
+     10,
+     11
+    ]
+   }
   },
   "saturn": {
    "key": "one_bar_level",
@@ -162,9 +207,22 @@
     "Saturn's amount of helium is very uncertain.",
     "A 2019 model uses 142.7 kelvin at this level.",
     "A 2023 paper says that figure is the 135 kelvin corrected for a change in the amount of helium.",
-    "The Voyager and Pioneer 11 data refer to a higher level, where the pressure is 100 millibar, a tenth of a bar.",
+    "The Voyager and Pioneer 11 data on Saturn's size are for a higher level, where the pressure is 100 millibar, a tenth of a bar.",
     "One study of Saturn prefers to use the 1 bar level as the outer boundary."
-   ]
+   ],
+   "short": {
+    "measure": [
+     1,
+     2,
+     3,
+     8
+    ],
+    "infer": [
+     2,
+     3,
+     4
+    ]
+   }
   },
   "uranus": {
    "key": "one_bar_level",
@@ -198,7 +256,29 @@
     "It does not match higher up, where the pressure is between 1 bar and 200 millibar.",
     "A 2021 paper concludes that hydrogen sulfide ice forms an important cloud layer deeper down, near where the pressure is 2 to 4 bar.",
     "A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers."
-   ]
+   ],
+   "short": {
+    "see": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "measure": [
+     1,
+     2,
+     3,
+     8
+    ],
+    "infer": [
+     1,
+     5,
+     6
+    ]
+   }
   },
   "neptune": {
    "key": "one_bar_level",
@@ -231,7 +311,15 @@
     "A 2022 study finds that it needs to add a thin layer of methane ice particles where the pressure is about 0.2 bar, above this level.",
     "A deeper cloud, where the pressure is 2.5 to 3.5 bar, is likely to be mainly hydrogen sulfide ice.",
     "A 2025 paper says that models of Uranus and Neptune suggest the planets do not consist of distinct layers."
-   ]
+   ],
+   "short": {
+    "measure": [
+     1,
+     2,
+     3,
+     8
+    ]
+   }
   },
   "pluto": {
    "key": "crust",
@@ -266,6 +354,7 @@
     "Without an ocean, it finds, that stronger gravity needs a layer of nitrogen more than 40 km thick.",
     "It calls a layer that thick implausible."
    ],
+   "short": null,
    "waiting": "L-587 (a feature of a body drawn at another's place)"
   }
  }

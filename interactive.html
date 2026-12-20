@@ -742,6 +742,27 @@
         points at a row lands on that row (sunDrawerToHandle).
         INTERACTIVE_AS_BUILT.md, "A room's three views" and "A first
         visit's guide".)
+     Updated: December 19, 2026, night, with Anthropic's Claude Opus 5.5
+       (L-597, after Tony's phone look; brief COORD_L597_look_fixes_brief_
+        20261219.md and his rulings of Dec 19, 20:59 to 23:18. EVERY BOX
+        FITS THE SMALL PHONE: a box too tall for 375 x 667 shows its short
+        box, chosen whole sentences by served number (sunLabelWords,
+        RoomViews.shortOf), on every screen; the i panel prints every
+        sentence of the whole box for each such row (sunInfoBoxLines). THE
+        BOX IN THE BAND: on a phone the box's middle is the middle of the
+        band between the arrow buttons and the views bar, or the list
+        button with no bar (sunLabelBandY); a guide card keeps clear of it.
+        A TICK CLOSES THE VIEW'S BOX as it takes the buttons away. CENTER
+        ON: a body that serves views brings its buttons while the visitor
+        has changed nothing, on the view last pressed, else World
+        (roomViewsGuest, roomViewsChanged, roomViewLast); once changed, its
+        World rows and no buttons, as Build 3 built it; the guide's Center
+        on Earth is any Center on Earth (its exception gone). THE GUIDE: a
+        Go To card after the tick, the comet card "Next, a comet.", the
+        views card passed with no buttons, and the list the visitor opens
+        during a row's card scrolled there in view (guideScrollSmooth).
+        INTERACTIVE_AS_BUILT.md, "The text box", "A room's three views"
+        and "A first visit's guide".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2518,8 +2539,8 @@ const GUIDE_PAUSE_MS = 900;         // the next card waits this long, so the res
 const GUIDE_REOPEN_MS = 1200;       // after Center on closes the menu, it opens at the Moon's row
 // L-578 push 7 (Tony's phone look of Dec 13, 15:17: "the visitor should be
 // able to see this scene they were shown"): after the guide's Center on
-// Earth, Earth's crust close up is left in view this long before the
-// Moon's card opens the menu over it.
+// Earth, Earth is left in view this long before the next card comes up
+// (since L-597, Dec 19, framed on the Moon's orbit, as any Center on Earth).
 const GUIDE_EARTH_LOOK_MS = 3000;
 const GUIDE_DRAWER_SHOW_MS = 2500;  // Take me there: the menu shown at Halley's row this long
 const GUIDE_RING_PX = 44;           // the ring's width, as .guide-ring draws it
@@ -2873,7 +2894,15 @@ function guideShow() {
     if (!guide) { return; }
     guide.settle(guideSnap());
     // A card whose ring names a body this room does not draw is passed.
-    while (!guide.finished() && guide.card().ring && ssIndex(guide.card().ring) < 0) { guide.next(); }
+    // L-597 (the coordinating session's reading of Tony's rulings of Dec
+    // 19): so is "Tap Measured." when no buttons show (a visitor who ticked
+    // something before Center on Earth gets none).
+    const noBar = function () {
+        const bar = document.getElementById("room-views");
+        return !bar || bar.hidden;
+    };
+    while (!guide.finished() && ((guide.card().ring && ssIndex(guide.card().ring) < 0) ||
+                                 (guide.card().place === "views" && noBar()))) { guide.next(); }
     const card = guide.card();
     if (!card) { guideEnd(); return; }
     // Held sideways: the paused card, and nothing of the step done yet.
@@ -2892,6 +2921,9 @@ function guideOpenAt(key) {
     if (!guideFoldsTo(key)) { return; }
     renderSunDrawer();
     if (!document.body.classList.contains("sun-drawer-open")) { setSunDrawer(true); }
+    // L-597: the guide's own opening lands at the row at once; the scroll a
+    // visitor sees is for the list the visitor opens (sunDrawerToHandle).
+    clearTimeout(guideScrollTimer);
     sunMeasureDrawer();
     guideScrollTo(key);
     // Again once the menu has slid open and its rows have settled.
@@ -2923,6 +2955,21 @@ function guideFoldsTo(key) {
 function guideRowNow() {
     const card = (guide && !guide.finished()) ? guide.card() : null;
     return card && card.row ? card.row : null;
+}
+
+// L-597: the row brought into view by a scroll the visitor sees, the list's
+// own (guideScrollTo says why), smooth where the browser offers it.
+let guideScrollTimer = 0;
+function guideScrollSmooth(key) {
+    const el = guideRowEl(key);
+    const list = document.getElementById("sun-drawer-list");
+    if (!el || !list || !document.body.classList.contains("sun-drawer-open")) { return; }
+    const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const target = list.scrollTop + (r.top - lr.top);
+    if (typeof list.scrollTo === "function") {
+        try { list.scrollTo({ top: target, behavior: "smooth" }); return; } catch (e) { /* below */ }
+    }
+    list.scrollTop = target;
 }
 
 function guideRowEl(key) {
@@ -3703,22 +3750,32 @@ const ROOM_VIEWS_ON = !!ROOM_VIEWS_BODY &&
     window.RoomViews.shown(window.location.search);
 let roomViews = null;      // the served steps, read when the room opens
 let roomViewKey = null;    // the step shown
-// L-578 push 7 (Tony's ruling of Dec 13, 13:42, his option A): the guide's
-// Center on Earth opens Earth as the front page's Earth line does, the
-// Earth room's first view (World) here in the Solar System room, the Moon
-// held back for the guide's next card ("Now tick the Moon"). While the
-// middle is Earth this room's views are Earth's (roomViewsGuest); the
-// middle moved anywhere else puts the room back as it was (viewShiftTo,
-// roomViewsLeave, since L-593 the rooms' rule too). Center on Earth outside
-// the guide is unchanged.
-let roomViewsGuest = false;
+// L-597 (Tony's "Go ahead as you proposed", Dec 19: "Center on's rule,
+// with the view last pressed kept"; ruling 9, 22:05: "Drop it: the guide
+// opens framed on the Moon's orbit, like any Center on Earth."): the body a
+// visitor's Center on brought its views to, while the visitor had changed
+// nothing (roomViewsChanged); null otherwise. While the middle is that
+// body this room's views are its; the middle moved anywhere else puts the
+// room back as it was (viewShiftTo, roomViewsLeave), the room's own steps
+// kept for Reset (roomViewsOwn). Until Dec 19 only the guide's Center on
+// Earth did this (L-578 push 7), the Moon held back.
+let roomViewsGuest = null;
+let roomViewsOwn = null;       // the room's own served steps, read when it opened
+// L-597: true from the visitor's first tick or untick (roomViewsTickLeave)
+// until Reset; the view the visitor last pressed, kept when the buttons
+// leave, until Reset (Center on opens on it).
+let roomViewsChanged = false;
+let roomViewLast = null;
 // L-558 and L-593, Build 3: the body whose front-page line opens on its
 // own views (the seven planets; any body whose line is centred on it and
 // that serves a views block), set when the line's scene is read
 // (sceneLineApply); null elsewhere.
 let roomViewsLineBody = null;
-function roomViewsBody() { return ROOM_VIEWS_BODY || roomViewsLineBody || (roomViewsGuest ? "earth" : null); }
-function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || roomViewsGuest; }
+function roomViewsBody() { return roomViewsGuest || ROOM_VIEWS_BODY || roomViewsLineBody; }
+function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || !!roomViewsGuest; }
+// The Sun's room's own steps are shown (its shells, under no body), not a
+// body's that Center on brought (L-597).
+function roomViewsSunOwn() { return ROOM_VIEWS_BODY === "sun" && !roomViewsGuest; }
 // Build 3: the page's one reader of a body's served views (null with no
 // block), and its first step, World. cfg: the served config, its text or
 // its tree; the room's own text by default.
@@ -4450,6 +4507,8 @@ json.dumps({
         "hold": (_cache.record(_s) or {}).get("hold"),
         "accuracy": (_objs.get(_s) or {}).get("position_accuracy"),
         "description": (_objs.get(_s) or {}).get("description"),
+        # L-597: the short box's sentence numbers, beside the description.
+        "box_short": (_objs.get(_s) or {}).get("box_short"),
         "info_url": (_objs.get(_s) or {}).get("info_url"),
         "period": (_objs.get(_s) or {}).get("period"),
         "a_au": ((_child_near.get(_s) or (None,))[0] or {}).get("a_au"),
@@ -6364,7 +6423,7 @@ async function ssFoldsAtOpening() {
 
 // The room's centre row: Earth's, or the Sun's fixed row.
 function roomViewCentre() {
-    return ROOM_VIEWS_BODY === "sun" ? window.SolarSystemDrawer.SUN_KEY : roomViewsBody();
+    return roomViewsSunOwn() ? window.SolarSystemDrawer.SUN_KEY : roomViewsBody();
 }
 
 // The rows a step decides: Earth's fold; in the Sun's room the Sun's own
@@ -6372,7 +6431,7 @@ function roomViewCentre() {
 // under no body), never a planet's shell, which sits in its fold.
 function roomViewRows() {
     const SSD = window.SolarSystemDrawer;
-    if (ROOM_VIEWS_BODY === "sun") {
+    if (roomViewsSunOwn()) {
         return ssDrawer.rows.filter(function (r) { return SSD.isShell(r) && !r.under; });
     }
     // Earth's fold, or a planet's (Build 3): its shells and its moons.
@@ -6384,7 +6443,7 @@ function roomViewRows() {
 function roomViewOwnTrace(t) {
     const m = t && t.meta;
     if (!m) { return false; }
-    if (ROOM_VIEWS_BODY === "sun") {
+    if (roomViewsSunOwn()) {
         return sunTraceIsShell(t) && !m.child_of && !m.place_key;
     }
     return m.child_of === roomViewsBody();
@@ -6426,6 +6485,7 @@ function roomViewsMount() {
         b.setAttribute("aria-pressed", s.key === roomViewKey ? "true" : "false");
         // A tap is answered after the event, never inside it (L-278).
         b.addEventListener("click", function () {
+            roomViewLast = s.key;   // L-597: the view last pressed, kept
             setTimeout(function () {
                 roomViewSet(s.key, false).then(function () {
                     // L-578 push 7: the guide's views card ends on a view
@@ -6497,7 +6557,7 @@ function roomViewSet(key, opening) {
             if (!opening) { return null; }
             const centre = roomViewCentre();
             ssDrawer.trailFocus = centre;
-            if (ROOM_VIEWS_BODY === "sun") { sunFocusIdx = ssIndex(centre); }
+            if (roomViewsSunOwn()) { sunFocusIdx = ssIndex(centre); }
             // L-578, Tony's phone look of Dec 9: the opening frames by the
             // room's one rule, the farthest thing drawn plus 20 percent, so
             // a step that draws the Moon frames its whole orbit (World), and
@@ -6590,8 +6650,9 @@ function roomViewLineR() {
 // step pressed and every box is whole until the visitor picks one (L-578,
 // Dec 11; the pilot had opened World over a shared scene's rows).
 function roomViewsOpen(linkRows) {
-    const body = roomViewsBody();   // L-578 push 7: the guide's Earth view too
+    const body = roomViewsBody();   // L-597: a body Center on brought too
     roomViews = roomViewsOf(body);
+    if (!roomViewsGuest) { roomViewsOwn = roomViews; }
     if (!roomViews || !roomViews.steps.length) {
         console.warn(body + " exhibit: the " + body + " serves no views to show");
         return Promise.resolve();
@@ -6604,48 +6665,16 @@ function roomViewsOpen(linkRows) {
         roomViewsMount();
         return Promise.resolve();
     }
-    return roomViewSet(roomViews.steps[0].key, true);
+    // L-597: a body Center on brought opens on the view last pressed, where
+    // it serves one of that key; the room's own opening on World.
+    const last = roomViewsGuest && roomViewLast &&
+        window.RoomViews.stepOf(roomViews, roomViewLast) ? roomViewLast : null;
+    return roomViewSet(last || roomViews.steps[0].key, true);
 }
 
-// L-578 push 7: the guide's Center on Earth, the Earth room's first view
-// here, the Moon held back. Earth's served steps read as the Earth room
-// reads them; none served, the room is left as Center on left it. The
-// step is shown whole first, so the frame is the Earth room's (the Sun
-// line, as long as the Moon's orbit, sets it), and then the Moon, unless
-// the visitor had ticked it, is unticked with the camera kept. Since
-// L-597 (Tony, Dec 19) no card asks for the Moon's tick: "Tap Measured."
-// comes first, and Measured draws the Moon, as each of Earth's steps does.
-function roomViewsGuestOpen() {
-    const SSD = window.SolarSystemDrawer;
-    const mi = ssIndex("moon");
-    const had = mi >= 0 && !!sunGroups[mi].shown;
-    // The room's one reader of the served views (roomViewsOpen), for Earth.
-    return roomViewsOpen(false).then(function () {
-        if (!roomViews || !roomViews.steps.length) {
-            roomViewsGuest = false;
-            roomViews = null;
-            return null;
-        }
-        if (mi < 0 || had || !sunGroups[mi].shown) { return null; }
-        sunGroups[mi].shown = false;
-        ssDrawer.order = SSD.orderRemove(ssDrawer.order, "moon");
-        const shown = sunShownRestyle();
-        // Tony's phone look of Dec 13, 15:17: Earth's crust close up, "like
-        // we see the Sun at the beginning", framed by the room's rule on what
-        // the step draws now, the Moon held back (its shells and the Sun
-        // line's cross, now as short as the crust).
-        const shells = roomViewRows().map(roomViewRow).filter(function (row) {
-            return row && row.shellKey && sunGroups[row.i].shown;
-        }).map(function (row) { return row.key; });
-        return (shown ? Plotly.restyle(sunPlotDiv, { visible: shown.vis }, shown.idx) : Promise.resolve())
-            .then(sunLineFit)
-            .then(function () {
-                const r = Math.max(roomViewFrameR(shells), roomViewLineR());
-                return r > 0 ? viewFrame(r, true) : null;
-            })
-            .then(function () { renderSunDrawer(); sunHudUpdate(); sceneAddressWrite(); });
-    });
-}
+// L-597 (Tony's ruling 9 of Dec 19, 22:05): the guide's Center on Earth
+// held the Moon back here (roomViewsGuestOpen, L-578 push 7); it is any
+// Center on Earth now, framed on the Moon's orbit, and the function is gone.
 // L-593 item 8 (Tony's rulings of Dec 17, 2026, L-593; "The 3 views are an
 // entry point only not a menu."): World, Measured and Everything are an
 // entry aid. When the middle leaves the starting body (roomViewCentre:
@@ -6659,7 +6688,7 @@ function roomViewsGuestOpen() {
 // guide's Earth ends as it did, its steps let go. Called from viewShiftTo.
 let roomViewsGone = false;
 function roomViewsLeaving(key) {
-    const on = roomViewsGuest || ((ROOM_VIEWS_ON || !!roomViewsLineBody) && !!roomViews && !roomViewsGone);
+    const on = !!roomViewsGuest || ((ROOM_VIEWS_ON || !!roomViewsLineBody) && !!roomViews && !roomViewsGone);
     return on && (key || window.SolarSystemDrawer.SUN_KEY) !== roomViewCentre();
 }
 // The middle has left the starting body: the bar gone, the grid back where
@@ -6667,8 +6696,11 @@ function roomViewsLeaving(key) {
 // move keeps them.
 function roomViewsLeave() {
     const guest = roomViewsGuest;
-    roomViewsGuest = false;
-    if (guest) { roomViews = null; } else { roomViewsGone = true; }
+    roomViewsGuest = null;
+    // L-597: a body Center on brought lets its steps go; the room's own are
+    // kept for Reset, its bar gone as when the middle first left it.
+    if (guest) { roomViews = roomViewsOwn; }
+    roomViewsGone = true;
     roomViewKey = null;
     const el = document.getElementById("room-views");
     if (el) { el.hidden = true; el.textContent = ""; }
@@ -6690,10 +6722,17 @@ function roomViewsLeave() {
 // Reset (ssGroupReset) and Go To on a row not ticked (ssGoHere). A view's
 // own ticks (roomViewSet), the opening, Reset, Center on and a shared link
 // tick by other paths, and opening the list ticks nothing.
+// L-597 (Tony's "Go ahead as you proposed", Dec 19: "a tick closing the
+// view's box"): the box a view showed closes with the buttons, so a box
+// opened afterwards shows the row's own words. And the visitor has changed
+// something: Center on brings no buttons until Reset (roomViewsChanged).
 function roomViewsTickLeave() {
-    const shown = roomViewsGuest ||
+    roomViewsChanged = true;
+    const shown = !!roomViewsGuest ||
         ((ROOM_VIEWS_ON || !!roomViewsLineBody) && !!roomViews && !roomViewsGone);
-    return shown ? roomViewsLeave() : Promise.resolve();
+    if (!shown) { return Promise.resolve(); }
+    const closed = sunLabelClose();
+    return roomViewsLeave().then(function () { return closed; });
 }
 
 // Reset in a room with views: the room's body at the middle again (Earth
@@ -6706,6 +6745,12 @@ function roomViewsTickLeave() {
 // visitor's ticks kept). The step then ticks its own rows.
 function roomViewReset() {
     const SSD = window.SolarSystemDrawer;
+    // L-597: Reset puts back the room's own steps (a body Center on brought
+    // lets its go), and the visitor's changes and last view are forgotten.
+    roomViewsGuest = null;
+    roomViews = roomViewsOwn;
+    roomViewsChanged = false;
+    roomViewLast = null;
     const centre = roomViewCentre();
     sunGroups.forEach(function (g) {
         if (g.key !== centre && SSD.tickable(g.key) && g.shown) {
@@ -6728,6 +6773,7 @@ function roomViewReset() {
         ? ssReset().then(function () { roomViewsGone = false; })
         : ssCentreOn(ssIndex("earth"));
     return back.then(function () {
+        roomViewsGone = false;
         return roomViewSet(roomViews.steps[0].key, true);
     }).then(ssStartFrameNote);
 }
@@ -6738,10 +6784,16 @@ function roomViewReset() {
 // or outside those rooms, is the trace's own text.
 function roomViewBoxText(m) {
     const text = m.text[0];
-    if (!roomViewsOnNow() || !roomViews || !roomViewKey) { return text; }
-    if (!m.meta || !roomViewOwnTrace(m)) { return text; }
+    const box = roomViewBoxDepth(m);
+    return box ? window.RoomViews.boxText(text, m.meta, box) : text;
+}
+// L-597: the depth of the box a view gives this trace, or null where no
+// view cuts it (no step pressed, or not the room's own feature).
+function roomViewBoxDepth(m) {
+    if (!roomViewsOnNow() || !roomViews || !roomViewKey) { return null; }
+    if (!m.meta || !roomViewOwnTrace(m)) { return null; }
     const step = window.RoomViews.stepOf(roomViews, roomViewKey);
-    return step ? window.RoomViews.boxText(text, m.meta, step.box) : text;
+    return step ? step.box : null;
 }
 
 // A drawn group's served shell key, read off its traces.
@@ -7583,7 +7635,7 @@ function viewFoldFrameR(centre) {
 // its own served opening. What was ticked stays ticked; the opening's
 // rows are ticked too (ViewCentre.openingKeys); the outside count on the
 // list button counts what lies outside. The trail ends on what the opening is about.
-function ssCentreOn(k, linkTicks) {
+function ssCentreOn(k, linkTicks, visitor) {
     const SSD = window.SolarSystemDrawer;
     const grp = sunGroups[k];
     if (!grp || !ssDrawer) { return Promise.resolve(); }
@@ -7600,18 +7652,22 @@ function ssCentreOn(k, linkTicks) {
             guideSignal("centre", key);
         });
     }
-    // L-578 push 7: the guide's Center on Earth opens the Earth room's first
-    // view; set before Earth's fold is built, so the fold is built as the
-    // Earth room builds it, its Sun line kept.
-    if (key === "earth" && !ROOM_VIEWS_BODY && typeof guide !== "undefined" && guide &&
-            guide.card() && guide.card().id === "centre") {
-        roomViewsGuest = true;
-    }
     // L-515 step 2b, part 3: a centre whose fold is not drawn yet is drawn
     // first (its stored drawings fetched now, not at the room's opening).
     if (ssFoldNeeds(key)) {
-        return ssFoldBuild(key).then(function () { return ssCentreOn(ssIndex(key), linkTicks); });
+        return ssFoldBuild(key).then(function () { return ssCentreOn(ssIndex(key), linkTicks, visitor); });
     }
+    // L-597 (Tony's "Go ahead as you proposed" of Dec 19, and ruling 9,
+    // 22:05, the guide's Center on Earth no exception): a visitor's Center
+    // on a body that serves views, while the visitor has changed nothing,
+    // brings its three buttons, on the view last pressed, else World
+    // (roomViewsOpen); not where its buttons already show. Once anything
+    // is ticked or unticked, as Build 3 built it: its World rows, no
+    // buttons. The guide's Center on Earth is a visitor's.
+    const barHere = !!roomViews && !roomViewsGone && roomViewsOnNow() &&
+        roomViewCentre() === key;
+    const guestNow = !!visitor && !linkTicks && !roomViewsChanged && !barHere &&
+        !!roomViewsWorld(key);
     const at = key === SSD.SUN_KEY ? [0, 0, 0] : viewMarkerAbs(key);
     if (!at) {
         console.warn("solar-system exhibit: " + grp.name + " has no position to centre on");
@@ -7629,11 +7685,11 @@ function ssCentreOn(k, linkTicks) {
     // 15:09; 2 and 3 on Part 1): Center on a body that serves views ticks
     // its World rows, the globe included, by the one store its line opens
     // on, and frames as its line opens; it unticks nothing and shows no
-    // buttons. Center on Earth outside the guide the same, its Sun line
-    // among them. Not a shared link's centre (linkTicks), the guide's
-    // Earth (roomViewsGuest), nor the Earth and Sun rooms' own body, which
-    // open their views themselves.
-    const world = (!linkTicks && !(roomViewsGuest && key === "earth") && key !== ROOM_VIEWS_BODY)
+    // buttons. Center on Earth the same, its Sun line among them. Not a
+    // shared link's centre (linkTicks), a body whose buttons Center on
+    // brings (guestNow, L-597: its view ticks its rows), nor the Earth and
+    // Sun rooms' own body, which open their views themselves.
+    const world = (!linkTicks && !guestNow && key !== ROOM_VIEWS_BODY)
         ? roomViewsWorld(key) : null;
     const worldFrame = [];
     if (world) {
@@ -7699,7 +7755,18 @@ function ssCentreOn(k, linkTicks) {
             return viewFrame(viewCentreFrameR(key, keys, !!linkTicks), true);
         })
         .then(function () {
-            return (roomViewsGuest && key === "earth") ? roomViewsGuestOpen() : null;
+            // L-597: the body's buttons, set once the middle is there (the
+            // move let any other body's or the room's own go).
+            if (!guestNow) { return null; }
+            roomViewsGuest = key;
+            roomViewsGone = false;   // its bar shows; leaving it sets this again
+            return roomViewsOpen(false).then(function () {
+                if (!roomViews || !roomViews.steps.length) {
+                    roomViewsGuest = null;
+                    roomViews = roomViewsOwn;
+                    roomViewsGone = true;
+                }
+            });
         })
         .then(function () {
             renderSunDrawer();
@@ -7736,7 +7803,7 @@ function viewTrailMount() {
             a.addEventListener("click", function (ev) {
                 ev.preventDefault();
                 if (p.key === SSD.SUN_KEY) { navHome(); }
-                else { ssCentreOn(ssIndex(p.key)); }
+                else { ssCentreOn(ssIndex(p.key), false, true); }   // L-597: a visitor's
             });
             el.appendChild(a);
         } else {
@@ -9313,6 +9380,14 @@ const SUN_LABEL_FONT_PX = 12;
 const SUN_LABEL_TAP_PX = 10;
 const SUN_LABEL_TAP_MS = 500;
 const SUN_LABEL_BORDER_PX = 2;   // L-497: the feature's colour, seen
+// L-597 (Tony's "Yes the Small phone", Dec 19, 20:59: every box fits the
+// small phone, 375 x 667): the lines a box may run to there, measured in
+// Chrome on Dec 19 (the band between the arrow buttons' foot, 216 px, and
+// the views bar's top, 567 px, is 351 px; a line is 16 px and the box's
+// pad and border 18, so 21 lines are 342 px and 22 are 358). The Box fit
+// walk (tools/headless/walk_box_fit.js) holds every box of every row to
+// it, in every view of the nine lines and with no view pressed.
+const SUN_LABEL_BAND_LINES = 21;
 let sunLabelGroup = -1;     // the drawer group whose label is up, or -1
 let sunLabelTrace = -1;     // L-497: the trace a tap or a pointer opened it on, or -1
 let sunLabelBy = "";        // L-497: "pointer" when a resting mouse opened it
@@ -9453,14 +9528,14 @@ function sunLabelRefresh() {
     const phone = sunPhonePortrait();
     const side = phone ? null : sunLabelSide(sunPlotDiv, m);
     const key = sunLabelGroup + ":" + sunLabelTrace + ":" +
-        (phone ? "phone" : side.ax + ":" + side.ay);
+        (phone ? "phone:" + sunLabelBandY().toFixed(3) : side.ax + ":" + side.ay);
     if (key === sunLabelApplied) { return Promise.resolve(); }
     sunLabelApplied = key;
     const color = grp.color || "rgb(200, 200, 200)";
     // L-497: one sentence to a bullet, the title bold (gallery/text_box.js).
     // L-578: in the Earth room, cut to the view's depth (roomViewBoxText).
-    const words = window.GalleryTextBox
-        ? window.GalleryTextBox.bullets(roomViewBoxText(m)) : roomViewBoxText(m);
+    // L-597: the short box where the row serves one (sunLabelWords).
+    const words = sunLabelWords(m);
     const box = {
         text: sunLabelWrap(words, SUN_LABEL_WRAP_CHARS),
         // Fully opaque (Tony, 2026-11-07, night): the axes drawn behind
@@ -9476,7 +9551,8 @@ function sunLabelRefresh() {
         box.xref = "paper";
         box.yref = "paper";
         box.x = SUN_LABEL_PHONE_X;
-        box.y = SUN_LABEL_PHONE_Y;
+        // L-597: in the band, not the middle of the whole picture.
+        box.y = sunLabelBandY();
         box.xanchor = "center";
         box.yanchor = "middle";
         box.showarrow = false;
@@ -9500,6 +9576,50 @@ function sunLabelRefresh() {
     box.xanchor = side.xanchor;
     box.yanchor = side.yanchor;
     return sunLabelRelayout([box], []);
+}
+
+// L-497 and L-578: one sentence to a bullet, the title bold
+// (gallery/text_box.js), cut to the view's depth (roomViewBoxText). L-597
+// (Tony's rulings of Dec 19: "Yes the Small phone", 20:59; "A", 21:27): a
+// row that serves a short box shows only those sentences
+// (RoomViews.shortOf, RoomViews.shorten), on every screen; the i panel
+// keeps them all (sunInfoBoxLines).
+function sunLabelWords(m) {
+    const TB = window.GalleryTextBox, RV = window.RoomViews;
+    const shown = roomViewBoxText(m);
+    if (!TB) { return shown; }
+    const words = TB.bullets(shown);
+    if (!RV || !RV.shortOf || !m || !m.meta) { return words; }
+    return RV.shorten(words, RV.shortOf(m.meta, roomViewBoxDepth(m), m.text[0], shown));
+}
+
+// L-597 (Tony's "Go ahead as you proposed", Dec 19: "the box placed in the
+// band"): the phone's box sits with its middle at the middle of the band
+// between the arrow buttons' foot and the views bar's top, or the list
+// button's top with no bar, as a fraction of the picture's height from
+// its foot (the annotation's paper y). A guide card is not counted: it
+// moves clear of the box (guideBoxRect). Where nothing can be measured
+// (no layout yet), the middle of the picture, as before.
+function sunLabelBandY() {
+    const fallback = SUN_LABEL_PHONE_Y;
+    if (!sunPlotDiv || !sunPlotDiv.getBoundingClientRect) { return fallback; }
+    const pr = sunPlotDiv.getBoundingClientRect();
+    if (!(pr.height > 0)) { return fallback; }
+    const rect = function (el) {
+        if (!el || el.hidden || !el.getBoundingClientRect) { return null; }
+        const r = el.getBoundingClientRect();
+        return (r.width > 0 && r.height > 0) ? r : null;
+    };
+    let top = pr.top;
+    document.querySelectorAll(".nav-cluster .nav-btn, .nav-cluster button").forEach(function (el) {
+        const r = rect(el);
+        if (r && r.bottom < pr.top + pr.height / 2) { top = Math.max(top, r.bottom); }
+    });
+    const bar = rect(document.getElementById("room-views")) || rect(document.getElementById("sun-drawer-btn"));
+    const foot = (bar && bar.top > pr.top + pr.height / 2) ? Math.min(bar.top, pr.bottom) : pr.bottom;
+    if (!(foot > top)) { return fallback; }
+    const y = 1 - (((top + foot) / 2) - pr.top) / pr.height;
+    return Math.max(0, Math.min(1, y));
 }
 
 function sunLabelClose() {
@@ -10246,7 +10366,7 @@ function ssWireRow(row, grp, k, list) {
         };
         // L-515 step 2b, part 2 (Tony's ruling 15): Center on moves the
         // view here, in this page, so the body sits in the middle.
-        if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k); return; }
+        if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k, false, true); return; }   // L-597: a visitor's
         if (at(".bfold")) { ssBodyFold(grp.key); return; }     // L-515 step 2b
         if (at(".go")) { ssGo(k); return; }
         if (at(".pick") && SSD.tickable(grp.key)) { ssTick(k, !grp.shown); return; }
@@ -11289,6 +11409,10 @@ function ssGroupHead(list, served, depth) {
 function ssReset() {
     const gd = navPlotDiv();
     if (!gd || !window.Plotly) { return Promise.resolve(); }
+    // L-597: Reset forgets the visitor's changes and the view last pressed,
+    // so Center on brings a body's buttons again.
+    roomViewsChanged = false;
+    roomViewLast = null;
     // L-515 part 3: the text box closes too, as the Sun room's Reset
     // closed it (sunReset), now that ?exhibit=sun opens this room. A fresh
     // start opens on no box.
@@ -11941,13 +12065,18 @@ function renderSunInfo(grp) {
 // print is printed under the panel's name, in the box's order, one to a
 // bullet, word for word. Measured Dec 17: 189 such sentences over all 56
 // served shells and features, among them each surface's radius line.
+// L-597 (the coordinating session's reading of Tony's 18:10, "keep the
+// full text in the i panel", with his ruling 2 of Dec 19): the same for
+// every row given a short box, shell or not -- Earth's Rotation Axis and
+// Equator and the three ring moons too.
 function sunInfoBoxLines(grp, box, head) {
     const k = sunGroups.indexOf(grp);
-    if (k < 0 || !sunPlotDiv || !Array.isArray(sunPlotDiv.data) || !sunGroupIsShell(k) ||
+    if (k < 0 || !sunPlotDiv || !Array.isArray(sunPlotDiv.data) ||
         !window.GalleryTextBox || !window.GalleryFeatures) { return; }
     const ti = GalleryFeatures.labelTraceIndex(sunPlotDiv.data, grp.indices);
     const t = ti >= 0 ? sunPlotDiv.data[ti] : null;
     if (!t || !Array.isArray(t.text) || typeof t.text[0] !== "string") { return; }
+    if (!sunGroupIsShell(k) && !(t.meta && t.meta.box_short)) { return; }
     const plain = function (html) {
         const d = document.createElement("div");
         d.innerHTML = html;
@@ -12147,12 +12276,22 @@ function sunMeasureDrawer() {
 // guideScrollTo does, so the picture's area does not move.
 function sunDrawerToHandle() {
     // L-595 item 2: while a guide card points at a row, at that row.
+    // L-597 (Tony, Dec 19, 23:18: "have the guide visibly scroll the list
+    // to that row"): the list opens where it would, then the guide scrolls
+    // it to the row in view (guideScrollSmooth), not opening already there.
     const guideRow = guideRowNow();
     if (guideRow && guideFoldsTo(guideRow)) {
         renderSunDrawer();
-        guideScrollTo(guideRow);
+        sunDrawerToFocus();
+        clearTimeout(guideScrollTimer);
+        guideScrollTimer = setTimeout(function () { guideScrollSmooth(guideRow); }, GUIDE_SETTLE_MS);
         return;
     }
+    sunDrawerToFocus();
+}
+// The list at the highlighted body's row (L-578 push 6), the way it lands
+// with no guide card pointing at a row.
+function sunDrawerToFocus() {
     if (!ssDrawer || sunFocusIdx < 0 || !sunGroups[sunFocusIdx]) { return; }
     const row = ssDrawer.byKey[sunGroups[sunFocusIdx].key];
     if (row) { ssPicShowRow(row.key); renderSunDrawer(); }
@@ -12210,7 +12349,7 @@ function wireSunDrawer() {
         // System room's puts back its served opening and folds its groups;
         // the Sun's and Earth's put back their arrival.
         // L-578: in the Earth room, Reset returns to the view's own opening.
-        if (ssDrawer && (ROOM_VIEWS_ON || roomViewsLineBody) && roomViews) { roomViewReset(); return; }
+        if (ssDrawer && (ROOM_VIEWS_ON || roomViewsLineBody) && roomViewsOwn) { roomViewReset(); return; }
         if (ssDrawer) { ssReset(); return; }
         sunReset();
     };

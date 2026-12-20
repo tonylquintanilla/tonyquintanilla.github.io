@@ -272,6 +272,57 @@ def delta(before, after):
     return removed, added
 
 
+def short_checks(text):
+    """L-597: a short box's numbers, added beside the words they count
+    in one line, replaced in one line, and refused when they are not
+    sentence numbers or not in step with a belt group's names."""
+    short = {"whole": [1, 3]}
+    out = W.edit(text, [(CRUST + "/box_short", short)])
+    ok, how = one_line(text, out, adding=True)
+    check("L-597: a shell's short box is added in one line", ok, how)
+    crust = json.loads(out)["objects"][0]["features"]["interior"]["crust"]
+    check("L-597: it sits beside the shell's words, after its last word",
+          list(crust.keys()).index("box_short")
+          == list(crust.keys()).index("info_url") + 1,
+          "members: %s" % list(crust.keys()))
+    again = W.edit(out, [(CRUST + "/box_short", {"whole": [1, 2]})])
+    ok, how = one_line(out, again, adding=False)
+    check("L-597: a short box already served is replaced in one line", ok, how)
+    belts = "/objects/0/features/belts/box_shorts"
+    out = W.edit(text, [(belts, [None, {"figures": [1, 4]}])])
+    ok, how = one_line(text, out, adding=True)
+    check("L-597: a belt group's short boxes are added in one line", ok, how)
+    for bad, what in (({"whole": [2, 1]}, "falling numbers"),
+                      ({"whole": [1, 1]}, "a number twice"),
+                      ({"whole": [0, 2]}, "a number below 1"),
+                      ({"whole": [True]}, "true for a number"),
+                      ({"whole": []}, "no numbers"),
+                      ({"wholly": [1]}, "a depth that is no box"),
+                      ({}, "an empty map"),
+                      ([1, 2], "a list, not a map")):
+        try:
+            W.edit(text, [(CRUST + "/box_short", bad)])
+            FAILURES.append("L-597: a short box with %s was written" % what)
+        except W.WriteRefused:
+            pass
+        CHECKS[0] += 1
+    for bad, what in (([{"whole": [1]}], "one entry for two names"),
+                      ([None, None], "no short box at all")):
+        try:
+            W.edit(text, [(belts, bad)])
+            FAILURES.append("L-597: box_shorts with %s was written" % what)
+        except W.WriteRefused:
+            pass
+        CHECKS[0] += 1
+    try:
+        W.edit(text, [("/objects/0/features/interior/planet_radius/box_short",
+                       short)])
+        FAILURES.append("L-597: a short box was written on a number")
+    except W.WriteRefused:
+        pass
+    CHECKS[0] += 1
+
+
 def fixture_checks():
     text = FIXTURE
 
@@ -295,10 +346,12 @@ def fixture_checks():
     allowed = W.editable_paths(cfg0)
     # L-452: plus the source_note of each served number carrying an
     # orrery_constant that is not a shell -- the crust's radius and the
-    # two planet radii here.
+    # two planet radii here. L-597: plus a short box's numbers on each
+    # of the two shells and on the belt group.
     check("the allow list holds the shell words and nothing else",
-          len(allowed) == 2 * len(W.WORD_FIELDS) + 2 * 2 + 2 + 2 + 3,
+          len(allowed) == 2 * len(W.WORD_FIELDS) + 2 * 2 + 2 + 2 + 3 + 3,
           "%d path(s): %s" % (len(allowed), sorted(allowed)[:3]))
+    short_checks(text)
     check("L-452: a served number's source_note is on the allow list",
           CRUST + "/radius/source_note" in allowed and
           "/objects/0/features/belts/planet_radius/source_note" in allowed)
@@ -933,6 +986,8 @@ def real_config_checks():
     check("real config: nothing outside a room is editable",
           not any(p.startswith("/objects/%d/" % W.object_index(cfg, other))
                   and not p.endswith("/" + W.TREE_FIELD)
+                  and p != "/objects/%d/%s" % (W.object_index(cfg, other),
+                                               W.SHORT_FIELD)
                   for other in others for p in real_allowed),
           "a non-room path is in the allow list")
 

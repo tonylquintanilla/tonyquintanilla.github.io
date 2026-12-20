@@ -515,7 +515,10 @@ if (pagePath) {
           "and bullets the one text box",
           page.indexOf('<script src="gallery/text_box.js"></script>') >= 0 &&
           /hovermode:\s*false/.test(page) &&
-          page.indexOf("window.GalleryTextBox.bullets(roomViewBoxText(m))") >= 0 &&
+          // L-597 (Dec 19): bulleted in sunLabelWords, then shortened.
+          page.indexOf("const words = sunLabelWords(m);") >= 0 &&
+          page.indexOf("const shown = roomViewBoxText(m);") >= 0 &&
+          page.indexOf("const words = TB.bullets(shown);") >= 0 &&
           page.indexOf("sunLabelShow(k, ti)") >= 0,
           pagePath);
     // L-578 (a room's three views): the box's words pass through
@@ -534,14 +537,20 @@ if (pagePath) {
     // Earth card). L-558 and L-593, Build 3: a planet's front-page line
     // the same, its body set only where the line's scene is read
     // (roomViewsLineBody, sceneLineApply). Everywhere else, the whole text.
+    // L-597 (Tony's rulings of Dec 19): the guide's case is gone; a body a
+    // visitor's Center on brought, while nothing was changed, the same
+    // (roomViewsGuest, set only where guestNow holds, in ssCentreOn), and
+    // the depth decided apart (roomViewBoxDepth).
     check("outside the Earth and Sun rooms, the guide's Earth view and a " +
           "planet's line, the box's words are the marker's own text (roomViewBoxText)",
-          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*if \(!roomViewsOnNow\(\) \|\| !roomViews \|\| !roomViewKey\) \{ return text; \}/.test(page) &&
-          page.indexOf("function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || roomViewsGuest; }") >= 0 &&
+          /function roomViewBoxText\(m\) \{\s*const text = m\.text\[0\];\s*const box = roomViewBoxDepth\(m\);\s*return box \? window\.RoomViews\.boxText\(text, m\.meta, box\) : text;/.test(page) &&
+          /function roomViewBoxDepth\(m\) \{\s*if \(!roomViewsOnNow\(\) \|\| !roomViews \|\| !roomViewKey\) \{ return null; \}/.test(page) &&
+          page.indexOf("function roomViewsOnNow() { return ROOM_VIEWS_ON || !!roomViewsLineBody || !!roomViewsGuest; }") >= 0 &&
           page.split("roomViewsLineBody = ").length === 3 &&
           page.indexOf("if (world) { roomViewsLineBody = sc.centre; }") >= 0 &&
-          page.split("roomViewsGuest = true;").length === 2 &&
-          /guide\.card\(\) && guide\.card\(\)\.id === "centre"\) \{\s*roomViewsGuest = true;/.test(page),
+          page.split("roomViewsGuest = key;").length === 2 &&
+          /const guestNow = !!visitor && !linkTicks && !roomViewsChanged && !barHere &&/.test(page) &&
+          /if \(!guestNow\) \{ return null; \}\s*roomViewsGuest = key;/.test(page),
           pagePath);
     const boxCases = textBoxCases(global.GalleryTextBox);
     check("the box's words: title bold, one sentence to a bullet, a '=' line " +

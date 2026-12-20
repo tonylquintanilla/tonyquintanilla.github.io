@@ -10,6 +10,7 @@ the website's maintenance run, or install the library they need.
     python tools/headless/run_walk.py encounter  the encounter walk
     python tools/headless/run_walk.py scene      the front page's line scenes
     python tools/headless/run_walk.py surface    the planets' surfaces' words
+    python tools/headless/run_walk.py fit        every box fits the small phone
     python tools/headless/run_walk.py --install  the library, once
 
 The gallery run's rows "Drawer walk" and "Clock walk" run this, at night
@@ -63,7 +64,10 @@ WHAT ONE RUN DOES
                  of data/objects_config.json (not the page), which the
                  walk serves to the page in place of the real one;
          surface: a surface's i panel printing "What we infer" under
-                 "What we measure" (L-558).
+                 "What we measure" (L-558);
+         fit:    the page showing the whole box where a short box is
+                 served, so Jupiter's 1 Bar Level runs past the small
+                 phone's band (L-597).
        The surface walk first holds the orrery's words now to the record
        the walk reads (tools/surface_words.py), where the orrery is beside
        the website, as on Tony's computer; where it is not, as at night,
@@ -131,6 +135,10 @@ holds the orrery's words now to that record ("orrery_words").
 Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
 L-593, Build 3): the scene walk's planted Nereid is in Neptune's World
 moons, a planet's line drawing its World view since.
+Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, after
+Tony's phone look): the box fit walk, walk_box_fit.js, every text box of
+the nine lines, in every view, held to the small phone's band; planted,
+the page showing the whole box where a short box is served.
 """
 
 import datetime
@@ -252,6 +260,20 @@ WALKS = {
         "new": 'const words = grp[part[0] === "measure" ? "about" : part[0]];',
         "caught": "FAIL mercury",
         "orrery_words": True,
+    },
+    # L-597 (Dec 19, 2026; Tony's "Yes the Small phone", 20:59, and "A",
+    # 21:27): every box of the nine lines, in every view, fits the small
+    # phone's band. Planted: the page's short box undone, so Jupiter's 1
+    # Bar Level, Measured, runs past the band.
+    "fit": {
+        "title": "BOX FIT WALK",
+        "script": "walk_box_fit.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "fault": "the whole box shown where a short box is served",
+        "old": "return RV.shorten(words, RV.shortOf(m.meta, roomViewBoxDepth(m), m.text[0], shown));",
+        "new": "return words;",
+        "caught": "FAIL jupiter",
     },
 }
 

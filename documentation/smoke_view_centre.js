@@ -416,7 +416,8 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["(Array.isArray(sunOriginAxisIdx) && sunOriginAxisIdx.indexOf(i) >= 0)", "the axis lines are shifted with the drawing, so they would leave the middle"],
  ["!!(t.meta && t.meta.direction_arrow)", "the arrows are shifted twice"],
  ['<p id="sun-frame-cross" hidden></p>', "the frame note has no line saying where the axis lines cross"],
- ['if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k); return; }', "Center on does not move the view in the page"],
+ // L-597, Dec 19 night: the row's Center on is a visitor's (its buttons, ssCentreOn's third argument).
+  ['if (at("a.enter")) { ev.preventDefault(); ssCentreOn(k, false, true); return; }', "Center on does not move the view in the page"],
  ["if ((ssDrawer.centres || []).indexOf(grp.key) < 0) { return; }", "Center on is not offered by the tree's centres"],
  // Tony's phone look of 2026-11-10.
  ["const n = ViewCentre.throughPoint(l, p);", "a body's place is not put into its own line, so a centred orbit misses its body"],

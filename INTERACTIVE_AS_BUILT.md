@@ -2573,7 +2573,12 @@ views, below), and Center on never shows the buttons.
   (`ssGroupReset`) and Go To on a row not ticked (`ssGoHere`). A view's own
   ticks (`roomViewSet`), the opening, Reset, Center on and a shared link
   tick by other paths, and opening the list ticks nothing, so none of
-  them counts. In the guide's Earth the same (`roomViewsGuest`).
+  them counts. A body Center on brought the same (`roomViewsGuest`). SINCE
+  DEC 19, NIGHT (L-597; Tony's "Go ahead as you proposed": "a tick closing
+  the view's box"): the box a view opened closes with the buttons
+  (`sunLabelClose`, in `roomViewsTickLeave`), so a box opened after it, by
+  Go To or a tap, shows the row's own words; and the tick counts as the
+  visitor's change (`roomViewsChanged`), until Reset.
 - THE STARTING BODY, AND THE BUTTONS LEAVE WITH IT (L-593 items 1, 8
   and 9; Tony's rulings of Dec 17, 2026, the brief
   COORD_L593_five_controls_build_brief_20261217.md (the orrery) and his rulings 2 to
@@ -2715,6 +2720,30 @@ own machinery shows it: no second mechanism.
   not its rotation axis (ruling 3), with the Sun line as the Earth
   room's World draws it (The Earth room's Sun line). Earth's Sun
   Direction row is in its fold everywhere, unticked (ruling 4).
+- CENTER ON BRINGS THE BUTTONS, SINCE DEC 19, NIGHT (L-597; Tony's "Go
+  ahead as you proposed": "Center on's rule, with the view last pressed
+  kept"; his ruling 9, 22:05: "Drop it: the guide opens framed on the
+  Moon's orbit, like any Center on Earth." and "the website should work as
+  normal we are only adding a guide like a museum docent"). A visitor's
+  Center on (the row's link, the trail's) a body that serves views, while
+  the visitor has ticked or unticked nothing since the page opened or
+  since Reset (`roomViewsChanged`), brings that body's three buttons, its
+  views working as on its own line (`roomViewsGuest`, `roomViewsBody`,
+  `roomViewsSunOwn`), opened on the view the visitor last pressed where
+  the body serves one of that key (`roomViewLast`, kept when the buttons
+  leave, forgotten at Reset), else World; not where its buttons already
+  show. Once the visitor has changed something it is as Build 3 built it
+  above: the World rows, no buttons. The middle moved anywhere else lets
+  the body's buttons go and puts back the room's own steps, kept for
+  Reset (`roomViewsOwn`, `roomViewsLeave`, `roomViewReset`). The guide's
+  Center on Earth is a visitor's like any other: its exception, which
+  held the Moon back and framed the crust close up, is gone. Checked by
+  `walk_solar_system_drawer.js` section 50 (Center on Earth, World;
+  Measured's box; a name and Go To keeping the buttons; Center on Mars
+  on Measured; a tick taking the buttons and the box; Center on Jupiter
+  with none; Reset, then Saturn on World), five planted pages caught by
+  name: no buttons, the last view forgotten, a tick not counted, the
+  box left open, a name taking the buttons.
 - CHECKS. `smoke_arrival.js`'s planet views section (each planet's
   steps, names, nesting, boxes and words; the one store; planted: Mars's
   scene naming rows, a ring Mercury does not serve, Titan under
@@ -2915,6 +2944,43 @@ for the file, the page loading it and turning Plotly's box off, and a
 copy of the file with its sentence cut taken out, which must fail; it
 measures the phone's boxes bulleted. (The file's own header names a
 `documentation/smoke_text_box.js` [not in the code, L-522], which does not exist at acbf206b.)
+
+**Every box fits the small phone** (L-597, after Tony's phone look;
+brief COORD_L597_look_fixes_brief_20261219.md (the orrery) and his
+rulings of Dec 19, 20:59 to 23:18). "Yes the Small phone" (20:59): at
+375 x 667 the band between the arrow buttons' foot (216 px) and the
+views bar's top holds 21 lines (`SUN_LABEL_BAND_LINES`, measured in
+Chrome on Dec 19). THE SHORT BOX ("A", 21:27): a box too tall for it
+shows chosen whole sentences, numbered beside its words in the served
+config (`box_short`, by depth; a belt's `box_shorts`, one per name;
+written through `tools/store_writer.py`, a planet's surface's by
+`tools/surface_words.py` from the orrery's `surface_box(..., short=)`).
+The page's words are `sunLabelWords`: the view's cut
+(`roomViewBoxText`, `roomViewBoxDepth`), bulleted, then
+`RoomViews.shorten` keeps the title and the numbered sentences
+(`RoomViews.shortOf`: a depth with no numbers falls back to the row's
+own box where the text shown is whole; a moon's lines are numbered by
+kind, `meta.box_numbering`, from `SolarSystemFigures` childBox). On
+every screen, desktop too. The rows given one: the seven surfaces'
+infer or measure boxes, the Sun's Rotation Axis and Galactic Tide, Earth's
+Outer Radiation Belt, Magnetopause, Magnetotail, Bow Shock and Rotation
+Axis and Equator (its numbers built in `gallery/earth_geometry.js`),
+and Saturn's Pan, Prometheus and Pandora, with Europa on their pattern
+(Dec 20). THE I PANEL keeps every sentence: it prints the whole box for
+each row given a short box, shell or not (`sunInfoBoxLines`). THE BOX IN
+THE BAND ("Go ahead as you proposed"): on a portrait phone the box's
+middle is the band's middle (`sunLabelBandY`: the `.nav-cluster`
+buttons' foot to the views bar's top, or the list button's with no bar;
+the picture's middle where nothing can be measured), and a guide card
+moves clear of it (`guideBoxRect`), not counted in the band. CHECKED by
+the gallery run's Box fit walk (`tools/headless/walk_box_fit.js`, run by
+`run_walk.py fit`): the nine lines, with no view pressed and in each
+view, every box of each line's own rows wrapped at 34 and held to 21
+lines (812 boxes, Dec 20, the tallest the Sun's Corona at 21); the other
+bodies' boxes over the band are printed by name, not failed (27 on Dec
+20: comets, craft, Lagrange points, Pluto; outside this build). Planted:
+the page showing the whole box, caught at Jupiter's line; the page as
+committed before this build fails it at 48 boxes.
 
 ## A box rounds to the night's miss; several orbits a day
 
@@ -3256,13 +3322,15 @@ choice is kept.
   TOP of the list, as the "not drawn" button's tap lands its row, not
   just inside the list's bottom edge.
 - **Step 3's Center on Earth opens the Earth room's World view** (L-578
-  push 7, Tony's ruling of Dec 13, 13:42, his option A): Earth as the
-  front page's Earth line opens it, here in the Solar System room. While
-  the Center on Earth card is up, `ssCentreOn` sets `roomViewsGuest`
-  before Earth's fold is built, so the fold is built as the Earth room
-  builds it, its Sun line kept (`roomViewsBody`). Then
-  `roomViewsGuestOpen` reads Earth's served steps through the room's one
-  reader (`roomViewsOpen`) and shows the first
+  push 7, Tony's ruling of Dec 13, 13:42, his option A; SINCE DEC 19,
+  NIGHT, L-597, any visitor's Center on does: A room's three views, Center
+  on brings the buttons). This bullet records it as built until then:
+  Earth as the front page's Earth line opens it, here in the Solar System
+  room. While the Center on Earth card was up, `ssCentreOn` set
+  `roomViewsGuest` before Earth's fold was built, so the fold was built as
+  the Earth room builds it, its Sun line kept (`roomViewsBody`). Then a
+  function of its own (gone Dec 19) read Earth's served steps through the
+  room's one reader (`roomViewsOpen`) and showed the first
   (World) whole: the crust, the day-night line and the Sun direction, the
   rotation axis unticked, the grid off, the views bar on World, framed as
   the Earth room frames it (the Sun line as long as the Moon's orbit sets
@@ -3312,7 +3380,7 @@ choice is kept.
   top with its tick box shown and its last line under the screen's edge;
   the walk holds the box on screen (`rowStarts`) and taps it. Then
   `comet`: "Your tick put the buttons away. Next, a comet.",
-  its button "Take me there". The guide walk drives it all at each phone size
+  its button "Take me there" (until Dec 19, night; below). The guide walk drives it all at each phone size
   (`earthStepDrive`): the pause timed in the page from the view reaching
   Earth to the views card (2.5 s at least); no box on arrival; Measured's
   crust box in its words; the Hill Sphere's card clear of the box, the
@@ -3325,6 +3393,32 @@ choice is kept.
   press opening no box, the card free to cover the box, the list's button
   opening at the highlighted body, a row told to the guide by its own key,
   a tick leaving the buttons.
+  SINCE DEC 19, NIGHT (L-597, after Tony's phone look; his rulings of 21:56
+  to 23:18). Center on Earth is any Center on Earth (ruling 9): Earth's
+  World view, the Moon drawn, framed on the Moon's orbit as the Earth line
+  opens, the views card after `GUIDE_EARTH_LOOK_MS` as before. A card asks
+  for one action ("Otherwise approved", 21:56), so after the Hill Sphere's
+  tick comes `goto`, placed by the row: "Your tick put the buttons away.
+  Now tap GO TO on the same row to see it and read about it.", ended by
+  the Hill Sphere's box (`wait: "box"`); the tick has closed the crust's
+  box. Then `comet`: "Next, a comet.", its button "Take me there". The
+  views card is passed when no buttons show (a visitor who ticked before
+  Center on Earth gets none; `guideShow`). And the list the visitor opens
+  while a card points at a row ("have the guide visibly scroll the list to
+  that row", 23:18) opens where it lands with no card (`sunDrawerToFocus`),
+  then after `GUIDE_SETTLE_MS` the guide scrolls it to the row in view
+  (`guideScrollSmooth`); the guide's own opening of the list
+  (`guideOpenAt`) still lands at the row, the visitor's scroll cancelled. The guide walk holds the frame
+  to the Earth line's within 5 percent, the Moon as it draws it, the list
+  not yet at the row 150 ms after the button and at it 1.6 s later, the
+  box gone after the tick, the Go To card's words, Go To opening the Hill
+  Sphere's box, the comet card's words; its planted pages since then:
+  Center on Earth bringing no buttons, the World view framed three times
+  wider, the list opened already at the row (a tick leaving the view's
+  box open is the drawer walk's section 50 plant: here the list is closed
+  by a tap outside it, which closes the box first)
+  (the old plants of Center on left plain and the close-up left out are
+  gone with what they tested).
   Leaving Earth (`roomViewsLeave`) puts the grid back only where a view
   left it off; since L-593 no served view does, and a step that keeps
   the grid as shown draws nothing again (`roomViewSet`; it still updates

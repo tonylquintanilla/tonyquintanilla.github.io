@@ -52,6 +52,16 @@
 // (meta.box_parts); a row without them keeps its whole box. worldKeys
 // names a step's rows by the keys a shared link gives them, the one way
 // a planet's line and Center on read what World draws.
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, after
+// Tony's phone look; his rulings of Dec 19, 18:10 to 23:18): a box too
+// tall for the small phone (375 x 667) shows its SHORT box, chosen whole
+// sentences, while the i panel keeps every word. shortOf picks the row's
+// served numbers for the box a view shows (meta.box_short, by the step's
+// box depth; with no view pressed, the row's own text: "see" for a
+// surface, "whole" for any other row), and shorten keeps those bullets of
+// the box as GalleryTextBox.bullets wrote it. The numbers live beside the
+// words they count (the orrery's surface_box(), the served config, or
+// the page's own code for words it builds), never a second copy.
 
 (function (global) {
   "use strict";
@@ -190,10 +200,78 @@
     return out;
   }
 
+  // L-597: is this a short box's numbers, {depth: [1, 3, ...]}? Each depth
+  // one of BOXES; each list sentence numbers counted from 1, rising, none
+  // twice, at least one.
+  function isShort(s) {
+    if (!s || typeof s !== "object" || Array.isArray(s)) { return false; }
+    var keys = Object.keys(s);
+    if (!keys.length) { return false; }
+    return keys.every(function (k) {
+      var v = s[k];
+      if (BOXES.indexOf(k) < 0 || !Array.isArray(v) || !v.length) { return false; }
+      for (var i = 0; i < v.length; i++) {
+        if (typeof v[i] !== "number" || v[i] !== Math.floor(v[i]) || v[i] < 1 ||
+            (i > 0 && v[i] <= v[i - 1])) { return false; }
+      }
+      return true;
+    });
+  }
+
+  // L-597: the short box a shown box takes, or null for the box as it is.
+  // meta: the trace's (box_short; box_numbering where some of the box's
+  // bullets are not the counted sentences; box_cut). box: the depth of
+  // the step pressed, or null with no view pressed. text: the trace's own
+  // text (the whole box); shown: the text the box shows (boxText).
+  // The numbers for the box's depth are used; where the row serves none
+  // for that depth and the box shows its whole text (a ticked row a view
+  // does not cut: Earth's axis in World, a moon at a planet's depth), the
+  // numbers of the row's own box: "see" for a surface, "whole" for any
+  // other row. A surface's World box ("see") counts its description's
+  // sentences as the cut at box_cut.description gives them; the radius
+  // lines after them are always shown.
+  function shortOf(meta, box, text, shown) {
+    if (!meta || typeof meta !== "object" || !isShort(meta.box_short)) { return null; }
+    var own = (meta.box_parts && typeof meta.box_parts === "object") ? "see" : "whole";
+    var d = box || own;
+    if (!meta.box_short[d] && (shown === undefined || shown === text)) { d = own; }
+    var keep = meta.box_short[d];
+    if (!keep) { return null; }
+    var num = (meta.box_numbering && Array.isArray(meta.box_numbering[d]))
+      ? meta.box_numbering[d] : null;
+    if (!num && d === "see" && typeof text === "string" && meta.box_cut &&
+        typeof meta.box_cut.description === "number" && global.GalleryTextBox) {
+      var head = text.slice(0, meta.box_cut.description);
+      var n = global.GalleryTextBox.bullets(head).split("<br>").length - 1;
+      num = [];
+      for (var i = 1; i <= n; i++) { num.push(i); }
+    }
+    return { depth: d, keep: keep.slice(), numbering: num };
+  }
+
+  // L-597: the box's bullets (GalleryTextBox.bullets: the title, then one
+  // bullet to a line, joined by <br>) with only the short box's kept. A
+  // bullet's number is its place after the title, counted from 1, unless
+  // a numbering is given: then numbering[i] is the sentence the bullet at
+  // place i + 1 is, 0 for a line the page builds that is always shown (a
+  // surface's radius line, a held moon's sentence), and a bullet past
+  // the numbering's end is always shown.
+  function shorten(html, short) {
+    if (!short || typeof html !== "string" || !html) { return html; }
+    var lines = html.split("<br>");
+    var out = [lines[0]];
+    for (var i = 1; i < lines.length; i++) {
+      var n = short.numbering
+        ? (i - 1 < short.numbering.length ? short.numbering[i - 1] : 0) : i;
+      if (n === 0 || short.keep.indexOf(n) >= 0) { out.push(lines[i]); }
+    }
+    return out.join("<br>");
+  }
+
   global.RoomViews = {
     BOXES: BOXES, STEP_FIELDS: STEP_FIELDS, STEP_OPTIONAL: STEP_OPTIONAL, ROOMS: ROOMS,
     bodyOf: bodyOf, shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText,
-    worldKeys: worldKeys
+    worldKeys: worldKeys, isShort: isShort, shortOf: shortOf, shorten: shorten
   };
 
 })(typeof window !== "undefined" ? window : globalThis);

@@ -73,6 +73,9 @@
 // Updated November 10, 2026, afternoon, with Anthropic's Claude Opus 5.5
 // (L-515 step 2b, Tony's phone look: a moon's past-span sentence in his
 // words, the orbit's date on JPL's clock, epochText).
+// Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597: a
+// moon's box lines are numbered by kind, and a served box_short rides in
+// its meta with that numbering, so the page shows the short box).
 //
 // THE ORBITAL PERIOD (L-431, build 3, October 14, 2026). Every body's
 // hover prints its orbital period -- Tony, 2026-10-11: "periods are
@@ -1033,11 +1036,20 @@
     var name = (typeof child.name === "string" && child.name) ? child.name : "Moon";
     var lines = [name];
     var meta = {};
+    // L-597 (Tony's rulings of Dec 19: every box fits the small phone; a
+    // short box is chosen sentences, stored as numbers beside the words):
+    // each line after the name is numbered by its kind, so a served
+    // box_short names the same sentence whatever else the box holds:
+    // 1 the description, 2 the distance, 3 how near it is drawn, 4 the
+    // prediction, 5 the rounding's sentence, 6 the period; 0 a line always
+    // shown (a held moon's sentence, the span past what the night checked).
+    var slots = [];
+    function put(line, slot) { lines.push(line); slots.push(slot); }
     // The orrery's words, link and period, copied by the objects mirror;
     // a moon the orrery does not key yet has none: listed in unserved.
     var unserved = [];
     if (typeof child.description === "string" && child.description) {
-      lines.push(child.description);
+      put(child.description, 1);
       meta.about = child.description;
     } else {
       unserved.push("description");
@@ -1050,7 +1062,7 @@
     // L-525: a moon JPL did not answer is held at its last build; the
     // room hands the hold in (its served one, or the ?hold= knob's).
     var held = heldLine(hold === undefined ? child.hold : hold, child.trust, name);
-    if (held.line) { lines.push(held.line); }
+    if (held.line) { put(held.line, 0); }
     else if (held.why) { warnings.push(name + ": " + held.why); }
     // L-557, L-558: the distance rounded to the night's measured miss
     // (child.measure, the driver's), and Q's second figure where it is
@@ -1068,9 +1080,9 @@
     var predicted = predictionSentence(child.prediction);
     if (predicted && typeof words === "function") { predicted = words(predicted); }
     if (dist.line) {
-      lines.push(dist.line + ".");
+      put(dist.line + ".", 2);
       if (dist.drawnText) {
-        lines.push(DRAWN_WORDS(dist.drawnText));
+        put(DRAWN_WORDS(dist.drawnText), 3);
         // E2 in the i panel (Dec 1, 11:26), or its variant for a moon
         // given several orbits a day (Dec 2, 16:17).
         meta.detail = (measure.basis === "orbit_list" &&
@@ -1080,21 +1092,21 @@
                           measure.spacing_hours, dist.drawnText)
           : E2_WORDS(name, parentName, dist.drawnText);
       }
-      if (predicted) { lines.push(predicted); }
+      if (predicted) { put(predicted, 4); }
       var span = spanText(measure && measure.span_days);
       var dated = epochText(measure && measure.orbit_epoch_jd);
-      if (past && span && dated) { lines.push(SPAN_WORDS(span, dated)); }
+      if (past && span && dated) { put(SPAN_WORDS(span, dated), 0); }
       else if (past) { warnings.push(name + ": past what the night checked, whose span is not served"); }
       // L-560: the one sentence for what set the rounding, none where the
       // moon's own row sets it (the box's shape, 2026-11-27, 20:36).
-      if (dist.note) { lines.push(dist.note); }
+      if (dist.note) { put(dist.note, 5); }
       if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
     } else if (dist.note) {
-      if (predicted) { lines.push(predicted); }
-      lines.push(dist.note);
+      if (predicted) { put(predicted, 4); }
+      put(dist.note, 5);
       if (dist.accuracyWhy) { warnings.push(name + ": " + dist.accuracyWhy); }
     } else {
-      if (predicted) { lines.push(predicted); }
+      if (predicted) { put(predicted, 4); }
       warnings.push(name + ": no distance shown -- " + dist.why);
     }
     if (child.prediction && !predicted) {
@@ -1102,7 +1114,7 @@
     }
     var per = periodLine(child.period);
     if (per.line) {
-      lines.push(per.line);
+      put(per.line, 6);
     } else if (per.warning) {
       warnings.push(name + ": " + per.warning);
     } else {
@@ -1114,6 +1126,12 @@
     // entry serves a check (Io, Europa and Ganymede), the line naming it
     // (Dec 2, 12:28) and, under it, the paper with its full address.
     meta.citations = panelCitations(child, name);
+    // L-597: the served short box, and the numbering it is read by.
+    if (child.box_short && typeof child.box_short === "object" &&
+        !Array.isArray(child.box_short)) {
+      meta.box_short = child.box_short;
+      meta.box_numbering = { whole: slots };
+    }
     // Not a warning: the box is honest without them (it prints what it is
     // given), and the room's notes are for what it could not draw. The
     // Solar System figures check prints every moon's list each run, so

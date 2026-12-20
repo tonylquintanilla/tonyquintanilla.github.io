@@ -87,7 +87,10 @@ const WORDS = {
   views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
   // L-597, Tony's "Approved" (Dec 19, 14:06).
   hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
-  comet: "Your tick put the buttons away. Next, a comet.",
+  // L-597, Tony's "Otherwise approved" (Dec 19, 21:56): Go To, a card of
+  // its own, and the comet card shortened.
+  goto: "Your tick put the buttons away. Now tap GO TO on the same row to see it and read about it.",
+  comet: "Next, a comet.",
   go: "Take me there",
   halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
   end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -142,7 +145,7 @@ function cases(G) {
   const eq = (got, want, what) => { if (got !== want) { f.push(what + ": got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want)); } };
 
   // ---- the steps, in order, each ended only by its own action ----
-  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,views,hill,comet,halley,end", "the cards in order");
+  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,views,hill,goto,comet,halley,end", "the cards in order");
   const g = G.create();
   eq(g.card().id, "turn", "the guide opens on step 1");
   eq(G.label(g.card()), "Step 1 of 5", "step 1's label");
@@ -178,6 +181,15 @@ function cases(G) {
   eq(g.signal("tick", "moon", true), false, "the Moon ticked is not the Hill Sphere");
   eq(g.signal("view", "everything", true), false, "a view does not end the Hill Sphere's card");
   eq(g.signal("tick", "earth.hill_sphere", true), true, "the Hill Sphere ticked ends its card");
+  // L-597: Go To on the same row, its own card, ended by the row's box.
+  eq(g.card().id, "goto", "then the Go To card");
+  eq(G.label(g.card()), "Step 4 of 5", "Go To is still step 4");
+  eq(g.card().row, "earth.hill_sphere", "the Go To card points at the Hill Sphere's row");
+  eq(g.signal("tick", "earth.hill_sphere", true), false, "another tick does not end the Go To card");
+  eq(g.signal("box", "earth"), false, "Earth's box is not the Hill Sphere's");
+  eq(g.signal("box", "earth.hill_sphere"), true, "the Hill Sphere's box ends the Go To card");
+  eq(G.doneBy(G.STEPS[6], { box: "earth.hill_sphere" }), true, "the Hill Sphere's box already open");
+  eq(G.doneBy(G.STEPS[6], { box: null }), false, "no box: the Go To card waits");
   eq(g.card().id, "comet", "then step 4's Take me there card");
   eq(G.label(g.card()), "Step 4 of 5", "Take me there is still step 4");
   eq(g.card().button, "go", "Take me there has its button");

@@ -76,6 +76,11 @@
 // Dec 19 -- the views card first ("Tap Measured."), then a tick of Earth's
 // Hill Sphere (WORDS.hill, the "hill" card, keyed earth.hill_sphere), then
 // Take me there (WORDS.comet); the Moon's card is gone.
+// Updated December 19, 2026, night, with Anthropic's Claude Opus 5.5
+// (L-597, after Tony's phone look; his "Otherwise approved" of 21:56): a
+// card asks for one action, so Go To has its own card after the tick
+// (WORDS.goto, the "goto" card, waiting for the Hill Sphere's box), and
+// the comet card is "Next, a comet."
 (function (root) {
     "use strict";
 
@@ -107,7 +112,11 @@
         // rule, then Take me there. The Hill Sphere card glosses the term in
         // his approved words; the box's served words carry the source.
         hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
-        comet: "Your tick put the buttons away. Next, a comet.",
+        // L-597 (Tony's "Otherwise approved", Dec 19, 21:56): Go To, a card
+        // of its own, and the comet card shortened. GO TO is the row's own
+        // button as the screen shows it.
+        goto: "Your tick put the buttons away. Now tap GO TO on the same row to see it and read about it.",
+        comet: "Next, a comet.",
         go: "Take me there",
         halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
         end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -269,6 +278,8 @@
         // L-597: a row of a fold's shells is named by its address key
         // (the page's guideGroupKey finds its row).
         { id: "hill",   step: 4, words: "hill",   wait: "tick",    key: "earth.hill_sphere", row: "earth.hill_sphere", place: "drawer" },
+        // L-597: Go To on the same row opens its box, which ends the card.
+        { id: "goto",   step: 4, words: "goto",   wait: "box",     key: "earth.hill_sphere", row: "earth.hill_sphere", place: "drawer" },
         { id: "comet",  step: 4, words: "comet",  wait: "go",      button: "go",  place: "top" },
         { id: "halley", step: 5, words: "halley", wait: "box",     key: "halley", ring: "halley", place: "away" },
         { id: "end",    step: 6, words: "end",    wait: "explore", button: "explore", place: "top" }
