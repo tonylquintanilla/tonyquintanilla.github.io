@@ -1,10 +1,10 @@
 {
   "_comment": "Written by daily_run.py --night on a clean night only (L-485), so this is the website's last clean run. A red night writes nothing: its record is the run's log on GitHub.",
   "schema": 1,
-  "clean_run_utc": "2026-12-19T17:26:20.196596+00:00",
-  "started_utc": "2026-12-19T17:10:20.766801+00:00",
+  "clean_run_utc": "2026-12-20T14:54:50.797215+00:00",
+  "started_utc": "2026-12-20T14:35:49.053737+00:00",
   "where": "GitHub Actions",
-  "orrery_pulled": "284031f5f0d721e8b5831823ce8cc47a599f5192",
+  "orrery_pulled": "b710657744eb55e5654e8ef9dc7be7c87c169394",
   "pulls_asked": "with the run's GITHUB_TOKEN",
   "swap_log_line": {
     "attempts": {
@@ -15,11 +15,11 @@
     "mode": "nightly",
     "outcome": "ok",
     "reached": "staging_to_live",
-    "run_id": "20261219T171025Z",
-    "time": "2026-12-19T17:12:58.776018+00:00"
+    "run_id": "20261220T143553Z",
+    "time": "2026-12-20T14:38:29.065469+00:00"
   },
-  "run_records": "Run records: carried 239 of 239, plus tonight's: 20261219T171025Z.json.",
-  "served_files_changed": 152,
+  "run_records": "Run records: carried 240 of 240, plus tonight's: 20261220T143553Z.json.",
+  "served_files_changed": 291,
   "holds": [],
   "notes_removed": [],
   "steps": [
@@ -31,7 +31,7 @@
     {
       "step": "Pulls from the orrery",
       "result": "ok",
-      "seconds": 3.1
+      "seconds": 2.7
     },
     {
       "step": "Pull matches push (runner)",
@@ -41,7 +41,7 @@
     {
       "step": "Cache builder",
       "result": "exit 0",
-      "seconds": 154.7
+      "seconds": 157.2
     },
     {
       "step": "Run records",
@@ -51,7 +51,7 @@
     {
       "step": "Maintenance run, night pass",
       "result": "exit 0",
-      "seconds": 798.3
+      "seconds": 979.8
     }
   ],
   "rows": [
@@ -60,7 +60,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/constants_export.json, data/constants_export.sha",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "row": "Config mirror",
@@ -74,7 +74,7 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/objects_export.json, data/objects_export.sha",
-      "seconds": 0.6
+      "seconds": 0.4
     },
     {
       "row": "Objects mirror",
@@ -88,14 +88,14 @@
       "kind": "generator",
       "verdict": "PASS",
       "note": "no change to data/drawings/hills_cloud.json, data/drawings/van_allen_belts.json, data/drawings/earth_exosphere.json, data/drawings/pulled_at.sha",
-      "seconds": 1.3
+      "seconds": 0.7
     },
     {
       "row": "Cache builder suite",
       "kind": "checker",
       "verdict": "PASS",
       "note": "PASS (763 checks, 0 failures)",
-      "seconds": 74.5
+      "seconds": 71.0
     },
     {
       "row": "Pole of date",
@@ -116,7 +116,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "All 646 store-writer checks passed: an allow list that lets through only a shell's words, a belt's words and the arrival settings, the rooms section's included; a no-edit round trip; one line per change; empty words handled; a refused batch writing nothing; awkward text; and the shell list matching the cache check's rule.",
-      "seconds": 58.4
+      "seconds": 60.6
     },
     {
       "row": "Store editor suite",
@@ -164,7 +164,7 @@
       "row": "Pointer join",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "Every link is accounted for: 275 link(s) against orrery 284031f5, 0 fallback named; read check: 66 of 66 measured rows reached carry a read.",
+      "note": "Every link is accounted for: 275 link(s) against orrery b7106577, 0 fallback named; read check: 66 of 66 measured rows reached carry a read.",
       "seconds": 0.1
     },
     {
@@ -199,21 +199,21 @@
       "row": "Curve error",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "CURVE ERROR: ok -- 3001 points held out across 21 served files, and 2 capture craft held to JPL's own points, none missed by more than its printed error",
-      "seconds": 0.8
+      "note": "CURVE ERROR: ok -- 3014 points held out across 21 served files, and 2 capture craft held to JPL's own points, none missed by more than its printed error",
+      "seconds": 0.9
     },
     {
       "row": "Kepler solver",
       "kind": "checker",
       "verdict": "PASS",
       "note": "KEPLER SOLVER: pass -- every e below 1 and every M solved to 1e-09 rad, a solve that cannot finish raises",
-      "seconds": 4.8
+      "seconds": 4.6
     },
     {
       "row": "Drawings",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery 284031f5; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
+      "note": "DRAWINGS: PASS -- 34 of 34 planted faults caught; pulled at orrery b7106577; earth_exosphere 1500 dots, round, sha256 6112639fb2cd; galactic_tide 5000 dots, about the galactic pole, sha256 950a7511f0b5; hills_cloud 3600 dots, tilt 31.0 deg, sha256 4d3e85616645; main_belt 6000 dots, tilt 0.2 deg, sha256 712caffec391; outer_oort_cloud 2736 dots, between its edges, sha256 2f7ab88ee113; sun_corona 2500 dots, round, sha256 e2b57ccbc8a4; van_allen_belts 3200 dots, tilt 0.4 deg, sha256 75274e84f840; zodiacal_dust 3000 dots, tilt 2.8 deg, sha256 995f13a056e8",
       "seconds": 0.5
     },
     {
@@ -291,7 +291,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the rule's 43 worked cases and 14 planted faults (L-560); 8 worked cases, 65 drawer rows matched to their accuracy rows, 64 served distances; Uranus, Neptune and Pluto print to JPL's ten-thousands place; 6 period cases and 64 served periods printed as the orrery printed them; 5 orbit-line cases and 64 served orbit lines; 3 path cases and 34 served paths, spacecraft and comets ===",
-      "seconds": 0.3
+      "seconds": 0.2
     },
     {
       "row": "Far lines",
@@ -305,7 +305,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the arrows point the way the points run, sit ahead of the body, stay in the view, and the page places them ===",
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "row": "Solar System drawer",
@@ -354,7 +354,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: a shared link is cleaned to a scene's address, each thing taken off named; a link that cannot be a scene is refused; a key no row has is named; a link already on a card is refused; and every scene in the metadata is clean ===",
-      "seconds": 0.4
+      "seconds": 0.3
     },
     {
       "row": "Link cards",
@@ -382,14 +382,14 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "AS-BUILT NAMES: ok -- every name examined on the 2 pages is in the code",
-      "seconds": 0.4
+      "seconds": 0.3
     },
     {
       "row": "Source list",
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: the i panel's sources are a list, every address a link, and its words are one sentence to a bullet ===",
-      "seconds": 0.2
+      "seconds": 0.1
     },
     {
       "row": "Drawer order",
@@ -417,7 +417,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "=== PASS: past the served window a room asks for the window's last minute, the resolver accepts it and refuses the minute asked, and the page says so ===",
-      "seconds": 0.2
+      "seconds": 0.1
     },
     {
       "row": "Scene address",
@@ -437,50 +437,50 @@
       "row": "Drawer walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "DRAWER WALK: PASS -- 501 checks on the real page, the scene at 2026-12-19 17:15 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 66 red (121 s)",
-      "seconds": 121.4
+      "note": "DRAWER WALK: PASS -- 544 checks on the real page, the scene at 2026-12-20 14:40 UTC; planted fault (an ended mission's last day one day early) caught, 7 of 66 red (180 s)",
+      "seconds": 179.9
     },
     {
       "row": "Clock walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-19 17:17 UTC and the window's last minute 2027-03-17 16:28 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (7 s)",
-      "seconds": 6.8
+      "note": "CLOCK WALK: PASS -- solar-system 13 of 13, earth 10 of 10 checks on the real page, at 2026-12-20 14:43 UTC and the window's last minute 2027-03-18 13:53 UTC; planted fault (the freeze that never answers) caught in solar-system, 7 of 13 red, all in the frozen step (6 s)",
+      "seconds": 6.5
     },
     {
       "row": "Reset walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "RESET WALK: PASS -- sun reset: 33 checks, all pass (frame +/-0.008956 AU); earth reset: 33 checks, all pass (frame +/-0.004227 AU), the scene at 2026-12-19 17:17 UTC; planted fault (Reset that leaves the visitor's ticks) caught, 6 red line(s), the first: FAIL Reset 1: ticks 11111111111111111111111111111111010001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 (56 s)",
-      "seconds": 55.8
+      "note": "RESET WALK: PASS -- sun reset: 33 checks, all pass (frame +/-0.008956 AU); earth reset: 33 checks, all pass (frame +/-0.004249 AU), the scene at 2026-12-20 14:44 UTC; planted fault (Reset that leaves the visitor's ticks) caught, 6 red line(s), the first: FAIL Reset 1: ticks 11111111111111111111111111111111010001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 (54 s)",
+      "seconds": 54.1
     },
     {
       "row": "Held walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "HELD-BODY WALK: PASS -- HELD WALK: 10 of 10 passed, the scene at 2026-12-19 17:18 UTC; planted fault (a held body's box without its held sentence) caught, 4 red line(s), the first: FAIL upright: ?hold=halley puts the sentence in Halley's box, as a bullet: (11 s)",
-      "seconds": 10.9
+      "note": "HELD-BODY WALK: PASS -- HELD WALK: 10 of 10 passed, the scene at 2026-12-20 14:44 UTC; planted fault (a held body's box without its held sentence) caught, 4 red line(s), the first: FAIL upright: ?hold=halley puts the sentence in Halley's box, as a bullet: (10 s)",
+      "seconds": 10.3
     },
     {
       "row": "Encounter walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "ENCOUNTER WALK: PASS -- === PASS: 32 of 32 ===, the scene at 2026-12-19 17:18 UTC; planted fault (Back to Earth without its room's address) caught, 1 red line(s), the first: FAIL the top bar's way back: Back to Earth, to the room centred on Earth (14 s)",
-      "seconds": 13.8
+      "note": "ENCOUNTER WALK: PASS -- === PASS: 32 of 32 ===, the scene at 2026-12-20 14:45 UTC; planted fault (Back to Earth without its room's address) caught, 1 red line(s), the first: FAIL the top bar's way back: Back to Earth, to the room centred on Earth (14 s)",
+      "seconds": 13.6
     },
     {
       "row": "Scene walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "SCENE WALK: PASS -- LINE SCENES: 351 checks, all pass, the scene at 2026-12-19 17:18 UTC; planted fault (Nereid added to Neptune's World) caught, 7 red line(s), the first: FAIL neptune: drawn on arrival is not R2's and R4's list; drawn and not listed: Nereid (421 s)",
-      "seconds": 421.4
+      "note": "SCENE WALK: PASS -- LINE SCENES: 358 checks, all pass, the scene at 2026-12-20 14:45 UTC; planted fault (Nereid added to Neptune's World) caught, 7 red line(s), the first: FAIL neptune: drawn on arrival is not R2's and R4's list; drawn and not listed: Nereid (551 s)",
+      "seconds": 551.3
     },
     {
       "row": "Surface walk",
       "kind": "checker",
       "verdict": "PASS",
-      "note": "SURFACE WALK: PASS -- the orrery is not beside the website, so the record stands unchecked against its words now; SURFACE SENTENCES: 52 checks, all pass; 156 sentences of 7 surfaces to the letter, as the orrery's b05ec10b says them, the scene at 2026-12-19 17:25 UTC; planted fault (What we infer printed under What we measure) caught, 2 red line(s), the first: FAIL mercury, What we measure: 8 sentences on the page, 3 in the orrery's (16 s)",
-      "seconds": 16.5
+      "note": "SURFACE WALK: PASS -- the orrery is not beside the website, so the record stands unchecked against its words now; SURFACE SENTENCES: 52 checks, all pass; 156 sentences of 7 surfaces to the letter, as the orrery's b05ec10b says them, the scene at 2026-12-20 14:54 UTC; planted fault (What we infer printed under What we measure) caught, 2 red line(s), the first: FAIL mercury, What we measure: 8 sentences on the page, 3 in the orrery's (16 s)",
+      "seconds": 15.6
     },
     {
       "row": "Guest book",
@@ -508,7 +508,7 @@
       "kind": "checker",
       "verdict": "PASS",
       "note": "SERVED LIST: all 8 checks passed (the real list, the typed list free of positions files, and 6 planted faults caught)",
-      "seconds": 0.7
+      "seconds": 0.6
     },
     {
       "row": "Artifact 1 assembler",
@@ -535,5 +535,5 @@
       "why": "writes MODULE_ATLAS.md and MODULE_INDEX.md, which are documents; the night commits no page or word (Tony's R1, 2026-10-25)"
     }
   ],
-  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/50515410951"
+  "run_log": "https://github.com/tonylquintanilla/tonyquintanilla.github.io/actions/runs/50638181956"
 }
