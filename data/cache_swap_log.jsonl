@@ -203,3 +203,4 @@
 {"attempts": {"live_to_prev": 1, "staging_to_live": 1}, "error": null, "mode": "nightly", "outcome": "ok", "reached": "staging_to_live", "run_id": "20261220T143553Z", "time": "2026-12-20T14:38:29.065469+00:00"}
 {"attempts": {"live_to_prev": 1, "staging_to_live": 1}, "error": null, "mode": "nightly", "outcome": "ok", "reached": "staging_to_live", "run_id": "20261220T152301Z", "time": "2026-12-20T15:26:48.741706+00:00"}
 {"attempts": {"live_to_prev": 1, "staging_to_live": 1}, "error": null, "mode": "nightly", "outcome": "ok", "reached": "staging_to_live", "run_id": "20261220T172322Z", "time": "2026-12-20T17:27:00.840065+00:00"}
+{"attempts": {"live_to_prev": 1, "staging_to_live": 2}, "error": null, "mode": "nightly", "outcome": "ok", "reached": "staging_to_live", "run_id": "20261221T022355Z", "time": "2026-12-21T02:27:48.636854+00:00"}

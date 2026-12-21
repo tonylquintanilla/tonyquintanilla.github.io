@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "7eaad8f4dd440279249ff04175b6c1d3df9a578d",
+ "orrery_sha": "c1c577167011927d71aadf7e48e07fc1321758a3",
  "headings": [
   "What we see",
   "What we measure",
@@ -148,9 +148,9 @@
     "Deeper down, the Galileo probe found the atmosphere at 429 kelvin where the pressure was 22 bar."
    ],
    "infer": [
-    "Radio signals passing through Jupiter's atmosphere give its radius directly at a higher level, where the pressure is 100 millibar, a tenth of a bar.",
-    "The radius at the 1 bar level, lower down, is worked out from the radius at that higher level, not measured directly.",
-    "A later reading of the Voyager 1 radio measurements gives 170.3 kelvin at one place and 167.3 kelvin at another, at this level.",
+    "Radio signals passing through Jupiter's atmosphere give its radius directly where the pressure is 100 millibar, a tenth of a bar.",
+    "The radius at the 1 bar level, lower down, is worked out from the radius at 100 millibar, not measured directly.",
+    "A later reading of the Voyager 1 radio measurements gives 170.3 kelvin at one place and 167.3 kelvin at another, at the 1 bar level.",
     "Each figure is give or take 3.8 kelvin.",
     "Each of these temperatures was measured at one place.",
     "How well they stand for the whole planet is unclear.",
@@ -207,7 +207,7 @@
     "Saturn's amount of helium is very uncertain.",
     "A 2019 model uses 142.7 kelvin at this level.",
     "A 2023 paper says that figure is the 135 kelvin corrected for a change in the amount of helium.",
-    "The Voyager and Pioneer 11 data on Saturn's size are for a higher level, where the pressure is 100 millibar, a tenth of a bar.",
+    "The Voyager and Pioneer 11 data on Saturn's size are for the level where the pressure is 100 millibar, a tenth of a bar.",
     "One study of Saturn prefers to use the 1 bar level as the outer boundary."
    ],
    "short": {
