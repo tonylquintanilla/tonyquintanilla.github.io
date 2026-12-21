@@ -350,6 +350,11 @@ Module updated: December 19, 2026 with Anthropic's Claude Opus 5.5
 tools/headless/run_walk.py fit, holds every text box of the nine lines,
 in every view, to the small phone's band; its dashboard button is owed
 in the orrery, with the Scene and Surface walks' (L-550).)
+Module updated: December 20, 2026 with Anthropic's Claude Opus 5.5
+(L-597, Tony's "Yes" of 18:11 to the plan's first part): NIGHT_ARGS hands
+the Box fit walk --night, so at night a box over the band is named in the
+row's line and does not fail the night (L-525: a hold lengthens a box);
+by day it fails as before.)
 """
 
 import hashlib
@@ -446,6 +451,12 @@ NIGHT_SKIPS = {
 # the night's run can require them.
 NIGHT_ARGS = {
     "Curve error": ["--night"],
+    # L-597, Tony's "Yes" of Dec 20, 2026, 18:11: at night a box over the
+    # small phone's band is named, not failed. A night that holds a body
+    # (L-525) gives its box the held sentence and runs the pass again; the
+    # walk must not fail the night on the box the hold made longer. By day
+    # the row fails as before (tools/headless/run_walk.py, "night").
+    "Box fit walk": ["--night"],
 }
 
 # L-525 (hold the bad data), made general by Tony's words of Dec 12, 2026,

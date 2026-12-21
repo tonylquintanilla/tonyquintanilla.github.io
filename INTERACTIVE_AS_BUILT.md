@@ -2980,7 +2980,16 @@ lines (812 boxes, Dec 20, the tallest the Sun's Corona at 21); the other
 bodies' boxes over the band are printed by name, not failed (27 on Dec
 20: comets, craft, Lagrange points, Pluto; outside this build). Planted:
 the page showing the whole box, caught at Jupiter's line; the page as
-committed before this build fails it at 48 boxes.
+committed before this build fails it at 48 boxes. AT NIGHT (Tony's "Yes"
+of Dec 20, 18:11, the plan's first part): the gallery run's night pass
+hands the walk `--night` (`NIGHT_ARGS`), and a box of the nine lines over
+the band is printed by name ("OVER ...", and in the row's line) and does
+not fail the night, since a night that holds a body (L-525) gives its
+box the held sentence and runs the pass again; every other check still
+fails, and the planted page is walked by the day's rule every night. By
+day the walk fails as before. `--hold=<slug>` opens each line with the
+page's `&hold=` knob, to plant a held box by hand: on Dec 20 a held Io
+ran to 25 lines, red by day and named at night.
 
 ## A box rounds to the night's miss; several orbits a day
 

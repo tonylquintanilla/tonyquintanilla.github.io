@@ -32,6 +32,19 @@
 // HEAD:interactive.html), with no sunLabelWords, it measures that page's
 // boxes whole, as the page drew them.
 //   node tools/headless/walk_box_fit.js . <payload.json> [planted page]
+//        [--night] [--hold=<slug>[,<slug>]]
+//
+// AT NIGHT (--night; L-597, Tony's "Yes" of Dec 20, 2026, 18:11, to the
+// plan's first part): a box of the nine lines' own rows over the band is
+// printed by name, "OVER <line>, <view>: <row> ...", and does not fail
+// the walk; the last line names them. Why: a night that holds a body
+// (L-525 (hold the bad data), his ruling of Dec 12, 20:22: one body is
+// not cause to fail the whole night) gives its box the held sentence and
+// runs the pass again, and a walk that failed on that longer box would
+// fail the night. Every other check still fails at night. By day, with
+// no --night, a box over the band fails as before. --hold=<slug> opens
+// each line with the page's Mode 5 knob, &hold=<slug>, so a held box can
+// be planted by hand (the night's own holds come in the served data).
 //
 // Written December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597,
 // after Tony's phone look; his "Go ahead as you proposed": "the check
@@ -43,15 +56,20 @@ const fails = []; let n = 0;
 function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } return !!c; }
 
 (async () => {
-  const [root, payload, plantedPage] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const [root, payload, plantedPage] = argv.filter(a => !a.startsWith("--"));
+  const night = argv.indexOf("--night") >= 0;
+  const holdArg = argv.filter(a => a.startsWith("--hold="));
+  const hold = holdArg.length ? "&hold=" + encodeURIComponent(holdArg[0].slice(7)) : "";
   const settle = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
   const lines = [["sun", "sun", ""], ["earth", "earth", ""]]
     .concat(PLANETS.map(p => [p, "solar-system", "&scene=" + p]));
   const said = [];
   let measured = 0, tallest = { lines: 0, what: "" };
   const otherOver = {};   // a body not of a line's own rows: its lines, with no view
+  const nightOver = [];   // at night, a line's own box over the band: named, not failed
   for (const [name, room, query] of lines) {
-    const opts = { query: query };
+    const opts = { query: query + hold };
     if (plantedPage) { opts.page = plantedPage; }
     const w = await h.boot(root, room, payload, opts);
     await settle();
@@ -95,8 +113,13 @@ function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } 
       const view = b.view || "no view";
       if (b.lines > top) { top = b.lines; }
       if (b.lines > tallest.lines) { tallest = { lines: b.lines, what: name + ", " + view + ": " + b.row }; }
-      if (!ok(b.lines <= band, name + ", " + view + ": " + b.row + " runs to " + b.lines +
-              " lines; the small phone's band holds " + band)) { over++; }
+      const what = name + ", " + view + ": " + b.row + " runs to " + b.lines +
+                   " lines; the small phone's band holds " + band;
+      if (night && b.lines > band) {
+        n++; over++;
+        nightOver.push(name + ", " + view + ": " + b.row + " " + b.lines);
+        console.log("  OVER " + what + " (named at night, not failed)");
+      } else if (!ok(b.lines <= band, what)) { over++; }
     });
     ok(h.errors.length === 0, name + ": errors: " + h.errors.join(" | ").slice(0, 400));
     measured += got.length;
@@ -114,7 +137,12 @@ function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } 
     console.log("BOX FIT: " + fails.length + " of " + n + " checks FAIL");
     process.exit(1);
   }
-  console.log("BOX FIT: " + n + " checks, all pass; " + measured + " boxes of the nine lines' own rows fit the " +
+  const tonight = !night ? "" : nightOver.length
+    ? "; AT NIGHT " + nightOver.length + " of their boxes over the band, named, not failed (L-525): " +
+      nightOver.join(", ")
+    : "; at night, none of their boxes over the band";
+  console.log("BOX FIT: " + n + " checks, all pass; " + (measured - nightOver.length) + " of " + measured +
+              " boxes of the nine lines' own rows fit the " +
               "small phone's band, the tallest " + tallest.lines + " lines (" + tallest.what + "); " + names.length +
-              " other bodies' boxes over it, named above");
+              " other bodies' boxes over it, named above" + tonight);
 })().catch(function (e) { console.log("WALK FAILED:", e.message); console.log(h.errors.join("\n").slice(0, 2000)); process.exit(1); });

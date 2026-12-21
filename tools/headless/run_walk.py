@@ -11,6 +11,7 @@ the website's maintenance run, or install the library they need.
     python tools/headless/run_walk.py scene      the front page's line scenes
     python tools/headless/run_walk.py surface    the planets' surfaces' words
     python tools/headless/run_walk.py fit        every box fits the small phone
+    python tools/headless/run_walk.py fit --night  the same, as the night runs it
     python tools/headless/run_walk.py --install  the library, once
 
 The gallery run's rows "Drawer walk" and "Clock walk" run this, at night
@@ -139,6 +140,13 @@ Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597, after
 Tony's phone look): the box fit walk, walk_box_fit.js, every text box of
 the nine lines, in every view, held to the small phone's band; planted,
 the page showing the whole box where a short box is served.
+Updated December 20, 2026 with Anthropic's Claude Opus 5.5 (L-597, Tony's
+"Yes" of 18:11 to the plan's first part): fit --night, which the gallery
+run's night pass hands it (NIGHT_ARGS). On the real page a box of the nine
+lines over the band is named, not failed, so a night that holds a body
+(whose box gains the held sentence) is not failed by it (L-525, his ruling
+of Dec 12, 20:22); the planted page is walked by the day's rule and must
+still fail. By day the walk is unchanged.
 """
 
 import datetime
@@ -274,6 +282,11 @@ WALKS = {
         "old": "return RV.shorten(words, RV.shortOf(m.meta, roomViewBoxDepth(m), m.text[0], shown));",
         "new": "return words;",
         "caught": "FAIL jupiter",
+        # L-597, Tony's "Yes" of Dec 20, 18:11: at night (the gallery
+        # run's NIGHT_ARGS hands --night) the real page's boxes over the
+        # band are named, not failed; the planted page is walked by the
+        # day's rule every night, so the band's check is shown live.
+        "night": True,
     },
 }
 
@@ -467,7 +480,7 @@ def fail_lines(text):
     return [l.strip() for l in lines[at + 1:] if l.strip()]
 
 
-def run(name, library=None):
+def run(name, library=None, night=False):
     walk = WALKS[name]
     title = walk["title"]
     started = time.time()
@@ -491,12 +504,12 @@ def run(name, library=None):
           "has them, in %s" % (count, library))
     folder = tempfile.mkdtemp(prefix="po_walks_")
     try:
-        return _walk(name, walk, title, node, library, folder, started)
+        return _walk(name, walk, title, node, library, folder, started, night)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def _walk(name, walk, title, node, library, folder, started):
+def _walk(name, walk, title, node, library, folder, started, night=False):
     root = ROOT
     now = minute_now()
     planted, why = plant(root, walk, folder)
@@ -504,7 +517,8 @@ def _walk(name, walk, title, node, library, folder, started):
         print("%s: FAIL -- %s" % (title, why))
         return 1
     if "cases" in walk:
-        return _walk_cases(walk, title, node, library, folder, started, root, now, planted)
+        return _walk_cases(walk, title, node, library, folder, started, root, now, planted,
+                           night)
     if name == "drawer":
         scene = os.path.join(folder, "scene_solar_system_now.json")
         ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", now, scene)
@@ -573,10 +587,12 @@ def _walk(name, walk, title, node, library, folder, started):
     return 0
 
 
-def _walk_cases(walk, title, node, library, folder, started, root, now, planted):
+def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
+                night=False):
     """The reset, held and encounter walks (L-578 part H): each case on the
     real page must pass; the planted case on the planted page must fail
-    with a red line holding walk["caught"]."""
+    with a red line holding walk["caught"]. At night a walk that takes it
+    (walk["night"]) is handed --night on the real page only (L-597)."""
     scene = os.path.join(folder, "scene_solar_system_now.json")
     ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", now, scene)
     if not ok:
@@ -599,7 +615,8 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted)
     for case in walk["cases"]:
         named = " ".join(a for a in case if a != "<scene>")
         print("  the real page%s:" % ((", " + named) if named else ""))
-        code, out = node_walk(root, node, walk["script"], args(case), library)
+        code, out = node_walk(root, node, walk["script"],
+                              args(case) + (["--night"] if night else []), library)
         last = [l.strip() for l in out.splitlines() if l.strip()]
         last = last[-1] if last else "(no output)"
         # The Reset walk's last line carries every tick as a digit; the
@@ -677,7 +694,10 @@ def main(argv):
         return install()
     if len(argv) == 2 and argv[1] in WALKS:
         return run(argv[1])
-    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | surface | --install")
+    if len(argv) == 3 and argv[2] == "--night" and WALKS.get(argv[1], {}).get("night"):
+        return run(argv[1], night=True)
+    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | surface "
+          "| fit [--night] | --install")
     return 2
 
 
