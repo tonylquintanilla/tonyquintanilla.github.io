@@ -636,11 +636,15 @@ function sentences(text) {
     "over, the orbit's date on JPL's clock (L-515 ruling 18; Tony's words of 2026-11-10)";
   const GSF = global.SolarSystemFigures;
   GSF.SPAN_MONTHS.forEach(function (m) {
-    ["# " + m + " #, midnight", "# " + m + " #"].forEach(function (dated) {
+    // L-597 (Tony's approval of Dec 20): the date on JPL's clock, no
+    // "midnight", as orbitDateText writes it; and the span sentence after
+    // a held one of the same date, which says "that date".
+    ["# " + m + " # on JPL's clock"].forEach(function (dated) {
       // L-514, 2026-11-15: and the singular, as spanText writes a span
       // that rounds to one (Phobos's, 0.96 hours, prints "1 hour").
       ["# hours", "# days", "# hour", "# day"].forEach(function (span) {
         ALLOWED.push([GSF.SPAN_WORDS(span, dated), why]);
+        ALLOWED.push([GSF.SPAN_AFTER_HELD_WORDS(span), why]);
       });
     });
   });

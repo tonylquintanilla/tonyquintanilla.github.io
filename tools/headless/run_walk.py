@@ -147,6 +147,10 @@ lines over the band is named, not failed, so a night that holds a body
 (whose box gains the held sentence) is not failed by it (L-525, his ruling
 of Dec 12, 20:22); the planted page is walked by the day's rule and must
 still fail. By day the walk is unchanged.
+Updated December 20, 2026, later, with Anthropic's Claude Opus 5.5 (L-597
+Part B, Tony's "Then build."): fit walks a second case, the served window's
+last minute (<end>, made like the clock walk's) with ?hold=all, so every
+box is measured on a warning day too; the walk holds every box at 19.
 """
 
 import datetime
@@ -276,7 +280,11 @@ WALKS = {
     "fit": {
         "title": "BOX FIT WALK",
         "script": "walk_box_fit.js",
-        "cases": [["<scene>"]],
+        # L-597 Part B (Tony's plan of Dec 20, item 2): the walk measures
+        # each box on today's scene, and on the served window's last
+        # minute with every body held (?hold=all): a warning day, held and
+        # past what the night checked, both sentences at once.
+        "cases": [["<scene>"], ["<end>", "--hold=all"]],
         "planted_case": ["<scene>"],
         "fault": "the whole box shown where a short box is served",
         "old": "return RV.shorten(words, RV.shortOf(m.meta, roomViewBoxDepth(m), m.text[0], shown));",
@@ -600,8 +608,20 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
               % (title, shown(now), text.splitlines()[-1] if text else "no output"))
         return 1
 
+    # L-597: a case may ask for the served window's last minute, <end>.
+    end_scene = None
+    if any("<end>" in case for case in walk["cases"]):
+        end = last_minute(root)
+        end_scene = os.path.join(folder, "scene_solar_system_end.json")
+        ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", end, end_scene)
+        if not ok:
+            print("%s: FAIL -- the scene could not be made at the window's last "
+                  "minute %s: %s" % (title, shown(end), text.splitlines()[-1] if text else "no output"))
+            return 1
+
     def args(case):
-        return ["."] + [scene if a == "<scene>" else a for a in case]
+        return ["."] + [scene if a == "<scene>" else end_scene if a == "<end>" else a
+                        for a in case]
 
     said = []
     if walk.get("orrery_words"):
@@ -613,7 +633,8 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
             return 1
         said.append(line)
     for case in walk["cases"]:
-        named = " ".join(a for a in case if a != "<scene>")
+        named = " ".join(("the window's last minute" if a == "<end>" else a)
+                         for a in case if a != "<scene>")
         print("  the real page%s:" % ((", " + named) if named else ""))
         code, out = node_walk(root, node, walk["script"],
                               args(case) + (["--night"] if night else []), library)

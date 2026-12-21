@@ -76,6 +76,13 @@
 // Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597: a
 // moon's box lines are numbered by kind, and a served box_short rides in
 // its meta with that numbering, so the page shows the short box).
+// Updated December 20, 2026 with Anthropic's Claude Opus 5.5 (L-597,
+// Tony's rulings of Dec 20 on Part B: the two warnings shorter, in plain
+// words, the orbit's date "on JPL's clock" with no "midnight" (L-541),
+// said once when both apply; on a warning day a moon's box keeps its
+// name, the warnings and the distance with how it was placed, and the
+// i panel keeps the rest; a Lagrange point's description numbered by its
+// sentences, a quotation one unit; ?hold=all).
 //
 // THE ORBITAL PERIOD (L-431, build 3, October 14, 2026). Every body's
 // hover prints its orbital period -- Tony, 2026-10-11: "periods are
@@ -921,10 +928,39 @@
     return d.getUTCDate() + " " + SPAN_MONTHS[d.getUTCMonth()] + " " +
       d.getUTCFullYear() + (midnight ? ", midnight" : "");
   }
+  // L-597 (Tony's approval of Dec 20, with his change (1): "say 'on
+  // JPL's clock' after the orbit's date in place of ', midnight': the
+  // date is JPL's, and without the clock named, midnight reads as UTC
+  // midnight", L-541): the orbit's date as the two warnings print it,
+  // "9 November 2026 on JPL's clock"; null if not a date. epochText stays
+  // for the i panel's own uses.
+  function orbitDateText(jd) {
+    if (!(typeof jd === "number" && isFinite(jd))) { return null; }
+    var d = new Date(Math.round((jd - 2440587.5) * 86400000));
+    if (isNaN(d.getTime())) { return null; }
+    return d.getUTCDate() + " " + SPAN_MONTHS[d.getUTCMonth()] + " " +
+      d.getUTCFullYear() + " on JPL's clock";
+  }
+  // L-597 (Tony's answer of Dec 20, night, "Name, warnings, distance"):
+  // the kinds a box keeps on a warning day, by the numbering of a moon's
+  // box (childBox: 2 the distance, 3 drawn within, 4 the prediction) and
+  // of a body's around the Sun (interactive.html's compose: 4 the
+  // distance); a warning (0) is always shown.
+  var WARNING_DAY_KEEPS = { moon: [2, 3, 4], body: [4] };
+  // L-597 (L-572's pass, Tony's approval of Dec 20): the sentence past what
+  // the night checked, shorter and in plain words. dated: orbitDateText.
+  // Was: "The position shown was worked out from JPL's orbit dated <date>
+  // on JPL's clock, but is outside that orbit's best-accuracy window of
+  // <span> either side."
   var SPAN_WORDS = function (span, dated) {
-    return "The position shown was worked out from JPL's orbit dated " +
-      dated + " on JPL's clock, but is outside that orbit's " +
-      "best-accuracy window of " + span + " either side.";
+    return "This position may be less accurate: the time shown is more than " +
+      span + " from the date of JPL's orbit, " + dated + ".";
+  };
+  // The same, after a held sentence that has named the orbit's date: the
+  // date said once (Tony's plan of Dec 20, item 2).
+  var SPAN_AFTER_HELD_WORDS = function (span) {
+    return "This position may be less accurate: the time shown is more than " +
+      span + " from that date.";
   };
 
   // "the Moon's", "Io's": the possessive a sentence about a body's orbit
@@ -943,35 +979,36 @@
   // does (Tony, 2026-11-10). Settled by Tony's phone look of 2026-11-11,
   // 19:20 Chicago: "The hover is fine." Held by the Solar System figures
   // check; ?hold=<slug> shows them when nothing is held.
+  // L-597 (L-572's pass; Tony's approval of Dec 20, with "on JPL's
+  // clock" after the date): each kind shorter, in plain words, "our" for
+  // "this page's" as the boxes' "our nightly check". dated: orbitDateText.
+  // The words before, each kind "<who> is drawn from JPL's orbit dated
+  // <date> on JPL's clock, the last one ...", are in L-525's and L-581's
+  // records.
   var HELD_WORDS = {
     failed: function (who, dated) {
-      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
-        "clock, the last one that passed this page's check against JPL; the " +
-        "newer ones have not passed yet.";
+      return who + " is drawn from JPL's orbit of " + dated + ", the last " +
+        "one that passed our check; newer ones have not passed yet.";
     },
     unanswered: function (who, dated) {
-      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
-        "clock, the last one this page could check against JPL; JPL has not " +
-        "answered since.";
+      return who + " is drawn from JPL's orbit of " + dated + ", the last " +
+        "one we could check; JPL has not answered since.";
     },
     // L-581 (Dec 10, 2026): JPL answered, with positions that are not
     // numbers (Parker at the Sun's centre in its file of Dec 8).
     not_a_number: function (who, dated) {
-      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
-        "clock, the last one this page could check against JPL; JPL's " +
-        "answers since gave positions that are not numbers.";
+      return who + " is drawn from JPL's orbit of " + dated + ", the last " +
+        "one we could check; JPL's answers since gave no usable position.";
     },
     // L-525 (Dec 12, 2026): held after the night's checks, at the cache
-    // the night replaced; the words Tony approved that night ("Yes").
+    // the night replaced.
     check: function (who, dated) {
-      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
-        "clock, the last one that passed this page's nightly checks; the " +
-        "newer one has not passed yet.";
+      return who + " is drawn from JPL's orbit of " + dated + ", the last " +
+        "one that passed our nightly checks; the newer one has not passed yet.";
     },
     unchecked: function (who, dated) {
-      return who + " is drawn from JPL's orbit dated " + dated + " on JPL's " +
-        "clock, the last one this page served; it has not passed this page's " +
-        "check against JPL.";
+      return who + " is drawn from JPL's orbit of " + dated + ", the last " +
+        "one we served; it has not passed our check.";
     }
   };
   // "Halley", "The Moon": the name a sentence opens on.
@@ -984,7 +1021,7 @@
   // {line: null, why}, so the room can name it rather than print less.
   function heldLine(hold, trust, name) {
     if (!hold || typeof hold !== "object") { return { line: null, why: null }; }
-    var dated = epochText(trust && trust.element_epoch_jd);
+    var dated = orbitDateText(trust && trust.element_epoch_jd);
     if (!dated) {
       return { line: null, why: "held, but the date of the orbit it is drawn " +
                                 "from is not served, so the sentence is not shown" };
@@ -993,7 +1030,15 @@
              : hold.kind === "check" ? "check"
              : hold.kind === "not_a_number" ? "not_a_number"
              : (hold.kind === "failed" ? "failed" : "unanswered");
-    return { line: HELD_WORDS[kind](subject(name), dated), why: null };
+    return { line: HELD_WORDS[kind](subject(name), dated), why: null, dated: dated };
+  }
+  // L-597 (Tony's plan of Dec 20, item 2): the past-the-check sentence a
+  // box prints, the orbit's date said once where the held sentence before
+  // it named the same date; null where the span or the date is not served.
+  function spanSentence(span, dated, held) {
+    if (!span || !dated) { return null; }
+    return (held && held.line && held.dated === dated)
+      ? SPAN_AFTER_HELD_WORDS(span) : SPAN_WORDS(span, dated);
   }
   // The Mode 5 knob, read once at load: ?hold=halley (or several, by
   // commas) has the room treat those bodies as held, so Tony can see the
@@ -1007,10 +1052,12 @@
     }).filter(Boolean);
   }
   // The hold a body is drawn with: its served one, or the knob's made-up
-  // one when the address names it; null otherwise.
+  // one when the address names it; null otherwise. L-597: ?hold=all holds
+  // every body the room could hold, so the Box fit walk (and a phone
+  // look) sees every box on a held day at once.
   function holdFor(served, slug, knob) {
     if (served && typeof served === "object") { return served; }
-    if ((knob || []).indexOf(slug) >= 0) {
+    if ((knob || []).indexOf(slug) >= 0 || (knob || []).indexOf("all") >= 0) {
       return { kind: "failed", passed_before: true, knob: true };
     }
     return null;
@@ -1062,6 +1109,9 @@
     // L-525: a moon JPL did not answer is held at its last build; the
     // room hands the hold in (its served one, or the ?hold= knob's).
     var held = heldLine(hold === undefined ? child.hold : hold, child.trust, name);
+    // L-597 (Tony's plan of Dec 20, item 2): a warning day, the box
+    // carrying the held sentence or the one past the check.
+    var warned = !!held.line;
     if (held.line) { put(held.line, 0); }
     else if (held.why) { warnings.push(name + ": " + held.why); }
     // L-557, L-558: the distance rounded to the night's measured miss
@@ -1094,8 +1144,8 @@
       }
       if (predicted) { put(predicted, 4); }
       var span = spanText(measure && measure.span_days);
-      var dated = epochText(measure && measure.orbit_epoch_jd);
-      if (past && span && dated) { put(SPAN_WORDS(span, dated), 0); }
+      var dated = orbitDateText(measure && measure.orbit_epoch_jd);
+      if (past && span && dated) { put(spanSentence(span, dated, held), 0); warned = true; }
       else if (past) { warnings.push(name + ": past what the night checked, whose span is not served"); }
       // L-560: the one sentence for what set the rounding, none where the
       // moon's own row sets it (the box's shape, 2026-11-27, 20:36).
@@ -1126,8 +1176,17 @@
     // entry serves a check (Io, Europa and Ganymede), the line naming it
     // (Dec 2, 12:28) and, under it, the paper with its full address.
     meta.citations = panelCitations(child, name);
+    // L-597 (Tony's plan of Dec 20, item 2, and his answer of that night,
+    // "Name, warnings, distance"): on a warning day the box is the name,
+    // the warnings, the distance and how it was placed (drawn within, the
+    // prediction), a short box of its own (WARNING_DAY_KEEPS); the
+    // description (1), the rounding sentence (5) and the period (6) are
+    // in the i panel that day, which prints the whole box.
+    if (warned) {
+      meta.box_short = { whole: WARNING_DAY_KEEPS.moon.slice() };
+      meta.box_numbering = { whole: slots };
     // L-597: the served short box, and the numbering it is read by.
-    if (child.box_short && typeof child.box_short === "object" &&
+    } else if (child.box_short && typeof child.box_short === "object" &&
         !Array.isArray(child.box_short)) {
       meta.box_short = child.box_short;
       meta.box_numbering = { whole: slots };
@@ -1286,6 +1345,27 @@
   // (L-297's note). A point has no orbit and no period; the box says
   // nothing of either. child: the driver's words for it; rel: [x, y, z]
   // AU around its centre; errKm: the marker's interp_err_km.
+  // L-597 (Tony's plan of Dec 20, item 5: "A quotation is numbered as
+  // one unit (L4's holds two sentences), so no cut keeps an opening
+  // quotation mark without its close"): a description cut into its
+  // sentences, a quotation one unit however many sentences it holds.
+  function sentenceUnits(text) {
+    var out = [], start = 0, inQuote = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === '"') { inQuote = !inQuote; }
+      var end = !inQuote && text.charAt(i + 1) === " " &&
+        (/[.!?]/.test(ch) || (ch === '"' && /[.!?]/.test(text.charAt(i - 1))));
+      if (end) {
+        out.push(text.slice(start, i + 1).trim());
+        start = i + 2;
+      }
+    }
+    var last = text.slice(start).trim();
+    if (last) { out.push(last); }
+    return out;
+  }
+
   function pointBox(point, rel, errKm, kmPerAu, fromWords) {
     var warnings = [];
     if (!point || typeof point !== "object") {
@@ -1296,8 +1376,13 @@
                                                               : "Lagrange point";
     var lines = [name];
     var meta = {};
+    // L-597: each unit of the description its own line, numbered from 1;
+    // the distance and its sentence 0, always shown (numbering).
+    var numbering = [];
     if (typeof point.description === "string" && point.description) {
-      lines.push(point.description);
+      sentenceUnits(point.description).forEach(function (s, k) {
+        lines.push(s); numbering.push(k + 1);
+      });
       meta.about = point.description;
     } else {
       warnings.push(name + ": no description is served for it");
@@ -1307,21 +1392,23 @@
     }
     if (!Array.isArray(rel) || rel.length !== 3) {
       warnings.push(name + ": its position around its centre is not served");
-      return { lines: lines, meta: meta, warnings: warnings };
+      return { lines: lines, meta: meta, warnings: warnings, numbering: numbering };
     }
     var dist = pathDistanceLine({ x: rel[0], y: rel[1], z: rel[2] }, errKm,
                                 kmPerAu, fromWords, "point");
     if (dist.line) {
       lines.push(dist.line + ".");
       lines.push(dist.note);
+      numbering.push(0, 0);
     } else {
       warnings.push(name + ": no distance shown -- " + dist.why);
     }
-    return { lines: lines, meta: meta, warnings: warnings };
+    return { lines: lines, meta: meta, warnings: warnings, numbering: numbering };
   }
 
   global.SolarSystemFigures = {
     pointBox: pointBox,
+    sentenceUnits: sentenceUnits,
     LOITER_WORDS: LOITER_WORDS,
     loiterPoint: loiterPoint,
     planDay: planDay,
@@ -1331,6 +1418,10 @@
     spanText: spanText,
     pastSpan: pastSpan,
     SPAN_WORDS: SPAN_WORDS,
+    WARNING_DAY_KEEPS: WARNING_DAY_KEEPS,
+    SPAN_AFTER_HELD_WORDS: SPAN_AFTER_HELD_WORDS,
+    spanSentence: spanSentence,
+    orbitDateText: orbitDateText,
     SPAN_MONTHS: SPAN_MONTHS,
     epochText: epochText,
     possessive: possessive,

@@ -825,6 +825,14 @@
           "about": "The corona's glow, seen at a total eclipse, is sunlight scattered by its free electrons, called the K-corona (Boe and others, 2021). How dense the gas is at each height comes from a model of the solar wind from the base of the corona out past Earth's orbit (Mann and others, 2023). The dots follow it: crowded at the base, sparse by the Alfven surface. Farther out a second, fainter light takes over, sunlight scattered by dust, the F-corona; that dust is drawn as its own cloud. The corona is very hot, up to about {temperature} kelvin, far hotter than the surface below it (NASA).",
           "note": "The corona is drawn in two parts. The dots show how dense its gas is at each height, on average, drawn the same in every direction. The streamer belt, drawn as a band, shows the brightest part of the corona, where the Sun's magnetic field closes in loops. The dots stop at the Alfven surface, the outer edge of the Sun's atmosphere, where the gas becomes the solar wind.",
           "info_url": "https://en.wikipedia.org/wiki/Solar_corona",
+          "box_short": {
+            "whole": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
           "color": "rgb(255, 225, 150)",
           "radius": {
             "value": 19.7,
@@ -1635,7 +1643,15 @@
             "marker_size": 1.2,
             "info_polar_deg": 225
           },
-          "note": "The clumping is illustrative. That the cloud is lumpy is expected from stellar perturbations; where the lumps are is not known and is not claimed here."
+          "note": "The clumping is illustrative. That the cloud is lumpy is expected from stellar perturbations; where the lumps are is not known and is not claimed here.",
+          "box_short": {
+            "whole": [
+              1,
+              2,
+              3,
+              5
+            ]
+          }
         },
         "galactic_tide": {
           "name": "Galactic Tide (sparse at the plane and poles)",
@@ -1977,7 +1993,6 @@
             3,
             4,
             5,
-            6,
             11
           ]
         }
@@ -4023,7 +4038,6 @@
           "note": "The straight widening between where the Sun-facing surface stops and {flare_end} Earth radii is our choice: the measurements give only its two ends.",
           "box_short": {
             "whole": [
-              1,
               2,
               4,
               5,
@@ -4329,7 +4343,15 @@
           "Field lines: Koskinen, H. E. J. and Kilpua, E. K. J. (2022), Physics of Earth's Radiation Belts, Springer, open access, sec. 1.2.1, The Dipole Field."
         ],
         "box_shorts": [
-          null,
+          {
+            "whole": [
+              1,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
           {
             "figures": [
               1,
@@ -5062,6 +5084,16 @@
           "orrery_constant": "constants_new.py::SATURN_RADIUS_KM",
           "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
           "box_short": {
+            "see": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
             "measure": [
               1,
               2,

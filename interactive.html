@@ -4331,6 +4331,9 @@ for _slug in _bodies:
         # the config by tools/mirror_objects.py from the orrery's own
         # object list. The panel shows both; the hover does not.
         "description": (_objs.get(_slug) or {}).get("description"),
+        # L-597 Part B: the short box's numbers, beside the description,
+        # written by tools/store_writer.py, as a moon's are.
+        "box_short": (_objs.get(_slug) or {}).get("box_short"),
         "info_url": (_objs.get(_slug) or {}).get("info_url"),
         # L-431 build 3: the orbital period, the orrery's, copied into the
         # config by tools/mirror_objects.py. The page prints it at its
@@ -5309,6 +5312,12 @@ const EXHIBITS = {
                                 return j === 0 ? s : "&#8226; " + solarSystemSoftWrap(s, 60);
                             }).join("<br>")];
                             const pextra = Object.assign({ label_target: true }, pbox.meta || {});
+                            // L-597: a point's short box, as one around the Sun.
+                            if (b.box_short && typeof b.box_short === "object" &&
+                                Array.isArray(pbox.numbering)) {
+                                pextra.box_short = b.box_short;
+                                pextra.box_numbering = { whole: pbox.numbering.slice() };
+                            }
                             const pline = pointSourceLine(b, t.meta || {}, parentLabel + "'s centre");
                             if (pline) { pextra.source = pline; }
                             t.meta = Object.assign({}, t.meta || {}, pextra);
@@ -5407,6 +5416,19 @@ const EXHIBITS = {
                     // Written as the number entity: Plotly 2.35.2 converts
                     // only eight named entities in text, and not "bull".
                     const bullet = function (s) { return "&#8226; " + s; };
+                    // L-597 (Tony's plan of Dec 20, items 2, 3 and 5): each
+                    // line after the name is numbered by its kind, as a
+                    // moon's are (SolarSystemFigures.childBox): 1 the
+                    // group's class, 2 the row's own class, 3 what the body
+                    // is (the row's sentence or the orrery's description),
+                    // 4 the distance, 5 its sentence, 6 the period, 7 the
+                    // orbit line, 8 a mission's end, 9 its note, 10 the
+                    // path line, 11 a loiter, 12 the drawn-span or the
+                    // dates sentence; 0 a warning (held, or past what the
+                    // night checked), always shown. A row too tall for the
+                    // small phone serves box_short, the kinds it keeps.
+                    const slots = [];
+                    const put = function (slot, s) { lines.push(s); slots.push(slot); };
                     // L-578 push 4 (part D of the lobby brief): a row may
                     // carry its own class sentences (class_about, a list),
                     // after its group's, as each comet keeps its JPL class
@@ -5417,18 +5439,18 @@ const EXHIBITS = {
                     const cls = [(typeof row["in"] === "string") ? classAbout[row["in"]] : null]
                         .concat(rowCls).filter(Boolean).join(" ") || null;
                     if (typeof row["in"] === "string" && classAbout[row["in"]]) {
-                        lines.push(bullet(solarSystemSoftWrap(classAbout[row["in"]], 60)));
+                        put(1, bullet(solarSystemSoftWrap(classAbout[row["in"]], 60)));
                     }
-                    rowCls.forEach(function (x) { lines.push(bullet(solarSystemSoftWrap(x, 60))); });
+                    rowCls.forEach(function (x) { put(2, bullet(solarSystemSoftWrap(x, 60))); });
                     if (typeof row.about === "string" && row.about) {
-                        lines.push(bullet(solarSystemSoftWrap(row.about, 60)));
+                        put(3, bullet(solarSystemSoftWrap(row.about, 60)));
                     } else if (baryOf(b) && typeof b.description === "string" && b.description) {
                         // L-558, Pluto's fold, Part 4 (Tony's ruling 9 of
                         // Dec 7): a barycentre's box carries the orrery's
                         // own words for the point, served by the export
                         // (the Pluto system's "tipped over" sentence), in
                         // place of the room row's old typed sentence.
-                        lines.push(bullet(solarSystemSoftWrap(b.description, 60)));
+                        put(3, bullet(solarSystemSoftWrap(b.description, 60)));
                     }
                     // L-525 (hold the bad data): a body the cache builder
                     // holds at its last good build says so, first, in one
@@ -5447,6 +5469,13 @@ const EXHIBITS = {
                         }).join("<br>")];
                         const pextra = Object.assign({ label_target: true }, pbox.meta || {});
                         if (cls) { pextra.class_about = cls; }
+                        // L-597 (Tony's plan of Dec 20, item 5): the point's
+                        // short box, the description's units it keeps.
+                        if (b.box_short && typeof b.box_short === "object" &&
+                            Array.isArray(pbox.numbering)) {
+                            pextra.box_short = b.box_short;
+                            pextra.box_numbering = { whole: pbox.numbering.slice() };
+                        }
                         const pline = pointSourceLine(b, t.meta || {}, "the Sun's centre");
                         if (pline) { pextra.source = pline; }
                         t.meta = Object.assign({}, t.meta || {}, pextra);
@@ -5455,7 +5484,7 @@ const EXHIBITS = {
                     const hold = (b.kind === "spacecraft" || b.kind === "comet_path") ? null
                         : SolarSystemFigures.holdFor(b.hold, slug, holdKnob);
                     const held = SolarSystemFigures.heldLine(hold, b.trust, label);
-                    if (held.line) { lines.push(bullet(solarSystemSoftWrap(held.line, 60))); }
+                    if (held.line) { put(0, bullet(solarSystemSoftWrap(held.line, 60))); }
                     else if (held.why) { warnings.push(label + ": " + held.why); }
                     if (b.kind === "spacecraft" || b.kind === "comet_path") {
                         // L-443 build B: a spacecraft, drawn from its
@@ -5487,14 +5516,14 @@ const EXHIBITS = {
                         // Tony's words of 2026-11-25 (solarSystemPathCut).
                         const cut = pastPath && solarSystemPathCut(b, sc);
                         if (ended && ends) {
-                            lines.push(bullet(solarSystemSoftWrap(
+                            put(8, bullet(solarSystemSoftWrap(
                                 cut ? b.cutoff_note :
                                 pastPath ? PAST_PATH_OPENING(ends) :
                                 early ? ENDED_EARLY_OPENING(endDay, ends,
                                             typeof b.cutoff_note === "string" ? b.cutoff_note : "")
                                       : ENDED_OPENING(endDay), 60)));
                             if (typeof b.end_note === "string" && b.end_note) {
-                                lines.push(bullet(solarSystemSoftWrap(b.end_note, 60)));
+                                put(9, bullet(solarSystemSoftWrap(b.end_note, 60)));
                             }
                         }
                         // L-560 (a digit is earned): four figures and ruling 2's
@@ -5507,17 +5536,17 @@ const EXHIBITS = {
                             sc.interp_err_km, GalleryFeatures._KM_PER_AU, null,
                             comet ? "comet" : "craft");
                         if (dist.line) {
-                            lines.push(bullet(solarSystemSoftWrap(
+                            put(4, bullet(solarSystemSoftWrap(
                                 dist.line + (early || cut ? ENDED_EARLY_DISTANCE_WORDS :
                                              pastPath ? PAST_PATH_DISTANCE_WORDS :
                                              ended ? ENDED_DISTANCE_WORDS : ""), 60)));
-                            lines.push(bullet(solarSystemSoftWrap(dist.note, 60)));
+                            put(5, bullet(solarSystemSoftWrap(dist.note, 60)));
                         } else {
                             warnings.push(label + ": no distance shown -- " + dist.why);
                         }
                         if (ends) {
                             const starts = solarSystemTdbDay(sc.path_start_jd);
-                            lines.push(bullet(solarSystemSoftWrap(
+                            put(10, bullet(solarSystemSoftWrap(
                                 cut ? CUT_PATH_WORDS + starts + " to " + ends + "." :
                                 pastPath ? PAST_PATH_WORDS + starts + " to " + ends + "." :
                                 ended ? ENDED_PATH_WORDS + starts + " to " + ends + "." :
@@ -5527,7 +5556,7 @@ const EXHIBITS = {
                             // the point being drawn in no room yet (L-297).
                             const loiter = SolarSystemFigures.loiterLine(b.path_loiter, sceneClockS);
                             if (loiter.line) {
-                                lines.push(bullet(solarSystemSoftWrap(loiter.line, 60)));
+                                put(11, bullet(solarSystemSoftWrap(loiter.line, 60)));
                             } else if (loiter.why) {
                                 warnings.push(label + ": no loiter line -- " + loiter.why);
                             }
@@ -5542,10 +5571,10 @@ const EXHIBITS = {
                                 // line prints it (Tony, 2026-11-07, night).
                                 const fetched = solarSystemDay(new Date(String(
                                     (b.path_source || {}).retrieved)));
-                                lines.push(bullet(solarSystemSoftWrap(
+                                put(12, bullet(solarSystemSoftWrap(
                                     SceneMoment.todayWords(COMET_SPAN_WORDS, frozen, fetched), 60)));
                             } else {
-                                lines.push(bullet(solarSystemSoftWrap(
+                                put(12, bullet(solarSystemSoftWrap(
                                     SceneMoment.todayWords(SPACECRAFT_DATES_WORDS, frozen), 60)));
                             }
                         } else {
@@ -5564,7 +5593,7 @@ const EXHIBITS = {
                             b.uncertainty_missing, null, b.name,
                             { measure: b.measure || null, check: b.check || null });
                         if (dist.line) {
-                            lines.push(bullet(dist.line));
+                            put(4, bullet(dist.line));
                             // Q's second figure has words for a moon only
                             // (Dec 1, 11:15): a body around the Sun whose miss
                             // would earn one prints none. The Solar System
@@ -5572,22 +5601,24 @@ const EXHIBITS = {
                             // L-525, L-557: a body past what the night checked
                             // (a held body, two days after its orbit) says so,
                             // as a moon does (SPAN_WORDS).
+                            // L-597: the shorter words, the orbit's date said
+                            // once after a held sentence of the same date.
                             if (dist.past) {
                                 const mz = b.measure || {};
                                 const span = SolarSystemFigures.spanText(mz.span_days);
-                                const dated = SolarSystemFigures.epochText(mz.orbit_epoch_jd);
-                                if (span && dated) {
-                                    lines.push(bullet(solarSystemSoftWrap(
-                                        SolarSystemFigures.SPAN_WORDS(span, dated), 60)));
+                                const dated = SolarSystemFigures.orbitDateText(mz.orbit_epoch_jd);
+                                const past = SolarSystemFigures.spanSentence(span, dated, held);
+                                if (past) {
+                                    put(0, bullet(solarSystemSoftWrap(past, 60)));
                                 }
                             }
                             if (dist.note) {
-                                lines.push(bullet(solarSystemSoftWrap(dist.note, 60)));
+                                put(5, bullet(solarSystemSoftWrap(dist.note, 60)));
                             }
                         } else if (dist.note) {
                             // L-560: JPL holds a figure the page could not get:
                             // no number, and the sentence saying why (9 or 10).
-                            lines.push(bullet(solarSystemSoftWrap(dist.note, 60)));
+                            put(4, bullet(solarSystemSoftWrap(dist.note, 60)));
                         } else {
                             warnings.push(label + ": no distance shown -- " + dist.why);
                         }
@@ -5597,7 +5628,7 @@ const EXHIBITS = {
                         // L-431 build 3: the orbital period, every body.
                         const per = SolarSystemFigures.periodLine(b.period);
                         if (per.line) {
-                            lines.push(bullet(solarSystemSoftWrap(per.line, 60)));
+                            put(6, bullet(solarSystemSoftWrap(per.line, 60)));
                         } else if (per.warning) {
                             warnings.push(label + ": " + per.warning);
                         }
@@ -5613,12 +5644,31 @@ const EXHIBITS = {
                             // phone, 2026-10-26: Halley's 88-character line
                             // made Plotly's box wider than the view, cut on
                             // both sides).
-                            if (orb.line) { lines.push(bullet(solarSystemSoftWrap(orb.line, 60))); }
+                            if (orb.line) { put(7, bullet(solarSystemSoftWrap(orb.line, 60))); }
                             else { warnings.push(label + ": no orbit line -- " + orb.why); }
                         }
                     }
                     t.text = [lines.join("<br>")];
                     const extra = { label_target: true };
+                    // L-597 (Tony's plan of Dec 20, item 2, and his answer
+                    // of that night, "Name, warnings, distance", to the
+                    // measure that the description alone left 67 boxes past
+                    // 19 lines): a warning day, the box carrying the held
+                    // sentence or the one past the check, shows the name,
+                    // the warnings and the distance, a short box of its own
+                    // (SolarSystemFigures.WARNING_DAY_KEEPS); what the body
+                    // is (1, 2, 3), the rounding sentence (5), the period
+                    // (6) and the orbit line (7) are in the i panel that
+                    // day, which prints the whole box (sunInfoBoxLines).
+                    if (slots.indexOf(0) >= 0) {
+                        extra.box_short = { whole: SolarSystemFigures.WARNING_DAY_KEEPS.body.slice() };
+                        extra.box_numbering = { whole: slots.slice() };
+                    // L-597 (item 3): the body's short box, by kind, its
+                    // numbers on its entry in the config's objects.
+                    } else if (b.box_short && typeof b.box_short === "object") {
+                        extra.box_short = b.box_short;
+                        extra.box_numbering = { whole: slots.slice() };
+                    }
                     const line = (b.kind === "spacecraft" || b.kind === "comet_path")
                         ? spacecraftSourceLine(b, t.meta || {})
                         : solarSystemSourceLine(b.source, row.source_note);
@@ -9388,6 +9438,11 @@ const SUN_LABEL_BORDER_PX = 2;   // L-497: the feature's colour, seen
 // walk (tools/headless/walk_box_fit.js) holds every box of every row to
 // it, in every view of the nine lines and with no view pressed.
 const SUN_LABEL_BAND_LINES = 21;
+// L-597 (Tony, Dec 20, 18:09: "Why don't we add a buffer of one or two
+// lines where they can grow and avoid the issue?"; "Yes", 18:11): the
+// walk holds every box to the band less these lines, 19, so a figure
+// that grows by the day has room. A box of 19 lines passes, 20 fails.
+const SUN_LABEL_BUFFER_LINES = 2;
 let sunLabelGroup = -1;     // the drawer group whose label is up, or -1
 let sunLabelTrace = -1;     // L-497: the trace a tap or a pointer opened it on, or -1
 let sunLabelBy = "";        // L-497: "pointer" when a resting mouse opened it
@@ -11964,6 +12019,11 @@ function renderSunInfo(grp) {
     // first of all, then the class line, then the row's own sentence.
     if (grp.lead) { sunSentenceList(box, grp.lead); }
     if (grp.class_about) { sunSentenceList(box, grp.class_about); }
+    // L-597 Part B: the box's lines a short box leaves out come after what
+    // opens the panel -- the name, and a body's description_first words
+    // and class (L-578 push 4, R7) where it has them -- so a comet's panel
+    // still opens with its class explained.
+    const opening = box.lastChild;
     // L-558 (the brief's schema, Half 2): a surface's words in three
     // parts, each under its heading, the headings the renderers' one copy.
     const parts = (grp.measure && window.GalleryFeatures &&
@@ -12055,7 +12115,7 @@ function renderSunInfo(grp) {
     // reader should still be able to find.
     if (grp.note) { sunSentenceList(box, grp.note); }   // L-487
     sunReportLink(box, grp);   // L-458
-    sunInfoBoxLines(grp, box, head);   // L-558, Dec 17
+    sunInfoBoxLines(grp, box, opening);   // L-558, Dec 17; L-597, after the class
 }
 
 // L-558 (Tony, Dec 17, 2026: "the i panel should consistently hold all the

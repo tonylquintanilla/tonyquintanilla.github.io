@@ -891,6 +891,15 @@ function pointWorked(lib) {
   }
   const none = lib.pointBox({ name: "Earth-Moon L1" }, null, 1, AU, "Earth");
   if (!none.warnings.length) { out.push("a point with no position printed no warning"); }
+  // L-597: a description of several sentences, each its own line, a
+  // quotation one unit, numbered from 1; the distance and its sentence 0.
+  const l4 = lib.pointBox({ name: "Earth-Sun L4", description: 'JPL names it. NASA: "A b. C d."' },
+                          [1.01, 0, 0], 300, AU, "the Sun");
+  if (JSON.stringify(l4.lines.slice(1, 3)) !== JSON.stringify(["JPL names it.", 'NASA: "A b. C d."']) ||
+      JSON.stringify(l4.numbering) !== JSON.stringify([1, 2, 0, 0])) {
+    out.push("a point's description is not cut into numbered units: " +
+             JSON.stringify(l4.lines) + " " + JSON.stringify(l4.numbering));
+  }
   return out;
 }
 
@@ -982,9 +991,10 @@ function childWorked(lib) {
   // Past what the night checked: the span sentence, dated from the orbit
   // the moon is drawn from (2461353.5 is 9 November 2026, 00:00 on JPL's
   // clock), and no second figure, no E2.
-  const spanLine = "The position shown was worked out from JPL's orbit dated 9 November " +
-    "2026, midnight on JPL's clock, but is outside that orbit's best-accuracy window " +
-    "of 2.0 days either side.";
+  // L-597 (Tony's approval of Dec 20): the shorter words, the date on
+  // JPL's clock with no "midnight".
+  const spanLine = "This position may be less accurate: the time shown is more than 2.0 " +
+    "days from the date of JPL's orbit, 9 November 2026 on JPL's clock.";
   const past = lib.childBox(Object.assign({}, io, { measure: one(509, 2151, true) }), rel,
                             2461356.0, KM_PER_AU_TEST, "Jupiter");
   want(JSON.stringify(past.lines) === JSON.stringify(
@@ -1033,9 +1043,8 @@ function childWorked(lib) {
   const ended = lib.childBox(Object.assign({}, metis, { measure: Object.assign({}, metis.measure,
                              { past: true, orbit_epoch_jd: 2461356.5 }) }), [0.000856, 0, 0],
                              2461357.0, KM_PER_AU_TEST, "Jupiter");
-  want(ended.lines.indexOf("The position shown was worked out from JPL's orbit dated 12 " +
-       "November 2026, midnight on JPL's clock, but is outside that orbit's best-accuracy " +
-       "window of 3 hours either side.") === 2 && ended.lines.indexOf(Q2("3,900")) < 0 &&
+  want(ended.lines.indexOf("This position may be less accurate: the time shown is more " +
+       "than 3 hours from the date of JPL's orbit, 12 November 2026 on JPL's clock.") === 2 && ended.lines.indexOf(Q2("3,900")) < 0 &&
        !ended.meta.detail,
        "past the end of its list, Metis's box does not say so with no second figure: " +
        ended.lines.join(" | "));
@@ -1139,27 +1148,29 @@ function heldWorked(lib) {
   const want = function (c, w) { if (!c) { fails.push(w); } };
   const trust = { rate_deg_per_day: 1e-7, element_epoch_jd: 2461355.5, delta_days: 30 };
   const failed = lib.heldLine({ kind: "failed", passed_before: true }, trust, "Halley");
-  want(failed.line === "Halley is drawn from JPL's orbit dated 11 November 2026, midnight on " +
-       "JPL's clock, the last one that passed this page's check against JPL; the newer ones " +
-       "have not passed yet.", "a failed test's sentence is not as proposed: " + failed.line);
+  // L-597 (Tony's approval of Dec 20): each kind shorter, "our" check,
+  // the date "on JPL's clock" with no "midnight".
+  want(failed.line === "Halley is drawn from JPL's orbit of 11 November 2026 on JPL's clock, " +
+       "the last one that passed our check; newer ones have not passed yet.",
+       "a failed test's sentence is not as approved: " + failed.line);
   const moon = lib.heldLine({ kind: "unanswered", passed_before: true }, trust, "Moon");
-  want(moon.line === "The Moon is drawn from JPL's orbit dated 11 November 2026, midnight on " +
-       "JPL's clock, the last one this page could check against JPL; JPL has not answered since.",
-       "an unanswered body's sentence is not as proposed: " + moon.line);
+  want(moon.line === "The Moon is drawn from JPL's orbit of 11 November 2026 on JPL's clock, " +
+       "the last one we could check; JPL has not answered since.",
+       "an unanswered body's sentence is not as approved: " + moon.line);
   const untested = lib.heldLine({ kind: "untested", passed_before: true }, trust, "Ceres");
-  want(/the last one this page could check against JPL; JPL has not answered since\.$/.test(untested.line || ""),
+  want(/the last one we could check; JPL has not answered since\.$/.test(untested.line || ""),
        "a test JPL did not answer does not take the unanswered words: " + untested.line);
   // L-581: JPL answered with positions that are not numbers.
   const nan = lib.heldLine({ kind: "not_a_number", passed_before: true }, trust, "Vesta");
-  want(/the last one this page could check against JPL; JPL's answers since gave positions that are not numbers\.$/.test(nan.line || ""),
+  want(/the last one we could check; JPL's answers since gave no usable position\.$/.test(nan.line || ""),
        "a body held for positions that are not numbers does not say so: " + nan.line);
   // L-525 (Dec 12, 2026): held after the night's checks.
   const checkHeld = lib.heldLine({ kind: "check", passed_before: true, check: "View centre" }, trust, "Phoebe");
-  want(checkHeld.line === "Phoebe is drawn from JPL's orbit dated 11 November 2026, midnight on " +
-       "JPL's clock, the last one that passed this page's nightly checks; the newer one has not " +
-       "passed yet.", "a body held after the night's checks does not say so: " + checkHeld.line);
+  want(checkHeld.line === "Phoebe is drawn from JPL's orbit of 11 November 2026 on JPL's clock, " +
+       "the last one that passed our nightly checks; the newer one has not passed yet.",
+       "a body held after the night's checks does not say so: " + checkHeld.line);
   const unchecked = lib.heldLine({ kind: "failed", passed_before: false }, trust, "Encke");
-  want(/the last one this page served; it has not passed this page's check against JPL\.$/.test(unchecked.line || ""),
+  want(/the last one we served; it has not passed our check\.$/.test(unchecked.line || ""),
        "a hold at a build that had not passed either does not say so: " + unchecked.line);
   want(lib.heldLine(null, trust, "Halley").line === null, "a body not held prints a held sentence");
   const undated = lib.heldLine({ kind: "failed" }, {}, "Halley");
@@ -1175,9 +1186,29 @@ function heldWorked(lib) {
   const io = { name: "Io", description: "A moon.", hold: { kind: "unanswered", passed_before: true },
                trust: { rate_deg_per_day: 0.026, element_epoch_jd: 2461355.5, delta_days: 0.221 } };
   const box = lib.childBox(io, [0.0028, 0, 0], 2461355.6, KM_PER_AU_TEST, "Jupiter");
-  want(box.lines[2] === "Io is drawn from JPL's orbit dated 11 November 2026, midnight on JPL's " +
-       "clock, the last one this page could check against JPL; JPL has not answered since.",
+  want(box.lines[2] === "Io is drawn from JPL's orbit of 11 November 2026 on JPL's clock, " +
+       "the last one we could check; JPL has not answered since.",
        "a held moon's box does not say so after its words: " + box.lines.join(" | "));
+  // L-597 (Tony's answer of Dec 20, night, "Name, warnings, distance"): a
+  // warning day is a short box of its own, the distance kept, the
+  // description and the period in the i panel; ?hold=all holds every body.
+  want(JSON.stringify(box.meta.box_short) === JSON.stringify({ whole: lib.WARNING_DAY_KEEPS.moon }) &&
+       Array.isArray(box.meta.box_numbering && box.meta.box_numbering.whole),
+       "a held moon's box is not the warning day's short box: " + JSON.stringify(box.meta.box_short));
+  want((lib.holdFor(null, "ceres", ["all"]) || {}).kind === "failed",
+       "?hold=all does not hold every body");
+  // The date said once: after a held sentence of the same date the span
+  // sentence says "that date"; of another date, the date again.
+  const same = lib.spanSentence("2.0 days", lib.orbitDateText(2461355.5), failed);
+  want(same === "This position may be less accurate: the time shown is more than 2.0 days " +
+       "from that date.", "the span sentence after a held one of its date says the date again: " + same);
+  const other = lib.spanSentence("2.0 days", lib.orbitDateText(2461353.5), failed);
+  want(/from the date of JPL's orbit, 9 November 2026 on JPL's clock\.$/.test(other || ""),
+       "the span sentence after a held one of another date does not name its own: " + other);
+  // A Lagrange point's description cut into units, a quotation one unit.
+  const units = lib.sentenceUnits('JPL names it X. NASA: "A b. C d." "E f." Last one.');
+  want(JSON.stringify(units) === JSON.stringify(["JPL names it X.", 'NASA: "A b. C d."', '"E f."', "Last one."]),
+       "a description is not cut into its units, a quotation whole: " + JSON.stringify(units));
   return fails;
 }
 
@@ -1375,8 +1406,8 @@ RULE_PLANTS.forEach(function (fault) {
    "function pathDistanceLine(pos, errKm, kmPerAu, fromWords, kind) {",
    "function pathDistanceLine(pos, errKm, kmPerAu, fromWordsLost, kind) {"],
   ["the sentence on JPL's accuracy left out",
-   "      lines.push(dist.note);\n    } else {\n      warnings.push(name + \": no distance shown",
-   "    } else {\n      warnings.push(name + \": no distance shown"]
+   "      lines.push(dist.note);\n      numbering.push(0, 0);\n    } else {\n      warnings.push(name + \": no distance shown",
+   "      numbering.push(0, 0);\n    } else {\n      warnings.push(name + \": no distance shown"]
 ].forEach(function (fault) {
   if (plantedFails(pointWorked, loadWith(fault[1], fault[2])) === 0) {
     selfFailures.push(fault[0] + " passed the point's worked cases");
@@ -1409,7 +1440,7 @@ RULE_PLANTS.forEach(function (fault) {
   ["Morgado's line dropped from the panel",
    "    var chk = checkWords(child && child.check, name);", "    var chk = null;"],
   ["the span sentence never printed",
-   "if (past && span && dated) { put(SPAN_WORDS(span, dated), 0); }", "if (false) { }"],
+   "if (past && span && dated) { put(spanSentence(span, dated, held), 0); warned = true; }", "if (false) { }"],
   ["a moon's distance taken from where it is drawn, not from its parent",
    "var dist = distanceLine({ x: rel[0], y: rel[1], z: rel[2] }, child.trust,",
    "var dist = distanceLine({ x: rel[0] + 5, y: rel[1], z: rel[2] }, child.trust,"],
@@ -1443,7 +1474,7 @@ RULE_PLANTS.forEach(function (fault) {
   ["positions that are not numbers given the unanswered words",
    ": hold.kind === \"not_a_number\" ? \"not_a_number\"", ": false ? \"not_a_number\""],
   ["the ?hold= address ignored",
-   "if ((knob || []).indexOf(slug) >= 0) {", "if (false) {"],
+   "if ((knob || []).indexOf(slug) >= 0 || (knob || []).indexOf(\"all\") >= 0) {", "if (false) {"],
   ["a held moon's box silent",
    "var held = heldLine(hold === undefined ? child.hold : hold, child.trust, name);",
    "var held = heldLine(null, child.trust, name);"]
@@ -2219,7 +2250,7 @@ crafts.forEach(function (slug) {
    "the page does not tell a mission that ended after JPL's data stops (L-507, more voyages)"],
   ["early ? ENDED_EARLY_OPENING(endDay, ends,",
    "the page does not open such a mission's box with its own end day and the last day drawn (L-507, more voyages)"],
-  ["lines.push(bullet(solarSystemSoftWrap(b.end_note, 60)));",
+  ["put(9, bullet(solarSystemSoftWrap(b.end_note, 60)));",
    "the page does not print an ended mission's end_note (L-507, more voyages)"],
   ['typeof b.cutoff_note === "string" ? b.cutoff_note : "")',
    "the page does not print a cut path's cutoff_note in its opening (L-507, more voyages)"],

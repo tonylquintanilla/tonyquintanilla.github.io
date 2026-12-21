@@ -1207,7 +1207,7 @@ if (page.indexOf("drawer: { rows: allRows,") < 0) {
  ["sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN);", "a shell's tick or Go To does not keep its margin across an upright phone"],
  ["farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)", "a shell ticked in a centred view does not keep its 20 percent across an upright phone"],
  ["    infoPanelTapAway();\n}", "the i panel is not closed by a tap elsewhere (L-558, Dec 17)"],
- ["    sunInfoBoxLines(grp, box, head);", "the i panel does not print the sentences of its whole box (L-558, Dec 17)"]
+ ["    sunInfoBoxLines(grp, box, opening);", "the i panel does not print the sentences of its whole box, after its class (L-558, Dec 17; L-597)"]
 ].forEach(function (c) {
   if (page.indexOf(c[0]) < 0) { failures.push(c[1].indexOf("(L-558") >= 0 ? c[1] : c[1] + " (L-578, Dec 17)"); }
 });

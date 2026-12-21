@@ -2920,7 +2920,8 @@ async function centreViews(root, given) {
        "no distance, its miss not served") + ": " + ioText.slice(0, 3).join(" | ") + " against " + km + " km");
     const past = !!(ioMeasure && ioMeasure.past);
     // Tony's words of 2026-11-10, the orbit's date on JPL's clock.
-    const spanSaid = ioText.join(" ").indexOf("but is outside that orbit's best-accuracy window of") >= 0;
+    // L-597 (Tony's approval of Dec 20): the shorter words.
+    const spanSaid = ioText.join(" ").indexOf("This position may be less accurate: the time shown is more than") >= 0;
     ok(spanSaid === past, "Io's box " + (spanSaid ? "says" : "does not say") + " it is past its checked span; " +
        "worked out here, it is " + (past ? "past" : "inside") + " it");
     ok(!/is served measured from/.test(E("JSON.stringify(sunAbsent)")), "a moon was warned as measured from its planet");

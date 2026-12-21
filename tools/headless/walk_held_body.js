@@ -59,26 +59,26 @@ async function open(query, payload, width) {
   for (const [orient, width] of [["upright", 390], ["sideways", 844]]) {
     const plain = await open("", payloadPath, width);
     const hp = boxOf(plain, "halley") || [];
-    ok(hp.length > 0 && !/is drawn from JPL's orbit dated/.test(hp.join(" ")),
+    ok(hp.length > 0 && !/is drawn from JPL's orbit of/.test(hp.join(" ")),
        orient + ": with nothing held, Halley's box has no held sentence");
 
     const knob = await open("&hold=halley", payloadPath, width);
     const hk = boxOf(knob, "halley") || [];
-    const said = hk.find(s => /is drawn from JPL's orbit dated/.test(s)) || "";
-    ok(/^&#8226; Halley is drawn from JPL's orbit dated \d+ [A-Z][a-z]+ \d{4}/.test(said) &&
-       /the last one that passed this page's check against JPL; the newer ones have not passed yet\.$/.test(said),
+    const said = hk.find(s => /is drawn from JPL's orbit of/.test(s)) || "";
+    ok(/^&#8226; Halley is drawn from JPL's orbit of \d+ [A-Z][a-z]+ \d{4}/.test(said) &&
+       /the last one that passed our check; newer ones have not passed yet\.$/.test(said),
        orient + ": ?hold=halley puts the sentence in Halley's box, as a bullet: " + said);
     console.log("      Halley's box, " + orient + ":\n        " + hk.join("\n        "));
 
     const served = await open("", plantedPath, width);
     const jb = boxOf(served, "jupiter") || [];
-    ok(jb.some(s => /Jupiter is drawn from JPL's orbit dated .* the newer ones have not passed yet\./.test(s)),
+    ok(jb.some(s => /Jupiter is drawn from JPL's orbit of .* newer ones have not passed yet\./.test(s)),
        orient + ": a served hold (Jupiter) puts the sentence in its box");
     // The Moon: tick it so it is drawn, then read its marker's box.
     const moonT = served.eval("sunPlotDiv.data").find(t => t.legendgroup === "moon" && t.meta &&
                                                        Array.isArray(t.meta.rel_au));
     const mb = moonT ? lines(served, moonT.text[0]) : [];
-    ok(mb.some(s => /The Moon is drawn from JPL's orbit dated .*JPL has not answered since\./.test(s)),
+    ok(mb.some(s => /The Moon is drawn from JPL's orbit of .*JPL has not answered since\./.test(s)),
        orient + ": a held moon's box says so, in the unanswered words: " +
        (mb.find(s => /is drawn from/.test(s)) || "(none)"));
     const errs = h.errors.filter(e => !/warn:/.test(e));

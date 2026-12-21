@@ -111,6 +111,9 @@
  * Updated December 19, 2026 with Anthropic's Claude Opus 5.5 (L-597:
  * the axis box's short box, its sentence numbers beside the words built
  * here, meta.box_short.)
+ * Updated December 20, 2026 with Anthropic's Claude Opus 5.5 (L-597, the
+ * buffer of two lines: the Sun line's and the terminator's short boxes,
+ * the Sun line's numbered by kind, meta.box_numbering.)
  * Updated November 7, 2026 with Anthropic's Claude Opus 5.5 (L-515 step
  * 2a, one drawer: the assembler's centre marker is kept, first, as Earth's
  * fixed row, its box and panel the orrery's name, description and link
@@ -532,12 +535,18 @@
       var tipS = [c[0] + sunDir[0] * len, c[1] + sunDir[1] * len, c[2] + sunDir[2] * len];
       // L-431 build 3: Earth's orbital period, as the orrery serves it.
       var orbitLines = "";
+      var periodSentences = 0;
       var SSF = global.SolarSystemFigures;
       if (opts.earthPeriod !== undefined && opts.earthPeriod !== null) {
         var per = SSF ? SSF.periodLine(opts.earthPeriod)
                       : { line: null, warning: "gallery/solar_system_figures.js " +
                                                "is not loaded, so no period is stated" };
-        if (per.line) { orbitLines = wrapSB(per.line, 70) + "<br>"; }
+        if (per.line) {
+          orbitLines = wrapSB(per.line, 70) + "<br>";
+          // L-597: how many bullets the period makes in the box.
+          periodSentences = global.GalleryTextBox
+            ? global.GalleryTextBox.bullets("x<br>" + per.line).split("<br>").length - 1 : 1;
+        }
         else if (per.warning) { warn(name + "/period: " + per.warning); }
       } else {
         warn(name + "/period: no orbital period served for Earth -- none stated");
@@ -562,7 +571,15 @@
             (isNum(opts.sun.elementsEpochJd) ? " (elements at JD " + opts.sun.elementsEpochJd.toFixed(1) + " on JPL's clock, TDB)" : "") +
             ", propagated to the epoch by the assembler's Kepler solver (render_orbits.py)." },
           { label: "The subsolar point", text: guideSource("subsolar") }
-        ]
+        ],
+        // L-597 (Tony's approval of Dec 20 of the cuts for the nine lines'
+        // rows over 19 lines): the short box keeps the direction (1), the
+        // subsolar point (2), the distance (3) and the drawing length (5);
+        // the period's sentences (4) are in the i panel, as Earth's own
+        // row's. Numbered by kind, so the period's sentence count is free.
+        box_short: { whole: [1, 2, 3, 5] },
+        box_numbering: { whole: [1, 2].concat(isNum(opts.sun.distAu) ? [3] : [],
+          Array.apply(null, Array(periodSentences)).map(function () { return 4; }), [5]) }
       } }));
 
       // --- 3. Terminator -------------------------------------------------
@@ -608,7 +625,12 @@
             (opts.planetRadius && opts.planetRadius.source
               ? "(" + opts.planetRadius.source + ")" : "as served") + "." },
           { label: null, text: guideSource("terminator") }
-        ]
+        ],
+        // L-597 (Tony's approval of Dec 20): the short box keeps sentences
+        // 1, 3, 4 and 5 of the served words; 2, the Sun direction and the
+        // subsolar point, is the Sun Direction row's own and stays in the
+        // i panel.
+        box_short: { whole: [1, 3, 4, 5] }
       } }));
     }
 

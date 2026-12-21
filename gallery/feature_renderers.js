@@ -2894,6 +2894,10 @@
     });
     var meta = { label_target: true, about: words.replace(/\n/g, " ") };
     if (typeof cfg.info_url === "string" && cfg.info_url) { meta.info_url = cfg.info_url; }
+    // L-597 (Tony's plan of Dec 20, item 5): the cloud's short box, its
+    // sentences by their place in the box (1, 2, 4 and 7), the numbers
+    // beside the words in its row; the i panel keeps every sentence.
+    if (isDict(cfg.box_short)) { meta.box_short = cfg.box_short; }
     if (items.length) {
       meta.source = items.map(function (it) { return it.text; }).join("; ");
       meta.source_items = items;

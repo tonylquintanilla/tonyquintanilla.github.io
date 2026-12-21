@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "c1c577167011927d71aadf7e48e07fc1321758a3",
+ "orrery_sha": "86fd916aeda1c83d717f61431cfcc5677a45bf11",
  "headings": [
   "What we see",
   "What we measure",
@@ -211,6 +211,16 @@
     "One study of Saturn prefers to use the 1 bar level as the outer boundary."
    ],
    "short": {
+    "see": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
     "measure": [
      1,
      2,

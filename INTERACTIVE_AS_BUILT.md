@@ -955,11 +955,14 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   above: its row and its drift, or four figures on the fallback), with
   the rule's one sentence or none; past its checked span -- the trust block's `delta_days`
   either side of `element_epoch_jd`, written in whole hours under a day,
-  days to one decimal above -- one sentence, "The position shown was
-  worked out from JPL's orbit dated <date> on JPL's clock, but is outside
-  that orbit's best-accuracy window of <span> either side."
-  (`SolarSystemFigures.SPAN_WORDS`, Tony's words of 2026-11-10, on the
-  Typed facts check's ALLOWED); its period. A parent row that
+  days to one decimal above -- one sentence, "This position may be less
+  accurate: the time shown is more than <span> from the date of JPL's
+  orbit, <date> on JPL's clock." (`SolarSystemFigures.SPAN_WORDS`, Tony's
+  approval of Dec 20, 2026, L-597, replacing his words of 2026-11-10; the
+  date `orbitDateText`, day, month and year with no "midnight"; after a
+  held sentence of the same date, `SPAN_AFTER_HELD_WORDS`, "... more
+  than <span> from that date.", `spanSentence`; on the Typed facts
+  check's ALLOWED); its period. A parent row that
   says what its Horizons id is names the parent (Pluto's: "the
   center of mass of Pluto and Charon", since Dec 8, 2026). Go To on a moon opens the moon's own box
   (L-514 ruling 4): its marker is the row's label target, and the Earth
@@ -974,21 +977,31 @@ v1.40, L-515 (one nested tree), step 2b; Tony's rulings 13 to 20 of
   on as the body's `hold`, a moon's too, with its trust's `delta_days`.
   Its box says so first, after the class and the row's words, in one
   sentence dated on JPL's clock as the span sentence is
-  (`SolarSystemFigures.heldLine`, `HELD_WORDS`): a failed test, "<Name> is
-  drawn from JPL's orbit dated <date> on JPL's clock, the last one that
-  passed this page's check against JPL; the newer ones have not passed
-  yet."; JPL not answering (its fetch or its check), "... the last one
-  this page could check against JPL; JPL has not answered since."; held
-  at a build that had not passed either, "... the last one this page
-  served; it has not passed this page's check against JPL." The Moon and
+  (`SolarSystemFigures.heldLine`, `HELD_WORDS`; shorter by Tony's
+  approval of Dec 20, 2026, L-597): a failed test, "<Name> is drawn from
+  JPL's orbit of <date> on JPL's clock, the last one that passed our
+  check; newer ones have not passed yet."; JPL not answering (its fetch
+  or its check), "... the last one we could check; JPL has not answered
+  since."; answers with no position, "... the last one we could check;
+  JPL's answers since gave no usable position."; held after the night's
+  checks, "... the last one that passed our nightly checks; the newer one
+  has not passed yet."; held at a build that had not passed either, "...
+  the last one we served; it has not passed our check." A WARNING DAY
+  (L-597, Tony's plan of Dec 20, item 2, and his answer that night, "Name,
+  warnings, distance"): a box carrying the held sentence or the span
+  sentence is a short box of its own, the name, the warnings and the
+  distance with how it was placed (a moon's drawn-within and prediction
+  sentences; `SolarSystemFigures.WARNING_DAY_KEEPS`); the class, the
+  row's words, the description, the rounding sentence, the period and the
+  orbit line are in the i panel that day, which prints the whole box. The Moon and
   the Sun open "The Moon", "The Sun" (`subject`). A held Sun-centred body
   past its own checked span also prints `SPAN_WORDS`, as a moon does. A
   path is never held. A hold whose orbit's date is not served prints no
   sentence and is named in the room's notes. Words settled by Tony's
   phone look of 2026-11-11, 19:20 Chicago: "The hover is fine." The
   room's title and date line do not change for a held body. MODE 5 KNOB, read once as the room is
-  built: `?hold=halley` (several by commas; `SolarSystemFigures.holdKnob`,
-  `holdFor`) draws those bodies as held, so the sentence can be seen when
+  built: `?hold=halley` (several by commas, `?hold=all` every body;
+  `SolarSystemFigures.holdKnob`, `holdFor`) draws those bodies as held, so the sentence can be seen when
   nothing is held, as `?freeze=1` shows the freeze. CHECKED by the Solar
   System figures row (`heldWorked`: the three sentences, the knob read as
   slugs, a held moon's box; four breaks of the real file first), and
@@ -2990,6 +3003,40 @@ fails, and the planted page is walked by the day's rule every night. By
 day the walk fails as before. `--hold=<slug>` opens each line with the
 page's `&hold=` knob, to plant a held box by hand: on Dec 20 a held Io
 ran to 25 lines, red by day and named at night.
+EVERY BOX, AT 19 LINES (L-597 Part B; Tony's "Yes" of Dec 20, 18:11, to
+the plan, his approval of the words and cuts, and his answers that
+night): the walk holds every box of every row the nine lines draw, a
+comet, a craft, a Lagrange point and the belt's cloud too, to the band
+less `SUN_LABEL_BUFFER_LINES` (2), 19 lines, room for figures that grow
+by the day; a box of 19 passes, 20 fails. A drawer row with no box the
+walk could measure is named and fails. `run_walk.py fit` walks it on the
+scene of the minute and on the served window's last minute with
+`?hold=all`, a warning day with both sentences (Dec 20: 15,464 boxes of
+1,553 rows, counted line by line, each case all within 19, the tallest
+Akatsuki at 19). The short boxes this needed, each a body's numbers on
+its entry in the config's objects through `tools/store_writer.py`: a
+body on an orbit (its lines numbered by kind in the room's compose, 1
+the group's class, 2 the row's class, 3 its words, 4 the distance, 5 its
+sentence, 6 the period, 7 the orbit line, 8 and 9 a mission's end and
+its note, 10 the path line, 11 a loiter, 12 the drawn-span or dates
+sentence, 0 a warning) leaves out the period, and the orbit line too
+for Halley and Ikeya-Seki; a comet or visitor on an open path the
+group's "Open orbit" sentence and the drawn-span sentence; Akatsuki,
+Pioneer 10 and 11 and the two ESCAPADEs the path line, and Akatsuki
+"It was orbiting Venus at the time." too; a Lagrange point
+(`SolarSystemFigures.pointBox` cuts its description into sentences, a
+quotation one unit, `sentenceUnits`) keeps JPL's name, the barycenter
+and NASA's "tend to stay put", an Earth-Moon point its first two; a moon
+(Pluto and its four small moons, Ganymede, Enceladus, Tethys, Dione,
+Portia, Triton) its period. The belt's cloud keeps sentences 1, 2, 4
+and 7, its numbers in its rooms row, beside its words
+(`buildRoomCloud`). And the nine lines' own rows: the Sun's Rotation
+Axis (its period sentence), Corona (the streamer belt's pointer), Outer
+Oort Cloud (clumps) (where it begins); Earth's Magnetotail (its
+description), Inner Radiation Belt ("one continuous region"), Sun
+Direction (its period, numbered by kind in `gallery/earth_geometry.js`)
+and Terminator (the Sun line's sentence); Saturn's 1 Bar Level in World
+(the Voyager sentence, by `surface_box(short=)`'s `see`).
 
 ## A box rounds to the night's miss; several orbits a day
 
@@ -3029,7 +3076,8 @@ as its `detail`, or E2's variant for a body given several orbits a day
 earn the second figure prints none: the words are for a moon only, and
 the Solar System figures check names each such body every run. Past
 what the night checked, `SPAN_WORDS` says so, dated from the orbit the
-body is drawn from, with no second figure. Sentence 6's new words
+body is drawn from (since Dec 20, 2026, `spanSentence`: the date once
+after a held sentence of the same date), with no second figure. Sentence 6's new words
 (`WORDS_DRIFT`, Dec 1, 11:36) and sentence 8's plain rewrite
 (`WORDS_CHECKED`, Dec 2, 12:32) replace the old; sentence 8's last
 clause, `WORDS_CHECKED_LISTED`, prints only where the body's entry
