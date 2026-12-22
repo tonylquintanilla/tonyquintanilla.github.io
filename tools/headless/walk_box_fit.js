@@ -58,6 +58,11 @@
 // can hold held), so each box is measured on a warning day too: held,
 // and past what the night checked, both sentences at once, the tallest
 // a warning day makes.
+//
+// THE PLUTO LINE JOINS THE NINE (L-596, Dec 22, 2026, with Anthropic's
+// Claude Opus 5.6): ?scene=pluto serves the three views too, so there are
+// ten lines, each measured in every view, on both scenes. "The nine lines"
+// above are those of Dec 19.
 const h = require("./page_harness.js");
 
 const PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"];
@@ -72,7 +77,7 @@ function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } 
   const hold = holdArg.length ? "&hold=" + encodeURIComponent(holdArg[0].slice(7)) : "";
   const settle = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
   const lines = [["sun", "sun", ""], ["earth", "earth", ""]]
-    .concat(PLANETS.map(p => [p, "solar-system", "&scene=" + p]));
+    .concat(PLANETS.concat("pluto").map(p => [p, "solar-system", "&scene=" + p]));
   let measured = 0, rowsSeen = 0, limit = 0, tallest = { lines: 0, what: "" };
   const nightOver = [];   // at night, a box over the limit: named, not failed
   for (const [name, room, query] of lines) {
@@ -146,7 +151,7 @@ function ok(c, m) { n++; if (!c) { fails.push(m); console.log("  FAIL " + m); } 
       nightOver.join(", ")
     : "; at night, none over " + limit + " lines";
   console.log("BOX FIT" + held + ": " + n + " checks, all pass; " + (measured - nightOver.length) +
-              " of " + measured + " boxes of " + rowsSeen + " rows in the nine lines fit " + limit +
+              " of " + measured + " boxes of " + rowsSeen + " rows in the ten lines fit " + limit +
               " lines (the small phone's band less its buffer), the tallest " + tallest.lines +
               " lines (" + tallest.what + ")" + tonight);
 })().catch(function (e) { console.log("WALK FAILED:", e.message); console.log(h.errors.join("\n").slice(0, 2000)); process.exit(1); });

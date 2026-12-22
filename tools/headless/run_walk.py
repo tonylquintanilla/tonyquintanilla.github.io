@@ -147,6 +147,10 @@ lines over the band is named, not failed, so a night that holds a body
 (whose box gains the held sentence) is not failed by it (L-525, his ruling
 of Dec 12, 20:22); the planted page is walked by the day's rule and must
 still fail. By day the walk is unchanged.
+Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596): the
+Pluto line joins the nine in the box fit walk, ten lines, and the scene
+walk holds the list button's two ovals on every line; its real and
+planted passes run at the same time ("together").
 Updated December 20, 2026, later, with Anthropic's Claude Opus 5.5 (L-597
 Part B, Tony's "Then build."): fit walks a second case, the served window's
 last minute (<end>, made like the clock walk's) with ?hold=all, so every
@@ -162,6 +166,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -245,6 +250,10 @@ WALKS = {
     "scene": {
         "title": "SCENE WALK",
         "script": "walk_line_scenes.js",
+        # L-596 (Dec 22, 2026): the walk's two passes, the real page's and
+        # the planted one's, run at the same time. One after the other they
+        # took 854 s of the 900 a checker is given.
+        "together": True,
         "cases": [["<scene>"]],
         "planted_case": ["<scene>"],
         "plant_file": "data/objects_config.json",
@@ -274,7 +283,8 @@ WALKS = {
         "orrery_words": True,
     },
     # L-597 (Dec 19, 2026; Tony's "Yes the Small phone", 20:59, and "A",
-    # 21:27): every box of the nine lines, in every view, fits the small
+    # 21:27): every box of the ten lines (the Pluto line since L-596, Dec
+    # 22, 2026), in every view, fits the small
     # phone's band. Planted: the page's short box undone, so Jupiter's 1
     # Bar Level, Measured, runs past the band.
     "fit": {
@@ -425,8 +435,9 @@ def make_scene(root, driver, minute, out):
     return done.returncode == 0, text
 
 
-def node_walk(root, node, script, args, library=None):
-    """(exit code, output) of one walk, its output printed as it is."""
+def node_walk(root, node, script, args, library=None, quiet=False):
+    """(exit code, output) of one walk, its output printed as it is, or
+    with quiet left to the caller to print (say)."""
     env = dict(os.environ, NODE_PATH=os.path.join(library or WALKS_LIBRARY, "node_modules"))
     try:
         done = subprocess.run([node, os.path.join("tools", "headless", script)] + args,
@@ -435,12 +446,18 @@ def node_walk(root, node, script, args, library=None):
     except subprocess.TimeoutExpired:
         return 1, "timed out after %d seconds" % WALK_TIMEOUT_SECONDS
     text = done.stdout.decode("utf-8", "replace")
+    if not quiet:
+        say(text)
+    return done.returncode, text
+
+
+def say(text):
+    """A walk's output, printed as it is."""
     for line in text.rstrip().splitlines():
         # A walk may print a mark outside ASCII (the encounter walk's
         # triangle); a Windows console or pipe in cp1252 cannot take it,
         # so it is printed as its escape (L-578 part H, Dec 12).
         print("    " + line.encode("ascii", "backslashreplace").decode("ascii"))
-    return done.returncode, text
 
 
 def plant(root, walk, folder):
@@ -632,6 +649,16 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
                   "walk reads: %s" % (title, line))
             return 1
         said.append(line)
+    # "together" (L-596): the planted pass runs beside the real one. It is
+    # waited for before anything returns, so no walk outlives its folder;
+    # a pass that never answered reads as (1, "") and is not "caught".
+    planted_args = args(walk["planted_case"]) + [planted]
+    beside, got = None, [(1, "")]
+    if walk.get("together"):
+        def pass_beside():
+            got[0] = node_walk(root, node, walk["script"], planted_args, library, True)
+        beside = threading.Thread(target=pass_beside)
+        beside.start()
     for case in walk["cases"]:
         named = " ".join(("the window's last minute" if a == "<end>" else a)
                          for a in case if a != "<scene>")
@@ -644,13 +671,19 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
         # row's line keeps its count and frame.
         last = re.sub(r"opening ticks [01]+, ", "", last)
         if code != 0:
+            if beside:
+                beside.join()
             print("%s: FAIL -- red on the real page, the scene at %s: %s"
                   % (title, shown(now), last))
             return 1
         said.append(last)
     print("  the planted page (%s):" % walk["fault"])
-    pcode, ptext = node_walk(root, node, walk["script"],
-                             args(walk["planted_case"]) + [planted], library)
+    if beside:
+        beside.join()
+        pcode, ptext = got[0]
+        say(ptext)
+    else:
+        pcode, ptext = node_walk(root, node, walk["script"], planted_args, library)
     red = [l.strip() for l in ptext.splitlines()
            if walk["caught"] in l and "FAIL" in l]
     if pcode == 0 or not red:

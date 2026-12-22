@@ -299,6 +299,12 @@
 // bringing the buttons while nothing is changed, on the view last pressed;
 // a tick closing the view's box; Go To keeping the buttons; five planted
 // pages, caught by name.
+// Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596):
+// section 37d, Center on the Pluto system bringing its three buttons, its
+// own box each view's, the other bodies' own rows whole in every view, the
+// same centred on Saturn and Earth; two planted pages caught by name. And
+// L-606: from Earth to the next planet, each framed as when centred on
+// first, in its three views too; the old page planted and caught.
 // Updated December 21, 2026 with Anthropic's Claude Opus 5.6 (L-578, push
 // 8's two checks in the planted run; L-595 item 5): section 51 (untickKeeps),
 // unticking Io with Jupiter at the middle and a group's Reset keeping the
@@ -318,12 +324,11 @@ const DATES_WORDS = "Its path covers the mission's own dates, but the planets ar
 const fails = []; let n = 0;
 function ok(c, m) { n++; if (!c) { fails.push(m); } }
 // L-578 push 6 (Tony's option A of Dec 13): the count line is retired and
-// its count is on the list button, after the arrow ("1 outside"), or after
-// "N not drawn, " in a scene; "" when nothing is outside.
+// its count is on the list button, in the count's oval ("1 outside", or
+// "N not drawn, 1 outside" in a scene, L-596); "" when nothing is outside.
 function outsideOn(d) {
   const el = d.getElementById("sun-drawer-outside");
-  if (el && el.style.display !== "none" && el.textContent) { return el.textContent; }
-  const m = /, (\d+ outside)$/.exec(d.getElementById("sun-drawer-label").textContent);
+  const m = el && el.style.display !== "none" ? /(\d+ outside)$/.exec(el.textContent) : null;
   return m ? m[1] : "";
 }
 // 29. L-517 (the lobby for a first-time phone visitor), part 1: the saved
@@ -3662,6 +3667,98 @@ async function untickKeeps(root, given) {
        "ticked and the small moons off, its fold open: " + EP("viewMid.key") + " " +
        dP.getElementById("sun-trail").textContent + "; on " + foldP.filter(k => shownP(k)).join(",") +
        "; cross " + dP.getElementById("sun-frame-cross").textContent);
+    // L-596: Center on the Pluto system brings its three buttons, World
+    // pressed. In each view the system's own box is that view's, no two
+    // alike, and every other body's own box is the one shown with no view
+    // pressed. Then Center on Saturn and on Earth, before anything is
+    // ticked: their buttons come, and their own rows stay whole in every
+    // view. Planted: the system's box the same in every view, and any
+    // centred body's own row cut by the view. Each on a page of its own.
+    const viewsP = async (page) => {
+      const w = await h.boot(root, "solar-system", payload, page ? { page: page } : {});
+      const Ev = (s) => w.eval(s), done = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
+      const bar = () => { const el = w.document.getElementById("room-views");
+        const b = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+        return el && !el.hidden && w.document.body.classList.contains("room-views-on") ? (b ? b.textContent : "none pressed") : "gone"; };
+      const boxes = () => Ev("(function () { const keep = roomViewKey, out = {};" +
+        " [null].concat(roomViews ? roomViews.steps.map(s => s.key) : []).forEach(function (v) { roomViewKey = v; const o = {};" +
+        " ['pluto_barycenter','earth','saturn','mars','ceres'].forEach(function (k) { const m = sunLabelMarker(ssIndex(k));" +
+        " o[k] = m ? sunLabelWords(m) + '|' + roomViewBoxDepth(m) : null; }); out[v || 'none'] = o; });" +
+        " roomViewKey = keep; return out; })()");
+      for (const c of ["pluto_barycenter", "saturn", "earth"]) {
+        await Ev("ssCentreOn(ssIndex('" + c + "'), false, true)"); await done();
+        if (bar() !== "World") { return "Center on " + c + " shows the buttons as " + bar() + ", not World pressed"; }
+        const got = boxes(), said = ["none", "world", "measured", "everything"].map(v => got[v].pluto_barycenter);
+        if (c === "pluto_barycenter" && new Set(said.map(s => s.split("|")[0])).size !== 4) {
+          return "the Pluto system's box is not each view's own";
+        }
+        for (const v of ["world", "measured", "everything"]) {
+          for (const k of Object.keys(got.none)) {
+            if (k === "pluto_barycenter" && c === k) { continue; }
+            if (got[v][k] !== got.none[k]) { return "centred on " + c + ", " + v + " cuts " + k + "'s own box"; }
+          }
+        }
+      }
+      return null;
+    };
+    {
+      const fs = require("fs"), os = require("os"), path = require("path");
+      const wrong = await viewsP(null);
+      ok(wrong === null, "37d, L-596: " + wrong);
+      const src = fs.readFileSync(path.join(root, "interactive.html"), "utf8"), said = [];
+      for (const p of [["the system's box the same in every view", "    const ownRow = m.legendgroup === roomViewsBody() &&", "    const ownRow = false &&"],
+                       ["a centred body's own row cut by the view", " && window.RoomViews.hasOwnParts(m.meta);\n    if (!ownRow", ";\n    if (!ownRow"]]) {
+        const tmp = path.join(os.tmpdir(), "walk_drawer_l596_" + process.pid + ".html");
+        ok(src.split(p[1]).length === 2, "37d, L-596 planted (" + p[0] + "): its cut is not in the page once");
+        fs.writeFileSync(tmp, src.replace(p[1], p[2]));
+        let caught = null;
+        try { caught = await viewsP(tmp); } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+        ok(caught !== null, "37d, L-596: a planted page with " + p[0] + " was not caught");
+        said.push(p[0] + ": " + caught);
+      }
+      console.log("  37d, L-596: Center on the Pluto system, Saturn and Earth each brings the buttons, World pressed; " +
+                  "the system's box is each view's own, the other bodies' own rows whole. Planted: " + said.join("; "));
+    }
+    // L-606 (Tony, Dec 22: "that will be a not uncommon flow"): from planet
+    // to planet with nothing ticked, each is framed as it is when it is the
+    // first one centred on. Earth's Sun line, still drawn after Earth, had
+    // kept Earth's width around the next planet and in its three views.
+    // Planted: the line counted wherever it is drawn, as until Dec 22.
+    const framesP = async (page) => {
+      const w = await h.boot(root, "solar-system", payload, page ? { page: page } : {});
+      const Ev = (s) => w.eval(s), done = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
+      const range = () => Ev("sunPlotDiv.layout.scene.xaxis.range[1]") * Ev("GalleryFeatures._KM_PER_AU");
+      const to = async (k) => { await Ev("ssCentreOn(ssIndex('" + k + "'), false, true)"); await done(); return range(); };
+      const alone = {}, bodies = ["mars", "neptune", "pluto_barycenter"];
+      for (const k of bodies) { alone[k] = await to(k); }
+      const wide = await to("earth");
+      if (!(wide > 1.5 * Math.max(...bodies.map(k => alone[k])))) { return "Earth's frame is not the widest, so nothing here is tested"; }
+      for (const k of bodies) {
+        const said = [["Center on", await to(k)]];
+        for (const v of ["Measured", "Everything", "World"]) {
+          const b = Array.from(w.document.querySelectorAll("#room-views button")).find(x => x.textContent === v);
+          if (!b) { return "after Earth, Center on " + k + " shows no button " + v; }
+          b.click(); await done(); said.push([v, range()]);
+        }
+        const off = said.find(s => Math.abs(s[1] - alone[k]) > 1e-6 * alone[k]);
+        if (off) { return "after Earth, " + k + ", " + off[0] + ": framed " + Math.round(off[1]) + " km, not " + Math.round(alone[k]); }
+      }
+      return h.errors.length ? h.errors.join("; ") : null;
+    };
+    {
+      const fs = require("fs"), os = require("os"), path = require("path");
+      const wrong = await framesP(null);
+      ok(wrong === null, "37d, L-606: " + wrong);
+      const src = fs.readFileSync(path.join(root, "interactive.html"), "utf8"), cut = " || !sunLineAtMiddle()) { return 0; }";
+      const tmp = path.join(os.tmpdir(), "walk_drawer_l606_" + process.pid + ".html");
+      ok(src.split(cut).length === 2, "37d, L-606 planted: its cut is not in the page once");
+      fs.writeFileSync(tmp, src.replace(cut, ") { return 0; }"));
+      let caught = null;
+      try { caught = await framesP(tmp); } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+      ok(caught !== null, "37d, L-606: a planted page keeping Earth's width was not caught");
+      console.log("  37d, L-606: after Earth, Center on Mars, Neptune and the Pluto system, and their three views, " +
+                  "each framed as when centred on first. Planted: " + caught);
+    }
     const rangeP = () => EP("sunPlotDiv.layout.scene.xaxis.range[1]");
     const wholeP = (k) => EP("sunGroupRadius(ssIndex(" + JSON.stringify(k) + ")) * sunFrameMargin()");
     const KM = EP("GalleryFeatures._KM_PER_AU");

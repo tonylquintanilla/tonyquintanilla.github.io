@@ -259,6 +259,17 @@ absent (after the last of its words), replaced when present, and a
 value that is not such a map is refused. A surface's numbers are the
 orrery's (surface_box(short=)), written here by tools/surface_words.py.
 Updated December 19, 2026 with Anthropic's Claude Opus 5.5.
+
+THE PLUTO SYSTEM'S THREE VIEWS (L-596; the orrery's brief
+COORD_L596_pluto_views_build_brief_20261222.md). add_views() gives the
+barycentre its block: no shell, since it has none, Pluto and Charon as
+`children` in all three steps, and the boxes see, measure and infer,
+which here are the parts of the body's OWN box. PLUTO_VIEWS_DECLARED is
+its record. World is then the one store of what it opens on, so
+drop_arrival_children() takes `children` off its opening and restates
+that block's `_declared`; it refuses unless the World step names the
+same bodies, so no opening is lost. Updated December 22, 2026 with
+Anthropic's Claude Opus 5.6.
 """
 
 import json
@@ -439,6 +450,25 @@ PLANET_VIEWS_DECLARED = (
     "three, his \"A\" of 11:10) and 2026-12-18 (14:41, 14:43 and 15:09 on "
     "Center on; 1 to 6 on Part 1) and the brief "
     "COORD_L558_build3_planet_views_brief_20261218.md.")
+
+# L-596 (Dec 22, 2026): the Pluto system's record. It has no surface.
+PLUTO_VIEWS_DECLARED = (
+    "Drawing choices for the Pluto system's three views (L-596), read by "
+    "the page on its front-page line (?scene=pluto) and by Center on, since "
+    "2026-12-22, not measurements, so there is no orrery_constant link. The "
+    "system is a center of mass and has no surface, so no step names a "
+    "shell: each draws its mark, the bodies in children (Pluto and Charon) "
+    "and the grid, the same picture in all three. The buttons change the "
+    "words of the system's own box, by box: see (the name and what it is), "
+    "measure (the name, its distance, its period, its orbit and the "
+    "orrery's measured_note) or infer (the name and the orrery's "
+    "inferred_note). The label is the control's word for the step. The "
+    "World step is the one store of what the system opens on: its line's "
+    "scene and its opening name no rows. Tony's rulings of 2026-12-21 "
+    "(17:02, the words change and the picture does not; \"Approved as "
+    "worded.\") and 2026-12-22 (10:07, the orbit line in Measured; \"Build "
+    "all four\", with what a warning day keeps) and the brief "
+    "COORD_L596_pluto_views_build_brief_20261222.md.")
 
 
 # L-597: a short box's numbers, beside the words they count (above).
@@ -1177,6 +1207,62 @@ def add_arrival(text, slug, drawn, moon, declared=CENTRE_ARRIVAL_DECLARED,
     before["objects"][index]["arrival"] = got
     if reread != before:
         raise WriteRefused("adding %s's arrival block moved something else" % slug)
+    try:
+        out.encode("ascii")
+    except UnicodeEncodeError as err:
+        raise WriteRefused(
+            "the result would put a non-ASCII byte in the file: %s" % err)
+    return out
+
+
+# L-596: the opening's words once its World view holds the bodies it ticks.
+WORLD_ARRIVAL_DECLARED = (
+    CENTRE_ARRIVAL_DECLARED + " The bodies circling it that are ticked are "
+    "its World view's, in its views block, since 2026-12-22 (L-596).")
+
+
+def drop_arrival_children(text, slug, declared=WORLD_ARRIVAL_DECLARED):
+    """The config text with `children` taken off a centre's opening and
+    that block's `_declared` restated, or WriteRefused (L-596). Refused
+    unless the first step of its views names the same bodies: that step is
+    then the one store of what it opens on. Nothing else moves."""
+    node = parse_with_spans(text)
+    config_value = node.value
+    index = object_index(config_value, slug)
+    if index is None:
+        raise WriteRefused("no object %r in the config" % slug)
+    entry = config_value["objects"][index]
+    arrival = entry.get("arrival")
+    if not isinstance(arrival, dict) or "children" not in arrival:
+        raise WriteRefused("%s's opening names no children to take off" % slug)
+    steps = (entry.get(VIEWS) or {}).get("steps") or [{}]
+    if sorted(steps[0].get("children") or []) != sorted(arrival["children"]):
+        raise WriteRefused("%s's first view does not name the bodies its "
+                           "opening ticks (%s), so they would be lost"
+                           % (slug, ", ".join(arrival["children"])))
+    where = "/objects/%d/arrival/_declared" % index
+    _check_string(declared, where)
+    block = node.members["objects"][0].items[index].members["arrival"][0]
+    order = list(block.value)
+    at = order.index("children")
+    if at == 0 or "_declared" not in order[:at]:
+        raise WriteRefused("%s's opening is not laid out as add_arrival() "
+                           "writes it" % slug)
+    kids = block.members["children"][0]
+    before_kids = block.members[order[at - 1]][0]
+    said = block.members["_declared"][0]
+    out = text[:before_kids.end] + text[kids.end:]
+    out = out[:said.start] + render(declared) + out[said.end:]
+    want = json.loads(text)
+    del want["objects"][index]["arrival"]["children"]
+    want["objects"][index]["arrival"]["_declared"] = declared
+    try:
+        reread = json.loads(out)
+    except ValueError as err:
+        raise WriteRefused("the result would not parse as JSON: %s" % err)
+    if reread != want:
+        raise WriteRefused("taking children off %s's opening moved something "
+                           "else" % slug)
     try:
         out.encode("ascii")
     except UnicodeEncodeError as err:

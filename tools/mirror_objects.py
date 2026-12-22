@@ -86,6 +86,14 @@ WHAT IT WRITES, PER LINKED OBJECT
                   them differently. On a spacecraft's entry these two
                   are REMOVED when the export stops carrying them (WHAT
                   IT REMOVES, below)
+    measured_note a sentence of what we measure, for a body with no surface
+                  whose box is in three parts (L-596: the Pluto system,
+                  the days Pluto and Charon take to go once around). The
+                  page prints it in the Measured view and the i panel.
+                  Absent likewise; inserted likewise. A body that loses it
+                  is refused, as a description is
+    inferred_note the sentence of what we infer, for the Everything view
+                  (L-596). As measured_note in every way
     check         the check other astronomers made of JPL's place for a
                   body, where the orrery stores one (L-558: Morgado et al.
                   2022 for Io, Europa and Ganymede): the paper, its full
@@ -254,6 +262,9 @@ Module updated: December 10, 2026 with Anthropic's Claude Opus 5.5 (L-554,
 BepiColombo's refit: on a spacecraft's entry an end_note or cutoff_note
 the export no longer carries is removed and named, NOTES REMOVED, where
 it was refused; every other field still is. Tony's ruling of Dec 10.)
+Module updated: December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596,
+the Pluto system's three views: measured_note and inferred_note are
+copied.)
 """
 
 import json
@@ -270,6 +281,8 @@ ROOM = "solar-system"
 REPLACED = ("name", "horizons_id", "id_type")
 INSERTED = ("description", "info_url", "period", "path", "open_path",
             "horizons_name", "mission_end", "end_note", "cutoff_note",
+            "measured_note", "inferred_note",   # L-596: a body with no
+                                                # surface, its box's parts
             "check",   # L-558: the check on record, where the orrery
                        # stores one
             "prediction")   # L-558, Saturn's fold: JPL's prediction past

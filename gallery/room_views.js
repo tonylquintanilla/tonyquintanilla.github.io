@@ -62,6 +62,12 @@
 // the box as GalleryTextBox.bullets wrote it. The numbers live beside the
 // words they count (the orrery's surface_box(), the served config, or
 // the page's own code for words it builds), never a second copy.
+// Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596, the
+// Pluto system's three views): a body with no surface may carry its OWN
+// box in the three parts (meta.box_parts with a `see`, built by the page's
+// bodyBoxParts). hasOwnParts tells such a row; boxText gives its World box
+// as it does the other two, and shortOf keeps its short numbers for the
+// box shown with no view pressed. A surface's row reads as before.
 
 (function (global) {
   "use strict";
@@ -160,6 +166,15 @@
     return step.guides.indexOf(k) >= 0;
   }
 
+  // L-596: does this trace's box_parts hold a World box of its own (see)?
+  // A surface's do not: its whole text is what we see. A body's own box
+  // (the Pluto system's) does, and its whole text is the box shown with no
+  // view pressed. The test is the parts the row carries, not which body.
+  function hasOwnParts(meta) {
+    var p = meta && typeof meta === "object" ? meta.box_parts : null;
+    return !!(p && typeof p === "object" && typeof p.see === "string" && p.see);
+  }
+
   // The text a tapped feature's box shows in this step: the trace's own
   // text, cut at the served depth by the renderers' marks (meta.box_cut,
   // feature_renderers.js markBox). Nothing is rewritten: a cut ends where
@@ -167,7 +182,13 @@
   // with no marks (a guide, the Moon, Earth's own row) shows its whole box.
   function boxText(text, meta, box) {
     var t = String(text == null ? "" : text);
-    if (box === "whole" || box === "see" || !meta || typeof meta !== "object") { return t; }
+    if (!meta || typeof meta !== "object") { return t; }
+    // L-596: a body's own box in three parts (the Pluto system's, which
+    // has no surface): each view's box is its own, World's too.
+    if (hasOwnParts(meta) && typeof meta.box_parts[box] === "string" && meta.box_parts[box]) {
+      return meta.box_parts[box];
+    }
+    if (box === "whole" || box === "see") { return t; }
     // Build 3: a surface's Measured and Everything boxes, built whole by
     // the renderers (feature_renderers.js, box_parts); a row with none
     // keeps its whole box.
@@ -232,7 +253,10 @@
   // lines after them are always shown.
   function shortOf(meta, box, text, shown) {
     if (!meta || typeof meta !== "object" || !isShort(meta.box_short)) { return null; }
-    var own = (meta.box_parts && typeof meta.box_parts === "object") ? "see" : "whole";
+    // L-596: a body's own box in three parts serves its short box under
+    // "whole", as every body's; only a surface's is its World box.
+    var own = (meta.box_parts && typeof meta.box_parts === "object" && !hasOwnParts(meta))
+      ? "see" : "whole";
     var d = box || own;
     if (!meta.box_short[d] && (shown === undefined || shown === text)) { d = own; }
     var keep = meta.box_short[d];
@@ -271,6 +295,7 @@
   global.RoomViews = {
     BOXES: BOXES, STEP_FIELDS: STEP_FIELDS, STEP_OPTIONAL: STEP_OPTIONAL, ROOMS: ROOMS,
     bodyOf: bodyOf, shown: shown, read: read, stepOf: stepOf, draws: draws, boxText: boxText,
+    hasOwnParts: hasOwnParts,
     worldKeys: worldKeys, isShort: isShort, shortOf: shortOf, shorten: shorten
   };
 

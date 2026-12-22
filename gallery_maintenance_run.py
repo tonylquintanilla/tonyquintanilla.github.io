@@ -355,6 +355,9 @@ Module updated: December 20, 2026 with Anthropic's Claude Opus 5.5
 the Box fit walk --night, so at night a box over the band is named in the
 row's line and does not fail the night (L-525: a hold lengthens a box);
 by day it fails as before.)
+Module updated: December 22, 2026 with Anthropic's Claude Opus 5.6
+(L-596): the row "Box fit walk" measures ten lines, the Pluto line with
+the nine; the row's wiring is unchanged.)
 """
 
 import hashlib
@@ -1085,8 +1088,8 @@ OFFLINE_CHECKERS = [
      ["tools/headless/run_walk.py", "surface"], ".", "SURFACE WALK:", False),
 
     # L-597 (Dec 19, 2026; Tony's "Yes the Small phone", 20:59): every
-    # row's text box, in the nine lines (the Sun's room, the Earth room,
-    # the seven planets' lines), with no view pressed and in each view,
+    # row's text box, in the ten lines (the Sun's room, the Earth room, the
+    # seven planets' lines and, since L-596, the Pluto system's), with no view pressed and in each view,
     # wrapped as the phone wraps it, runs to no more lines than the small
     # phone's band holds (SUN_LABEL_BAND_LINES, 21). Planted: the page
     # showing the whole box where a short box is served, caught at

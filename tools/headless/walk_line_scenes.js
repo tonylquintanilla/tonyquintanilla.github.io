@@ -91,6 +91,18 @@
 // Reset leaving no box. Three planted pages: a press opening no box, a box
 // opened on arrival and Reset too, the surface read as the World step's
 // last drawn key.
+// Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596, the
+// brief COORD_L596_pluto_views_build_brief_20261222.md): the list button's
+// two ovals on every line. The first always names the row or the group, its
+// arrow after it, and a tap on it opens the list there, every time; the
+// second reads "3 not drawn", "2 outside", or both, and a tap on it lands
+// as before. Planted: the count back in the name's place, and the name's
+// tap landing on the first body not drawn. The Pluto line opens on World;
+// a press there opens the body's own box, since it has no surface; its
+// three boxes and the i panel are held to the orrery's export to the
+// letter (C.words). Planted: a World with no shell opening no box, World
+// showing the box of no view, Everything without the orrery's sentence,
+// and the panel printing a sentence twice.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -134,6 +146,7 @@ const EXPECT = {
          left: [13, "Ixion"] },
   // R4: "The Pluto system: Pluto and Charon, as ruled Dec 7."
   pluto: { centre: "pluto_barycenter", rows: ["pluto_barycenter", "pluto", "charon"], features: true,
+           world: [],   // L-596: on World, which names no shell
            left: [4, "Styx"] },
   // R2: "Comets: Halley and Encke."
   comets_all: { group: "comets_all", rows: ["halley", "encke"], left: [25, "Tempel 2"] },
@@ -141,13 +154,14 @@ const EXPECT = {
   spacecraft_all: { group: "spacecraft_all", rows: ["voyager_1", "voyager_2"], left: [19, "New Horizons"] },
 };
 // L-578 push 5 (Tony's ruling of Dec 12, 22:35): where a scene leaves
-// bodies out, its button reads "3 not drawn" after the list's arrow, and
-// one tap opens the list at the first body not drawn, as the list shows
-// it. `left` above is [the count, the first body's name], typed from his
+// bodies out, its button counts them, "3 not drawn", since L-596 in an oval
+// of its own beside the name's, and a tap on that oval opens the list at
+// the first body not drawn, as the list shows it. `left` above is [the count, the first body's name], typed from his
 // ruling (Hyperion, Dinkinesh, Ixion) and the counts he was shown that
 // night, read off the served list of Dec 12; no `left`, the scene leaves
-// nothing out and keeps its button (Mercury, Venus, Mars, Jupiter,
-// Uranus) and its tap (the planet's row, or the group's).
+// nothing out and shows its name alone (Mercury, Venus, Mars, Jupiter,
+// Uranus). A tap on the name opens the list at the planet's row, or the
+// group's, on every line (L-596).
 // R7: the rows whose description comes first, the IAU's five and the
 // candidates the words name (Part 1's build of Dec 12).
 const LEAD_ROWS = ["ceres", "pluto_barycenter", "haumea", "makemake", "eris",
@@ -186,14 +200,19 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     if (r && r.group) { groupLabel[r.group] = r.label; }
   });
 
+  // The count's oval, "" when it is not shown.
+  const countOn = (d) => { const c = d.getElementById("sun-drawer-outside");
+    return c && c.style.display !== "none" ? c.textContent : ""; };
   const read = async (w) => {
     const E = (s) => w.eval(s), d = w.document;
     return {
       keys: E("sunGroups.filter(g => g.shown && g.key !== SolarSystemDrawer.SUN_KEY).map(g => g.key)"),
       names: E("sunGroups.filter(g => g.shown).map(g => g.name).join(', ')"),
       handle: d.getElementById("sun-drawer-label").textContent,
-      arrowFirst: d.getElementById("sun-drawer-chev-lead").style.display !== "none" &&
-                  d.getElementById("sun-drawer-chev").style.display === "none",
+      count: countOn(d),
+      arrowAfter: (function () { const c = d.getElementById("sun-drawer-chev"), l = d.getElementById("sun-drawer-label");
+        return !!c && c.style.display !== "none" && !d.getElementById("sun-drawer-chev-lead") &&
+               !!(l.compareDocumentPosition(c) & 4); })(),
       open: d.body.classList.contains("sun-drawer-open"),
       mid: E("(viewMid && viewMid.key) || SolarSystemDrawer.SUN_KEY"),
       r: E("sunPlotDiv.layout.scene.xaxis.range[1]"),
@@ -248,15 +267,27 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
         JSON.stringify(SURFACES) + ".indexOf(SceneAddress.rowKey(g.key, sceneShellKeyOf(g))) < 0; })"));
     }
     const nameOf = (kk) => E("(sunGroups[ssIndex(" + JSON.stringify(kk) + ")] || {name: " + JSON.stringify(kk + " (no row)") + "}).name");
-    const handleWant = x.left ? x.left[0] + " not drawn" : (x.group ? groupLabel[x.group] : nameOf(x.centre));
+    // L-596: the name's oval, always the group or the body; the count's.
+    const handleWant = x.group ? groupLabel[x.group] : nameOf(x.centre);
+    const countWant = x.left ? x.left[0] + " not drawn" : "";
     // Where the next tap on the button scrolls the list: the row's name,
     // or the group's label (scrollIntoView recorded, jsdom having none).
     let hit = null;
     w.Element.prototype.scrollIntoView = function () { hit = this; };
+    // L-596: a second tap on a body's name scrolls the list by where the
+    // row stands (sunDrawerToFocus), not by scrollIntoView, so the row
+    // the page measures to aim at is recorded too.
+    const rectOf = w.Element.prototype.getBoundingClientRect;
+    w.Element.prototype.getBoundingClientRect = function () {
+      if (this.classList && this.classList.contains("sun-row") && !this.hidden) { hit = this; }
+      return rectOf.call(this);
+    };
     const hitName = () => !hit ? "nothing" : (hit.dataset && hit.dataset.k !== undefined
       ? E("sunGroups[" + Number(hit.dataset.k) + "].name")
       : (hit.dataset && hit.dataset.g ? groupLabel[hit.dataset.g] || hit.dataset.g : "an unnamed row"));
-    const tapWant = x.left ? x.left[1] : (x.group ? groupLabel[x.group] : nameOf(x.centre));
+    // A tap on the oval named by id, the list shut again: where it landed.
+    const land = async (id) => { hit = null; await click(w, id); const at = hitName();
+      E("setSunDrawer(false)"); await settle(); return at; };
     const a = await read(w);
     console.log(k + " (" + q + "): " + a.names);
     const extra = a.keys.filter(kk => want.indexOf(kk) < 0).map(nameOf);
@@ -266,8 +297,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
        (missing.length ? "; listed and not drawn: " + missing.join(", ") : ""));
     ok(!a.open, k + ": the list arrived open");
     ok(a.handle === handleWant, k + ": the list's button reads \"" + a.handle + "\", not \"" + handleWant + "\"");
-    ok(a.arrowFirst === !!x.left, k + ": the list's arrow is " + (a.arrowFirst ? "before" : "after") +
-       " the button's words, not " + (x.left ? "before" : "after") + " them");
+    ok(a.arrowAfter, k + ": the list's arrow is not after the button's name");
+    ok(a.count === countWant, k + ": the count's oval reads \"" + a.count + "\", not \"" + countWant + "\"");
     ok(a.mid === (x.centre || "center"), k + ": centred on " + a.mid + ", not " + (x.centre || "the Sun"));
     if (x.foldShut) {
       ok(a.folds.indexOf("body:" + x.foldShut) < 0,
@@ -276,17 +307,28 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     ok(h.errors.length === 0, k + ": errors on arrival: " + h.errors.join(" | "));
     // L-578 push 7 (Tony's "yes" of Dec 13): an untick takes the scene's
     // "N not drawn" off the button, as a tick does; Reset brings it back.
+    // L-596: and where each oval's tap lands, the name's a second time too.
+    const nameLands = await land("sun-drawer-btn"), again = await land("sun-drawer-btn");
+    ok(nameLands === handleWant && again === handleWant, k + ": a tap on the name opens the list at " + nameLands +
+       ", then " + again + ", not at " + handleWant);
+    if (x.left) {
+      const countLands = await land("sun-drawer-outside");
+      ok(countLands === x.left[1], k + ": a tap on the count opens the list at " + countLands + ", not at " + x.left[1]);
+      console.log("  the name's tap lands on " + nameLands + ", the count's on " + countLands);
+    }
     if (x.left) {
       const gone = a.keys.filter(kk => kk !== x.centre && E("SolarSystemDrawer.tickable(" + JSON.stringify(kk) + ")")).slice(-1)[0];
       await E("ssTick(ssIndex(" + JSON.stringify(gone) + "), false)"); await settle();
       const u = await read(w);
-      ok(!/^\d+ not drawn/.test(u.handle) && !u.arrowFirst,
-         k + ": with " + nameOf(gone) + " unticked the button still reads \"" + u.handle + "\"");
+      ok(!/not drawn/.test(u.count) && !/^\d+ not drawn/.test(u.handle),
+         k + ": with " + nameOf(gone) + " unticked the button still reads \"" + u.handle + "\" and \"" + u.count + "\"");
       await click(w, "sun-drawer-all");
       const ur = await read(w);
-      ok(ur.handle === handleWant && ur.arrowFirst,
-         k + ": after Reset the button reads \"" + ur.handle + "\", not \"" + handleWant + "\" again");
-      console.log("  " + nameOf(gone) + " unticked: the button reads " + u.handle + "; after Reset, " + ur.handle);
+      ok(ur.handle === handleWant && ur.count === countWant,
+         k + ": after Reset the button reads \"" + ur.handle + "\" and \"" + ur.count + "\", not \"" + handleWant +
+         "\" and \"" + countWant + "\" again");
+      console.log("  " + nameOf(gone) + " unticked: the button reads " + u.handle + (u.count ? " and " + u.count : "") +
+                  "; after Reset, " + ur.handle + " and " + ur.count);
       hit = null;
     }
     // Move the room away, then Reset.
@@ -295,29 +337,30 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     await E("sunApplyVisibility(true, " + ei + ")"); await settle();
     // L-578 push 6: Earth ticked frames Earth, so the scene's far bodies may
     // now be outside the view and the button count them ("Earth \u25BC 3
-    // outside"); its tap then lands on the first of those in the list's
-    // order, else where the scene's own tap does.
-    // Where the scene's own row stays in focus, both counts share one line
-    // after the arrow ("13 not drawn, 4 outside") and the landing is the
+    // outside"); a tap on the count then lands on the first of those in the
+    // list's order. Where the scene's own row stays in focus, both counts
+    // share the oval ("13 not drawn, 4 outside") and the landing is the
     // first, in the list's order, of the first body not drawn and the rows
-    // outside.
+    // outside. With no count, the name's tap is walked.
     const movedOut = E("ssOutsideNow.bodies.concat(ssOutsideNow.layers)");
     const movedOrder = E("SolarSystemDrawer.listOrder(ssDrawer.rows).map(r => r.key)");
     const movedLabel = w.document.getElementById("sun-drawer-label").textContent;
-    const movedSpan = w.document.getElementById("sun-drawer-outside");
-    const stillLeft = /^\d+ not drawn/.test(movedLabel);
-    const movedWords = stillLeft ? (/, (\d+ outside)$/.exec(movedLabel) || [null, ""])[1]
-      : (movedSpan.style.display !== "none" ? movedSpan.textContent : "");
+    const movedCount = countOn(w.document);
+    const stillLeft = /^\d+ not drawn/.test(movedCount);
+    const movedWords = (/(\d+ outside)$/.exec(movedCount) || [null, ""])[1];
     const movedKeys = (stillLeft ? [E("ssScene.firstLeft")] : []).concat(movedOut);
     const movedWant = movedKeys.length
-      ? nameOf(movedKeys.slice().sort((p1, p2) => movedOrder.indexOf(p1) - movedOrder.indexOf(p2))[0]) : tapWant;
+      ? nameOf(movedKeys.slice().sort((p1, p2) => movedOrder.indexOf(p1) - movedOrder.indexOf(p2))[0]) : null;
     ok(movedOut.length ? movedWords === movedOut.length + " outside" : movedWords === "",
        k + ": with Earth ticked the button's outside count reads \"" + movedWords + "\", not " + movedOut.length);
-    await click(w, "sun-drawer-btn");
-    ok(hitName() === movedWant, k + ": with Earth ticked one tap opens the list at " + hitName() + ", not at " + movedWant);
-    console.log("  button: " + (a.arrowFirst ? "\u25BC " : "") + a.handle + (a.arrowFirst ? "" : " \u25BC") +
-                "; with Earth ticked, the button reads " + (stillLeft ? "\u25BC " + movedLabel :
-                movedLabel + " \u25BC" + (movedWords ? " " + movedWords : "")) + ", and a tap opens the list at " + hitName());
+    ok(!/^\d+ not drawn/.test(movedLabel), k + ": with Earth ticked the name's oval reads \"" + movedLabel + "\"");
+    hit = null;
+    await click(w, movedCount ? "sun-drawer-outside" : "sun-drawer-btn");
+    ok(movedWant === null || hitName() === movedWant,
+       k + ": with Earth ticked a tap on the count opens the list at " + hitName() + ", not at " + movedWant);
+    console.log("  button: " + a.handle + " \u25BC" + (a.count ? " " + a.count : "") +
+                "; with Earth ticked, " + movedLabel + " \u25BC" + (movedCount ? " " + movedCount : "") +
+                ", and a tap opens the list at " + hitName());
     ok((await read(w)).keys.indexOf("earth") >= 0, k + ": the walk did not move the room (Earth not ticked)");
     await click(w, "sun-drawer-all");
     const b = await read(w);
@@ -328,10 +371,12 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
        (extraB.length ? "; drawn and not listed: " + extraB.join(", ") : "") +
        (missingB.length ? "; listed and not drawn: " + missingB.join(", ") : ""));
     ok(!b.open, k + ": the list is open after Reset");
-    ok(b.handle === a.handle, k + ": after Reset the button reads \"" + b.handle + "\", not \"" + a.handle + "\"");
-    hit = null;
-    await click(w, "sun-drawer-btn");
-    ok(hitName() === tapWant, k + ": after Reset one tap opens the list at " + hitName() + ", not at " + tapWant);
+    ok(b.handle === a.handle && b.count === a.count, k + ": after Reset the button reads \"" + b.handle + "\" and \"" +
+       b.count + "\", not \"" + a.handle + "\" and \"" + a.count + "\"");
+    const nameB = await land("sun-drawer-btn"), countB = x.left ? await land("sun-drawer-outside") : null;
+    ok(nameB === handleWant && (!x.left || countB === x.left[1]),
+       k + ": after Reset the name's tap opens the list at " + nameB + " and the count's at " + countB +
+       ", not at " + handleWant + (x.left ? " and " + x.left[1] : ""));
     ok(b.mid === a.mid, k + ": after Reset centred on " + b.mid + ", not " + a.mid);
     ok(Math.abs(b.r - a.r) <= 1e-9 * Math.abs(a.r), k + ": after Reset the frame is " + b.r + ", not the scene's " + a.r);
     ok(same(b.folds, a.folds), k + ": after Reset the list's folds are " + b.folds.join(", ") + ", not " + a.folds.join(", "));
@@ -396,13 +441,12 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
   ];
   const buttonWords = (w) => {
     const d = w.document, vis = (id) => d.getElementById(id).style.display !== "none";
-    return (vis("sun-drawer-chev-lead") ? "\u25BC " : "") + d.getElementById("sun-drawer-label").textContent +
+    return d.getElementById("sun-drawer-label").textContent +
       (vis("sun-drawer-chev") ? " \u25BC" : "") +
       (vis("sun-drawer-outside") ? " " + d.getElementById("sun-drawer-outside").textContent : "");
   };
-  // L-592 (Tony's "B", Dec 17): where the button names a row and shows
-  // "N outside" beside it, the count is its own target, so the tap is on
-  // the count; a button that leads with "N not drawn" is tapped whole.
+  // L-592 (Tony's "B", Dec 17): the count is its own target, so where one
+  // is shown the tap is on the count ("N not drawn" too, since L-596).
   const tapLands = async (w) => {
     let hit = null;
     w.Element.prototype.scrollIntoView = function () { hit = this; };
@@ -449,7 +493,7 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     const wantName = E("sunGroups[ssIndex(" + JSON.stringify(want) + ")].name");
     const words = buttonWords(w), lands = await tapLands(w);
     console.log("saturn, zoomed in three taps: the button reads " + words + "; a tap lands on " + lands);
-    ok(outKeys.length > 0 && words === "\u25BC 3 not drawn, " + outKeys.length + " outside",
+    ok(outKeys.length > 0 && words === "Saturn \u25BC 3 not drawn, " + outKeys.length + " outside",
        "saturn zoomed in: the list button reads \"" + words + "\", not both counts (" + outKeys.length + " outside)");
     ok(lands === wantName, "saturn zoomed in: one tap lands on " + lands + ", not on " + wantName + ", the first in the list");
   }
@@ -486,11 +530,43 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
         await settle();
         await w.eval("ssTick(ssIndex('titan'), false)"); await settle();
         const u = await read(w);
-        caught = /^\d+ not drawn/.test(u.handle) ? u.handle : null;
+        caught = /^\d+ not drawn/.test(u.count) ? u.count : null;
       } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
     }
     ok(!!caught, "a planted page whose untick leaves the scene's words was not caught");
     console.log("planted untick (the words left): Saturn with Titan unticked reads " + caught + ", caught");
+  }
+
+  // L-596, planted: the count back in the name's place, and the name's tap
+  // landing where the count's does. The belt's line, whose name is its
+  // group's, must show each.
+  for (const p of [
+    ["the count back in the name's place", "document.getElementById(\"sun-drawer-label\").textContent = name;",
+     "document.getElementById(\"sun-drawer-label\").textContent = left ? left + \" not drawn\" : name;"],
+    ["the name's tap landing on the first body not drawn", "if (!ssDrawer || !onCount || !(ssButtonNow.left",
+     "if (!ssDrawer || !(ssButtonNow.left"],
+  ]) {
+    const os = require("os");
+    const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+    const tmp = path.join(os.tmpdir(), "walk_line_scenes_ovals_" + process.pid + ".html");
+    let caught = null;
+    if (ok(page.split(p[1]).length === 2, "L-596 planted (" + p[0] + "): its cut is not in the page once")) {
+      fs.writeFileSync(tmp, page.replace(p[1], p[2]));
+      try {
+        const w = await h.boot(root, "solar-system", payload, Object.assign(opts("&scene=belt"), { page: tmp }));
+        await settle();
+        const label = w.document.getElementById("sun-drawer-label").textContent;
+        let hit = null;
+        w.Element.prototype.scrollIntoView = function () { hit = this; };
+        await click(w, "sun-drawer-btn");
+        const at = hit && hit.dataset ? (hit.dataset.g ? groupLabel[hit.dataset.g]
+          : w.eval("sunGroups[" + Number(hit.dataset.k) + "].name")) : "nothing";
+        if (label !== groupLabel.belt) { caught = "the name's oval reads \"" + label + "\""; }
+        else if (at !== groupLabel.belt) { caught = "the name's tap lands on " + at; }
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(!!caught, "L-596: a planted page with " + p[0] + " was not caught");
+    console.log("planted (" + p[0] + "): " + (caught || "NOT CAUGHT"));
   }
 
   // Build 3, planted: Jupiter's radiation belts added to Jupiter's World
@@ -759,7 +835,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       return null;
     };
     // L-597 (Tony's rulings 1 to 3 of Dec 18): a press opens the surface's
-    // box in the view's words, on all nine lines; nothing on arrival or
+    // box in the view's words, on all nine lines and, since L-596, on the
+    // Pluto line, whose box is the body's own; nothing on arrival or
     // after Reset; a tap on the picture closes it. The surfaces' names are
     // typed here.
     C.press = async (page) => {
@@ -767,7 +844,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
                      ["solar-system", "&scene=mercury", "Mercury: Crust"], ["solar-system", "&scene=venus", "Venus: Crust"],
                      ["solar-system", "&scene=mars", "Mars: Crust"], ["solar-system", "&scene=jupiter", "Jupiter: 1 Bar Level"],
                      ["solar-system", "&scene=saturn", "Saturn: 1 Bar Level"], ["solar-system", "&scene=uranus", "Uranus: 1 Bar Level"],
-                     ["solar-system", "&scene=neptune", "Neptune: 1 Bar Level"]];
+                     ["solar-system", "&scene=neptune", "Neptune: 1 Bar Level"],
+                     ["solar-system", "&scene=pluto", "Pluto system"]];
       const box = (w) => w.eval("(function () {" +
         " if (sunLabelGroup < 0 || !sunLabelApplied) { return null; }" +
         " const m = sunLabelMarker(sunLabelGroup), st = window.RoomViews.stepOf(roomViews, roomViewKey);" +
@@ -804,6 +882,40 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       }
       return null;
     };
+    // L-596: the Pluto system's three boxes and its i panel, held to the
+    // orrery's export (data/objects_export.json) to the letter. World is
+    // the description, a sentence to a bullet; Everything is
+    // inferred_note; Measured ends with measured_note, after the lines the
+    // box of no view prints for the distance, the period and the orbit.
+    // The panel holds every sentence of the three once.
+    C.words = async (page) => {
+      const ex = JSON.parse(fs.readFileSync(path.join(root, "data", "objects_export.json"), "utf8")).objects.pluto_barycenter;
+      const w = await boot("solar-system", "&scene=pluto", page);
+      const E = (s) => w.eval(s);
+      const plain = (s) => s.replace(/<br soft>/g, " ").replace(/&#8226; ?/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const box = (v) => E("(function (v) { const keep = roomViewKey; roomViewKey = v;" +
+        " const t = roomViewBoxText(sunLabelMarker(ssIndex('pluto_barycenter'))); roomViewKey = keep; return t; })(" +
+        JSON.stringify(v) + ")").split("<br>").map(plain).filter(Boolean);
+      const whole = box(null), said = E("GallerySources.sentences(" + JSON.stringify(ex.description) + ")");
+      const facts = whole.filter(l => / au from the Sun /.test(l) || /^Orbital period: /.test(l) || /^Orbit: /.test(l));
+      if (facts.length !== 3) { return "the box of no view prints " + facts.length + " of the distance, the period and the orbit"; }
+      const want = { world: ["Pluto system"].concat(said), measured: ["Pluto system"].concat(facts, [ex.measured_note]),
+                     everything: ["Pluto system", ex.inferred_note] };
+      for (const v of Object.keys(want)) {
+        const got = box(v);
+        if (JSON.stringify(got) !== JSON.stringify(want[v])) {
+          return "the Pluto system's " + v + " box reads \"" + got.join(" | ") + "\", not \"" + want[v].join(" | ") + "\"";
+        }
+      }
+      E("renderSunInfo(sunGroups[ssIndex('pluto_barycenter')])");
+      const panel = w.document.getElementById("sun-info-focus").textContent.replace(/\s+/g, " ");
+      const all = said.concat(facts, [ex.measured_note, ex.inferred_note]);
+      const off = all.filter(s => panel.split(s).length !== 2);
+      if (off.length) { return "the i panel does not hold once: " + off.map(s => s + " (" + (panel.split(s).length - 1) + ")").join(" | "); }
+      console.log("  the Pluto system's boxes, to the export's letter: World " + said.length + " sentences, Measured " +
+                  (facts.length + 1) + " bullets, Everything 1; the i panel holds each of the " + all.length + " once");
+      return null;
+    };
     // Earth's Sun Direction row in its fold everywhere, unticked.
     C.direction = async (page) => {
       const w = await boot("solar-system", "&scene=mars", page);
@@ -817,7 +929,7 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     };
 
     const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals",
-                   "line", "link", "centre", "earth", "direction", "press"];
+                   "line", "link", "centre", "earth", "direction", "press", "words"];
     for (const k of order) {
       console.log("L-593, " + k + ", the real page:");
       const wrong = await C[k](null);
@@ -851,6 +963,15 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
                 "a box opened on arrival and Reset too"],
       ["press", "    const key = world && world.drawn && world.drawn[0];", "    const key = world && world.drawn && world.drawn[world.drawn.length - 1];",
                 "the surface read as the World step's last drawn key"],
+      // L-596.
+      ["press", "        return i >= 0 ? sunLabelShow(i) : null;\n    }\n    const rows", "        return null;\n    }\n    const rows",
+                "a World with no shell opening no box"],
+      ["words", "    const ownRow = m.legendgroup === roomViewsBody() &&", "    const ownRow = false &&",
+                "the Pluto system's box the same in every view"],
+      ["words", "measure: [4, 6, 7, \"note\"], infer: [\"note\"] };\nconst OWN_PARTS_WARNED", "measure: [4, 6, 7, \"note\"], infer: [] };\nconst OWN_PARTS_WARNED",
+                "Everything without the orrery's sentence"],
+      ["words", "    const parts = window.RoomViews && RoomViews.hasOwnParts(t.meta) ? t.meta.box_parts : null;", "    const parts = null;",
+                "the panel printing the description twice"],
     ];
     for (const p of PLANT) {
       const n1 = pageText.split(p[1]).length - 1;

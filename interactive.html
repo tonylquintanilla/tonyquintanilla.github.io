@@ -771,6 +771,20 @@
         here", closes the card and leaves the visitor in the room.
         "EVERYTHING IN THE ORRERY" opens the list at its top, the Sun's
         row first (ssOpenAsked).)
+     Updated: December 22, 2026 with Anthropic's Claude Opus 5.6
+       (L-596; brief COORD_L596_pluto_views_build_brief_20261222.md,
+        Tony's rulings of Dec 21 and 22. THE PLUTO SYSTEM'S THREE VIEWS:
+        its line opens on World, and Center on it brings the buttons. It
+        has no surface, so the views change the words of the body's own
+        box (bodyBoxParts, RoomViews.hasOwnParts), never the picture; the
+        i panel holds every sentence of the three once. TWO OVALS ON EVERY
+        LINE: the list button's name always names the row or the group and
+        opens the list there; "3 not drawn" joins "2 outside" in the
+        count's oval (sunDrawerButtonWords, ssButtonLanding,
+        wireSunDrawer). INTERACTIVE_AS_BUILT.md, "A planet's three views"
+        and "A scene's button counts what it leaves out". L-606: from
+        Earth to the next planet, the frame is that planet's own
+        (sunLineAtMiddle).)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -1351,7 +1365,7 @@
            one button. I would suggest two ovals one with the name and a
            second if there are outside objects"): the list button is two
            ovals in one row, the name's and the count's ("2 outside", since
-           L-578 push 6). The rooms' chrome rule (body.sun-exhibit
+           L-578 push 6; "3 not drawn" there too since L-596). The rooms' chrome rule (body.sun-exhibit
            .sun-chrome) had made the bar a block, so the one button sat at
            the left; both ovals stay there. The name gives way, cut short
            with an ellipsis; the count is never cut. */
@@ -2196,13 +2210,13 @@
                 <button class="drawer-btn" type="button" id="sun-drawer-btn"
                         aria-expanded="false" aria-controls="sun-drawer">
                     <span class="fswatch" id="sun-focus-swatch"></span>
-                    <span class="chev" id="sun-drawer-chev-lead" style="display: none;">&#9660;</span>
                     <span class="dname" id="sun-drawer-label">In this scene</span>
                     <span class="chev" id="sun-drawer-chev">&#9660;</span>
                 </button>
                 <!-- L-593 item 7: the count, an oval of its own beside the
                      name's, shown only when something ticked is outside
-                     the picture and the button names a row. -->
+                     the picture or the line's scene leaves bodies out
+                     (L-596). -->
                 <button class="drawer-btn drawer-count" type="button" id="sun-drawer-outside"
                         aria-expanded="false" aria-controls="sun-drawer" style="display: none;"></button>
             </div>
@@ -2743,7 +2757,8 @@ function sceneAddrRows() {
 // Once the scene is drawn, and again after its Reset: its group, and the
 // groups above it, unfolded in the closed list; the button names the
 // group while the row in focus is the one the scene left there; the next
-// time the list opens it scrolls to the group (for a planet, its row).
+// time the list opens it scrolls to the group (for a planet, its row), and
+// so does every tap on the button while it names the group (L-596).
 function ssSceneMark() {
     if (!ssScene || !ssDrawer) { return; }
     const SSD = window.SolarSystemDrawer;
@@ -2760,34 +2775,32 @@ function ssSceneMark() {
     ssScene.label = (grow && typeof grow.label === "string" && grow.label) ? grow.label : null;
     ssSceneScroll = grow ? { group: g } : (ssScene.centre ? { key: ssScene.centre } : null);
     // L-578 push 5: the bodies the scene leaves out, counted as it opens
-    // (and after its Reset); the next tap opens the list at the first.
+    // (and after its Reset).
     // L-578 push 7 (Tony's "yes" of Dec 13, on unticking): the
     // words leave the button once the visitor ticks or unticks a row
     // (ssSceneChanged, from ssTick and ssGroupReset); Reset, which marks the
     // scene again here, brings them back with the scene.
     ssScene.changed = false;
     const left = ssSceneLeftOut();
+    // L-596: the count's tap alone opens the list at the first of them
+    // (ssButtonLanding); the name's opens it at the scene's group or body.
     ssScene.leftOut = left.length;
     ssScene.firstLeft = left.length ? left[0] : null;
-    if (left.length) {
-        ssOpenTo(left[0]);
-        ssSceneScroll = { key: left[0] };
-    }
     setSunDrawer(false);
     renderSunDrawer();
 }
 // L-578 push 5 (Tony's ruling of Dec 12, 22:35, on his words of Dec 11,
 // "listed in the additional objects button"): where a scene leaves bodies
-// out, its button reads, for example, "3 not drawn" after the list's
-// arrow, and one tap opens the list at the first body not drawn, as the
+// out, the oval beside its name reads, for example, "3 not drawn" (L-596),
+// and a tap on it opens the list at the first body not drawn, as the
 // list shows it (Hyperion for Saturn, Dinkinesh for the belt, Ixion for
-// the Kuiper belt), so the visitor can tick them. Worked out here from the
+// beyond Neptune), so the visitor can tick them. Worked out here from the
 // served scene and the list, never typed: the bodies of the scene's group
 // (its members at any depth), or of the fold of the body it is centred
 // on, in the list's own order (SolarSystemDrawer.listOrder), that a
 // visitor can tick and the scene left undrawn; a feature, a shell or a
 // drawing is not a body. A scene that leaves nothing out (Mercury, Venus,
-// Mars, Jupiter, Uranus) keeps its button as it was. The Scene walk holds
+// Mars, Jupiter, Uranus) shows its name alone. The Scene walk holds
 // each scene's count and first body, by name.
 function ssSceneLeftOut() {
     if (!ssScene || !ssDrawer) { return []; }
@@ -4373,6 +4386,11 @@ for _slug in _bodies:
         # L-597 Part B: the short box's numbers, beside the description,
         # written by tools/store_writer.py, as a moon's are.
         "box_short": (_objs.get(_slug) or {}).get("box_short"),
+        # L-596: the sentences a body with no surface adds in Measured and
+        # in Everything, the orrery's, copied by tools/mirror_objects.py
+        # (the Pluto system's alone today).
+        "measured_note": (_objs.get(_slug) or {}).get("measured_note"),
+        "inferred_note": (_objs.get(_slug) or {}).get("inferred_note"),
         "info_url": (_objs.get(_slug) or {}).get("info_url"),
         # L-431 build 3: the orbital period, the orrery's, copied into the
         # config by tools/mirror_objects.py. The page prints it at its
@@ -5708,6 +5726,15 @@ const EXHIBITS = {
                         extra.box_short = b.box_short;
                         extra.box_numbering = { whole: slots.slice() };
                     }
+                    // L-596 (Tony's "Approved as worded." of Dec 21): a body
+                    // with no surface that serves the orrery's two notes has
+                    // its box in three parts, one bullet to a sentence, as a
+                    // surface's: World what it is, Measured the distance, the
+                    // period, the orbit line and the measured sentence,
+                    // Everything the inferred one. The box with no view
+                    // pressed is t.text, unchanged. A warning is in all three.
+                    const own = bodyBoxParts(b, label, lines, slots);
+                    if (own) { extra.box_parts = own; }
                     const line = (b.kind === "spacecraft" || b.kind === "comet_path")
                         ? spacecraftSourceLine(b, t.meta || {})
                         : solarSystemSourceLine(b.source, row.source_note);
@@ -6679,7 +6706,12 @@ function roomViewSet(key, opening) {
 function roomViewSurfaceShow() {
     const world = roomViews && roomViews.steps[0];
     const key = world && world.drawn && world.drawn[0];
-    if (!key) { return null; }
+    // L-596: a World that names no shell (the Pluto system's) opens the
+    // body's own row, whose box is the one in three parts.
+    if (!key) {
+        const i = ssIndex(roomViewCentre());
+        return i >= 0 ? sunLabelShow(i) : null;
+    }
     const rows = roomViewRows().map(roomViewRow).filter(function (row) {
         return row && row.shellKey === key;
     });
@@ -6716,10 +6748,12 @@ function roomViewFrameR(keys) {
 // inside the picture's narrow side. Otherwise the line sets no frame
 // (L-515), and with the line at 1.3 the cross fell outside the Moon's
 // frame (measured Dec 10: cut at the picture's edge from 1.15). 0 when
-// no line is drawn.
+// no line is drawn, and when its body is not the view's middle: Center on
+// unticks nothing, so Earth's line is still drawn around the next planet,
+// and until Dec 22 (L-606; Tony: "let's fix it") it kept Earth's width there.
 function roomViewLineR() {
     if (!sunLineWorld() || !sunLineTraces.length || !(sunLineLen > 0) ||
-        !sunPlotDiv) { return 0; }
+        !sunPlotDiv || !sunLineAtMiddle()) { return 0; }
     const pts = [];
     sunLineTraces.forEach(function (ti) {
         const t = sunPlotDiv.data[ti];
@@ -6867,6 +6901,40 @@ function roomViewReset() {
     }).then(ssStartFrameNote);
 }
 
+// L-596: a body's own box in three parts, {see, measure, infer}, each a
+// whole box -- the name, then one bullet to a sentence -- or null for a
+// body that serves no measured_note and inferred_note (every body but the
+// Pluto system). lines and slots: the box as built, each line's kind
+// (above: 3 what it is, 4 the distance, 6 the period, 7 the orbit line, 0
+// a warning). A warning day keeps, in every view, the warnings, and of
+// the view's own lines OWN_PARTS_WARNED's.
+const OWN_PARTS = { see: [3], measure: [4, 6, 7, "note"], infer: ["note"] };
+const OWN_PARTS_WARNED = { see: { sentences: 2 }, measure: [4, "note"], infer: ["note"] };
+function bodyBoxParts(b, label, lines, slots) {
+    const notes = { measure: b.measured_note, infer: b.inferred_note };
+    if (typeof notes.measure !== "string" || !notes.measure ||
+        typeof notes.infer !== "string" || !notes.infer) { return null; }
+    const warned = slots.indexOf(0) >= 0;
+    const bullet = function (s) { return "&#8226; " + solarSystemSoftWrap(s, 60); };
+    const about = GallerySources.sentences(b.description || "");
+    const out = {};
+    ["see", "measure", "infer"].forEach(function (part) {
+        const got = [label];
+        const keep = (warned && Array.isArray(OWN_PARTS_WARNED[part])) ? OWN_PARTS_WARNED[part] : OWN_PARTS[part];
+        slots.forEach(function (slot, i) {
+            if (slot === 0) { got.push(lines[i + 1]); }
+            else if (slot !== 3 && keep.indexOf(slot) >= 0) { got.push(lines[i + 1]); }
+        });
+        if (keep.indexOf(3) >= 0) {
+            (warned ? about.slice(0, OWN_PARTS_WARNED.see.sentences) : about)
+                .forEach(function (s) { got.push(bullet(s)); });
+        }
+        if (keep.indexOf("note") >= 0) { got.push(bullet(notes[part])); }
+        out[part] = got.join("<br>");
+    });
+    return out;
+}
+
 // The words a tapped box shows: in a room with views, a feature of the
 // room's own (Earth's fold; the Sun's shells) is cut to the step's depth
 // (RoomViews.boxText); anything else, and every box with no step pressed
@@ -6878,9 +6946,14 @@ function roomViewBoxText(m) {
 }
 // L-597: the depth of the box a view gives this trace, or null where no
 // view cuts it (no step pressed, or not the room's own feature).
+// L-596: the starting body's own row too, where it carries its box in
+// three parts (RoomViews.hasOwnParts: the Pluto system, which has no
+// surface); any other body's own row stays whole.
 function roomViewBoxDepth(m) {
     if (!roomViewsOnNow() || !roomViews || !roomViewKey) { return null; }
-    if (!m.meta || !roomViewOwnTrace(m)) { return null; }
+    if (!m.meta) { return null; }
+    const ownRow = m.legendgroup === roomViewsBody() && window.RoomViews.hasOwnParts(m.meta);
+    if (!ownRow && !roomViewOwnTrace(m)) { return null; }
     const step = window.RoomViews.stepOf(roomViews, roomViewKey);
     return step ? step.box : null;
 }
@@ -7314,6 +7387,14 @@ function sunLinePlan(traces, shown, extents) {
     return out;
 }
 
+// Whether the body the Sun line belongs to is the view's middle; a line in
+// no fold, or a view with no middle named, reads as it always did.
+function sunLineAtMiddle() {
+    const first = sunPlotDiv.data[sunLineTraces[0]];
+    const owner = first && first.meta && typeof first.meta.child_of === "string" ? first.meta.child_of : null;
+    return !(owner && viewMid && viewMid.key && viewMid.key !== owner);
+}
+
 // After a tick, an untick or Reset: fit the line to what is drawn now.
 // Sends nothing when the length has not changed. A text box open on the
 // line's cross moves with it. Never called from a Plotly event.
@@ -7327,9 +7408,7 @@ function sunLineFit() {
     // extent from the middle) is its reach from that body; elsewhere it
     // keeps its length (Earth's Sun line is in its fold everywhere since
     // Tony's ruling 4 of Dec 18).
-    const first = data[sunLineTraces[0]];
-    const owner = first && first.meta && typeof first.meta.child_of === "string" ? first.meta.child_of : null;
-    if (owner && viewMid && viewMid.key && viewMid.key !== owner) { return Promise.resolve(); }
+    if (!sunLineAtMiddle()) { return Promise.resolve(); }
     const p = sunLinePlan(data, function (i) {
         const g = sunTraceGroup[i];
         if (typeof g === "number" && sunGroups[g]) { return !!sunGroups[g].shown; }
@@ -11870,16 +11949,21 @@ function renderSunDrawer() {
 // The list button's words. L-578 push 4 (R1): in a front-page line's scene
 // the button names the scene's group, while the row in focus is the one
 // the scene left there. L-578 push 5: where the scene leaves bodies out,
-// "3 not drawn", the list's arrow put in front of the words (Tony's
-// "\u25BC 3 not drawn"). L-578 push 6 (Tony's ruling of Dec 13, 09:55,
-// option A): the button also counts what the count line counted, the
-// ticked bodies outside the view and the ticked layers reaching past it
-// (ssOutsideNow), after the arrow: "Earth \u25BC 1 outside"; where both
-// apply, one line after the leading arrow, "3 not drawn, 1 outside". The
-// two counts are never added together. "Not drawn" is fixed as the scene
+// the button says how many, "3 not drawn". L-578 push 6 (Tony's ruling of
+// Dec 13, 09:55, option A): it also counts what the count line counted,
+// the ticked bodies outside the view and the ticked layers reaching past
+// it (ssOutsideNow): "Earth \u25BC 1 outside". The two counts are never
+// added together. "Not drawn" is fixed as the scene
 // opens; "outside" follows every frame change (ssOutsideUpdate calls
 // this). The count line at the lower left is retired, in every room.
-let ssButtonNow = { left: 0, out: 0 };
+// L-596 (Tony, Dec 21, 2026, 21:46: "Yes. I thought that was what we had
+// decided.", two ovals on every line): the first oval always names the row
+// or the group, its arrow after it; the second carries whichever counts
+// hold: "3 not drawn", "2 outside", or "3 not drawn, 2 outside". It
+// replaces the count in the name's place (Dec 12, 22:35) and its leading
+// arrow. group: the scene's group while the name is the group's, where a
+// tap on the name opens the list.
+let ssButtonNow = { left: 0, out: 0, group: null };
 function sunDrawerButtonWords() {
     const grp = (sunFocusIdx >= 0) ? sunGroups[sunFocusIdx] : null;
     const hiddenFocus = !!(grp && !grp.shown);
@@ -11888,26 +11972,21 @@ function sunDrawerButtonWords() {
     const left = (inScene && !ssScene.changed && ssScene.leftOut > 0) ? ssScene.leftOut : 0;
     const now = (typeof ssOutsideNow !== "undefined" && ssOutsideNow) ? ssOutsideNow : null;
     const out = now ? now.bodies.length + now.layers.length : 0;
-    ssButtonNow = { left: left, out: out };
+    ssButtonNow = { left: left, out: out,
+                    group: (inScene && ssScene.label) ? ssScene.group : null };
     const name = (inScene && ssScene.label) ? ssScene.label :
         (grp ? (grp.name + (hiddenFocus ? " (not drawn)" : "")) : "Nothing drawn");
-    document.getElementById("sun-drawer-label").textContent =
-        left ? left + " not drawn" + (out ? ", " + out + " outside" : "") : name;
-    const chevLead = document.getElementById("sun-drawer-chev-lead");
-    const chevEnd = document.getElementById("sun-drawer-chev");
+    document.getElementById("sun-drawer-label").textContent = name;
     const outEl = document.getElementById("sun-drawer-outside");
-    if (chevLead && chevEnd) {
-        chevLead.style.display = left ? "" : "none";
-        chevEnd.style.display = left ? "none" : "";
-    }
     if (outEl) {
-        outEl.textContent = (!left && out) ? out + " outside" : "";
-        outEl.style.display = (!left && out) ? "" : "none";
+        outEl.textContent = [left ? left + " not drawn" : "", out ? out + " outside" : ""]
+            .filter(Boolean).join(", ");
+        outEl.style.display = (left || out) ? "" : "none";
     }
 }
 
 // L-578 push 6 (Tony's ruling of Dec 13, 09:55): where the button shows a
-// count, a tap that opens the list lands on the first row either count
+// count, a tap on it that opens the list lands on the first row either count
 // refers to, in the list's own order (SolarSystemDrawer.listOrder): the
 // first body not drawn (ssScene.firstLeft, the first of its count in that
 // order) or any ticked body or layer outside the view. Null with no count.
@@ -11915,11 +11994,10 @@ function sunDrawerButtonWords() {
 // what is outside the view ("Mars: Crust v 2 outside") has two targets. A
 // tap on its count (onCount) lands as above; a tap anywhere else on it
 // opens the list at the row it names, by the ruling of Nov 16
-// (sunDrawerToHandle), so null here. A button that leads with "N not
-// drawn" names no row: the whole button is its count, as before.
+// (sunDrawerToHandle), so null here. L-596: "N not drawn" is in the
+// count's oval too, so the name always names a row or a group.
 function ssButtonLanding(onCount) {
-    if (!ssDrawer || !(ssButtonNow.left || ssButtonNow.out)) { return null; }
-    if (!ssButtonNow.left && !onCount) { return null; }
+    if (!ssDrawer || !onCount || !(ssButtonNow.left || ssButtonNow.out)) { return null; }
     let keys = [];
     if (ssButtonNow.left && ssScene && ssScene.firstLeft) { keys.push(ssScene.firstLeft); }
     if (ssButtonNow.out) { keys = keys.concat(ssOutsideNow.bodies, ssOutsideNow.layers); }
@@ -12182,8 +12260,26 @@ function sunInfoBoxLines(grp, box, head) {
         return (d.textContent || "").replace(/^\s*\u2022\s*/, "").replace(/\s+/g, " ").trim();
     };
     const has = (box.textContent || "").replace(/\s+/g, " ");
-    const lines = GalleryTextBox.bullets(t.text[0]).split("<br>").slice(1)
-        .map(plain).filter(function (s) { return s && has.indexOf(s) < 0; });
+    // L-596: a body whose box is in three parts: every sentence of the
+    // three, each once -- the box with no view pressed, then what the
+    // parts say besides. Its description is one bullet of that box, and
+    // the panel opens with it a sentence to a bullet, so a bullet whose
+    // every sentence is already printed is not printed again.
+    const parts = window.RoomViews && RoomViews.hasOwnParts(t.meta) ? t.meta.box_parts : null;
+    const said = function (s) {
+        return parts && window.GallerySources
+            ? GallerySources.sentences(s).every(function (x) { return has.indexOf(x) >= 0; })
+            : has.indexOf(s) >= 0;
+    };
+    let lines = GalleryTextBox.bullets(t.text[0]).split("<br>").slice(1)
+        .map(plain).filter(function (s) { return s && !said(s); });
+    if (parts) {
+        ["see", "measure", "infer"].forEach(function (p) {
+            GalleryTextBox.bullets(parts[p]).split("<br>").slice(1).map(plain).forEach(function (s) {
+                if (s && !said(s) && !lines.some(function (l) { return l.indexOf(s) >= 0; })) { lines.push(s); }
+            });
+        });
+    }
     if (!lines.length) { return; }
     const ul = document.createElement("ul");
     ul.className = "info-sources info-box-lines";
@@ -12429,6 +12525,10 @@ function wireSunDrawer() {
             ssOpenTo(land);
             ssSceneScroll = { key: land };
             renderSunDrawer();
+        } else if (open && ssDrawer && ssButtonNow.group) {
+            // L-596: the name is the scene's group, so the list opens there,
+            // every time, not only the first.
+            ssSceneScroll = { group: ssButtonNow.group };
         }
         setSunDrawer(open);
     };

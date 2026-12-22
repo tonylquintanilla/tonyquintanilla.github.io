@@ -71,6 +71,11 @@ editor manifest's section 6.
      or infer. Fails if a child that does not circle the planet, a ring
      the planet does not serve, an unknown member or a box outside the
      six gets through, by add_views() or by edit().
+ 16. A view on a body with no surface (L-596, Dec 22, 2026): a step may
+     draw no shell. drop_arrival_children() takes `children` off an
+     opening and restates its `_declared`, and nothing else. Fails if it
+     writes while the first view names other bodies or there is no view,
+     on an opening with no children, or for an unknown body.
 
   THE REAL CONFIG is then read, if it is there, and checks 1, 2 and 5
   run against it as well, and 13 and 14 for the Sun's views and Earth's
@@ -96,6 +101,8 @@ Updated December 9, 2026 with Anthropic's Claude Opus 5.5 (L-578: check
 Updated December 18, 2026 with Anthropic's Claude Opus 5.5 (L-558 and
 L-593, Build 3: check 15, a planet's three views, `children`, its rings
 and belts, and the box depths see, measure and infer.)
+Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596: check
+16, the Pluto system's views and drop_arrival_children().)
 """
 
 import difflib
@@ -794,6 +801,38 @@ def fixture_checks():
     refuses("15: a member no step may carry is refused",
             lambda: W.add_views(ptext, "giant", [dict(psteps[0], rings=["main_ring"])]),
             expect_in="exactly")
+    # 16. A body with no surface (L-596): the Pluto system's shape.
+    btext = W.add_arrival(ctext, "giant", [], False, children=["littlemoon"])
+    refuses("16: an opening's children stay while no view names them",
+            lambda: W.drop_arrival_children(btext, "giant"),
+            expect_in="would be lost")
+    bsteps = [{"key": k, "label": k.title(), "drawn": [], "guides": [],
+               "moon": False, "children": ["littlemoon"], "grid": True,
+               "box": b} for k, b in (("world", "see"), ("measured", "measure"),
+                                      ("everything", "infer"))]
+    bviews = W.add_views(btext, "giant", bsteps, W.PLUTO_VIEWS_DECLARED)
+    bout = W.drop_arrival_children(bviews, "giant")
+    bgot = json.loads(bout)["objects"][0]
+    check("16: a body with no surface is given views that draw no shell",
+          bgot["views"] == {"_declared": W.PLUTO_VIEWS_DECLARED, "steps": bsteps})
+    check("16: children leaves the opening, its record restated",
+          bgot["arrival"] == {"_declared": W.WORLD_ARRIVAL_DECLARED,
+                              "drawn": [], "moon": False}, repr(bgot["arrival"]))
+    bback = json.loads(bout)
+    bback["objects"][0]["arrival"] = json.loads(bviews)["objects"][0]["arrival"]
+    check("16: nothing else in the file moves",
+          bback == json.loads(bviews) and
+          len(bviews.split("\n")) == len(bout.split("\n")) + 1)
+    refuses("16: an opening with no children is refused",
+            lambda: W.drop_arrival_children(bout, "giant"),
+            expect_in="no children to take off")
+    refuses("16: an unknown body is refused",
+            lambda: W.drop_arrival_children(bviews, "nosuch"),
+            expect_in="no object")
+    refuses("16: a first view naming other bodies is refused",
+            lambda: W.drop_arrival_children(
+                W.add_views(btext, "giant", [dict(bsteps[0], children=[])]),
+                "giant"), expect_in="would be lost")
     refuses("15: a box outside the six is refused",
             lambda: W.edit(pout, [("/objects/0/views/steps/0/box", "surface")]),
             expect_in="must be one of")

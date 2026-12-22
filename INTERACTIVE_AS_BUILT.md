@@ -27,6 +27,7 @@ names" row) holds every code name below in backticks to the code.
 - A room's drawer lists its shells where each begins
 - The Earth room's Sun line
 - A room's three views
+- A planet's three views
 - A centre gets its opening
 - A planet's surface
 - One text box
@@ -729,20 +730,24 @@ Level added to Jupiter's scene, named as drawn and not listed.
 
 **A SCENE'S BUTTON COUNTS WHAT IT LEAVES OUT** (L-578 push 5; Tony's
 ruling of Dec 12, 22:35, on his words of Dec 11, "listed in the
-additional objects button"). Where a scene leaves bodies out, the list's
-button reads, for example, "3 not drawn" with the list's arrow in front
-of the words (`#sun-drawer-chev-lead` shown, the arrow after the words
-hidden), and its first tap opens the list at the first body not drawn,
-as the list shows it, so the visitor can tick them. `ssSceneLeftOut`
+additional objects button"; two ovals since L-596, his ruling of Dec 21,
+21:46: "Yes. I thought that was what we had decided."). Where a scene
+leaves bodies out, the oval beside the list button's name
+(`#sun-drawer-outside`) reads, for example, "3 not drawn", and a tap on
+it opens the list at the first body not drawn, as the list shows it, so
+the visitor can tick them. The name's oval is on every line the group's
+label or the body's name with the arrow after it, and a tap on it opens
+the list there, every time (`ssButtonNow.group`, `wireSunDrawer`).
+`ssSceneLeftOut`
 works them out from the served scene and the list, never typed: the
 bodies of the scene's group at any depth (`members`), or of the fold of
 the body it is centred on, in the list's own order (`listOrder`), that a
 visitor can tick and the scene left undrawn; a ring, a belt, a shell or
 the belt's cloud is not a body. `ssSceneMark` counts them as the scene
-opens and after its Reset, opens the folds down to the first (its group
-and the groups above it, or its planet's fold), and points the next
-scroll at it; the words show while the row in focus is the one the
-scene left there, as the group's name did. The count is fixed as the
+opens and after its Reset; the count's tap opens the folds down to the
+first (`ssOpenTo`: its group and the groups above it, or its planet's
+fold). The words show while the row in focus is the one the
+scene left there, as the group's name does. The count is fixed as the
 scene opens; it does not count down as the visitor ticks. ONCE THE
 VISITOR TICKS OR UNTICKS A ROW the words leave the button (L-578 push 7,
 Tony's "yes" of Dec 13; until then an untick left them): `ssTick` and a
@@ -753,13 +758,20 @@ names the body ticked; after an untick, the scene's group or centre
 (Saturn's scene, Titan unticked: "Saturn"), or the row in focus with
 "(not drawn)" when that row was the one unticked. Today: Saturn
 3 (Hyperion first), Neptune 1 (Nereid), the Pluto system 4 (Styx), the
-belt 7 (Dinkinesh), the Kuiper belt 13 (Ixion), the Comets 25 (Tempel
+belt 7 (Dinkinesh), beyond Neptune 13 (Ixion), the Comets 25 (Tempel
 2), the Spacecraft 19 (New Horizons); Mercury, Venus, Mars, Jupiter and
-Uranus leave nothing out and keep their button and tap. WALKED by the
-Scene walk: each scene's words, the arrow's place and the row one tap
-opens the list at, by name, on arrival and after Reset, against counts
-and names typed in the walk; the planted Nereid takes Neptune's "1 not
-drawn" away too.
+Uranus leave nothing out and show the name's oval alone. WALKED by the
+Scene walk: each scene's two ovals, the arrow's place and the row a tap
+on each opens the list at, by name, on arrival and after Reset, against
+counts and names typed in the walk; the planted Nereid takes Neptune's "1
+not drawn" away too; the count back in the name's place, and the name's
+tap landing on the first body not drawn, each caught on a planted page.
+In Chrome (Dec 22) every name is whole with one count at 375 and 320 px;
+with both counts at 320 "Pluto system", "Beyond Neptune" and "Spacecraft"
+are cut, the count never. The second oval covers part of the
+"palomasorrery.com" credit: at 375 its first letters on the belt's and
+beyond Neptune's lines, at 320 part of it on all seven; nothing is
+changed for it without Tony.
 
 ## One drawer for every centre
 v1.33, L-515 (one nested tree), step 2a; Tony's rulings 2 and 10 of
@@ -1406,7 +1418,9 @@ Plotly.
   Amor (AMO) asteroids after them (since v1.35 under their parents,
   below);
   Main asteroid belt (MBA) after Mars; Jupiter Trojans (TJN) after
-  Jupiter; Centaurs (CEN) after Saturn; Trans-Neptunian objects (TNO)
+  Jupiter; Centaurs (CEN) after Saturn; Beyond Neptune (TNO, key `tno`;
+  "Trans-Neptunian objects" until Dec 22, 2026, L-596, renamed for the
+  small phones, and still found by "trans-Neptunian" and "Kuiper belt")
   after Pluto. A comet group without "order": "a" lists its bodies by
   designation, which is the order they were found. The classes were
   read live for every body on 2026-10-26
@@ -1553,9 +1567,10 @@ Plotly.
   half-range (`SolarSystemDrawer.layersPast`); a guide, the Sun's axis
   and the Sun line are neither. The count is bodies and layers together,
   one number; at zero there are no words. Where a scene's "N not drawn"
-  also applies (below), both share the words after the arrow, "3 not
-  drawn, 1 outside", never added together. Where the button also names a
-  row ("Mars: Crust v 2 outside"), it has two targets (L-592, the list
+  also applies (A SCENE'S BUTTON COUNTS WHAT IT LEAVES OUT), both share
+  the count's oval, "3 not
+  drawn, 1 outside", never added together. The button
+  ("Mars: Crust v 2 outside") has two targets (L-592, the list
   opens at the wrong row; Tony's "B" of Dec 17, 2026): a tap on its name
   opens the list at the row it names (`sunDrawerToHandle`, the ruling of
   Nov 16), and a tap on its count lands as below; so with Earth's and
@@ -1570,8 +1585,8 @@ Plotly.
   left where the one button sat, 8 px apart; the name's oval gives way,
   cut with an ellipsis, the count's never; both carry `aria-expanded`;
   `wireSunDrawer`'s one `tap(onCount)` serves both. The count's oval shows
-  only where the button names a row; a button that leads with "N not
-  drawn" names no row, and is one oval, its count after the arrow.
+  whenever there is a count, "N not drawn" too since L-596; the name's
+  always names a row or a group.
   Measured at 320 px in Chrome (DM Sans): "2 outside" 87 px, the name's
   oval 201 px, the longest row name ("Sun: Galactic Tide (sparse at the
   plane and poles)") cut to 134 px of text. The guide walk reads both
@@ -2734,7 +2749,10 @@ own machinery shows it: no second mechanism.
   `roomViewsWorld`; a shared link's centre keeps its own rows). Center
   on Earth so draws Earth's crust, Sun Direction, terminator and Moon,
   not its rotation axis (ruling 3), with the Sun line as the Earth
-  room's World draws it (The Earth room's Sun line). Earth's Sun
+  room's World draws it (The Earth room's Sun line). That line widens
+  the frame only while Earth is the middle (`sunLineAtMiddle`, L-606,
+  Dec 22, 2026): it stays drawn after Earth, and until then the next
+  planet, and its three views, kept Earth's width. Earth's Sun
   Direction row is in its fold everywhere, unticked (ruling 4).
 - CENTER ON BRINGS THE BUTTONS, SINCE DEC 19, NIGHT (L-597; Tony's "Go
   ahead as you proposed": "Center on's rule, with the view last pressed
@@ -2760,18 +2778,47 @@ own machinery shows it: no second mechanism.
   with none; Reset, then Saturn on World), five planted pages caught by
   name: no buttons, the last view forgotten, a tick not counted, the
   box left open, a name taking the buttons.
+- THE PLUTO SYSTEM'S THREE VIEWS (L-596, Dec 22, 2026; the orrery's
+  `documentation/COORD_L596_pluto_views_build_brief_20261222.md`; Tony's
+  rulings of Dec 21, 17:02 and "Approved as worded.", and of Dec 22). It
+  is a center of mass and has no surface, so its steps name no shell
+  (`PLUTO_VIEWS_DECLARED`; `children` Pluto and Charon in all three) and
+  the picture is the same in all three: the views change the words of the
+  body's OWN box. The orrery's export gives this one body `measured_note`
+  and `inferred_note`, copied by `tools/mirror_objects.py`; from them and
+  the lines of the box as built the page makes three whole boxes
+  (`bodyBoxParts`, into `meta.box_parts` with a `see`). World: the name
+  and the description, a sentence to a bullet. Measured: the distance, the
+  period, the orbit line and `measured_note`. Everything: `inferred_note`.
+  `RoomViews.hasOwnParts` tells such a row by the parts it carries, not by
+  which body it is: `boxText` gives its World box too, `shortOf` keeps
+  its short numbers for the box of no view, `roomViewBoxDepth` gives the
+  centred body's own row the view's depth, and `roomViewSurfaceShow`
+  opens that row, World naming no shell. Every other body's own row stays
+  whole. With no view pressed the box is as before L-596. The i panel
+  holds every sentence of the three once (`sunInfoBoxLines`; until then
+  the description printed twice). A WARNING DAY (Tony, Dec 22: "Build all
+  four", to the table of Part 1; `OWN_PARTS_WARNED`): the warnings open
+  every view, then World keeps the first two sentences, Measured the
+  distance and `measured_note`, Everything its sentence; at 34 characters
+  15, 14 and 12 lines, and 15, 18 and 4 on a plain day.
 - CHECKS. `smoke_arrival.js`'s planet views section (each planet's
   steps, names, nesting, boxes and words; the one store; planted: Mars's
   scene naming rows, a ring Mercury does not serve, Titan under
-  Jupiter); `walk_line_scenes.js` (World's rows typed per planet, World
+  Jupiter; since L-596 the Pluto system, planted with a crust and with
+  each of its two sentences dropped); `walk_line_scenes.js` (World's rows typed per planet, World
   pressed; the Build 3 cases line, link, centre, earth and direction,
   each broken once on a planted page; the runner's planted Nereid in
-  Neptune's World; Jupiter's belts planted in its World);
+  Neptune's World; Jupiter's belts planted in its World; since L-596 the
+  Pluto line in the press case, and the words case, its three boxes and
+  its i panel held to the export to the letter, four planted pages);
   `walk_solar_system_drawer.js` sections 33 to 37c, 39b and 46 (Center
   on's World rows; section 46's plant, Mercury's World without its
-  crust); `smoke_hover_budget.js` (the 14 Measured and Everything boxes
+  crust; 37d, Center on the Pluto system bringing its buttons, the other
+  bodies' own rows whole in every view, two planted pages); `smoke_hover_budget.js` (the 14 Measured and Everything boxes
   under the ceiling; the box rule, a planet's line body set in one
-  place); `test_store_writer.py` check 15.
+  place); `test_store_writer.py` checks 15 and 16; `test_mirror_objects.py`
+  (the two sentences, each dropped and refused).
 - TIME (ruling 1: "The time is accepted for now"). Center on Jupiter,
   Saturn and Uranus in turn, each run a fresh Chrome window at 375 x 812
   with software drawing, Dec 18, quiet machine: before Build 3 (website
@@ -2802,7 +2849,9 @@ slugs folded under the centre that Centre on ticks, written after `moon`
 only when given and refused when it names anything that is not one of
 the centre's children (`child_slugs`); `moon` true still ticks them all.
 It is not on the allow list, so the exhibit store editor does not show
-it. The Pluto system's block was written so, `children` Pluto and Charon;
+it. The Pluto system's block was written so until L-596, when its World
+view took over `children` and `store_writer.drop_arrival_children` took
+them off (refused unless the first view names the same bodies);
 its row's `about` was removed and its `source_note` changed by the same
 targeted edit as its label. SINCE BUILD 3 (L-558 and L-593, Tony's
 ruling 5 of Dec 18) a body that serves a views block opens under Center
@@ -2830,7 +2879,10 @@ THE SERVED GROUP. Each of the seven planets' objects in
 ("Crust", "1 Bar Level"), its `radius` in km, one member for every other
 figure its words print, each linked to its row and written by the mirror
 (`tools/mirror_constants.py`: value, figures, uncertainty, `in`, the
-citation), the orrery's `color` and `opacity`, Earth's crust's
+citation), the orrery's `color` and `opacity`, its `info_border` where the
+orrery sets one (the outline of the info cross: Mars's crust, white, since
+Dec 22, 2026, L-594; carried and compared by `tools/surface_words.py`,
+red where none is served), Earth's crust's
 `n_points` and `marker_size`, and a `_declared` naming those as drawing
 choices. Its words are three fields: `description`, what we see;
 `measure`, what we measure, the radius sentence first; `about`, what we
@@ -2990,7 +3042,8 @@ buttons' foot to the views bar's top, or the list button's with no bar;
 the picture's middle where nothing can be measured), and a guide card
 moves clear of it (`guideBoxRect`), not counted in the band. CHECKED by
 the gallery run's Box fit walk (`tools/headless/walk_box_fit.js`, run by
-`run_walk.py fit`): the nine lines, with no view pressed and in each
+`run_walk.py fit`): the nine lines (ten since L-596, the Pluto line with
+them, on both scenes), with no view pressed and in each
 view, every box of each line's own rows wrapped at 34 and held to 21
 lines (812 boxes, Dec 20, the tallest the Sun's Corona at 21); the other
 bodies' boxes over the band are printed by name, not failed (27 on Dec
@@ -3821,7 +3874,10 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      held row's line is "HELD-BODY WALK:", since the walk prints its own
      "HELD WALK:" line. A walk's lines outside ASCII (the encounter walk's
      triangle) print as their escapes. Measured Dec 12 on Tony's
-     computer: 82, 13 and 17 s, about 2 minutes on a run.
+     computer: 82, 13 and 17 s, about 2 minutes on a run. The Scene walk
+     runs its real and planted passes at the same time (`"together"`,
+     L-596, Dec 22, 2026): one after the other they had come to 854 s of
+     the 900 a checker is given (`TOOL_TIMEOUT_SECONDS`).
    - A walk in a REAL browser (L-527, 2026-11-12):
      `walk_first_guide.js . <payload.json> [planted page]`, with Playwright
      and the npm package `plotly.js-dist-min@2.35.2` in the guide walk's own

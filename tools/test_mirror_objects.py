@@ -314,6 +314,41 @@ def cases():
     check("prediction" not in no_pred["apophis"],
           "planted: a mirror without the prediction field still copied it")
 
+    # L-596, the Pluto system's views: measured_note and inferred_note are
+    # copied to the letter and written for no body without them; a body
+    # that loses either is refused and keeps it. Planted: a mirror without
+    # each field in turn.
+    ex13 = json.loads(json.dumps(ex8))
+    notes = {"measured_note": "The two each take 6.4 days to go once around.",
+             "inferred_note": "Their center of mass lies outside the first."}
+    ex13["objects"]["apophis"].update(notes)
+    edits13, _c13, failures13, _l13 = mo.plan(cfg4, ex13)
+    held13 = mo.apply(cfg4, edits13)
+    by13 = {o["slug"]: o for o in json.loads(held13)["objects"]}
+    check(not failures13 and all(by13["apophis"].get(f) == w
+                                 for f, w in notes.items())
+          and not any(f in by13["mars"] for f in notes),
+          "measured_note or inferred_note was not copied, or was written for "
+          "a body without one (L-596)")
+    for field in notes:
+        gone13 = json.loads(json.dumps(ex13))
+        del gone13["objects"]["apophis"][field]
+        edits14, _c14, failures14, _l14 = mo.plan(held13, gone13)
+        kept = {o["slug"]: o for o in json.loads(
+            mo.apply(held13, edits14))["objects"]}
+        check(any(f.startswith("apophis.%s: the export serves none" % field)
+                  for f in failures14)
+              and kept["apophis"].get(field) == notes[field],
+              "a dropped %s was not refused and kept (L-596)" % field)
+        mo.INSERTED = tuple(f for f in real_inserted if f != field)
+        try:
+            without = {o["slug"]: o for o in json.loads(
+                mo.apply(cfg4, mo.plan(cfg4, ex13)[0]))["objects"]}
+        finally:
+            mo.INSERTED = real_inserted
+        check(field not in without["apophis"],
+              "planted: a mirror without %s still copied it" % field)
+
     # An export older than schema 2 is refused.
     ex7 = json.loads(json.dumps(ex5))
     ex7["schema"] = 1
@@ -681,7 +716,9 @@ def main():
           "(L-558, Saturn's fold); a spacecraft's end_note and "
           "cutoff_note removed and named when the export drops them, its "
           "description and an asteroid's end_note still refused, and three "
-          "planted mirrors caught (L-554).")
+          "planted mirrors caught (L-554); measured_note and inferred_note "
+          "copied to the letter, each one dropped refused and kept, and a "
+          "mirror without either caught (L-596).")
     print("MIRROR OBJECTS SUITE: pass")
     return 0
 

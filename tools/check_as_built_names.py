@@ -207,6 +207,8 @@ ORRERY_NAMES = {
         "planet_visualization_utilities.py", "shell_configs.py",
         # L-558 (a planet's three views), 2026-12-18: Build 3's brief.
         "documentation/COORD_L558_build3_planet_views_brief_20261218.md",
+        # L-596 (Dec 22, 2026): the Pluto system's views' brief.
+        "documentation/COORD_L596_pluto_views_build_brief_20261222.md",
     },
     "CACHE_BUILDER_AS_BUILT.md": {
         "documentation/DESIGN_L443_slice2_rulings_20261023.md",

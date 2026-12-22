@@ -80,6 +80,11 @@ in it, and --write gives the surface its `box_short` through
 tools/store_writer.py, keyed by the view's box depth (see, measure,
 infer: the same three names). The words themselves are never copied
 twice: the page picks the sentences by number.
+Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-594, Mars's
+crust cross): a surface's info_border, the outline of its info cross,
+is carried across where the orrery sets one (Mars's crust, white, the only
+one of the seven), and the comparison holds the served borders to the
+orrery's. The record is unchanged: it holds words.
 """
 import json
 import os
@@ -191,6 +196,7 @@ for p in __PLANETS__:
     out["planets"][p] = {
         "key": key, "name": shell.get("name"),
         "color": shell.get("color"), "opacity": shell.get("opacity"),
+        "info_border": shell.get("info_border"),
         "parts": None if words is None else [
             [{"template": s, "text": plain(s)} for s in part]
             for part in words[:3]],
@@ -361,6 +367,8 @@ def group_text(planet, entry, rows_named, export_rows, indent):
         member["orrery_constant"] = STORE + row
         surface[member_key(planet, row)] = member
     surface.update({"color": entry["color"], "opacity": entry["opacity"],
+                    **({"info_border": entry["info_border"]}
+                       if entry.get("info_border") else {}),
                     "n_points": N_POINTS, "marker_size": MARKER_SIZE,
                     "_declared": DECLARED,
                     "orrery_constant": STORE + RADIUS_ROW[planet]})
@@ -393,6 +401,50 @@ def add_group(text, planet, entry, rows_named, export_rows):
     if before != after:
         raise SystemExit("REFUSED: adding %s's group moved something else"
                          % planet)
+    return out
+
+
+def set_border(text, planet, key, border):
+    """The config text with a surface's info_border, the color of its info
+    cross's outline, as the orrery sets it (L-594): written after its
+    opacity, or changed where it stands. Nothing else moves."""
+    node = mirror_constants.parse_with_spans(text)
+    index = store_writer.object_index(node.value, planet)
+    obj = node.members["objects"][0].items[index]
+    surface = (obj.members["features"][0].members[GROUP][0]
+               .members[key][0])
+    if "info_border" in surface.members:
+        child = surface.members["info_border"][0]
+        out = text[:child.start] + json.dumps(border) + text[child.end:]
+    else:
+        after = surface.members["opacity"][0].end
+        sep = mirror_constants.member_separator(text, after)
+        out = (text[:after] + sep + '"info_border": ' + json.dumps(border)
+               + text[after:])
+    before, now = json.loads(text), json.loads(out)
+    before["objects"][index]["features"][GROUP][key]["info_border"] = border
+    if before != now:
+        raise SystemExit("REFUSED: writing %s's info_border moved something "
+                         "else" % planet)
+    return out
+
+
+def border_diffs(got, root):
+    """[difference] between each served surface's info_border and the
+    orrery's (L-594), read from the config the page is served."""
+    with open(os.path.join(root, CONFIG), encoding="utf-8") as handle:
+        value = json.load(handle)
+    out = []
+    for planet in SERVED:
+        entry = got["planets"][planet]
+        index = store_writer.object_index(value, planet)
+        served = (((value["objects"][index].get("features") or {})
+                   .get(GROUP) or {}).get(entry["key"]) or {}
+                  ).get("info_border")
+        if served != entry.get("info_border"):
+            out.append("%s: its info cross's border %r in the orrery, %r in "
+                       "the served config (--write carries it)"
+                       % (planet, entry.get("info_border"), served))
     return out
 
 
@@ -446,6 +498,15 @@ def write(got, root):
             if member.get(field) != words:
                 text = store_writer.edit(text, [(base + field, words)])
                 said.append("%s: %s written" % (planet, field))
+        # L-594: the info cross's border, where the orrery sets one.
+        border = entry.get("info_border")
+        if border is None and "info_border" in member:
+            raise SystemExit("REFUSED: %s's surface serves an info_border the "
+                             "orrery no longer sets; this tool does not "
+                             "remove it" % planet)
+        if border is not None and member.get("info_border") != border:
+            text = set_border(text, planet, entry["key"], border)
+            said.append("%s: info_border written (%s)" % (planet, border))
         # L-597: the short box's numbers, the orrery's, beside the words.
         short = entry.get("short")
         if short is None and "box_short" in member:
@@ -504,6 +565,14 @@ def main(argv):
     diffs = compare(got, record)
     for line in diffs:
         print("  DIFFERS " + line)
+    # L-594: the served borders, held to the orrery's; no part of the record.
+    borders = border_diffs(got, ROOT)
+    for line in borders:
+        print("  DIFFERS " + line)
+    if borders and not diffs:
+        print("SURFACE WORDS: %d served border(s) differ from the orrery's: %s"
+              % (len(borders), "; ".join(borders)))
+        return 1
     if diffs:
         print("SURFACE WORDS: %d differences from the record of the "
               "orrery's %s -- record again (--record) after the orrery's "

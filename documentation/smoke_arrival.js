@@ -634,12 +634,18 @@ require(path.join(root, "gallery", "room_views.js"));
 // page reading the line's rows anywhere but the World step.
 // Planted: a scene naming rows (Mars), a ring Mercury does not serve and
 // a moon of Saturn's under Jupiter must each be caught by name.
+// L-596 (Dec 22, 2026): the Pluto system too, which has no surface. Its
+// steps name no shell, and its three boxes are the parts of its own box,
+// so in the surface's place it must serve the orrery's two sentences,
+// measured_note and inferred_note. Planted: a crust under it, and each
+// sentence dropped.
 // ---------------------------------------------------------------------
 (function () {
   const RV = global.RoomViews;
   console.log("");
   if (!RV) { fail("planet views: gallery/room_views.js did not attach"); return; }
   const PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"];
+  const NO_SURFACE = ["pluto_barycenter"];   // L-596
   const KEYS = ["world", "measured", "everything"];
   const BOXES = ["see", "measure", "infer"];
   const byslug = {};
@@ -689,8 +695,20 @@ require(path.join(root, "gallery", "room_views.js"));
   }
   function inside(a, b) { return (a || []).every(function (k) { return (b || []).indexOf(k) >= 0; }); }
 
+  // L-596: what a body with no surface lacks for its Measured and
+  // Everything boxes, by name; and any shell a step names.
+  function noSurfaceBreaks(o, steps) {
+    const out = [];
+    ["measured_note", "inferred_note"].forEach(function (k) {
+      if (typeof o[k] !== "string" || !o[k]) { out.push("serves no " + k); }
+    });
+    steps.forEach(function (s) {
+      if ((s.drawn || []).length) { out.push("its " + s.key + " names a shell, " + s.drawn.join(", ")); }
+    });
+    return out;
+  }
   const parsed = {};
-  PLANETS.forEach(function (slug) {
+  PLANETS.concat(NO_SURFACE).forEach(function (slug) {
     const views = RV.read(cfgText, slug);
     if (!views) { fail("planet views: " + slug + " serves no views block"); return; }
     parsed[slug] = views;
@@ -710,7 +728,9 @@ require(path.join(root, "gallery", "room_views.js"));
     const surf = ["crust", "one_bar_level"].map(function (k) {
       return ((byslug[slug].features || {}).interior || {})[k];
     }).filter(Boolean)[0];
-    if (!surf || typeof surf.measure !== "string" || typeof surf.about !== "string") {
+    if (NO_SURFACE.indexOf(slug) >= 0) {
+      noSurfaceBreaks(byslug[slug], views.steps).forEach(function (x) { fail("planet views: " + slug + " " + x); });
+    } else if (!surf || typeof surf.measure !== "string" || typeof surf.about !== "string") {
       fail("planet views: " + slug + "'s surface has no words for its Measured or Everything box (measure, about)");
     }
     const w = views.steps[0] || {};
@@ -763,9 +783,22 @@ require(path.join(root, "gallery", "room_views.js"));
       .indexOf("moon titan") < 0) {
     planted.push("Saturn's Titan under Jupiter");
   }
+  // L-596: the Pluto system, each fault in turn.
+  if (parsed.pluto_barycenter) {
+    const pb = byslug.pluto_barycenter, st = parsed.pluto_barycenter.steps;
+    ["measured_note", "inferred_note"].forEach(function (k) {
+      const without = Object.assign({}, pb); delete without[k];
+      if (noSurfaceBreaks(without, st).join() !== "serves no " + k) { planted.push("the Pluto system without its " + k); }
+    });
+    if (noSurfaceBreaks(pb, [Object.assign({}, st[0], { drawn: ["crust"] })]).join() !== "its world names a shell, crust" ||
+        strangers("pluto_barycenter", Object.assign({}, st[0], { drawn: ["crust"] })).indexOf("shell crust") < 0) {
+      planted.push("a crust under the Pluto system");
+    }
+  }
   planted.forEach(function (p) { fail("planet views planted: " + p + " was not caught by name"); });
   console.log("  planet views planted: Mars's scene naming rows, a ring Mercury does not serve (main_ring) " +
-              "and Saturn's Titan under Jupiter are each caught by name");
+              "and Saturn's Titan under Jupiter are each caught by name; so are a crust under the Pluto " +
+              "system and each of its two sentences dropped (L-596)");
 })();
 
 console.log("");
