@@ -94,7 +94,9 @@ const WORDS = {
   go: "Take me there",
   halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
   end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
-  explore: "Explore",
+  // L-595 (Tony, Dec 18, 2026): the end card's button and its link.
+  explore: "Take me where we started",
+  stay: "Stay here",
   skip: "Skip the guide",
   theEnd: "The end",
   sideways: "This room works best with your phone upright.",
@@ -112,8 +114,8 @@ const FRONT = {
   allNote: "The full list of every body in the orrery.",
   again: "Explore the solar system",
   tutorial: "Tutorial",
-  tutorialOn: "On. The short guide runs the next time you open the Solar System room.",
-  tutorialOff: "Off. Turn it on to see the short guide again the next time you open the Solar System room.",
+  tutorialOn: "On. The short guide runs the next time you tap Explore the solar system.",
+  tutorialOff: "Off. Turn it on to see the short guide again the next time you tap Explore the solar system.",
 };
 const SERVED = {
   sentence: "An orrery is a model of the solar system that moves.",
@@ -202,7 +204,7 @@ function cases(G) {
   eq(g.card().id, "end", "then the end card");
   eq(G.label(g.card()), "The end", "the end card's label");
   eq(G.dots(g.card()), 5, "the end card lights all five dots");
-  eq(g.signal("explore"), true, "Explore ends the guide");
+  eq(g.signal("explore"), true, "Take me where we started ends the guide");
   eq(g.finished(), true, "and it is finished");
   eq(g.card(), null, "no card after the end");
 
@@ -493,6 +495,10 @@ function frontFails(front, cfg, meta) {
     ["the switch's lines", "line.textContent = on ? G.FRONT.tutorialOn : G.FRONT.tutorialOff;", "guideViewsRefresh"],
     ["the card's ways drawn from the setting", "ways.innerHTML = startWaysHtml();", "guideViewsRefresh"],
     ["drawn again when Back shows the page", "window.addEventListener('pageshow', guideViewsRefresh);", ""],
+    // L-595: back from the guide's last card, at the ways in.
+    ["a page the browser kept lands at the ways in", "if (ev.persisted && startAsk()) startLand();", ""],
+    ["a page loaded lands at the ways in", "if (startAsk() || startHeld()) startLand();", "renderLobby"],
+    ["and again when the counts come, unless the visitor scrolled", "var land = startHeld();", "lobbyCountsLoad"],
     ["the switch turns the setting", "guideKeep(turnOn ? 'on' : 'off');", "renderLobby"],
     ["the switch turned on clears the i note's mark", "if (turnOn) G.clearNote(guideStore());", "renderLobby"],
     ["the two served lines", "escapeHtml(cfgMore || LOBBY_DEFAULT_MORE)", "renderLobby"],
@@ -591,6 +597,10 @@ const breaks = [
   ["Show me around keeps nothing", 'return how === "show" ? "on" : null;', "return null;"],
   ["a kept choice not seen on the front page", 'return (value === "on" || value === "off") ? "returning" : "first";', 'return "first";'],
   ["a front page word changed", 'again: "Explore the solar system"', 'again: "Explore"'],
+  ["the end card's button as before L-595", 'explore: "Take me where we started"', 'explore: "Explore"'],
+  ["the end card's link's words changed", 'stay: "Stay here"', 'stay: "Stay"'],
+  ["the Tutorial row's line, on, as before L-595", 'runs the next time you tap Explore the solar system."', 'runs the next time you open the Solar System room."'],
+  ["the Tutorial row's line, off, as before L-595", 'again the next time you tap Explore the solar system."', 'again the next time you open the Solar System room."'],
   ["Halley's orbit seen from the south", "if (n[2] < 0) { n = [-n[0], -n[1], -n[2]]; }", ""],
   ["the near end at the top", "if (dot(p[i], p[i]) > dot(far, far)) { far = p[i]; }", "if (dot(p[i], p[i]) < dot(far, far)) { far = p[i]; }"],
   ["the orbit's middle not moved up", "var shift = (1 - 2 * FACE_FIT.at) * d / f5;", "var shift = 0;"],
@@ -622,9 +632,10 @@ const wrongColour = PAGE.replace("background: var(--accent); color: var(--bg-dee
 if (wrongColour === PAGE || uprightFails(wrongColour, load(SRC)).length === 0) {
   selfFails.push("self-test: a dark sideways line, not the cards' yellow, was not caught");
 }
-// The front page planted four ways: the Tutorial row on a first visit,
+// The front page planted seven ways: the Tutorial row on a first visit,
 // the Tutorial row above the ways in, the ways in back above the lineup
-// (A3's order, before push 5), and the page not drawn again from Back.
+// (A3's order, before push 5), the page not drawn again from Back, and
+// since L-595 the three landings at the ways in left out.
 const FRONT_PAGE = read("index.html");
 const CFG = JSON.parse(read("gallery/gallery_config.json"));
 const META = JSON.parse(read("gallery/gallery_metadata.json"));
@@ -638,6 +649,10 @@ const frontPlants = [
              .replace("            html += lobbyExpectHtml();\n",
                       "            html += '<div class=\"lobby-ways\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n            html += lobbyExpectHtml();\n")],
   ["the page not drawn again from Back", FRONT_PAGE.replace("window.addEventListener('pageshow', guideViewsRefresh);", "")],
+  // L-595.
+  ["no landing on a page the browser kept", FRONT_PAGE.replace("if (ev.persisted && startAsk()) startLand();", "")],
+  ["no landing on a page loaded", FRONT_PAGE.replace("if (startAsk() || startHeld()) startLand();", "")],
+  ["no landing when the counts come", FRONT_PAGE.replace("var land = startHeld();", "var land = false;")],
 ];
 frontPlants.forEach(function (p) {
   if (p[1] === FRONT_PAGE || frontFails(p[1], CFG, META).length === 0) { selfFails.push("self-test: a front page with " + p[0] + " was not caught"); }
@@ -645,7 +660,7 @@ frontPlants.forEach(function (p) {
 const oldLine = Object.assign({}, CFG, { sentence: "The solar system, Earth and the nearby stars in 3D, from real science data." });
 if (frontFails(FRONT_PAGE, oldLine, META).length === 0) { selfFails.push("self-test: the old line under the name was not caught"); }
 console.log("Self-test: the cases go red on demand (" + breaks.length + " ways, a page on another Plotly, three wrong sideways lines, " +
-            "and a front page five ways)." + (selfFails.length ? "" : " All caught."));
+            "and a front page eight ways)." + (selfFails.length ? "" : " All caught."));
 
 const G = load(SRC);
 const failures = selfFails.concat(cases(G));

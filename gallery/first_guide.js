@@ -81,6 +81,13 @@
 // card asks for one action, so Go To has its own card after the tick
 // (WORDS.goto, the "goto" card, waiting for the Hill Sphere's box), and
 // the comet card is "Next, a comet."
+// Updated December 21, 2026 with Anthropic's Claude Opus 5.6 (L-595, brief
+// COORD_L595_guide_and_front_page_brief_20261221.md, Tony's rulings of
+// Dec 18): the end card's button is "Take me where we started"
+// (WORDS.explore, its name from when it read "Explore"), back to the front
+// page's two buttons, with the link "Stay here" (WORDS.stay) where the
+// other cards have "Skip the guide"; the Tutorial row's two lines name the
+// button that runs the guide (FRONT.tutorialOn, FRONT.tutorialOff).
 (function (root) {
     "use strict";
 
@@ -120,7 +127,9 @@
         go: "Take me there",
         halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
         end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
-        explore: "Explore",
+        // L-595 (Tony, Dec 18): the end card's button and its link.
+        explore: "Take me where we started",
+        stay: "Stay here",
         // Held sideways (Tony's ruling of 2026-11-12): the room's one line,
         // and the guide's card while it waits.
         sideways: "This room works best with your phone upright.",
@@ -233,8 +242,9 @@
         allNote: "The full list of every body in the orrery.",
         again: "Explore the solar system",
         tutorial: "Tutorial",
-        tutorialOn: "On. The short guide runs the next time you open the Solar System room.",
-        tutorialOff: "Off. Turn it on to see the short guide again the next time you open the Solar System room."
+        // L-595 (Tony, Dec 18): the row names the button above it.
+        tutorialOn: "On. The short guide runs the next time you tap Explore the solar system.",
+        tutorialOff: "Off. Turn it on to see the short guide again the next time you tap Explore the solar system."
     };
     // What the front page offers: a first visit (no choice yet) "Show me
     // around" and its note; once a choice is kept, the returning button

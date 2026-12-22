@@ -299,6 +299,11 @@
 // bringing the buttons while nothing is changed, on the view last pressed;
 // a tick closing the view's box; Go To keeping the buttons; five planted
 // pages, caught by name.
+// Updated December 21, 2026 with Anthropic's Claude Opus 5.6 (L-578, push
+// 8's two checks in the planted run; L-595 item 5): section 51 (untickKeeps),
+// unticking Io with Jupiter at the middle and a group's Reset keeping the
+// view, each caught by name on a page with the old reframe back in its one
+// line; section 45, open=list putting the list at its top, planted.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -989,6 +994,35 @@ async function openLinks(root, given) {
      "open= with a name the list does not hold does not open the list and say so: " + odd.errors.join(" | "));
   const hostile = await look("&open=belt%22%3E%3Cb%3E");
   ok(!hostile.open && hostile.folds === "[]", "open= with characters outside a-z, 0-9 and _ is acted on: " + hostile.folds);
+  // L-595 item 5 (Tony, Dec 21, 15:50, "Let's keep it."): open=list puts
+  // the list at its top, the Sun's row first. This stand-in lays nothing
+  // out, so the list never moves of itself: a copy of the page leaves it
+  // DEEP px down as it opens, as a browser does when it lands on Earth's
+  // row; the page's own line must bring it back, and a copy without that
+  // line must not. (The guide walk reads the rows themselves, in Chrome.)
+  const DEEP = 806;
+  const whole = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const opens = "    setSunDrawer(true);\n    renderSunDrawer();\n    sunMeasureDrawer();\n    const head = known";
+  const toTop = "    if (OPEN_ASKED === \"list\") { document.getElementById(\"sun-drawer-list\").scrollTop = 0; }\n";
+  const topOf = async (text, query) => {
+    const tmpT = path.join(os.tmpdir(), "walk_open_top_" + process.pid + ".html");
+    fs.writeFileSync(tmpT, text.replace(opens, opens.replace("    const head",
+      "    document.getElementById(\"sun-drawer-list\").scrollTop = " + DEEP + ";\n    const head")));
+    try {
+      const wT = await h.boot(root, "solar-system", given, { query: query, page: tmpT });
+      for (let i = 0; i < 20; i++) { await h.done(); }
+      const l = wT.document.getElementById("sun-drawer-list");
+      const first = Array.from(l.querySelectorAll(".sun-row")).filter(r => !r.hidden)[0];
+      return { top: l.scrollTop, first: first ? wT.eval("sunGroups[" + first.getAttribute("data-k") + "].key") : "none" };
+    } finally { try { fs.unlinkSync(tmpT); } catch (e) { /* gone */ } }
+  };
+  ok(whole.split(opens).length === 2 && whole.split(toTop).length === 2, "45: the lines that open the list and put it at its top are not each found once in the page");
+  const atTop = await topOf(whole, "&open=list&guide=0");
+  ok(atTop.top === 0 && atTop.first === "center", "45: open=list left the list at " + atTop.top + " px, " + atTop.first + " its first row, not at its top, the Sun's");
+  const noTop = await topOf(whole.replace(toTop, ""), "&open=list&guide=0");
+  ok(noTop.top === DEEP, "45: a planted page that leaves the list where it opened was not caught");
+  console.log("  45: open=list from " + DEEP + " px down: at " + atTop.top + ", " + atTop.first + " first; planted, without its line: left at " +
+              noTop.top + " px, caught");
   // The planted page: the list opens, the group stays folded.
   const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
   const cut = "        ssDrawer.folds[g] = true;\n        SSD.ancestors(ssDrawer.rows, g)";
@@ -1489,6 +1523,72 @@ async function centreViews(root, given) {
     }
     ok(!!caught, "50: a planted page with " + what + " was not caught");
     console.log("  50: planted page (" + what + "): " + caught + ", caught");
+  }
+}
+
+// 51. L-578 push 8's two checks, in the planted run (owed since Dec 13;
+// Tony's ruling of that day, 18:37, B: an untick keeps the view). Sections 6
+// and 36 hold them on the walk's own page, where they were shown red only
+// by hand; here the same two actions alone, on a fresh page, so each can be
+// planted: with Jupiter at the middle, Io ticked, zoomed in and unticked;
+// and a group's Reset after zooming in on Apophis. The frame and the camera
+// must stay as they were. Planted: the old reframe back in the one line of
+// each, caught by the check of that name and no other.
+async function untickKeeps(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const settle = async () => { for (let i = 0; i < 6; i++) { await h.done(); } };
+  const IO = "unticking Io with Jupiter at the middle", RESET = "the group's Reset";
+  const walk = async (page) => {
+    const out = [];
+    const read = (w) => w.eval("sunPlotDiv.layout.scene.xaxis.range[1]") + " " + JSON.stringify(w.eval("sunPlotDiv.layout.scene.camera") || null);
+    const click = async (w, el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); };
+    const row = (w, k) => w.document.querySelector('#sun-drawer-list .sun-row[data-k="' + w.eval("ssIndex(" + JSON.stringify(k) + ")") + '"]');
+    const shown = (w, k) => w.eval("sunGroups[ssIndex(" + JSON.stringify(k) + ")].shown");
+    const w = await h.boot(root, "solar-system", given, page ? { page: page } : undefined);
+    await settle();
+    // The group's Reset, first, the Sun at the middle.
+    await click(w, w.document.querySelector('#sun-drawer-list .sun-row.sun-group[data-g="aten"] .pick'));
+    await click(w, row(w, "apophis").querySelector(".pick"));
+    const drawnA = shown(w, "apophis");
+    await w.eval("navFrameZoom(-1)"); await settle();
+    let before = read(w);
+    await click(w, w.document.querySelector('#sun-drawer-list .sun-group-reset[data-g="aten"]'));
+    out.push([RESET, drawnA && !shown(w, "apophis"), before, read(w)]);
+    // Io, Jupiter at the middle.
+    await click(w, row(w, "jupiter").querySelector("a.enter"));
+    await click(w, row(w, "jupiter").querySelector(".bfold"));
+    if (!shown(w, "io")) { await click(w, row(w, "io").querySelector(".pick")); }
+    const drawnI = shown(w, "io") && w.eval("viewMid.key") === "jupiter";
+    await w.eval("navFrameZoom(-1)"); await settle();
+    before = read(w);
+    await click(w, row(w, "io").querySelector(".pick"));
+    out.push([IO, drawnI && !shown(w, "io"), before, read(w)]);
+    return out;
+  };
+  const moved = (out) => out.filter(c => c[2] !== c[3]).map(c => c[0]);
+  const out = await walk(null);
+  out.forEach(function (c) {
+    ok(c[1], "51: " + c[0] + ": it was not drawn first, then gone");
+    ok(c[2] === c[3], "51: " + c[0] + " moved the view: " + c[2].split(" ")[0] + " -> " + c[3].split(" ")[0]);
+  });
+  ok(h.errors.length === 0, "51: errors: " + h.errors.join(" | "));
+  console.log("  51: " + out.map(c => c[0] + " keeps the view (" + Number(c[3].split(" ")[0]).toPrecision(4) + " AU)").join("; "));
+  const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const PLANTS = [
+    [IO, "    const done = !on ? sunApplyVisibilityKeepView(true)\n        : inFold ?", "    const done = inFold ?"],
+    [RESET, "    const done = sunApplyVisibilityKeepView(true);\n", "    const done = sunApplyVisibility(true, sunOutermostShown());\n"]
+  ];
+  for (const [what, cut, put] of PLANTS) {
+    let caught = null;
+    const once = pageText.split(cut).length === 2;
+    ok(once, "51: the planted cut for " + what + " is not found once in the page");
+    if (once) {
+      const tmp = path.join(os.tmpdir(), "walk_drawer_untick_" + process.pid + ".html");
+      fs.writeFileSync(tmp, pageText.replace(cut, put));
+      try { caught = moved(await walk(tmp)).join(", "); } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(caught === what, "51: a planted page with the old reframe on " + what + " was not caught by that check alone: " + (caught || "nothing moved"));
+    console.log("  51: planted page (the old reframe on " + what + "): " + caught + " moved the view, caught");
   }
 }
 
@@ -3848,6 +3948,8 @@ async function centreViews(root, given) {
   // changed, on the view last pressed; a tick closes the view's box; a tap
   // on a name keeps the buttons.
   await centreViews(root, given);
+  // 51. L-578: push 8's two checks, planted.
+  await untickKeeps(root, payload);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
   process.exit(fails.length ? 1 : 0);
 })();

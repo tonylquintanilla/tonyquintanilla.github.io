@@ -90,6 +90,16 @@
 // again when opened by its button; the tick taking the buttons away, the
 // frame holding the Hill Sphere; the comet card. The Moon's card and its
 // plant gone; five planted pages added (earthStepPlanted).
+// Updated December 21, 2026 with Anthropic's Claude Opus 5.6 (L-595, brief
+// COORD_L595_guide_and_front_page_brief_20261221.md): the whole guide walked
+// twice at each size: from the room's own address to "Stay here", and from
+// the front page's "Show me around" to "Take me where we started" (fullWalk,
+// fromFront), in a browser that keeps the pages behind it. startWalk: the
+// landing at the ways in and the Tutorial row, the page kept by the browser
+// (pageshow, persisted) and loaded again, before and after the counts; a
+// visitor who scrolls first left alone; Back after it; "Everything in the
+// orrery" at the list's top; "Explore the solar system" as before. Ten
+// planted pages (startPlanted). WALK_ONLY=start walks these alone.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -151,7 +161,15 @@ async function makeContext(browser, size, opts) {
         return route.fulfill({ status: 200, contentType: "application/json", body: fs.readFileSync(PAYLOAD) });
       }
       const own = opts.page || PAGE;   // L-578 push 6: a step may serve its own planted page
-      const file = rel === "interactive.html" && own ? own : path.join(ROOT, rel);
+      const file = rel === "interactive.html" && own ? own :
+        rel === "index.html" && opts.front ? opts.front : path.join(ROOT, rel);
+      // L-595: the counts held back until the walk lets them go.
+      if (rel === "data/objects_config.json" && opts.hold && opts.hold.on) {
+        opts.hold.asked = true;
+        return opts.hold.gate.then(function () {
+          return route.fulfill({ status: 200, contentType: "application/json", body: fs.readFileSync(file) });
+        });
+      }
       if (fs.existsSync(file) && fs.statSync(file).isFile()) {
         const type = rel.endsWith(".js") ? "application/javascript" : rel.endsWith(".json") ? "application/json" :
           rel.endsWith(".html") ? "text/html" : rel.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream";
@@ -178,6 +196,10 @@ async function makeContext(browser, size, opts) {
       Storage.prototype.setItem = function () { throw new Error("blocked"); };
     }
   }, { local: opts.local || {}, blocked: !!opts.blocked });
+  // L-595: whether the browser showed this page again without loading it.
+  await context.addInitScript(function () {
+    window.addEventListener("pageshow", function (e) { window.__walkKept = e.persisted; });
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (e) { errors.push(String(e && e.message || e)); });
@@ -822,10 +844,10 @@ async function ringAgainstPlotly(page, key) {
   }, key);
 }
 
-async function fullWalk(browser, size) {
-  console.log("\n== The five steps, " + size.name);
-  const { page, context, errors } = await open(browser, size);
-  const tag = function (s) { stepsPassed.push(size.name + ": " + s); };
+async function fullWalk(browser, size, fromFront) {
+  console.log("\n== The five steps, " + size.name + (fromFront ? ", from the front page's Show me around" : ""));
+  const { page, context, errors } = fromFront ? await showMeAround(browser, size) : await open(browser, size);
+  const tag = function (s) { stepsPassed.push(size.name + (fromFront ? ", from the front page" : "") + ": " + s); };
   let ringNote = [];
   try {
     // Every box the page opens, by row key, kept for the checks below.
@@ -1038,17 +1060,35 @@ async function fullWalk(browser, size) {
     // The end card.
     good = ok((await page.textContent("#guide-label")) === "The end", "it says The end");
     good = ok((await page.$$eval("#guide-dots span.on", function (s) { return s.length; })) === 5, "all five dots") && good;
-    good = ok(await page.evaluate(function () { return document.getElementById("guide-skip").hidden; }), "no Skip on the end card") && good;
-    await tap(page, "#guide-go");
+    const endFault = await endCardFault(page);
+    good = ok(endFault === null, "its button \"" + END_BACK + "\" and its link \"" + END_STAY + "\", both on screen" +
+              (endFault ? ": " + endFault : "")) && good;
+    if (fromFront) {
+      // tap() reads the room after its click, and this one leaves the room.
+      const g = await rect(page, "#guide-go");
+      await page.mouse.click((g.left + g.right) / 2, (g.top + g.bottom) / 2);
+      const l = await landed(page);
+      good = ok(l.fault === null, "Take me where we started: the front page " + (l.kept ? "kept by the browser" : "loaded again") +
+                ", " + l.said + (l.fault ? ": " + l.fault : "")) && good;
+      good = ok(l.kept === true, "  and it was the browser's kept page (pageshow, persisted)") && good;
+      const b = await backAfter(page);
+      good = ok(b === null, "  the phone's Back after it does not bring the guide up again" + (b ? ": " + b : "")) && good;
+      if (good) { tag("the whole guide, then the end card, Take me where we started: the ways in and the Tutorial row on screen, the switch off"); }
+      ok(errors.length === 0, "no page error" + (errors.length ? ": " + errors.join(" | ").slice(0, 300) : ""));
+      return ringNote;
+    }
+    const halleyView = await viewRead(page);
+    await tap(page, "#guide-skip");
     await page.waitForTimeout(300);
+    good = ok((await viewRead(page)) === halleyView, "Stay here: the view left at Halley, as it was (" + halleyView.slice(0, 90) + "...)") && good;
     const after = await page.evaluate(function () {
       return { card: document.getElementById("guide-card").classList.contains("show"),
                setting: window.localStorage.getItem("paloma_orrery_guide"),
                note: document.getElementById("info-hint").classList.contains("show") };
     });
-    good = ok(!after.card && after.setting === "off", "Explore: the guide gone, the setting off") && good;
+    good = ok(!after.card && after.setting === "off", "Stay here: the guide gone, the setting off") && good;
     good = ok(after.note, "and the i note shows, once, as for any first visit") && good;
-    if (good) { tag("the end card, Explore"); }
+    if (good) { tag("the end card, Stay here"); }
     // Tony's ruling of Dec 13, 18:37 (B), his own case, after the guide.
     const un = await untickCase(page);
     good = ok(un.fault === null, "after the guide's Halley view, zoomed in (the frame " + un.zoomedR +
@@ -1243,8 +1283,8 @@ async function settingWalk(browser) {
 // ---- the front page's way in (Part 3) ----
 const FRONT_LINES = ["An orrery is a model of the solar system that moves.",
   "This one shows the Sun, the planets, moons, comets and spacecraft where they are today, from JPL's (NASA) data, updated every night."];
-const TUTORIAL_ON = "On. The short guide runs the next time you open the Solar System room.";
-const TUTORIAL_OFF = "Off. Turn it on to see the short guide again the next time you open the Solar System room.";
+const TUTORIAL_ON = "On. The short guide runs the next time you tap Explore the solar system.";
+const TUTORIAL_OFF = "Off. Turn it on to see the short guide again the next time you tap Explore the solar system.";
 function front(page) {
   return page.evaluate(function () {
     const q = function (s) { return document.querySelector(s); };
@@ -1365,6 +1405,11 @@ async function frontWalk(browser) {
     r = await roomOpened(c.page);
     good = ok(!r.guide && /[?&]guide=0(&|$)/.test(lastUrl(c.urls)), "Explore the solar system, Tutorial off: no guide (" +
               lastUrl(c.urls).slice(ORIGIN.length) + ")") && good;
+    // L-595 (Tony, Dec 21, 15:42): that opening as it was, the three held
+    // together: the inner planets, the list closed, its button "Earth".
+    const ex = await exploreRead(c.page);
+    good = ok(exploreFault(ex) === null, "  and it opens as before: " + ex.ticked.join(", ") + " drawn, the list closed, its button \"" +
+              ex.button + "\"" + (exploreFault(ex) ? ": " + exploreFault(ex) : "")) && good;
     if (good) { stepsPassed.push("front page: the Tutorial switch decides what Explore the solar system opens"); }
     ok(c.errors.length === 0, "no page error" + (c.errors.length ? ": " + c.errors.join(" | ").slice(0, 300) : ""));
   } finally { await c.context.close(); }
@@ -1379,6 +1424,10 @@ async function frontWalk(browser) {
                   r.search.indexOf("guide") < 0 && r.search.indexOf("open=") < 0,
                   "Everything in the orrery: the room with the list open, no guide, nothing kept (" +
                   lastUrl(c.urls).slice(ORIGIN.length) + " -> " + r.search + ")");
+    // L-595 item 5: the list at its top; by its own button, at Earth.
+    const lt = await listTopFault(c.page);
+    good = ok(lt.fault === null, "  the list opens with " + lt.first + " first; closed and opened by its button, " + lt.again +
+              " first" + (lt.fault ? ": " + lt.fault : "")) && good;
     const f = await backToFront(c.page);
     good = ok(waysAre(f, "show") && !f.tutorialShown, "Back: still a first visit's ways in") && good;
     if (good) { stepsPassed.push("front page: Everything in the orrery opens the list with no guide and keeps nothing"); }
@@ -1408,6 +1457,339 @@ async function frontWalk(browser) {
     good = ok(waysAre(f, "show"), "and Back shows the first visit's ways in again") && good;
     if (good) { stepsPassed.push("front page, a browser that keeps nothing: Show me around runs the guide, nothing remembered"); }
   } finally { await c.context.close(); }
+}
+
+// ---- L-595: the guide's last card, and the front page it leads back to ----
+const END_BACK = "Take me where we started", END_STAY = "Stay here";
+const LAND_TOLERANCE_PX = 3;
+// The end card's button and link: their words, shown, on screen.
+async function endCardFault(page) {
+  const vp = page.viewportSize();
+  for (const [sel, words] of [["#guide-go", END_BACK], ["#guide-skip", END_STAY]]) {
+    const r = await rect(page, sel), t = await page.textContent(sel);
+    if (!r) { return "\"" + words + "\" is not shown"; }
+    if (t !== words) { return "it reads \"" + t + "\", not \"" + words + "\""; }
+    if (r.left < 0 || r.top < 0 || r.right > vp.width + 0.5 || r.bottom > vp.height + 0.5) { return "\"" + words + "\" is off the screen " + fmt(r); }
+  }
+  return null;
+}
+// What the room shows: its middle, trail, frame, camera and rows drawn.
+function viewRead(page) {
+  return page.evaluate(function () {
+    return JSON.stringify([document.getElementById("sun-trail").textContent, viewMid.key, sunPlotDiv.layout.scene.xaxis.range,
+                           sunLiveCamera(sunPlotDiv), sunGroups.filter(function (g) { return g.shown; }).map(function (g) { return g.key; })],
+      // To nine decimals: Plotly's own sums move the seventeenth on a redraw.
+      function (k, v) { return typeof v === "number" ? Number(v.toFixed(9)) : v; });
+  });
+}
+// The front page, its "Show me around" tapped, and the room it opens. The
+// page behind is kept by a browser launched to keep it (launchKeeping).
+async function showMeAround(browser, size, opts) {
+  const c = await frontOpen(browser, size, opts);
+  await c.page.click("#lobby-start-ways [data-way='show']");
+  await c.page.waitForURL(/interactive\.html/, { timeout: 20000 });
+  await roomReady(c.page);
+  return c;
+}
+async function roomReady(page) {
+  await page.waitForFunction(function () {
+    const o = document.getElementById("loading-overlay");
+    return o && o.classList.contains("hidden");
+  }, null, { timeout: 60000 });
+  await page.waitForTimeout(600);
+}
+// The guide moved to its last card by its own steps, not walked: the whole
+// guide is fullWalk's.
+async function toEndCard(page) {
+  await page.evaluate(function () { while (guide.card().id !== "end") { guide.next(); } guideShow(); });
+  await page.waitForTimeout(300);
+}
+// A page the browser kept fires no load, so nothing here waits for one.
+async function onPage(page, re) {
+  for (let i = 0; i < 100 && !re.test(page.url()); i++) { await page.waitForTimeout(100); }
+  await page.waitForTimeout(400);
+  return re.test(page.url());
+}
+// Where the front page stands: the two ways in, the Tutorial switch and its
+// line on the screen, the block they make in its middle.
+function landRead(page) {
+  return page.evaluate(function () {
+    const q = function (s) { return document.querySelector(s); };
+    const pg = q("#vizContainer"), v = pg.getBoundingClientRect(), bottom = Math.min(v.bottom, window.innerHeight);
+    const seen = function (el) {
+      if (!el) { return false; }
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.top >= v.top - 0.5 && r.bottom <= bottom + 0.5;
+    };
+    const ways = q("#lobby-start-ways").getBoundingClientRect(), box = q("#lobby-tutorial-box");
+    const row = box && !box.hidden;
+    const end = row ? box.getBoundingClientRect().bottom : ways.bottom;
+    const first = q("#lobby-start-ways [data-way]");
+    const line = q("#lobby-lineup a.lobby-traveller .lobby-world-line");
+    return { words: first && first.textContent.trim(), first: seen(first), all: seen(q("[data-way=all]")),
+             sw: seen(q("#lobby-tutorial")), line: seen(q("#lobby-tutorial-line")), row: !!row,
+             on: q("#lobby-tutorial").getAttribute("aria-checked"), said: q("#lobby-tutorial-line").textContent,
+             off: Math.round((ways.top + end) / 2 - (v.top + v.bottom) / 2), waysTop: Math.round(ways.top),
+             top: Math.round(pg.scrollTop), counts: !!line, kept: window.__walkKept === true,
+             hash: window.location.hash };
+  });
+}
+function landFault(l, noRow) {
+  const miss = [["\"" + (noRow ? WAY_WORDS.show : WAY_WORDS.again) + "\"", l.first], ["\"" + WAY_WORDS.all + "\"", l.all]]
+    .concat(noRow ? [] : [["the Tutorial switch", l.sw], ["its line", l.line]]).filter(function (x) { return !x[1]; });
+  if (miss.length) { return miss.map(function (x) { return x[0]; }).join(", ") + " not on screen (page at " + l.top + " px)"; }
+  if (Math.abs(l.off) > LAND_TOLERANCE_PX) { return "the ways in and the Tutorial row stand " + l.off + " px off the screen's middle"; }
+  if (l.words !== (noRow ? WAY_WORDS.show : WAY_WORDS.again)) { return "the gold button reads \"" + l.words + "\""; }
+  if (!noRow && (l.on !== "false" || l.said !== TUTORIAL_OFF)) { return "the switch reads " + l.on + ", \"" + l.said + "\""; }
+  if (l.hash) { return "the address keeps " + l.hash; }
+  return null;
+}
+async function landed(page, noRow) {
+  if (!(await onPage(page, /index\.html/))) { return { fault: "the front page did not open (" + page.url() + ")", said: "", kept: null }; }
+  try { await page.waitForFunction(function () { return !!document.querySelector("#lobby-lineup a.lobby-traveller .lobby-world-line"); }, null, { timeout: 10000 }); }
+  catch (e) { return { fault: "the counts never came", said: "", kept: null }; }
+  await page.waitForTimeout(300);
+  const l = await landRead(page);
+  return { fault: landFault(l, noRow), kept: l.kept, said: "at \"" + l.words + "\", Everything" + (noRow ? "" : ", the Tutorial switch, off,") +
+           " in the middle of the screen (" + l.off + " px off, the page at " + l.top + " px)" };
+}
+// Back, as the phone's button: never the room with its guide up.
+async function backAfter(page) {
+  await page.evaluate(function () { setTimeout(function () { window.history.back(); }, 0); });
+  await page.waitForTimeout(2500);
+  return /interactive\.html/.test(page.url()) ? "Back opened " + page.url().slice(ORIGIN.length) : null;
+}
+function exploreRead(page) {
+  return page.evaluate(function () {
+    return { ticked: sunGroups.filter(function (g) { return g.shown; }).map(function (g) { return g.key; }).sort(),
+             open: document.body.classList.contains("sun-drawer-open"),
+             button: document.getElementById("sun-drawer-label").textContent };
+  });
+}
+function exploreFault(r) {
+  if (r.ticked.join() !== "center,earth,mars,mercury,venus") { return "drawn: " + r.ticked.join(", ") + ", not the Sun and the inner planets"; }
+  if (r.open) { return "the list is open"; }
+  if (r.button !== "Earth") { return "the list's button reads \"" + r.button + "\", not Earth"; }
+  return null;
+}
+// The row at the list's top as it stands, then with the list closed and
+// opened by its own button.
+function listFirst(page) {
+  return page.evaluate(function () {
+    const l = document.getElementById("sun-drawer-list"), t = l.getBoundingClientRect().top;
+    const r = Array.from(l.querySelectorAll(".sun-row")).filter(function (e) {
+      const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > t + 8;
+    })[0];
+    const k = r ? Number(r.getAttribute("data-k")) : -1;
+    return { row: sunGroups[k] ? sunGroups[k].key : "(no row)", at: r ? Math.round(r.getBoundingClientRect().top - t) : null };
+  });
+}
+async function listTopFault(page) {
+  const a = await listFirst(page);
+  await page.evaluate(function () { setSunDrawer(false); });
+  await page.waitForTimeout(500);
+  await page.click("#sun-drawer-btn");
+  await page.waitForTimeout(900);
+  const b = await listFirst(page);
+  const fault = a.row !== "center" || a.at < 0 || a.at > 8 ? "the list opened at " + a.row + " (" + a.at + " px), not the Sun's row" :
+    b.row !== "earth" || Math.abs(b.at) > 8 ? "its button opened it at " + b.row + " (" + b.at + " px), not Earth's row" : null;
+  return { fault: fault, first: a.row, again: b.row };
+}
+function gate() {
+  const h = { on: false, asked: false };
+  h.gate = new Promise(function (r) { h.go = r; });
+  return h;
+}
+// A browser that keeps the page behind it, as a phone's does: Playwright
+// turns that off for its own browser.
+function launchKeeping(launch) {
+  return chromium.launch(Object.assign({}, launch, { ignoreDefaultArgs: ["--disable-back-forward-cache"] }));
+}
+// Each case returns its fault, or null; the planted pages run them too.
+// "Take me where we started", the browser having kept the front page.
+async function keptCase(keeping, size, o) {
+  const { page, context, errors } = await showMeAround(keeping, size, o);
+  try {
+    await toEndCard(page);
+    await page.click("#guide-go");
+    const l = await landed(page);
+    if (l.fault) { return { fault: l.fault, said: l.said }; }
+    if (!l.kept) { return { fault: "the browser did not keep the front page, so the case was not tried", said: "" }; }
+    const b = await backAfter(page);
+    return { fault: b || (errors.length ? "page error: " + errors[0] : null), said: l.said };
+  } finally { await context.close(); }
+}
+// The same, the front page loaded again, its counts held back: at the ways
+// in before they come, and after.
+async function loadedCase(browser, size, o) {
+  const hold = gate();
+  const { page, context, errors } = await showMeAround(browser, size, Object.assign({ hold: hold }, o || {}));
+  try {
+    await toEndCard(page);
+    hold.on = true;
+    await page.click("#guide-go");
+    if (!(await onPage(page, /index\.html/))) { return { fault: "the front page did not open", said: "" }; }
+    await page.waitForSelector("#lobby-start-ways [data-way]");
+    await page.waitForTimeout(500);
+    const a = await landRead(page);
+    if (a.kept || a.counts || !hold.asked) { return { fault: "the counts were not held back, so the case was not tried", said: "" }; }
+    if (landFault(a)) { return { fault: "before the counts: " + landFault(a), said: "" }; }
+    hold.go();
+    const l = await landed(page);
+    if (l.fault) { return { fault: "after the counts: " + l.fault, said: "" }; }
+    const b = await backAfter(page);
+    return { fault: b || (errors.length ? "page error: " + errors[0] : null), said: "before the counts at " + a.top + " px, after them " + l.said };
+  } finally { hold.go(); await context.close(); }
+}
+// A visitor who scrolls after the landing and before the counts is not
+// moved when they come: where the ways in were in the screen's top half, or
+// passed, they stay where they were on it; where the lineup filled the
+// screen, the page's own scroll stays. (Measured Dec 21, before startKeep: a
+// scroll of 60 px, not landed again, and the counts pushed the buttons
+// 398 px down, off the smaller screen; a page's scroll alone unchanged
+// passed that.)
+async function scrolledCase(browser, size, o, by) {
+  const hold = gate();
+  hold.on = true;
+  const { page, context } = await makeContext(browser, size, Object.assign({ hold: hold, local: { paloma_orrery_guide: "off" } }, o || {}));
+  try {
+    await page.goto(ORIGIN + "index.html#start");
+    await page.waitForSelector("#lobby-start-ways [data-way]");
+    // Chrome holds a reader's place by itself in some cases; a phone's
+    // browser may not, so the page is asked to do it alone.
+    await page.addStyleTag({ content: "* { overflow-anchor: none !important; }" });
+    await page.waitForTimeout(500);
+    const a = await landRead(page);
+    if (a.counts || !hold.asked || landFault(a)) { return { fault: "no landing before the counts, so the case was not tried: " + landFault(a), said: "" }; }
+    await page.mouse.move(size.w / 2, size.h / 2);
+    await page.mouse.wheel(0, by);
+    await page.waitForTimeout(700);
+    const s = await landRead(page);
+    if (Math.abs(s.top - a.top) < 40) { return { fault: "the wheel did not scroll the page", said: "" }; }
+    hold.go();
+    await page.waitForFunction(function () { return !!document.querySelector("#lobby-lineup a.lobby-traveller .lobby-world-line"); }, null, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const e = await landRead(page);
+    const still = s.waysTop < size.h / 2 ? Math.abs(e.waysTop - s.waysTop) <= 2 : Math.abs(e.top - s.top) <= 2;
+    const said = "landed at " + a.top + " px, scrolled to " + s.top + ", after the counts " + e.top + " (the first button " +
+      s.waysTop + " px down the screen, then " + e.waysTop + ")";
+    return { fault: still ? null : "the page was moved: " + said, said: said };
+  } finally { hold.go(); await context.close(); }
+}
+// The room opened by its own address, or by a browser that keeps nothing:
+// the front page in the room's place.
+async function placeCase(browser, size, o, blocked) {
+  const { page, context } = await makeContext(browser, size, Object.assign({ blocked: !!blocked }, o || {}));
+  try {
+    await page.goto(ORIGIN + "interactive.html");
+    await roomReady(page);
+    await toEndCard(page);
+    await page.click("#guide-go");
+    const l = await landed(page, blocked);
+    return { fault: l.fault || (await backAfter(page)), said: l.said };
+  } finally { await context.close(); }
+}
+async function endCardCase(browser, size, o) {
+  const { page, context } = await open(browser, size, o);
+  try { await toEndCard(page); return { fault: await endCardFault(page) }; } finally { await context.close(); }
+}
+async function everythingCase(browser, size, o) {
+  const c = await frontOpen(browser, size, o);
+  try {
+    await c.page.click("#lobby-start-ways [data-way='all']");
+    await roomOpened(c.page);
+    return await listTopFault(c.page);
+  } finally { await c.context.close(); }
+}
+async function exploreCase(browser, size, o) {
+  const c = await frontOpen(browser, size, Object.assign({ local: { paloma_orrery_guide: "off" } }, o || {}));
+  try {
+    await c.page.click("#lobby-start-ways [data-way='again']");
+    await roomOpened(c.page);
+    const r = await exploreRead(c.page);
+    return { fault: exploreFault(r), read: r };
+  } finally { await c.context.close(); }
+}
+async function startWalk(browser, keeping) {
+  console.log("\n== Take me where we started (L-595): the front page at its ways in");
+  const said = [];
+  let good = true;
+  const hold = function (what, r) {
+    good = ok(r.fault === null, what + ": " + (r.fault || r.said)) && good;
+    said.push(what);
+  };
+  for (const size of SIZES) {
+    hold(size.name + ", the front page kept by the browser (pageshow, persisted)", await keptCase(keeping, size));
+    hold(size.name + ", the front page loaded again, the counts late", await loadedCase(browser, size));
+    for (const by of [-500, -60, 60, 300]) {
+      hold(size.name + ", a visitor who scrolls " + by + " px before the counts", await scrolledCase(browser, size, null, by));
+    }
+  }
+  hold("the room opened by its own address", await placeCase(browser, SIZES[1]));
+  hold("a browser that keeps nothing, at the first visit's two buttons", await placeCase(browser, SIZES[1], null, true));
+  if (good) { stepsPassed.push("Take me where we started (L-595): " + said.join("; ")); }
+}
+async function startPlanted(browser, keeping) {
+  console.log("\n== Take me where we started, planted (L-595)");
+  const size = SIZES[1];
+  const FRONT_FILE = "index.html", ROOM_FILE = "interactive.html";
+  const plants = [
+    { what: "no landing on a page the browser kept", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
+      cut: "if (ev.persisted && startAsk()) startLand();", put: "" },
+    { what: "a kept page landed before its Tutorial row has appeared", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
+      cut: "window.addEventListener('pageshow', guideViewsRefresh);",
+      put: "window.addEventListener('pageshow', function () { setTimeout(guideViewsRefresh, 0); });" },
+    { what: "no second landing when the counts come", file: FRONT_FILE, run: function (o) { return loadedCase(browser, size, o); },
+      cut: "                if (land) startLand();\n", put: "" },
+    { what: "a visitor who scrolled moved by the second landing", file: FRONT_FILE, run: function (o) { return scrolledCase(browser, size, o, -500); },
+      cut: "            if (startAt !== null && Math.abs(document.getElementById('vizContainer').scrollTop - startAt) > 2) startWanted = false;\n",
+      put: "" },
+    { what: "the buttons a visitor nudged pushed away by the counts", file: FRONT_FILE, run: function (o) { return scrolledCase(browser, size, o, 60); },
+      cut: "                var keep = land ? null : startKeep();\n", put: "                var keep = null;\n" },
+    { what: "the front page opened forward, the room left behind it", file: ROOM_FILE, run: function (o) { return loadedCase(browser, size, o); },
+      cut: "    if (back) { window.history.back(); } else { window.location.replace(\"index.html#start\"); }",
+      put: "    window.location.href = \"index.html#start\";" },
+    { what: "the last card with no link, as before", file: ROOM_FILE, run: function (o) { return endCardCase(browser, size, o); },
+      cut: "    skip.textContent = (!paused && card.id === \"end\") ? G.WORDS.stay : G.WORDS.skip;\n",
+      put: "    skip.textContent = G.WORDS.skip; skip.hidden = !paused && card.id === \"end\";\n" },
+    { what: "Stay here moving the view", file: ROOM_FILE, run: async function (o) {
+        const { page, context } = await open(browser, size, o);
+        try {
+          await toEndCard(page);
+          const a = await viewRead(page);
+          await page.click("#guide-skip");
+          await page.waitForTimeout(800);
+          return { fault: (await viewRead(page)) === a ? null : "the view moved" };
+        } finally { await context.close(); }
+      },
+      cut: "function guideSkip() { guideClose(); }", put: "function guideSkip() { guideClose(); navFrameZoom(-1); }" },
+    { what: "Everything opening the list at the highlighted body, as before", file: ROOM_FILE, run: function (o) { return everythingCase(browser, size, o); },
+      cut: "    if (OPEN_ASKED === \"list\") { document.getElementById(\"sun-drawer-list\").scrollTop = 0; }\n", put: "" },
+    { what: "Explore the solar system opening the list", file: ROOM_FILE, run: function (o) { return exploreCase(browser, size, o); },
+      cut: "    if (!OPEN_ASKED || !ssDrawer) { return false; }", put: "    if (!ssDrawer) { return false; }" }
+  ];
+  let good = true;
+  const said = [];
+  for (const pl of plants) {
+    const src = fs.readFileSync(path.join(ROOT, pl.file), "utf8");
+    let caught = null;
+    if (src.split(pl.cut).length === 2) {
+      const tmp = path.join(require("os").tmpdir(), "walk_start_planted_" + process.pid + ".html");
+      fs.writeFileSync(tmp, src.replace(pl.cut, function () { return pl.put; }));
+      try { caught = (await pl.run(pl.file === FRONT_FILE ? { front: tmp } : { page: tmp })).fault; }
+      finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    // A case that could not be tried is not a fault caught.
+    good = ok(caught !== null && caught.indexOf("not tried") < 0, "planted, " + pl.what + ": caught (" + caught + ")") && good;
+    said.push(pl.what + ": " + caught);
+  }
+  // Explore's other two readings, each turned wrong in a copy of a true one.
+  const r = (await exploreCase(browser, size)).read;
+  const noMars = exploreFault(Object.assign({}, r, { ticked: r.ticked.filter(function (k) { return k !== "mars"; }) }));
+  const other = exploreFault(Object.assign({}, r, { button: "Mars" }));
+  good = ok(exploreFault(r) === null && noMars !== null && other !== null, "Explore the solar system without Mars, or its button reading Mars: caught (" +
+            noMars + "; " + other + ")") && good;
+  if (good) { stepsPassed.push("Take me where we started, planted (L-595): " + said.join("; ")); }
 }
 
 // L-578 push 6 (Tony's phone look of Dec 13: the views bar overlapped what
@@ -1559,11 +1941,16 @@ async function main() {
     launch.args.unshift("--headless=new");
   }
   const browser = await chromium.launch(launch);
+  const keeping = await launchKeeping(launch);   // L-595
   const rings = [];
   try {
     // WALK_ONLY=front walks the front page alone, for work on it.
     if (process.env.WALK_ONLY === "front") { await frontWalk(browser); }
     else if (process.env.WALK_ONLY === "bar") { await barWalk(browser); }
+    else if (process.env.WALK_ONLY === "start") { await startWalk(browser, keeping); await startPlanted(browser, keeping); }
+    else if (process.env.WALK_ONLY === "guide") {
+      for (const size of SIZES) { rings.push(size.name + ": " + (await fullWalk(keeping, size, true)).join("; ")); }
+    }
     else if (process.env.WALK_ONLY === "earth") {
       rings.push(SIZES[0].name + ": " + (await fullWalk(browser, SIZES[0])).join("; "));
       await earthStepPlanted(browser);
@@ -1571,14 +1958,17 @@ async function main() {
     }
     else {
     for (const size of (PAGE ? SIZES.slice(0, 1) : SIZES)) { rings.push(size.name + ": " + (await fullWalk(browser, size)).join("; ")); }
+    if (!PAGE) { for (const size of SIZES) { rings.push(size.name + ", from the front page: " + (await fullWalk(keeping, size, true)).join("; ")); } }
     if (!PAGE) { for (const size of SIDEWAYS) { await sidewaysWalk(browser, size); } }
     if (!PAGE) { await settingWalk(browser); }
     if (!PAGE) { await frontWalk(browser); }
+    if (!PAGE) { await startWalk(browser, keeping); }
+    if (!PAGE) { await startPlanted(browser, keeping); }
     if (!PAGE) { await barWalk(browser); }
     if (!PAGE) { await earthStepPlanted(browser); }
     if (!PAGE) { await untickPlanted(browser); }
     }
-  } finally { await browser.close(); }
+  } finally { await browser.close(); await keeping.close(); }
   console.log("\nSteps passed (" + stepsPassed.length + "):");
   stepsPassed.forEach(function (s) { console.log("  - " + s); });
   console.log("Take me there's swing, measured in this browser:");

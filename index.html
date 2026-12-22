@@ -285,7 +285,15 @@
          system" and the Tutorial row on a return, and "Everything in the
          orrery" -- sit under the Spacecraft line and above Sources, for
          every visitor. Sources is drawn once, apart from the lineup the
-         counts redraw (lobbySourcesHtml). -->
+         counts redraw (lobbySourcesHtml).
+     Updated: December 21, 2026 with Anthropic's Claude Opus 5.6 (L-595;
+       brief COORD_L595_guide_and_front_page_brief_20261221.md)
+       - The guide's end leads back here: "Take me where we started" opens
+         this page at the ways in and the Tutorial row (startAsk,
+         startLand), whether the browser kept the page or loads it, and
+         again when the counts arrive, unless the visitor has scrolled.
+       - The Tutorial row's two lines name "Explore the solar system"
+         (gallery/first_guide.js, FRONT). -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -3514,6 +3522,71 @@
             }
         }
         window.addEventListener('pageshow', guideViewsRefresh);
+        // ---- Back from the guide's last card (L-595, Dec 21, 2026) ----
+        // "Take me where we started" brings the visitor to the ways in and
+        // the Tutorial row, not to the top of the page. The room asks by a
+        // note kept for this tab (sessionStorage "po_front_start", read
+        // once), or by the address (#start, taken out at once, so a link
+        // copied later never carries it).
+        function startAsk() {
+            var asked = false;
+            try {
+                asked = sessionStorage.getItem('po_front_start') === '1';
+                sessionStorage.removeItem('po_front_start');
+            } catch (e) { /* a storage that refuses: the address asks */ }
+            if (window.location.hash === '#start') {
+                asked = true;
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            if (asked) { startWanted = true; startAt = null; }
+            return asked;
+        }
+        // The landing: the ways in and the Tutorial row in the middle of
+        // the screen. Made as the page is drawn, and once more when the
+        // counts arrive and lengthen the lines above (lobbyCountsLoad);
+        // a visitor who has scrolled since the first is not landed again
+        // (startHeld, asked before the counts change the page), and where
+        // the ways in fill their screen the page keeps them in their place
+        // on it as the lines above grow (startKeep), since a browser does
+        // not always do so itself (measured in Chrome, Dec 21: a scroll of
+        // 60 px, and the counts pushed the buttons off a 375 x 667 screen).
+        var startWanted = false;   // a landing is owed, or may be repeated
+        var startAt = null;        // where the last landing left the page
+        function startHeld() {
+            if (currentVizId || currentRoom) startWanted = false;
+            if (startAt !== null && Math.abs(document.getElementById('vizContainer').scrollTop - startAt) > 2) startWanted = false;
+            return startWanted;
+        }
+        // Where the ways in stand on the screen, for a visitor who scrolled
+        // after a landing and is reading them or what follows (the lineup
+        // above ends in the screen's top half, or higher); else null.
+        function startKeep() {
+            var ways = document.getElementById('lobby-start-ways');
+            var above = document.getElementById('lobby-lineup');
+            if (startAt === null || currentVizId || currentRoom || !ways || !above) return null;
+            var v = document.getElementById('vizContainer').getBoundingClientRect();
+            if (above.getBoundingClientRect().bottom > (v.top + v.bottom) / 2) return null;
+            return ways.getBoundingClientRect().top;
+        }
+        function startLand() {
+            var ways = document.getElementById('lobby-start-ways');
+            var box = document.getElementById('lobby-tutorial-box');
+            var page = document.getElementById('vizContainer');
+            if (!startWanted || !ways) return;
+            var a = ways.getBoundingClientRect();
+            var b = (box && !box.hidden ? box : ways).getBoundingClientRect();
+            var v = page.getBoundingClientRect();
+            // Never past the first button, on a screen too short for all.
+            page.scrollTop += Math.min((a.top + b.bottom) / 2 - (v.top + v.bottom) / 2, a.top - v.top);
+            startAt = page.scrollTop;
+            if (lobbyCounts) startWanted = false;   // nothing more to come
+        }
+        // The browser kept this page whole and shows it again: nothing is
+        // drawn anew, so the landing is made here, after guideViewsRefresh
+        // (the listener above, called first) has brought the Tutorial row.
+        window.addEventListener('pageshow', function (ev) {
+            if (ev.persisted && startAsk()) startLand();
+        });
         // ---- The front page, design A3 (L-578, Dec 12, 2026) ----
         // Tony's design A3 (Dec 9) and his approval of the words, Dec 11,
         // with his changes. Top to bottom: the name with About; the two
@@ -3664,8 +3737,17 @@
                 });
                 lobbyCounts = { moons: moons, members: members, about: about, sceneCentre: sceneCentre };
                 var box = document.getElementById('lobby-lineup');
+                var land = startHeld();
+                var keep = land ? null : startKeep();
                 if (box) box.innerHTML = lobbyLineupHtml();
+                if (land) startLand();
+                if (keep !== null) {
+                    document.getElementById('vizContainer').scrollTop +=
+                        document.getElementById('lobby-start-ways').getBoundingClientRect().top - keep;
+                }
+                startWanted = false;
             }).catch(function (e) {
+                startWanted = false;
                 // A blind spot announces: the lines with a count stay
                 // unshown, and the console says why.
                 console.warn('Front page: the counts could not be read (' + e.message + ')');
@@ -3884,6 +3966,8 @@
                 });
             }
             guideViewsRefresh();
+            // Back from the guide's last card: at the ways in (L-595).
+            if (startAsk() || startHeld()) startLand();
             var about = document.getElementById('lobby-about-btn');
             if (about) about.addEventListener('click', openAbout);
             // The counts, after the first screen is drawn (brief K).

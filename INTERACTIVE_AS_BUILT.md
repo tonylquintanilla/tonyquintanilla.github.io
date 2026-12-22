@@ -1499,8 +1499,11 @@ Plotly.
   copied later never carries it. When the room is ready, in place of the
   i note (`ssOpenAsked`): a group the list holds is unfolded with every
   group above it, the list opened and the group's head scrolled to the
-  top; `list` opens it alone; any other name opens the list alone and
-  says so in the console. Nothing is ticked beyond the plain opening, and
+  top; `list` opens it alone, at its top, the Sun's row first (L-595, Tony,
+  Dec 21: "Let's keep it."; the list's own button still lands on the
+  highlighted body, `sunDrawerToHandle`); any other name opens the list
+  alone and says so in the console. Nothing is ticked beyond the plain
+  opening, and
   the guide does not run (`plain()` refuses `open`, finding A). Walked by
   the drawer walk's section 45, with a planted page that opens the list
   without unfolding the group.
@@ -3295,7 +3298,28 @@ browser that keeps nothing opens the room as its front page showed it
 around" with its note, then "Everything in the orrery" (`open=list`,
 `guide=0`, keeping nothing) for every visit; "Explore on my own" is
 gone with A3, and the Tutorial row, under the ways in, shows only once a
-choice is kept.
+choice is kept. Its line names the button above it (L-595, Tony, Dec 18):
+"On. The short guide runs the next time you tap Explore the solar
+system.", or "Off. Turn it on to see the short guide again the next time
+you tap Explore the solar system."
+
+THE WAY BACK (L-595, Dec 21, 2026). The end card's button opens the front
+page with the ways in and the Tutorial row in the middle of the screen.
+The room (`guideToStart`): the setting off and the guide gone, then, for a
+visitor who came from the front page (`cameFromGallery`, the test the
+"Paloma's Orrery" link steps back by), a note for this tab
+(sessionStorage `po_front_start`) and a step back through history; for
+anyone else, or a browser that keeps nothing, `index.html#start` in the
+room's place. Either way the phone's Back does not open the room again.
+The front page takes the note, or `#start`, once (`startAsk`) and lands
+(`startLand`): as it is drawn (`renderLobby`), or, when the browser kept
+the page and shows it again with nothing loaded, on `pageshow` with
+`persisted` true, after `guideViewsRefresh` has brought the Tutorial row;
+and once more when the counts lengthen the lines above
+(`lobbyCountsLoad`). A visitor who has scrolled since the first landing is
+not landed again (`startHeld`), and where the ways in are in their
+screen's top half, or passed, they stay where they are on it as those
+lines grow (`startKeep`).
 
 - **What it is.** On the room's plain opening, five steps (Tony's phone
   look of 2026-11-12, evening: Halley a step of its own), each a card in
@@ -3305,8 +3329,10 @@ choice is kept.
   4, tap Measured on the views bar, tick Earth's Hill Sphere, then
   "Take me there" (L-597, Tony's order of Dec 19); 5, tap Halley, a ring
   on it;
-  then the end card, "Explore". "Skip the guide" on every card but the end card, whose
-  Explore ends it the same way. The cards give instructions; one, step
+  then the end card, its button "Take me where we started" (The way back,
+  above) and, where the other cards have "Skip the guide", its link "Stay
+  here", which ends the guide as Skip does and leaves the view as it is
+  (L-595). The cards give instructions; one, step
   4's Hill Sphere card, also says in a clause what the row is ("where
   Earth's gravity outweighs the Sun's"), by Tony's approval of Dec 19,
   14:06 (L-597); every other fact stays in the text boxes. Every
@@ -3335,10 +3361,11 @@ choice is kept.
 - **The setting**: `paloma_orrery_guide` in the visitor's browser
   (`GalleryGuide.KEY`), `on` or `off`; none counts as on, so every browser
   meets the guide once after the update, and the i note's own key does not
-  count. Skip and the end card's Explore write `off` (`guideClose`). A
+  count. Skip and the end card's "Stay here" write `off` (`guideClose`), and
+  so does its button (`guideToStart`). A
   browser that keeps nothing runs it on every plain opening.
 - **The i note** (L-494): while the guide runs it stands in for the note,
-  which `guideStart` keeps back; once the guide ends by Skip or Explore,
+  which `guideStart` keeps back; once the guide ends by Skip or Stay here,
   `infoHintMaybeShow` shows it as for any first visit. With the guide off
   the note behaves as before. The front page's Tutorial switch turned on
   clears the note's mark (`GalleryGuide.NOTE_KEY`, the page's
@@ -3823,6 +3850,17 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
      "Everything in the orrery" opening the list with no guide; Mars's
      row on a first visit opening on Mars with no guide (finding A); a
      browser that keeps nothing (`WALK_ONLY=front` walks this part alone).
+     Since Dec 21, 2026 (L-595) the whole guide is walked twice at each
+     size: from the room's address to "Stay here", and from the front
+     page's "Show me around" to "Take me where we started" and Back
+     (`WALK_ONLY=guide`), in a Chrome started so that it keeps the page
+     behind it, as a phone's browser does (Playwright turns that off); the
+     walk reads `persisted` and fails if the page was loaded instead. Then
+     the landing case by case (`WALK_ONLY=start`): the page kept; loaded
+     again with the counts held back, before them and after; a visitor who
+     scrolls first, four distances, Chrome's own holding of the place
+     turned off; the room opened by its own address; a browser that keeps
+     nothing; ten planted pages, caught by name.
      Its report names each step passed and whether the ring was
      drawn. A ring tap that opens nothing is tried again 4 px off, up to
      four, each said. On Tony's computer Playwright's own Chromium would not start

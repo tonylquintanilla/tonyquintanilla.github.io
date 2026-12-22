@@ -763,6 +763,14 @@
         during a row's card scrolled there in view (guideScrollSmooth).
         INTERACTIVE_AS_BUILT.md, "The text box", "A room's three views"
         and "A first visit's guide".)
+     Updated: December 21, 2026 with Anthropic's Claude Opus 5.6
+       (L-595; brief COORD_L595_guide_and_front_page_brief_20261221.md,
+        Tony's rulings of Dec 18 and 21. THE GUIDE'S END: its last card's
+        button, "Take me where we started", ends the guide and opens the
+        front page at its two buttons (guideToStart); its link, "Stay
+        here", closes the card and leaves the visitor in the room.
+        "EVERYTHING IN THE ORRERY" opens the list at its top, the Sun's
+        row first (ssOpenAsked).)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -2340,18 +2348,25 @@ let computing = false;
 // level's short name and the door's colour. No room names are kept
 // here. If either file fails to load, only "Paloma's Orrery" shows.
 // Runs on every exhibit path (the Sun never calls initControls).
+//
+// Whether the page behind us is our own gallery and its screen is the one
+// a link names (hash: "" is the front page). The guide's way back asks it
+// too (guideToStart, L-595).
+function cameFromGallery(hash) {
+    let ref = null;
+    try { ref = document.referrer ? new URL(document.referrer) : null; } catch (e) { ref = null; }
+    const fromGallery = ref && ref.origin === window.location.origin &&
+        (/\/index\.html$/.test(ref.pathname) || /\/$/.test(ref.pathname));
+    let from = null;
+    try { from = window.sessionStorage.getItem("po_gallery_from"); } catch (e) { from = null; }
+    return !!fromGallery && from === hash && window.history.length > 1;
+}
 (function () {
     const exhibitOf = (search) => (new URLSearchParams(search).get("exhibit") ||
                                    "solar-system").toLowerCase();
     const here = exhibitOf(window.location.search);
     function stepBackIfCameFrom(ev, hash) {
-        let ref = null;
-        try { ref = document.referrer ? new URL(document.referrer) : null; } catch (e) { ref = null; }
-        const fromGallery = ref && ref.origin === window.location.origin &&
-            (/\/index\.html$/.test(ref.pathname) || /\/$/.test(ref.pathname));
-        let from = null;
-        try { from = window.sessionStorage.getItem("po_gallery_from"); } catch (e) { from = null; }
-        if (fromGallery && from === hash && window.history.length > 1) {
+        if (cameFromGallery(hash)) {
             ev.preventDefault();
             window.history.back();
         }
@@ -2635,6 +2650,11 @@ function ssOpenAsked() {
     sunMeasureDrawer();
     const head = known ? document.querySelector('.sun-row.sun-group[data-g="' + g + '"]') : null;
     if (head && typeof head.scrollIntoView === "function") { head.scrollIntoView({ block: "start" }); }
+    // L-595 item 5 (Tony, Dec 18; Dec 21, 15:50, "Let's keep it."): the
+    // front page's "Everything in the orrery" opens the list at its top,
+    // the Sun's row first. The list's own button still lands on the
+    // highlighted body (sunDrawerToHandle).
+    if (OPEN_ASKED === "list") { document.getElementById("sun-drawer-list").scrollTop = 0; }
     return true;
 }
 // L-578 push 4 (Tony's rulings of Dec 12, 2026, R1 to R4 of the orrery's
@@ -3005,10 +3025,10 @@ function guideRender(card, paused) {
     }
     document.getElementById("guide-words").textContent = paused ? G.WORDS.upright : G.WORDS[card.words];
     const skip = document.getElementById("guide-skip");
-    skip.textContent = G.WORDS.skip;
-    // The end card's Explore ends the guide as Skip would; it has no Skip.
-    // A paused card keeps Skip, the one way out while sideways.
-    skip.hidden = !paused && card.id === "end";
+    // L-595 (Tony, Dec 18): on the end card the link reads "Stay here", and
+    // does what Skip does. A paused card keeps Skip, the one way out while
+    // sideways.
+    skip.textContent = (!paused && card.id === "end") ? G.WORDS.stay : G.WORDS.skip;
     const go = document.getElementById("guide-go");
     const button = paused ? null : card.button;
     go.hidden = !button;
@@ -3176,12 +3196,31 @@ function guideCardPlace(card, paused) {
     el.setAttribute("data-place", p.at + (p.ok ? "" : " (crowded)"));
 }
 
-// The card's own button: "Take me there" or the end card's "Explore".
+// The card's own button: "Take me there", or the end card's "Take me where
+// we started".
 function guideButton() {
     const card = guide && guide.card();
     if (!card) { return; }
     if (card.button === "go") { guideGo(); return; }
-    if (card.button === "explore") { guideClose(); }
+    if (card.button === "explore") { guideToStart(); }
+}
+
+// L-595 (Tony, Dec 18): the guide ended, its setting off, and the front
+// page opened at the two buttons it started from. A visitor who came from
+// the front page steps back to it, as "Paloma's Orrery" does, with a note
+// kept for it (sessionStorage "po_front_start", read once there), so the
+// phone's Back button does not bring the finished guide up again. Anyone
+// else, or a browser that keeps no note, gets the front page in this
+// page's place, asked by its address (#start). No i note: the visitor is
+// leaving the room.
+function guideToStart() {
+    if (window.GalleryGuide) { window.GalleryGuide.write(guideStore(), "off"); }
+    guideEnd();
+    let back = cameFromGallery("");
+    if (back) {
+        try { window.sessionStorage.setItem("po_front_start", "1"); } catch (e) { back = false; }
+    }
+    if (back) { window.history.back(); } else { window.location.replace("index.html#start"); }
 }
 
 function guideWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -3289,7 +3328,7 @@ async function guideSwingTo(k) {
     sunHudUpdate();
 }
 
-// Skip, or the end card's Explore: the setting off, the guide gone, and
+// Skip, or the end card's "Stay here": the setting off, the guide gone, and
 // the i note as for any first visit (L-494).
 function guideSkip() { guideClose(); }
 function guideClose() {
