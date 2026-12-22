@@ -5842,6 +5842,7 @@
           },
           "color": "rgb(188, 39, 50)",
           "opacity": 1.0,
+          "info_border": "white",
           "n_points": 40,
           "marker_size": 3.0,
           "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
