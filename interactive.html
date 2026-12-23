@@ -785,6 +785,15 @@
         and "A scene's button counts what it leaves out". L-606: from
         Earth to the next planet, the frame is that planet's own
         (sunLineAtMiddle).)
+     Updated: December 22, 2026 with Anthropic's Claude Opus 5.6, night
+       (L-607; brief COORD_L596_L590_L607_four_small_pieces_brief_
+        20261222.md, Tony's rulings of Dec 22, "b" and "B". GO TO IS NOT
+        A CHANGE: Go To on a row that is not a moon and not a shell still
+        ticks it and takes the buttons away, and no longer counts as the
+        visitor's change, so Center on afterwards brings the three
+        buttons (ssGoToIsLooking, roomViewsTickLeave).
+        INTERACTIVE_AS_BUILT.md, "A room's three views" and "A planet's
+        three views".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -3814,7 +3823,8 @@ let roomViewKey = null;    // the step shown
 let roomViewsGuest = null;
 let roomViewsOwn = null;       // the room's own served steps, read when it opened
 // L-597: true from the visitor's first tick or untick (roomViewsTickLeave)
-// until Reset; the view the visitor last pressed, kept when the buttons
+// until Reset, Go To on a moon or a shell included and on any other row not
+// (L-607, ssGoToIsLooking); the view the visitor last pressed, kept when the buttons
 // leave, until Reset (Center on opens on it).
 let roomViewsChanged = false;
 let roomViewLast = null;
@@ -6849,8 +6859,11 @@ function roomViewsLeave() {
 // view's box"): the box a view showed closes with the buttons, so a box
 // opened afterwards shows the row's own words. And the visitor has changed
 // something: Center on brings no buttons until Reset (roomViewsChanged).
-function roomViewsTickLeave() {
-    roomViewsChanged = true;
+// L-607 (Tony, Dec 22, 19:05 and 20:47): Go To on a row that is not a moon
+// or a shell is a way of looking (`looking`): the buttons go and the box
+// closes as for any tick, and it is not counted as the visitor's change.
+function roomViewsTickLeave(looking) {
+    roomViewsChanged = roomViewsChanged || !looking;
     const shown = !!roomViewsGuest ||
         ((ROOM_VIEWS_ON || !!roomViewsLineBody) && !!roomViews && !roomViewsGone);
     if (!shown) { return Promise.resolve(); }
@@ -11128,12 +11141,24 @@ function ssGo(k) {
     return viewShiftTo(at, midKey).then(function () { return ssGoHere(k); });
 }
 
+// L-607 (Tony, Dec 22, 20:47, "B": "anything that isn't a moon or a
+// shell"): whether Go To on this row is a way of looking and no change. A
+// row under a body counts as a change, because a press on that body's view
+// sets the rows under it and would untick the one the visitor went to: a
+// moon, a planet's shell, an Earth-Moon Lagrange point, and Pluto and
+// Charon under the Pluto system. The Sun's shells are under no body and
+// are told by isShell; they count too.
+function ssGoToIsLooking(key) {
+    const row = ssDrawer.byKey[key];
+    return !!row && !row.under && !window.SolarSystemDrawer.isShell(row);
+}
+
 function ssGoHere(k) {
     const SSD = window.SolarSystemDrawer;
     const grp = sunGroups[k];
     if (!grp) { return Promise.resolve(); }
     if (!grp.shown && SSD.tickable(grp.key)) {
-        roomViewsTickLeave();   // L-597: Go To that ticks a row is a tick
+        roomViewsTickLeave(ssGoToIsLooking(grp.key));   // L-597, L-607: the buttons leave
         grp.shown = true;
         ssTickParent(grp.key);   // L-515 step 2b
         ssTickCompanions(grp.key);

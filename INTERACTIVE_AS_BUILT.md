@@ -2601,7 +2601,8 @@ views, below), and Center on never shows the buttons.
   visitor, of any row, a row the view drew included, takes the three
   buttons away as a move of the middle does (`roomViewsTickLeave`, then
   `roomViewsLeave`): the tick box (`ssTick`), a group's Reset
-  (`ssGroupReset`) and Go To on a row not ticked (`ssGoHere`). A view's own
+  (`ssGroupReset`) and Go To on a row not ticked (`ssGoHere`), which on
+  most rows takes the buttons and is not a change (below). A view's own
   ticks (`roomViewSet`), the opening, Reset, Center on and a shared link
   tick by other paths, and opening the list ticks nothing, so none of
   them counts. A body Center on brought the same (`roomViewsGuest`). SINCE
@@ -2609,7 +2610,14 @@ views, below), and Center on never shows the buttons.
   the view's box"): the box a view opened closes with the buttons
   (`sunLabelClose`, in `roomViewsTickLeave`), so a box opened after it, by
   Go To or a tap, shows the row's own words; and the tick counts as the
-  visitor's change (`roomViewsChanged`), until Reset.
+  visitor's change (`roomViewsChanged`), until Reset. GO TO IS NOT A
+  CHANGE, SINCE DEC 22, NIGHT (L-607; Tony's "b" and, for which rows,
+  "B", "anything that isn't a moon or a shell"): it ticks its row, the
+  buttons go and the box closes, and `roomViewsChanged` stays as it was
+  (`ssGoToIsLooking`, handed to `roomViewsTickLeave`). Counted still: a row
+  under a body, which a press on that body's view could untick -- a moon,
+  a planet's shell, an Earth-Moon Lagrange point, Pluto and Charon -- and
+  the Sun's shells.
 - THE STARTING BODY, AND THE BUTTONS LEAVE WITH IT (L-593 items 1, 8
   and 9; Tony's rulings of Dec 17, 2026, the brief
   COORD_L593_five_controls_build_brief_20261217.md (the orrery) and his rulings 2 to
@@ -2761,7 +2769,8 @@ own machinery shows it: no second mechanism.
   normal we are only adding a guide like a museum docent"). A visitor's
   Center on (the row's link, the trail's) a body that serves views, while
   the visitor has ticked or unticked nothing since the page opened or
-  since Reset (`roomViewsChanged`), brings that body's three buttons, its
+  since Reset (`roomViewsChanged`; Go To on a planet, a comet or any row
+  but a moon or a shell is not a change, L-607), brings that body's three buttons, its
   views working as on its own line (`roomViewsGuest`, `roomViewsBody`,
   `roomViewsSunOwn`), opened on the view the visitor last pressed where
   the body serves one of that key (`roomViewLast`, kept when the buttons
@@ -2777,7 +2786,11 @@ own machinery shows it: no second mechanism.
   on Measured; a tick taking the buttons and the box; Center on Jupiter
   with none; Reset, then Saturn on World), five planted pages caught by
   name: no buttons, the last view forgotten, a tick not counted, the
-  box left open, a name taking the buttons.
+  box left open, a name taking the buttons. And section 50b, Go To then
+  Center on, by clicks: Saturn, Halley, Phoebe, Earth-Moon L1, a tick
+  after Go To, and in the Sun's room Mars and the Streamer Belt; three
+  planted pages: Go To counted as before Dec 22, a moon's not counted, a
+  shell's not counted.
 - THE PLUTO SYSTEM'S THREE VIEWS (L-596, Dec 22, 2026; the orrery's
   `documentation/COORD_L596_pluto_views_build_brief_20261222.md`; Tony's
   rulings of Dec 21, 17:02 and "Approved as worded.", and of Dec 22). It

@@ -81,6 +81,15 @@ WHAT ONE RUN DOES
        scene's minute, and the planted fault caught; "RESET WALK: ...",
        "HELD-BODY WALK: ..." and "ENCOUNTER WALK: ..." the same way.
 
+WHILE IT WORKS (L-607; Tony, Dec 22: "What confused me in the walk was
+that nothing was being written.")
+    A walk's output is kept until it ends, so before each pass one line
+    says what is walked and about how long it takes, and a line follows
+    every half minute with the time so far. Two passes at once share one
+    line. No such line may hold a walk's title and colon ("SCENE
+    WALK:"): the gallery run takes the first line that does as the row's
+    verdict (line_containing).
+
 EXIT CODES
     0  PASS.
     1  FAIL: the walk failed on the real page, or the planted page did
@@ -155,8 +164,11 @@ Updated December 20, 2026, later, with Anthropic's Claude Opus 5.5 (L-597
 Part B, Tony's "Then build."): fit walks a second case, the served window's
 last minute (<end>, made like the clock walk's) with ?hold=all, so every
 box is measured on a warning day too; the walk holds every box at 19.
+Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-607): a
+walk says that it is working (working, ABOUT_SECONDS).
 """
 
+import contextlib
 import datetime
 import json
 import math
@@ -181,6 +193,19 @@ LAST_INSTALL = "last_install.txt"
 EXIT_UNREACHABLE = 3
 EXIT_NOT_RUN = 4
 WALK_TIMEOUT_SECONDS = 600
+WORKING_SECONDS = 30   # between two lines that say a pass is still running
+# About how long one pass takes, in seconds: the real page's, the planted
+# page's. Measured on Tony's computer on Dec 22, 2026, each walk alone.
+ABOUT_SECONDS = {
+    "clock": (5, 5),
+    "reset": (30, 30),
+    "held": (8, 8),
+    "encounter": (10, 10),
+    "scene": (470, 470),
+    "surface": (15, 12),
+    "fit": (20, 20),
+    "drawer": (320, 14),
+}
 UNIX_JD = 2440587.5
 # The page's step back from the window's end, in minutes, before it takes
 # the whole minute (gallery/scene_moment.js, END_MARGIN_MIN, 0.6 s). The
@@ -435,14 +460,49 @@ def make_scene(root, driver, minute, out):
     return done.returncode == 0, text
 
 
-def node_walk(root, node, script, args, library=None, quiet=False):
-    """(exit code, output) of one walk, its output printed as it is, or
-    with quiet left to the caller to print (say)."""
-    env = dict(os.environ, NODE_PATH=os.path.join(library or WALKS_LIBRARY, "node_modules"))
+def spoken(seconds):
+    """A time in words: "45 seconds", "2 minutes 30 seconds"."""
+    minutes, rest = divmod(int(round(seconds)), 60)
+    said = ["%d minute%s" % (minutes, "" if minutes == 1 else "s")] if minutes else []
+    if rest or not minutes:
+        said.append("%d second%s" % (rest, "" if rest == 1 else "s"))
+    return " ".join(said)
+
+
+@contextlib.contextmanager
+def working(what, since=None):
+    """While the block runs, a line every WORKING_SECONDS saying that
+    `what` is still being walked and for how long."""
+    since = time.time() if since is None else since
+    over = threading.Event()
+
+    def beat():
+        while not over.wait(WORKING_SECONDS):
+            print("  still working: %s, %s so far"
+                  % (what, spoken(time.time() - since)), flush=True)
+    line = threading.Thread(target=beat, daemon=True)
+    line.start()
     try:
-        done = subprocess.run([node, os.path.join("tools", "headless", script)] + args,
-                              cwd=root, env=env, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, timeout=WALK_TIMEOUT_SECONDS)
+        yield
+    finally:
+        over.set()
+        line.join()
+
+
+def node_walk(root, node, script, args, library=None, quiet=False,
+              what=None, about=0):
+    """(exit code, output) of one walk, its output printed as it is, or
+    with quiet left to the caller to print (say). With `what`, the pass
+    says before it starts about how long it takes, in seconds, and that
+    it is still working while it runs (L-607)."""
+    env = dict(os.environ, NODE_PATH=os.path.join(library or WALKS_LIBRARY, "node_modules"))
+    if what:
+        print("  started: %s, about %s" % (what, spoken(about)), flush=True)
+    try:
+        with working(what) if what else contextlib.nullcontext():
+            done = subprocess.run([node, os.path.join("tools", "headless", script)] + args,
+                                  cwd=root, env=env, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, timeout=WALK_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
         return 1, "timed out after %d seconds" % WALK_TIMEOUT_SECONDS
     text = done.stdout.decode("utf-8", "replace")
@@ -537,13 +597,14 @@ def run(name, library=None, night=False):
 def _walk(name, walk, title, node, library, folder, started, night=False):
     root = ROOT
     now = minute_now()
+    about, about_planted = ABOUT_SECONDS[name]
     planted, why = plant(root, walk, folder)
     if planted is None:
         print("%s: FAIL -- %s" % (title, why))
         return 1
     if "cases" in walk:
         return _walk_cases(walk, title, node, library, folder, started, root, now, planted,
-                           night)
+                           night, about, about_planted)
     if name == "drawer":
         scene = os.path.join(folder, "scene_solar_system_now.json")
         ok, text = make_scene(root, "SOLAR_SYSTEM_DRIVER", now, scene)
@@ -552,14 +613,16 @@ def _walk(name, walk, title, node, library, folder, started, night=False):
                   % (title, shown(now), text.splitlines()[-1] if text else "no output"))
             return 1
         print("  the real page:")
-        code, text = node_walk(root, node, walk["script"], [".", scene], library)
+        code, text = node_walk(root, node, walk["script"], [".", scene], library,
+                               what="the real page", about=about)
         real = count_drawer(text)
         if code != 0:
             print("%s: FAIL -- %s red on the real page, the scene at %s"
                   % (title, real, shown(now)))
             return 1
         print("  the planted page (%s):" % walk["fault"])
-        pcode, ptext = node_walk(root, node, walk["script"], [".", scene, planted], library)
+        pcode, ptext = node_walk(root, node, walk["script"], [".", scene, planted], library,
+                                 what="the planted page", about=about_planted)
         red = [l for l in ptext.splitlines() if walk["caught"] in l]
         if pcode == 0 or not red:
             print("%s: FAIL -- the planted fault (%s) was not caught: the walk "
@@ -584,7 +647,8 @@ def _walk(name, walk, title, node, library, folder, started, night=False):
                       % (title, room, shown(minute), text.splitlines()[-1] if text else "no output"))
                 return 1
         print("  the real page, %s:" % room)
-        code, text = node_walk(root, node, walk["script"], [".", room, p_now, p_end], library)
+        code, text = node_walk(root, node, walk["script"], [".", room, p_now, p_end], library,
+                               what="the real page, %s" % room, about=about)
         passed, total = count_clock(text, room)
         if code != 0 or total is None:
             print("%s: FAIL -- %s: %s of %s checks passed on the real page, at %s "
@@ -595,7 +659,8 @@ def _walk(name, walk, title, node, library, folder, started, night=False):
         if room == "solar-system":
             print("  the planted page, %s (%s):" % (room, walk["fault"]))
             pcode, ptext = node_walk(root, node, walk["script"],
-                                     [".", room, p_now, p_end, planted], library)
+                                     [".", room, p_now, p_end, planted], library,
+                                     what="the planted page, %s" % room, about=about_planted)
             red = [l for l in fail_lines(ptext) if l.startswith(walk["caught"])]
             p_passed, p_total = count_clock(ptext, room)
             if pcode == 0 or not red:
@@ -613,7 +678,7 @@ def _walk(name, walk, title, node, library, folder, started, night=False):
 
 
 def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
-                night=False):
+                night=False, about=0, about_planted=0):
     """The reset, held and encounter walks (L-578 part H): each case on the
     real page must pass; the planted case on the planted page must fail
     with a red line holding walk["caught"]. At night a walk that takes it
@@ -658,13 +723,17 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
         def pass_beside():
             got[0] = node_walk(root, node, walk["script"], planted_args, library, True)
         beside = threading.Thread(target=pass_beside)
+        beside_since = time.time()
         beside.start()
     for case in walk["cases"]:
         named = " ".join(("the window's last minute" if a == "<end>" else a)
                          for a in case if a != "<scene>")
         print("  the real page%s:" % ((", " + named) if named else ""))
         code, out = node_walk(root, node, walk["script"],
-                              args(case) + (["--night"] if night else []), library)
+                              args(case) + (["--night"] if night else []), library,
+                              what="the real page" + ((", " + named) if named else "")
+                              + (" and the planted page, side by side" if beside else ""),
+                              about=about)
         last = [l.strip() for l in out.splitlines() if l.strip()]
         last = last[-1] if last else "(no output)"
         # The Reset walk's last line carries every tick as a digit; the
@@ -672,18 +741,21 @@ def _walk_cases(walk, title, node, library, folder, started, root, now, planted,
         last = re.sub(r"opening ticks [01]+, ", "", last)
         if code != 0:
             if beside:
-                beside.join()
+                with working("the planted page", beside_since):
+                    beside.join()
             print("%s: FAIL -- red on the real page, the scene at %s: %s"
                   % (title, shown(now), last))
             return 1
         said.append(last)
     print("  the planted page (%s):" % walk["fault"])
     if beside:
-        beside.join()
+        with working("the planted page", beside_since):
+            beside.join()
         pcode, ptext = got[0]
         say(ptext)
     else:
-        pcode, ptext = node_walk(root, node, walk["script"], planted_args, library)
+        pcode, ptext = node_walk(root, node, walk["script"], planted_args, library,
+                                 what="the planted page", about=about_planted)
     red = [l.strip() for l in ptext.splitlines()
            if walk["caught"] in l and "FAIL" in l]
     if pcode == 0 or not red:

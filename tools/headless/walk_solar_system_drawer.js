@@ -305,6 +305,10 @@
 // same centred on Saturn and Earth; two planted pages caught by name. And
 // L-606: from Earth to the next planet, each framed as when centred on
 // first, in its three views too; the old page planted and caught.
+// Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-607,
+// Go To is not a change; Tony's "b" and "B"): section 50b (goToLooks), Go
+// To then Center on by clicks; the page as it was, a moon's Go To and a
+// shell's not counted, each planted and caught by name.
 // Updated December 21, 2026 with Anthropic's Claude Opus 5.6 (L-578, push
 // 8's two checks in the planted run; L-595 item 5): section 51 (untickKeeps),
 // unticking Io with Jupiter at the middle and a group's Reset keeping the
@@ -1407,7 +1411,7 @@ async function viewsTick(root, given) {
   const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
   const PLANTS = [
     ["the tick box", "    roomViewsTickLeave();   // L-597: the buttons leave on a new tick\n"],
-    ["Go To ticking a row", "        roomViewsTickLeave();   // L-597: Go To that ticks a row is a tick\n"],
+    ["Go To ticking a row", "        roomViewsTickLeave(ssGoToIsLooking(grp.key));   // L-597, L-607: the buttons leave\n"],
     ["a group's Reset", "    roomViewsTickLeave();   // L-597\n"]
   ];
   for (const [what, cut] of PLANTS) {
@@ -1506,7 +1510,7 @@ async function centreViews(root, given) {
      "    const guestNow = false && !!visitor && !linkTicks"],
     ["the view last pressed forgotten", "    const last = roomViewsGuest && roomViewLast &&",
      "    const last = false && roomViewsGuest && roomViewLast &&"],
-    ["a tick not counted as a change", "    roomViewsChanged = true;\n    const shown", "    const shown"],
+    ["a tick not counted as a change", "    roomViewsChanged = roomViewsChanged || !looking;\n", ""],
     ["a tick leaving the view's box open",
      "    const closed = sunLabelClose();\n    return roomViewsLeave().then(function () { return closed; });",
      "    return roomViewsLeave();"],
@@ -1528,6 +1532,99 @@ async function centreViews(root, given) {
     }
     ok(!!caught, "50: a planted page with " + what + " was not caught");
     console.log("  50: planted page (" + what + "): " + caught + ", caught");
+  }
+}
+
+// 50b. L-607 (Tony, Dec 22, 19:05, "b", and 20:47, "B": "anything that
+// isn't a moon or a shell"): Go To is a way of looking, so Center on after
+// it brings the three buttons and what was gone to stays ticked. By
+// clicks, a Reset between: Saturn, then Center on Mars; Halley, then Mars;
+// Phoebe, then Saturn, no buttons (a press on Saturn's view would untick
+// her); Earth-Moon L1, then Earth, none, the same; Saturn, a tick of
+// Jupiter, then Mars, none, his own tick counting. In the Sun's room Go To
+// takes its three buttons, as before; Mars, then Center on Mars, World; the
+// Streamer Belt, a shell of the Sun's, then Mars, none. Planted: the page as
+// it was before Dec 22; a moon's Go To not counted; a shell's not counted.
+async function goToLooks(root, given) {
+  const fs = require("fs"), path = require("path"), os = require("os");
+  const settle = async () => { for (let i = 0; i < 8; i++) { await h.done(); } };
+  const bar = (w) => {
+    const el = w.document.getElementById("room-views");
+    const b = w.document.querySelector("#room-views button[aria-pressed=\"true\"]");
+    return !!el && !el.hidden && w.document.body.classList.contains("room-views-on") ? (b ? b.textContent : "none pressed") : "gone";
+  };
+  const at = (key) => "ssIndex(" + JSON.stringify(key) + ")";
+  const BELT = "sunGroups.findIndex(function (g) { return g.name === 'Sun: Streamer Belt (helmet and stalk)'; })";
+  const tap = async (w, expr, sel) => {
+    const r = w.document.querySelector('#sun-drawer-list .sun-row[data-k="' + w.eval(expr) + '"]');
+    const el = r && r.querySelector(sel);
+    if (!el) { return false; }
+    el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle();
+    return true;
+  };
+  const ticked = (w, expr) => w.eval("sunGroups[" + expr + "].shown") ? "ticked" : "unticked";
+  const reset = async (w) => {
+    const el = w.document.getElementById("sun-drawer-all");
+    el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle();
+  };
+  const walk = async (page) => {
+    const o = page ? { page: page } : undefined;
+    const out = [];
+    // Go To `went`, then Center on `to`: the buttons, and `went` still ticked.
+    const goes = async (w, what, went, to, want) => {
+      const was = ticked(w, went);
+      const a = await tap(w, went, ".go");
+      out.push(["Go To on " + what + ", not ticked before", was + (a ? "" : ", no Go To"), "unticked"]);
+      const b = await tap(w, at(to), ".open-inline a");
+      out.push(["then Center on " + to, b ? bar(w) : "no link", want]);
+      out.push([what + " after it", ticked(w, went), "ticked"]);
+    };
+    const w = await h.boot(root, "solar-system", given, o);
+    await settle();
+    await goes(w, "Saturn", at("saturn"), "mars", "World"); await reset(w);
+    await goes(w, "Halley", at("halley"), "mars", "World"); await reset(w);
+    await goes(w, "Phoebe", at("phoebe"), "saturn", "gone"); await reset(w);
+    await goes(w, "Earth-Moon L1", at("em_l1"), "earth", "gone"); await reset(w);
+    await tap(w, at("saturn"), ".go"); await tap(w, at("jupiter"), ".pick");
+    out.push(["Go To on Saturn, Jupiter ticked, then Center on Mars",
+              (await tap(w, at("mars"), ".open-inline a")) ? bar(w) : "no link", "gone"]);
+    const sn = await h.boot(root, "sun", given, o);
+    await settle();
+    out.push(["the Sun's room opened", bar(sn), "World"]);
+    out.push(["the Sun's room, Go To on Mars, the buttons", (await tap(sn, at("mars"), ".go")) ? bar(sn) : "no Go To", "gone"]);
+    out.push(["the Sun's room, then Center on Mars", (await tap(sn, at("mars"), ".open-inline a")) ? bar(sn) : "no link", "World"]);
+    await reset(sn);
+    out.push(["the Sun's room, Reset", bar(sn), "World"]);
+    await goes(sn, "the Streamer Belt", BELT, "mars", "gone");
+    return out;
+  };
+  const out = await walk(null);
+  out.forEach(function (c) { ok(c[1] === c[2], "50b: " + c[0] + ": " + c[1] + ", not " + c[2]); });
+  ok(h.errors.length === 0, "50b: errors: " + h.errors.join(" | "));
+  console.log("  50b: " + out.map(function (c) { return c[0] + " -> " + c[1]; }).join("; "));
+  const pageText = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+  const RULE = "    return !!row && !row.under && !window.SolarSystemDrawer.isShell(row);\n";
+  // [what, the line, what stands in its place, a check that must be red].
+  const PLANTS = [
+    ["Go To counted as a change, as before Dec 22", RULE, "    return false;\n", "then Center on mars"],
+    ["a moon's Go To not counted", RULE, RULE.replace("!row.under && ", ""), "then Center on saturn"],
+    ["a shell's Go To not counted", RULE, RULE.replace(" && !window.SolarSystemDrawer.isShell(row)", ""), "then Center on mars"]
+  ];
+  for (const [what, cut, put, name] of PLANTS) {
+    let caught = null;
+    const once = pageText.split(cut).length === 2 && put !== cut;
+    ok(once, "50b: the planted cut for " + what + " is not found once in the page");
+    if (once) {
+      const tmp = path.join(os.tmpdir(), "walk_drawer_go_to_" + process.pid + ".html");
+      fs.writeFileSync(tmp, pageText.replace(cut, put));
+      try {
+        const wrong = (await walk(tmp)).filter(function (c) { return c[1] !== c[2]; });
+        caught = wrong.some(function (c) { return c[0] === name; })
+          ? wrong.map(function (c) { return c[0] + ": " + c[1]; }).join(", ") : null;
+      } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    }
+    ok(!!caught, "50b: a planted page with " + what + " was not caught");
+    console.log("  50b: planted page (" + what + "): " + caught + ", caught");
   }
 }
 
@@ -4045,6 +4142,8 @@ async function untickKeeps(root, given) {
   // changed, on the view last pressed; a tick closes the view's box; a tap
   // on a name keeps the buttons.
   await centreViews(root, given);
+  // 50b. L-607: Go To is not a change, save a moon's or a shell's.
+  await goToLooks(root, given);
   // 51. L-578: push 8's two checks, planted.
   await untickKeeps(root, payload);
   console.log(fails.length ? "FAIL " + fails.length + " of " + n + ":\n  " + fails.join("\n  ") : "PASS: " + n + " checks on the stand-in scene");
