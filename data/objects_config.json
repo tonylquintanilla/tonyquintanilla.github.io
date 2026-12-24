@@ -3774,7 +3774,7 @@
       "horizons_name": "225088 Gonggong",
       "description": "Not one of the five dwarf planets the International Astronomical Union (IAU) recognizes. Mike Brown of Caltech, in his ranked list, counts it a dwarf planet with \"near certainty\". Its orbit is highly inclined.",
       "info_url": "https://en.wikipedia.org/wiki/Gonggong_(dwarf_planet)",
-      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "2007 OR10", "target_label": null, "open_orbit": false, "fetched": "2026-11-23", "words": null, "reason": "Rounded to JPL's stated uncertainty in the orbit.", "once_around": null, "days_only": false, "years": {"value": 548.9, "figures": 4, "text": "548.9"}, "days": {"value": 200480.0, "figures": 5, "text": "200,480"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@0", "center_label": "the solar system's center of mass", "target": "2007 OR10", "target_label": null, "open_orbit": false, "fetched": "2026-12-23", "words": null, "reason": "Rounded to JPL's stated uncertainty in the orbit.", "once_around": null, "days_only": false, "years": {"value": 548.9, "figures": 4, "text": "548.9"}, "days": {"value": 200480.0, "figures": 5, "text": "200,480"}},
       "category": "asteroid", "availability": "analytic", "parent": "sun",
       "canonical_center": "@sun", "center_slug": "sun", "canonical_frame": "heliocentric",
       "trajectory_of": null, "trace_policy": "none", "features": {}
