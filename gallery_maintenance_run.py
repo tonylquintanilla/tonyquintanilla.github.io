@@ -358,6 +358,9 @@ by day it fails as before.)
 Module updated: December 22, 2026 with Anthropic's Claude Opus 5.6
 (L-596): the row "Box fit walk" measures ten lines, the Pluto line with
 the nine; the row's wiring is unchanged.)
+Module updated: December 23, 2026 with Anthropic's Claude Opus 5.6
+(L-588): the row "Surface walk" holds nine surfaces, Earth's crust and the
+Sun's photosphere with the seven; the row's wiring is unchanged.)
 """
 
 import hashlib
@@ -1076,7 +1079,8 @@ OFFLINE_CHECKERS = [
     # L-558 (Dec 16, 2026; the brief's Part 2, the sentences check): each
     # planet's surface's i panel, opened as a visitor opens it, says the
     # orrery's sentences under its three headings, to the letter and in
-    # number (156 today), from the record tools/surface_words.py keeps,
+    # number (195 today, Earth's crust and the Sun's photosphere among them
+    # since L-588, with their sources and their boxes by view), from the record tools/surface_words.py keeps,
     # documentation/fixture_surface_words_L558.json; Pluto's named as
     # waiting on L-587. Where the orrery is beside the website, as on
     # Tony's computer, the orrery's words now are held to that record

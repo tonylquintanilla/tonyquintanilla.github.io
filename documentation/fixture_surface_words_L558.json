@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "86fd916aeda1c83d717f61431cfcc5677a45bf11",
+ "orrery_sha": "7f18f5f556e58b8b431af816f67499b866b987ea",
  "headings": [
   "What we see",
   "What we measure",
@@ -331,6 +331,282 @@
     ]
    }
   },
+  "earth": {
+   "key": "crust",
+   "name": "Crust",
+   "see": [
+    "Earth has an inner core, an outer core, a mantle and a solid crust.",
+    "This ball shows the crust.",
+    "From space we see ocean, land, sea ice and clouds."
+   ],
+   "measure": [
+    "This ball is drawn at Earth's mean radius: 6371.000 km.",
+    "Laser pulses timed from the ground to satellites and back help measure changes in Earth's size.",
+    "The ocean covers about 71 percent of the surface.",
+    "Earthquake waves speed up sharply at the bottom of the crust.",
+    "This boundary is called the Moho.",
+    "The crust averages 34.4 km thick under the continents, give or take 4.1 km, and 8.0 km under the oceans, give or take 2.7 km, counting the sediment on top.",
+    "The coldest weather temperature on record is 184.0 kelvin, in Antarctica.",
+    "The hottest is 329.8 kelvin, in California."
+   ],
+   "infer": [
+    "What kind of rock lies on each side of the Moho is assumed, not tested.",
+    "As of 2013, no one had drilled that deep.",
+    "The deepest hole reaches 12.3 km.",
+    "As of 2001, the oldest known piece of crust was a mineral grain from Australia, about 4.4 billion years old.",
+    "When the movement of Earth's plates took hold is disputed.",
+    "One study says it became dominant worldwide about 3 billion years ago.",
+    "Another says its modern episode began within the last 1 billion years."
+   ],
+   "short": {
+    "measure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "infer": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "group": "earth_interior",
+   "sources": [
+    {
+     "text": "NASA, \"Facts About Earth\"",
+     "url": "https://science.nasa.gov/earth/facts/",
+     "color": false
+    },
+    {
+     "text": "NASA Scientific Visualization Studio, \"Blue Marble\"",
+     "url": "https://svs.gsfc.nasa.gov/2915",
+     "color": false
+    },
+    {
+     "text": "NASA Planetary Fact Sheet, Earth -- volumetric mean radius",
+     "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+     "color": false
+    },
+    {
+     "text": "NASA's Jet Propulsion Laboratory, \"NASA Research Confirms it's a Small World, After All\", 2011",
+     "url": "https://www.jpl.nasa.gov/news/nasa-research-confirms-its-a-small-world-after-all/",
+     "color": false
+    },
+    {
+     "text": "NOAA National Centers for Environmental Information, \"World Ocean Volumes\", from the ETOPO1 relief model -- the oceans cover 361,900,000 square kilometers",
+     "url": "https://www.ncei.noaa.gov/sites/default/files/2023-01/World%20Ocean%20Volumes.pdf",
+     "color": false
+    },
+    {
+     "text": "Charette, M. A. and Smith, W. H. F. (2010), \"The Volume of Earth's Ocean\", Oceanography 23(2)",
+     "url": "https://tos.org/oceanography/assets/docs/23-2_charette.pdf",
+     "color": false
+    },
+    {
+     "text": "U.S. Geological Survey, \"The Interior of the Earth\"",
+     "url": "https://pubs.usgs.gov/gip/interior/",
+     "color": false
+    },
+    {
+     "text": "Huang, Y., Chubakov, V., Mantovani, F., Rudnick, R. L. and McDonough, W. F. (2013), \"A reference Earth model for the heat producing elements and associated geoneutrino flux\" -- the crust averages 34.4 +/- 4.1 km thick in the continents and 8.0 +/- 2.7 km in the oceans, combining three models of the crust",
+     "url": "https://arxiv.org/pdf/1301.0365",
+     "color": false
+    },
+    {
+     "text": "World Meteorological Organization, \"Records of Weather and Climate Extremes\" (table as of 31 July 2025) -- lowest temperature -89.2 degrees Celsius, Vostok, Antarctica, 21 July 1983",
+     "url": "https://wmo.int/sites/default/files/2025-07/Table_Records_25Jul2025.pdf",
+     "color": false
+    },
+    {
+     "text": "World Meteorological Organization, \"Records of Weather and Climate Extremes\" (table as of 31 July 2025) -- highest temperature 56.7 degrees Celsius, Furnace Creek (Greenland Ranch), California, 10 July 1913",
+     "url": "https://wmo.int/sites/default/files/2025-07/Table_Records_25Jul2025.pdf",
+     "color": false
+    },
+    {
+     "text": "Ildefonse, B. and others (2010), \"The MoHole: A Crustal Journey and Mantle Quest\", Scientific Drilling 10",
+     "url": "https://sd.copernicus.org/articles/10/56/2010/sd-10-56-2010.pdf",
+     "color": false
+    },
+    {
+     "text": "Umino, S., Nealson, K. and Wood, B. (2013), \"Drilling to Earth's mantle\", Physics Today -- the deepest hole ever drilled, on the Kola Peninsula in Russia, reaches 12.3 km underground",
+     "url": "https://physicstoday.aip.org/features/drilling-to-earths-mantle",
+     "color": false
+    },
+    {
+     "text": "Wilde, S. A., Valley, J. W., Peck, W. H. and Graham, C. M. (2001), \"Evidence from detrital zircons for the existence of continental crust and oceans on the Earth 4.4 Gyr ago\", Nature 409 -- a mineral grain (a zircon) from Western Australia, 4,404 +/- 8 million years old",
+     "url": "https://doi.org/10.1038/35051550",
+     "color": false
+    },
+    {
+     "text": "Palin, R. M. and others (2020), \"Secular change and the onset of plate tectonics on Earth\", Earth-Science Reviews 207",
+     "url": "https://ora.ox.ac.uk/objects/uuid:40557a31-d11d-47e0-a80f-513bd840aebf/files/r2b88qc335",
+     "color": false
+    },
+    {
+     "text": "Hawkesworth, C. J., Cawood, P. A. and Dhuime, B. (2020), \"The Evolution of the Continental Crust and the Onset of Plate Tectonics\", Frontiers in Earth Science 8 -- plate tectonics became the dominant global regime about 3 billion years ago",
+     "url": "https://doi.org/10.3389/feart.2020.00326",
+     "color": false
+    },
+    {
+     "text": "Stern, R. J. (2018), \"The evolution of plate tectonics\", Philosophical Transactions of the Royal Society A",
+     "url": "https://doi.org/10.1098/rsta.2017.0406",
+     "color": false
+    },
+    {
+     "text": "International Commission on Stratigraphy, \"Global Boundary Stratotype Sections and Points\" -- the Neoproterozoic Era begins with the Tonian Period, whose start is defined as 1,000 million years ago (ratified 1990)",
+     "url": "https://stratigraphy.org/gssps/",
+     "color": false
+    }
+   ],
+   "color": "rgb(70, 120, 160)"
+  },
+  "sun": {
+   "key": "photosphere",
+   "name": "Photosphere",
+   "see": [
+    "The Sun has no solid surface.",
+    "The photosphere is the layer of gas from which most of its light escapes into space.",
+    "This ball shows it.",
+    "Sunlight is all colors mixed together, which our eyes see as white.",
+    "Close up, the photosphere is covered with grains called granules.",
+    "The regular ones average about 1050 km across, and they typically last 5 to 10 minutes.",
+    "Sunspots look darker because they are cooler.",
+    "The Sun's edge looks dimmer because there we see only the upper, cooler gas.",
+    "This is called limb darkening."
+   ],
+   "measure": [
+    "This ball is drawn at 695,700 km, the Sun's nominal radius.",
+    "Astronomers agreed on that value in 2015; it is close to the measurements but is not one of them.",
+    "Timing Mercury as it crossed the Sun gave a radius of 696,342 km, give or take 65 km.",
+    "The Sun's effective temperature is 5,772 kelvin.",
+    "That is how hot a perfect radiator (a black body) of the Sun's size would have to be to give off the same amount of light.",
+    "The sunlight reaching Earth's distance is 1361 watts per square meter, give or take 1."
+   ],
+   "infer": [
+    "The photosphere is about 500 km thick, counted up to its coolest level.",
+    "The gas cools with height, to about 4,000 kelvin where the chromosphere begins.",
+    "Beneath the photosphere, hot gas churns to a depth of about 200,000 km.",
+    "We know this from sound waves inside the Sun, which make its surface rise and fall.",
+    "How fast the deep gas moves is not settled.",
+    "Studies still disagree widely."
+   ],
+   "short": {
+    "see": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "group": "sun_structures",
+   "sources": [
+    {
+     "text": "University of Colorado, JILA, \"What color is the Sun?\": the color of the Sun's light above the atmosphere, as a screen shows it",
+     "url": "https://jila.colorado.edu/%7Eajsh/colour/Tspectrum.html",
+     "color": true
+    },
+    {
+     "text": "NASA, \"Sun: Facts\"",
+     "url": "https://science.nasa.gov/sun/facts/",
+     "color": false
+    },
+    {
+     "text": "NASA Marshall Space Flight Center, Solar Physics, \"The Photosphere\"",
+     "url": "https://solarscience.msfc.nasa.gov/surface.shtml",
+     "color": false
+    },
+    {
+     "text": "Nordlund, A., Stein, R. F. and Asplund, M. (2009), \"Solar Surface Convection\", Living Reviews in Solar Physics",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4841193/fullTextXML",
+     "color": false
+    },
+    {
+     "text": "Stanford Solar Center, \"What Color do YOU think the Sun is?\"",
+     "url": "https://solar-center.stanford.edu/SID/activities/GreenSun",
+     "color": false
+    },
+    {
+     "text": "Rincon, F. and Rieutord, M. (2018), \"The Sun's supergranulation\" -- granules have a typical lifetime of 5 to 10 minutes, and pave the entire surface of the quiet Sun",
+     "url": "https://arxiv.org/pdf/1005.5376",
+     "color": false
+    },
+    {
+     "text": "Abramenko, V. I., Yurchyshyn, V. B., Goode, P. R., Kitiashvili, I. N. and Kosovichev, A. G. (2012), \"Detection of Small-Scale Granular Structures in the Quiet Sun with the New Solar Telescope\" -- the regular granules have a mean diameter of 1050 km",
+     "url": "https://arxiv.org/pdf/1208.4337",
+     "color": false
+    },
+    {
+     "text": "Borrero, J. M. and Ichimoto, K. (2011), \"Magnetic Structure of Sunspots\", page 37",
+     "url": "https://arxiv.org/pdf/1109.4412",
+     "color": false
+    },
+    {
+     "text": "IAU 2015 Resolution B3 -- nominal solar radius",
+     "url": "https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf",
+     "color": false
+    },
+    {
+     "text": "Emilio, M., Kuhn, J. R., Bush, R. I. and Scholl, I. F. (2012), \"Measuring the Solar Radius from Space during the 2003 and 2006 Mercury Transits\" -- 696,342 +/- 65 km, from the times at which Mercury touched the Sun's edge",
+     "url": "https://arxiv.org/pdf/1203.4898",
+     "color": false
+    },
+    {
+     "text": "International Astronomical Union (2015), \"Resolution B3 on recommended nominal conversion constants for selected solar and planetary properties\" -- the Sun's nominal effective temperature is 5772 K",
+     "url": "https://arxiv.org/pdf/1510.07674",
+     "color": false
+    },
+    {
+     "text": "Prsa, A. and others (2016), \"Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3\"",
+     "url": "https://arxiv.org/pdf/1605.09788.pdf",
+     "color": false
+    },
+    {
+     "text": "University of Colorado, JILA, \"What color is the Sun?\"",
+     "url": "https://jila.colorado.edu/%7Eajsh/colour/Tspectrum.html",
+     "color": false
+    },
+    {
+     "text": "International Astronomical Union (2015), \"Resolution B3 on recommended nominal conversion constants for selected solar and planetary properties\", note 3 -- the sunlight reaching Earth's distance, averaged over a solar cycle, is 1361 +/- 1 watts per square meter",
+     "url": "https://arxiv.org/pdf/1510.07674",
+     "color": false
+    },
+    {
+     "text": "Hood, A. W. and Hughes, D. W. (2011), \"Solar Magnetic Fields\" -- the photosphere is only 500 km thick, its top where the temperature reaches its minimum",
+     "url": "https://arxiv.org/pdf/1107.0908",
+     "color": false
+    },
+    {
+     "text": "Carlsson, M. (2007), \"Modeling the Solar Chromosphere\", arXiv:0704.1509 -- sec. 1: the early plane-parallel models give a temperature falling to a minimum around 4000 K about 500 km above the visible surface",
+     "url": "https://arxiv.org/pdf/0704.1509",
+     "color": false
+    },
+    {
+     "text": "Christensen-Dalsgaard, J., Gough, D. O. and Thompson, M. J. (1991), \"The Depth of the Solar Convection Zone\", Astrophysical Journal 378, 413",
+     "url": "https://articles.adsabs.harvard.edu/pdf/1991ApJ...378..413C",
+     "color": false
+    },
+    {
+     "text": "Christensen-Dalsgaard, J. (2002), \"Helioseismology\"",
+     "url": "https://arxiv.org/pdf/astro-ph/0207403",
+     "color": false
+    },
+    {
+     "text": "Stefan, J. T., Kosovichev, A. G. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\"",
+     "url": "https://arxiv.org/html/2505.05454v1",
+     "color": false
+    }
+   ],
+   "color": "rgb(255, 242, 239)"
+  },
   "pluto": {
    "key": "crust",
    "name": "Crust",
@@ -366,6 +642,14 @@
    ],
    "short": null,
    "waiting": "L-587 (a feature of a body drawn at another's place)"
+  }
+ },
+ "colored": {
+  "chromosphere": {
+   "color": "rgb(255, 0, 82)",
+   "info_border": "white",
+   "text": "NASA Marshall Space Flight Center, \"The Chromosphere\": hydrogen gives off a reddish color (H-alpha emission). The color drawn is that one line's, with white added until a screen can show it; it is not a measured mix of the layer's light",
+   "url": "https://solarscience.msfc.nasa.gov/chromos.shtml"
   }
  }
 }

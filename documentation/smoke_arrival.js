@@ -63,6 +63,9 @@
 // L-593, Build 3): the seven planets' three views, and the one store
 // (Tony's ruling 5 of Dec 18): no scene or opening of a body serving
 // views names rows; the views read once, by roomViewsOf.
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): Earth's
+// crust and the Sun's photosphere show their view's own part and do not
+// grow; planted, one that grows.
 
 "use strict";
 const fs = require("fs");
@@ -462,6 +465,8 @@ require(path.join(root, "gallery", "room_views.js"));
   console.log("");
   if (!RV || !SA) { fail("views: gallery/room_views.js or scene_address.js did not attach"); return; }
 
+  const surfaceOf = { earth: "crust", sun: "photosphere" };   // L-588
+
   // One room's steps against its real scene. Returns unknownIn, for the
   // planted breaks, or null if the room serves no views.
   function checkRoom(slug, label, scene, shellOnly) {
@@ -527,6 +532,18 @@ require(path.join(root, "gallery", "room_views.js"));
              c.figures + " of " + t.length + ")");
         return;
       }
+      // L-588: a surface's box does not grow. Each depth is its view's own
+      // part: World's its whole text, what we see; Measured's what we
+      // measure; Everything's what we infer.
+      if (k === surfaceOf[slug]) {
+        const bad = surfaceBad(m);
+        if (bad) { fail("views: " + label + "'s " + k + bad); }
+        else { console.log("  views, " + label + ": " + k + "'s box is each view's own part"); }
+        if (!surfaceBad({ text: m.text, meta: Object.assign({}, m.meta, { box_parts: null }) })) {
+          fail("views planted: " + label + "'s " + k + " whose box grows was not caught");
+        }
+        return;
+      }
       ["description", "figures"].forEach(function (box) {
         const cut = RV.boxText(t, m.meta, box);
         if (t.indexOf(cut) !== 0 || cut.length <= name.length) {
@@ -541,6 +558,17 @@ require(path.join(root, "gallery", "room_views.js"));
                 " lines (" + longest.description.key + ")" : "none") + ", the tallest figures box " +
                 (longest.figures ? longest.figures.lines + " lines (" + longest.figures.key + ")" : "none"));
     return { views: views, unknownIn: unknownIn };
+  }
+
+  // L-588: the row in each room that is a surface, and what is wrong with
+  // its boxes, or null.
+  function surfaceBad(m) {
+    const p = m.meta.box_parts || {}, t = String(m.text[0]);
+    if (!p.measure || !p.infer || p.measure === t || p.infer === t || p.measure === p.infer) {
+      return " does not carry a surface's Measured and Everything boxes";
+    }
+    return RV.boxText(t, m.meta, "description") === t && RV.boxText(t, m.meta, "figures") === p.measure &&
+      RV.boxText(t, m.meta, "whole") === p.infer ? null : "'s box is not its view's own part";
   }
 
   const earth = checkRoom("earth", "Earth", earthTraces(), earthShellTraces());

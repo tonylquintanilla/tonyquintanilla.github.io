@@ -368,9 +368,19 @@ const SOFT_BR = "<br soft>";
 // before the re-record; every other hover is byte for byte. The 45d48159
 // one is left in place, unreferenced. Updated with Anthropic's Claude Opus
 // 5.5.
-const FIXTURE_AT = "8be9993f";
+// L-588 (Earth's crust and the Sun's photosphere in three parts), December
+// 23, 2026: re-recorded as fixture_hovers_L588_on_c840f5e8.json. Four hovers
+// moved, each on purpose: "sun/Sun: Photosphere", its approved words, what
+// we see; and three that follow the Earth scene, re-recorded the same day
+// (tools/record_earth_scene.py), its date and positions: "scene/Earth: Sun
+// Direction", "scene/moon#2" (its orbital period's served sentence too,
+// newer than the last recording) and "scene/moon#4". The old fixture failed on
+// exactly these four, by name, before the re-record; every other hover is
+// byte for byte. The 8be9993f one is left in place, unreferenced. Updated
+// with Anthropic's Claude Opus 5.6.
+const FIXTURE_AT = "c840f5e8";
 const FIXTURE = path.join(root, "documentation",
-                          "fixture_hovers_L558_on_8be9993f.json");
+                          "fixture_hovers_L588_on_c840f5e8.json");
 
 const failures = [];
 function fail(msg) { failures.push(msg); }

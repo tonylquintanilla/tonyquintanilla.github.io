@@ -91,6 +91,8 @@
 // measured under the same ceiling and printed by name; a planet's
 // front-page line cuts its boxes as the rooms do, its body set in one
 // place, sceneLineApply.)
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588: Earth's
+// crust and the Sun's photosphere measured with the seven planets'.)
 
 "use strict";
 
@@ -325,6 +327,22 @@ const surfaceHovers = [];
 const partHovers = [];
 {
     const planets = storeObjects.filter(o => o && o.features && o.features.interior);
+    // Build 3: a surface's Measured and Everything boxes, each a box of its
+    // own, under the same ceiling.
+    const addParts = function (o, t) {
+        const parts = t && t.meta && t.meta.box_parts;
+        if (!parts) { return; }
+        [["measure", "Measured"], ["infer", "Everything"]].forEach(function (p) {
+            const txt = parts[p[0]];
+            if (typeof txt !== "string" || !txt) { return; }
+            const h = { scene: o.slug + " surface", ours: true,
+                        name: (t.legendgroup || o.name) + " (" + p[1] + ")",
+                        lines: txt.split(/<br[^>]*>/i).length, txt: txt,
+                        chars: txt.length, pointed: false };
+            hovers.push(h);
+            partHovers.push(h);
+        });
+    };
     for (const o of planets) {
         const bodies = {};
         bodies[o.slug] = { name: o.name, position: [0, 0, 0] };
@@ -334,29 +352,29 @@ const partHovers = [];
             bodies, { sceneHalfRangeAu: 1 }).traces;
         collect(o.slug + " surface", built);
         hovers.slice(before).forEach(h => surfaceHovers.push(h));
-        // Build 3: the surface's Measured and Everything boxes, each a box
-        // of its own, under the same ceiling.
-        for (const t of built) {
-            const parts = t && t.meta && t.meta.box_parts;
-            if (!parts) { continue; }
-            [["measure", "Measured"], ["infer", "Everything"]].forEach(function (p) {
-                const txt = parts[p[0]];
-                if (typeof txt !== "string" || !txt) { return; }
-                const h = { scene: o.slug + " surface", ours: true,
-                            name: (t.legendgroup || o.name) + " (" + p[1] + ")",
-                            lines: txt.split(/<br[^>]*>/i).length, txt: txt,
-                            chars: txt.length, pointed: false };
-                hovers.push(h);
-                partHovers.push(h);
-            });
-        }
+        built.forEach(t => addParts(o, t));
     }
-    check("the seven planets' surfaces were measured",
-          planets.length === 7 && surfaceHovers.length === 7,
+    // L-588: Earth's crust and the Sun's photosphere, served in their
+    // rooms' own groups; their other shells are measured above.
+    const held = [["earth", "earth_interior"], ["sun", "sun_structures"]];
+    for (const [slug, group] of held) {
+        const o = storeObjects.find(x => x && x.slug === slug);
+        const bodies = {};
+        bodies[slug] = { name: o.name, position: [0, 0, 0] };
+        const own = GF.buildFeatureTraces(
+            [{ object: slug, feature: group, params: o.features[group] }],
+            bodies, { sceneHalfRangeAu: 1 }).traces.filter(t => t.meta && t.meta.box_parts);
+        const before = hovers.length;
+        collect(slug + " surface", own);
+        hovers.slice(before).forEach(h => surfaceHovers.push(h));
+        own.forEach(t => addParts(o, t));
+    }
+    check("the nine surfaces were measured",
+          planets.length === 7 && surfaceHovers.length === 9,
           planets.length + " served, " + surfaceHovers.length + " boxes: " +
           surfaceHovers.map(h => h.name).join(", "));
-    check("the seven surfaces' Measured and Everything boxes were measured",
-          partHovers.length === 14,
+    check("the nine surfaces' Measured and Everything boxes were measured",
+          partHovers.length === 18,
           partHovers.length + " boxes: " + partHovers.map(h => h.name).join(", "));
 }
 

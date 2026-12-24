@@ -43,7 +43,22 @@
 // "What we infer" under "What we measure" at every run
 // (tools/headless/run_walk.py surface).
 //
+// L-588 (Dec 23, 2026): EARTH'S CRUST AND THE SUN'S PHOTOSPHERE are held the
+// same way, and in three ways more, all from the record:
+// - their panel's sources: as many lines as the orrery's list, each its text
+//   and its address, to the letter; and the Sun's two measured colors, on
+//   the page and, for the chromosphere, its source in its panel;
+// - their box in their own room, Earth's and the Sun's, with no view pressed
+//   and in each view: World what we see and the radius line, Measured what
+//   we measure, Everything what we infer, in the short box's sentences;
+// - every other row of the room's own there: its box still grows from view
+//   to view, and Everything's is the box with no view pressed.
+// Planted at every run, and caught by name: one source taken from the
+// crust's list in the scene; the crust's box growing like any other row's
+// (a planted copy of gallery/room_views.js).
+//
 // Written December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558).
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588, above).
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const RECORD = path.join("documentation", "fixture_surface_words_L558.json");
@@ -63,6 +78,76 @@ function panelParts(d) {
     }
   });
   return got;
+}
+
+// L-588: the lines of the panel's list of sources, the last list in it.
+function panelSourceLines(d) {
+  const lists = d.querySelectorAll("#sun-info-focus ul.info-sources");
+  return lists.length ? Array.from(lists[lists.length - 1].querySelectorAll("li")).map(li => li.textContent) : [];
+}
+const sourceLine = (s) => (s.color ? "Color: " : "") + s.text + ". " + s.url;
+// [problem] with a panel's list of sources against the orrery's.
+function sourceProblems(slug, have, want) {
+  const out = [];
+  if (have.length !== want.length) {
+    out.push(slug + ", Sources: " + have.length + " on the page, " + want.length + " in the orrery's list");
+  }
+  want.forEach(function (s, i) {
+    if (have.indexOf(sourceLine(s)) < 0) { out.push(slug + ", source " + (i + 1) + " is not on the page as written: " + JSON.stringify(sourceLine(s))); }
+  });
+  return out;
+}
+// L-588: a room's own rows, each box as the page shows it with no view
+// pressed and in each view: {steps, rows: [{name, shown: {view: [line]},
+// text: {view: text}, surface}]}.
+const READ_BOXES = `(function () {
+  const keep = roomViewKey, out = { steps: roomViews.steps.map(s => s.key), rows: [] };
+  sunPlotDiv.data.forEach(function (t) {
+    if (!t.meta || !Array.isArray(t.text) || typeof t.text[0] !== "string" ||
+        !Array.isArray(t.x) || t.x.length !== 1 || !roomViewOwnTrace(t)) { return; }
+    const r = { name: t.legendgroup, shown: {}, text: {}, surface: !!t.meta.box_parts };
+    [null].concat(out.steps).forEach(function (k) {
+      roomViewKey = k;
+      r.shown[k || "none"] = sunLabelWords(t).split("<br>").map(x => x.replace(/^(&#8226;|\u2022) /, ""));
+      r.text[k || "none"] = roomViewBoxText(t);
+    });
+    out.rows.push(r);
+  });
+  roomViewKey = keep;
+  return JSON.parse(JSON.stringify(out));
+})()`;
+// {problems, others, grew}: the surface's box in each view against the
+// record, and every other row's box growing from view to view.
+function viewProblems(got, label, r) {
+  const out = [];
+  let grew = 0, others = 0;
+  const kept = (part) => (r.short && r.short[part] ? r.short[part].map(n => r[part][n - 1]) : r[part]);
+  const mine = got.rows.filter(x => x.name === label);
+  if (mine.length !== 1) { out.push(label + ": " + mine.length + " boxes in its room, not one"); }
+  mine.forEach(function (x) {
+    ["none"].concat(got.steps).forEach(function (k, i) {
+      const part = PARTS[Math.max(i - 1, 0)];
+      const have = x.shown[k].slice(1);
+      let radius = null;
+      if (part === "see") { radius = have.pop() || ""; }
+      if (x.shown[k][0].replace(/<[^>]*>/g, "") !== label || JSON.stringify(have) !== JSON.stringify(kept(part)) ||
+          (radius !== null && radius.indexOf("Radius: ") !== 0)) {
+        out.push(label + ", " + (k === "none" ? "no view pressed" : k) + ": its box is not its name and " +
+                 "what we " + part + (part === "see" ? " and its radius" : "") + ": " + JSON.stringify(x.shown[k]).slice(0, 200));
+      }
+    });
+  });
+  got.rows.filter(x => x.name !== label).forEach(function (x) {
+    others++;
+    const t = got.steps.map(k => x.text[k]);
+    const grows = t.every((s, i) => i === 0 || s.indexOf(t[i - 1]) === 0);
+    if (x.surface || !grows || t[t.length - 1] !== x.text.none) {
+      out.push(x.name + ": its box no longer grows from view to view");
+    }
+    if (t[0].length < t[t.length - 1].length) { grew++; }
+  });
+  if (!grew) { out.push(label + "'s room: no other row's box grows, so nothing was compared"); }
+  return { problems: out, others: others, grew: grew };
 }
 
 (async () => {
@@ -85,7 +170,7 @@ function panelParts(d) {
      "the page's headings (GalleryFeatures.SURFACE_PARTS) " + JSON.stringify(pageHeadings) +
      " are not the orrery's " + JSON.stringify(rec.headings));
 
-  const counts = [];
+  const counts = [], sourceCounts = [];
   let total = 0;
   for (const slug of Object.keys(rec.planets)) {
     const r = rec.planets[slug];
@@ -94,7 +179,7 @@ function panelParts(d) {
     const label = name + ": " + r.name;
     if (r.waiting) {
       // Not served: no group in the config, no row on the page.
-      const inCfg = !!(o && o.features && o.features.interior);
+      const inCfg = !!(o && o.features && o.features[r.group || "interior"]);
       const rows = E("sunGroups.filter(g => g.name === " + JSON.stringify(label) + ").length");
       ok(!inCfg && rows === 0, slug + ": " + label + " is served (in the config: " + inCfg + ", rows: " + rows +
          "), and the record says it waits on " + r.waiting + "; record it again with the words served");
@@ -103,8 +188,9 @@ function panelParts(d) {
     }
     const want = PARTS.map(p => r[p] || []);
     const inl = rowOf(slug) && rowOf(slug).querySelector(".open-inline a");
-    if (!ok(!!inl, slug + ": its row offers no Center on, so its surface cannot be reached")) { continue; }
-    await click(inl);
+    // The Sun's shells are the room's own from the start (L-588).
+    if (!ok(!!inl || slug === "sun", slug + ": its row offers no Center on, so its surface cannot be reached")) { continue; }
+    if (inl) { await click(inl); }
     const gi = E("sunGroups.findIndex(g => g.name === " + JSON.stringify(label) + ")");
     if (!ok(gi >= 0, slug + ": no row named " + label + " after Center on " + name)) { continue; }
     await E("ssSelect(" + gi + ", true)"); await settle();
@@ -125,9 +211,50 @@ function panelParts(d) {
       }
       total += have.length;
     }
+    if (r.sources) {
+      const lines = panelSourceLines(d);
+      sourceProblems(slug, lines, r.sources).forEach(p => ok(false, p));
+      ok(lines.length > 0, slug + ": no sources read");
+      const color = E("sunGroups[" + gi + "].color");
+      ok(color === r.color, slug + ": drawn " + color + ", the orrery's " + r.color);
+      sourceCounts.push(name + " " + lines.length);
+    }
     ok(h.errors.length === 0, slug + ": errors: " + h.errors.join(" | "));
     counts.push(name + " " + want.map(x => x.length).join("+"));
   }
+  // L-588: a shell whose color is measured: its color and that color's source.
+  for (const key of Object.keys(rec.colored || {})) {
+    const c = rec.colored[key];
+    const gi = E("sunGroups.findIndex(g => g.indices.some(i => (sunPlotDiv.data[i].meta || {}).shell_key === " + JSON.stringify(key) + "))");
+    if (!ok(gi >= 0, key + ": no row on the page")) { continue; }
+    await E("ssSelect(" + gi + ", true)"); await settle();
+    const before = fails.length;
+    const got = E("(function () { const g = sunGroups[" + gi + "]; const m = g.indices.map(i => sunPlotDiv.data[i])" +
+      ".filter(t => t.x && t.x.length === 1 && t.marker && t.marker.line)[0]; return [g.color, m ? m.marker.line.color : null]; })()");
+    ok(got[0] === c.color, key + ": drawn " + got[0] + ", the orrery's " + c.color);
+    ok(got[1] === c.info_border, key + ": its info cross is outlined " + got[1] + ", the orrery's " + c.info_border);
+    // Its panel ends on its note, a list too, so every line is read here.
+    const said = Array.from(d.querySelectorAll("#sun-info-focus ul.info-sources li")).map(li => li.textContent).join(" ");
+    ok(said.indexOf(sourceLine(Object.assign({ color: true }, c))) >= 0,
+       key + ": its color's source is not in its panel");
+    if (fails.length === before) { console.log(key + ": " + got[0] + ", its cross outlined " + got[1] + ", its color's source in its panel"); }
+  }
+  if (sourceCounts.length) { console.log("sources in the panel: " + sourceCounts.join(", ") + ", each as the orrery lists it"); }
+
+  // L-588: the two boxes in their own rooms, view by view.
+  const roomsRead = [];
+  if (!plantedPage) {
+    for (const slug of Object.keys(rec.planets).filter(s => rec.planets[s].group)) {
+      const wr = await h.boot(root, slug, payload); await settle();
+      const label = objs[slug].name + ": " + rec.planets[slug].name;
+      const v = viewProblems(wr.eval(READ_BOXES), label, rec.planets[slug]);
+      ok(v.problems.length === 0, v.problems.join("; "));
+      ok(h.errors.length === 0, slug + "'s room: errors: " + h.errors.join(" | "));
+      roomsRead.push(label + " its view's own part, " + v.others + " other rows growing as before (" + v.grew + " grow)");
+    }
+    console.log("the views: " + roomsRead.join("; "));
+  }
+
   console.log("sentences by planet: " + counts.join(", ") + "; " + total + " on the page");
 
   // Planted in the scene: one word of Mercury's served words changed.
@@ -158,10 +285,53 @@ function panelParts(d) {
     console.log("planted word (\"widespread\" to \"common\" in Mercury's words): " + caught + ", caught");
   }
 
+  // L-588, planted: a source taken from the crust's list; the crust's box
+  // growing like any other row's.
+  if (!plantedPage && rec.planets.earth) {
+    const os = require("os"), r = rec.planets.earth, label = objs.earth.name + ": " + r.name;
+    const scene = JSON.parse(fs.readFileSync(payload, "utf8"));
+    let took = 0;
+    const gone = r.sources[3];
+    (function cut(node) {
+      if (!node || typeof node !== "object") { return; }
+      Object.keys(node).forEach(function (k) {
+        if (k === "source_items" && Array.isArray(node[k])) {
+          const at = node[k].findIndex(s => s && s.text === gone.text);
+          if (at >= 0) { node[k].splice(at, 1); took++; }
+        } else { cut(node[k]); }
+      });
+    })(scene);
+    const tmp = path.join(os.tmpdir(), "walk_surface_sources_" + process.pid + ".json");
+    const js = path.join(os.tmpdir(), "walk_surface_views_" + process.pid + ".js");
+    const was = "return (surface && PART_OF[box]) || box;";
+    const code = fs.readFileSync(path.join(root, "gallery", "room_views.js"), "utf8");
+    let caughtSource = [], caughtView = [];
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(scene));
+      const ws = await h.boot(root, "earth", tmp); await settle();
+      const gi = ws.eval("sunGroups.findIndex(g => g.name === " + JSON.stringify(label) + ")");
+      ws.eval("renderSunInfo(sunGroups[" + gi + "])");
+      caughtSource = sourceProblems("earth", panelSourceLines(ws.document), r.sources);
+      if (code.split(was).length === 2) {
+        fs.writeFileSync(js, code.replace(was, "return box;"));
+        const wv = await h.boot(root, "earth", payload, { scripts: { "gallery/room_views.js": js } }); await settle();
+        caughtView = viewProblems(wv.eval(READ_BOXES), label, r).problems;
+      }
+    } finally { [tmp, js].forEach(f => { try { fs.unlinkSync(f); } catch (e) { /* gone */ } }); }
+    ok(took > 0 && caughtSource.length === 2 && caughtSource[1].indexOf(JSON.stringify(gone.text).slice(1, -1)) >= 0,
+       "a planted scene with one of the crust's sources gone was not caught by name");
+    console.log("planted source gone: " + caughtSource.join("; ").slice(0, 220) + ", caught");
+    ok(caughtView.length > 0 && caughtView.every(p => p.indexOf(label) === 0),
+       "a planted room_views.js whose crust's box grows was not caught");
+    console.log("planted view, the crust's box growing: " + String(caughtView[0]).slice(0, 160) + ", caught");
+  }
+
   if (fails.length) {
     console.log("SURFACE SENTENCES: " + fails.length + " of " + n + " checks FAIL");
     process.exit(1);
   }
   console.log("SURFACE SENTENCES: " + n + " checks, all pass; " + total + " sentences of " + counts.length +
-              " surfaces to the letter, as the orrery's " + String(rec.orrery_sha).slice(0, 8) + " says them");
+              " surfaces to the letter" +
+              (sourceCounts.length ? ", sources " + sourceCounts.join(" and ") : "") +
+              (roomsRead.length ? ", Earth's and the Sun's each view its own part" : "") + ", as the orrery's " + String(rec.orrery_sha).slice(0, 8) + " says them");
 })().catch(function (e) { console.log("WALK FAILED:", e.message); console.log(h.errors.join("\n").slice(0, 2000)); process.exit(1); });

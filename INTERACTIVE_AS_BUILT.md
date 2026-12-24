@@ -258,10 +258,9 @@ page:
   one under not_exported with the row it is served through.
 - **A shell may serve a `radius_note`** (v1.6): one sentence printed
   under its radius line, where the number needs a sentence to be read
-  rightly. The crust is the case: drawn at Earth's mean radius, a little
-  less than the one Earth radius used as the unit, which is equatorial
-  (Tony's approved words, 2026-09-28). It is served words, so a change
-  reaches a visitor only after the cache is rebuilt. Neither the mirror
+  rightly. (Earth's crust was the first case, until L-588, Dec 23, 2026:
+  its own words now say that it is drawn at the mean radius.) It is
+  served words, so a change reaches a visitor only after the cache is rebuilt. Neither the mirror
   nor `store_writer` writes it; a patch does, as pointers are written.
 - **A computed distance prints what its errors earn** (L-560, a digit
   is earned, the rule's build Part B, 2026-11-29; provenance-discipline
@@ -2594,7 +2593,8 @@ views, below), and Center on never shows the buttons.
   on its name opens it (`sunLabelShow`), cut by `roomViewBoxText`. The
   opening, a line's World and Reset run `roomViewSet` with `opening` true
   and open nothing. One tap on the picture closes the box, as any box.
-  Earth's and the Sun's boxes grow by view until L-588.
+  In Earth's and the Sun's rooms the surface's box shows its view's own
+  part (L-588); every other row's there grows (next).
 - THE BUTTONS LEAVE ON A NEW TICK (L-597; Tony, Dec 19, 10:53: "The
   buttons have done their job, introduce the visitor to the list."; 11:00,
   Reset brings them back with World pressed). A tick or an untick by the
@@ -2668,7 +2668,12 @@ views, below), and Center on never shows the buttons.
   interleaved; the corona, the zodiacal dust, the Alfven surface's usual
   range and the galactic plane are whole at every depth, the first three
   printing their numbers inside their description's sentences and the
-  plane none (Tony's decision E).
+  plane none (Tony's decision E). A SURFACE DOES NOT GROW (L-588, Dec 23,
+  2026; Tony's "A" of Dec 17): Earth's crust and the Sun's photosphere
+  carry a surface's parts, so `RoomViews.boxText` reads the step's three
+  depths as what we see, what we measure and what we infer (`depthOf`),
+  as a planet's surface's. The code asks whether the row carries those
+  parts, never which body it is.
 - CHECKS. `smoke_arrival.js`'s views section, for both rooms (every name
   against the real scene, the nesting, the cuts, the views read on every
   Earth or Sun room address and no other, a shared scene kept, the
@@ -2882,6 +2887,22 @@ Saturn, Uranus and Neptune their 1 bar level, the level a giant's radius
 is measured to, each as a row a visitor ticks. Pluto's waits on L-587 (a
 feature of a body drawn at another's place).
 
+EARTH'S CRUST AND THE SUN'S PHOTOSPHERE are two more (L-588, Dec 23,
+2026), served in their rooms' own groups, `earth_interior.crust` and
+`sun_structures.photosphere` (`HELD` in `tools/surface_words.py`). Their
+`radius` stays in the Earth's and the Sun's radii, and the kilometres
+their words print are a member of their own (`mean_radius_km`,
+`nominal_radius_km`). THEIR SOURCES are the box's whole list, the
+orrery's `box_sources()`: `source_items` on the surface, each a `text` and
+a `url`, "Color" labelled, every sentence's source and not only a
+figure's. `withShellWords` prints that list and no figure's citation
+again. TWO COLORS ARE MEASURED, the photosphere's and the chromosphere's,
+from the orrery's `MEASURED_COLORS`; the chromosphere serves its color's
+source as `color_source`, printed after its figures' citations, and a
+white `info_border`, a red outline being lost on its pinkish red. Their
+info crosses stand 0.365 of the Sun's radius apart by the page's own
+steps, so the orrery's 20 degree step is not served.
+
 THE SERVED GROUP. Each of the seven planets' objects in
 `data/objects_config.json` carries `features.interior`, one of
 `SHELL_SET_KEYS`: the surface under the orrery's key (`crust`, or
@@ -2945,9 +2966,13 @@ CHECKED. The Surface walk (`tools/headless/walk_surface_sentences.js`,
 through `tools/headless/run_walk.py surface`) Centers on each planet,
 names its surface's row and reads the panel: the three headings, and
 under each the bullets, equal to the record's sentences in number and to
-the letter, a difference named by planet, heading and sentence; 156
+the letter, a difference named by planet, heading and sentence; 195
 today (Mercury 6+3+8, Venus 4+4+10, Mars 4+7+8, Jupiter 7+11+11, Saturn
-9+9+8, Uranus 8+10+6, Neptune 8+11+4). Pluto's is named as waiting, and
+9+9+8, Uranus 8+10+6, Neptune 8+11+4, Earth 3+8+7, the Sun 9+6+6). For
+Earth's and the Sun's it holds the list of sources too, line by line, and
+the colors; and it opens their two rooms and reads every row's box in
+each view: the surface's is its view's own part, each other's grows.
+Planted there: a source taken away, and a crust whose box grows. Pluto's is named as waiting, and
 fails if served while the record says it waits. Where the orrery is
 beside the website the row first holds the orrery's words now to the
 record (`orrery_words`); at night its line says the record stands
@@ -3043,7 +3068,8 @@ The page's words are `sunLabelWords`: the view's cut
 own box where the text shown is whole; a moon's lines are numbered by
 kind, `meta.box_numbering`, from `SolarSystemFigures` childBox). On
 every screen, desktop too. The rows given one: the seven surfaces'
-infer or measure boxes, the Sun's Rotation Axis and Galactic Tide, Earth's
+infer or measure boxes, Earth's crust's two of those and the
+photosphere's see (L-588), the Sun's Rotation Axis and Galactic Tide, Earth's
 Outer Radiation Belt, Magnetopause, Magnetotail, Bow Shock and Rotation
 Axis and Equator (its numbers built in `gallery/earth_geometry.js`),
 and Saturn's Pan, Prometheus and Pandora, with Europa on their pattern
@@ -3305,9 +3331,11 @@ the room shows them (`GallerySources.sentences`, `sourceBullets`;
 the orrery's own. A sentence does not end at a common abbreviation,
 initials ("J.", "U.S."), a Roman numeral ("II.") or a journal's
 abbreviated name in a citation ("Celest. Mech. Dyn. Astron."), whose
-words are capitalised. Checked by the Source list check's part 5, which
+words are capitalised. A citation is not cut inside a quotation, a title
+or a source's own words (L-588, Dec 23, 2026: `sourceBullets` asks
+`sentences` for it; a paragraph is cut as before). Checked by the Source list check's part 5, which
 cuts every served text and names any piece that starts with a small
-letter or loses text, with two breaks; and walked (section 20).
+letter or loses text, with four breaks; and walked (section 20).
 
 THE ORDER, in the Solar System room (`renderSunInfo`): the class line
 (the group's `about`, `class_about`), then the body's words (`about`: the

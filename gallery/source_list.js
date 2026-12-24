@@ -37,13 +37,18 @@
 // and its pieces read when this was built (documentation/smoke_source_list.js,
 // part 5, prints the cuts it makes in the served config).
 // sourceBullets() gives each sentence of each citation its own line, the
-// label on the first and the website's note after the last.
+// label on the first and the website's note after the last. In a citation
+// a quotation is one thing, a title or a source's own words, so it is not
+// cut inside (L-588: "Resolution of the Solar Convective Conundrum? New
+// Results Using ..." was two lines). A paragraph's cut is as it was.
 //
 // Module updated: October 20, 2026 with Anthropic's Claude Opus 5.5
 // (new, L-456; Tony from his phone, 2026-10-20: "need hyperlinks" and
 // "need some kind of itemization for readability").
 // Module updated: October 25, 2026 with Anthropic's Claude Opus 5.5
 // (L-487: sentences and sourceBullets).
+// Module updated: December 23, 2026 with Anthropic's Claude Opus 5.6
+// (L-588: a citation is not cut inside a quotation).
 
 (function (global) {
   "use strict";
@@ -151,7 +156,9 @@
 
   // The sentences of a paragraph, in order, each trimmed; joined with
   // single spaces they give back the paragraph. [] for nothing.
-  function sentences(text) {
+  // quotesWhole (sourceBullets'): no cut where a double quotation mark is
+  // open and closes further on.
+  function sentences(text, quotesWhole) {
     if (!isText(text) || !text.trim()) return [];
     var out = [], start = 0, m;
     var re = /[.!?]["')\]]*(\s+)(?=["'(\[]?[A-Z])/g;
@@ -160,6 +167,8 @@
       var before = text.slice(start, end);
       var word = before.slice(before.search(/\S+$/));
       if (!endsSentence(word)) continue;
+      if (quotesWhole && count(before, '"') % 2 === 1 &&
+          text.indexOf('"', end) >= 0) continue;
       out.push(before.trim());
       start = end;
     }
@@ -174,7 +183,7 @@
   function sourceBullets(items) {
     var out = [];
     (items || []).forEach(function (it) {
-      var ss = sentences(it && it.text);
+      var ss = sentences(it && it.text, true);
       for (var i = 0; i < ss.length; i++) {
         out.push({ label: i === 0 ? it.label : null, text: ss[i],
                    note: i === ss.length - 1 ? it.note : null });

@@ -55,6 +55,9 @@
 // rooms' clock: the recorded Earth scene's date is the driver's
 // moment_utc_jd, the date line's minute on UTC, since the old epochJd is
 // gone.)
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): a citation is
+// not cut inside a quotation (CITATION_CASES); a paragraph still is. Two
+// breaks planted.
 
 "use strict";
 const fs = require("fs");
@@ -121,8 +124,28 @@ const SENTENCE_CASES = [
   ["", []],
 ];
 
+// L-588: [citation, its lines]. A quotation, a title or a source's own
+// words, is not cut inside; the same text as a paragraph still is.
+const CITATION_CASES = [
+  ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1",
+   ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1"]],
+  ["NASA, \"One. Two\". Read 2026-10-06. Three.",
+   ["NASA, \"One. Two\".", "Read 2026-10-06.", "Three."]],
+  ["A dish 12\" wide. It is small.", ["A dish 12\" wide.", "It is small."]],
+];
+
 function runCases(GS) {
   const bad = [];
+  if (typeof GS.sourceBullets === "function") {
+    for (const [text, want] of CITATION_CASES) {
+      const got = GS.sourceBullets([{ label: null, text: text, note: null }]).map(b => b.text);
+      if (JSON.stringify(got) !== JSON.stringify(want)) {
+        bad.push("the lines of the citation " + JSON.stringify(text.slice(0, 60)) + ": got " + JSON.stringify(got));
+      }
+    }
+    const asWords = GS.sentences(CITATION_CASES[0][0]).length;
+    if (asWords !== 2) { bad.push("a paragraph's own cut changed: " + asWords + " sentences, not 2"); }
+  }
   if (typeof GS.sentences === "function") {
     for (const [text, want] of SENTENCE_CASES) {
       const got = GS.sentences(text);
@@ -168,6 +191,10 @@ const BREAKS = [
    "    if (!endsSentence(word)) continue;", "    if (false) continue;"],
   ["a sentence cut at a journal's abbreviated name",
    "    if (JOURNAL_WORDS.indexOf(w) >= 0) return false;", ""],
+  ["a citation cut inside a title, at its question mark",
+   "      if (quotesWhole && count(before, '\"') % 2 === 1 &&", "      if (false &&"],
+  ["a paragraph no longer cut inside a quotation",
+   "      if (quotesWhole && count(before, '\"') % 2 === 1 &&", "      if (count(before, '\"') % 2 === 1 &&"],
   ["an address keeps the sentence's full stop",
    "if (\".,;:!?'\\\"\".indexOf(last) >= 0)", "if (false)"],
   ["the list ignores the served citations",
@@ -184,7 +211,8 @@ for (const [name, from, to] of BREAKS) {
 // --- 1 and 2: the real file -----------------------------------------------
 const GS = load(SRC);
 for (const b of runCases(GS)) fail(b);
-console.log("  " + PIECE_CASES.length + " address cases, " + LIST_CASES.length + " list cases");
+console.log("  " + PIECE_CASES.length + " address cases, " + LIST_CASES.length + " list cases, " +
+            CITATION_CASES.length + " citations with a quotation");
 
 // --- 3: the rooms ---------------------------------------------------------
 global.window = global;

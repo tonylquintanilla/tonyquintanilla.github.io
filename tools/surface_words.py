@@ -1,5 +1,5 @@
-"""surface_words.py -- carry the planets' surfaces' words from the orrery
-to the website, and keep the record the website's check reads (L-558,
+"""surface_words.py -- carry the planets', Earth's and the Sun's surfaces'
+words from the orrery to the website, and keep the record the website's check reads (L-558,
 the folds after Mars: the second pass's first build, seven planets'
 surfaces).
 
@@ -55,6 +55,8 @@ it:
   uncertainty, the orrery's "give or take". An existing group is not
   rebuilt: its words are rewritten where they changed, and a word that
   names a member the group does not hold is refused, by name.
+  EARTH'S CRUST AND THE SUN'S PHOTOSPHERE (L-588) keep the groups and the
+  drawing they were served with; see HELD, and the note of December 23.
   Pluto's surface is left out (L-587, a feature of a body drawn at
   another's place); the record carries its words and the check names
   it as waiting.
@@ -85,6 +87,16 @@ crust cross): a surface's info_border, the outline of its info cross,
 is carried across where the orrery sets one (Mars's crust, white, the only
 one of the seven), and the comparison holds the served borders to the
 orrery's. The record is unchanged: it holds words.
+Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): two
+surfaces more, Earth's crust and the Sun's photosphere, where the config
+already served them (HELD: their own groups, their own radius). For those
+two --write also adds each new linked figure, takes away the members and
+notes their old words used, and carries the box's list of sources
+(`source_items`, the orrery's box_sources(), text and address) and the
+surface's color; and it gives the chromosphere its color, its cross's
+border and its color's source (COLORED). The record holds the two lists
+and the two colors, and the comparison holds the served config to the
+orrery's in all of it. What a planet's surface carries is unchanged.
 """
 import json
 import os
@@ -108,6 +120,20 @@ STORE = "constants_new.py::"
 # The seven served, in the orrery's order; Pluto waits (L-587).
 SERVED = ("mercury", "venus", "mars", "jupiter", "saturn", "uranus",
           "neptune")
+# L-588: the two surfaces the config served before this tool, each in its
+# room's own group: (group, key). Their `radius` stays the member the ball is
+# drawn at, in the Earth's and the Sun's radii; the kilometres their words
+# print are a figure of their own, under RADIUS_KEY. (Not "radius_km", which
+# the renderer reads as a shell's served primary.)
+HELD = {"earth": ("earth_interior", "crust"),
+        "sun": ("sun_structures", "photosphere")}
+RADIUS_KEY = {"earth": "mean_radius_km", "sun": "nominal_radius_km"}
+ALL_SERVED = SERVED + tuple(HELD)
+# What only these two surfaces' old words used, besides their figures.
+OLD_WORDS = ("radius_note", "note")
+# L-588: a shell that is no surface, whose measured color, its source and its
+# cross's border are the orrery's: (object, group, key).
+COLORED = (("sun", "solar_atmosphere", "chromosphere"),)
 WAITING = {"pluto": "L-587 (a feature of a body drawn at another's place)"}
 GIANTS = ("jupiter", "saturn", "uranus", "neptune")
 
@@ -121,6 +147,7 @@ RADIUS_ROW = {
     "jupiter": "JUPITER_EQUATORIAL_RADIUS_KM",
     "saturn": "SATURN_RADIUS_KM", "uranus": "URANUS_RADIUS_KM",
     "neptune": "NEPTUNE_RADIUS_KM", "pluto": "PLUTO_RADIUS_KM",
+    "earth": "EARTH_MEAN_RADIUS_KM", "sun": "SUN_RADIUS_KM",
 }
 
 # The "Read more" link, the research report's
@@ -165,10 +192,11 @@ def give_or_take(name):
     return MARK % (name, "unc")
 cr.row_text = row_text
 pvu.give_or_take = give_or_take
-calls = {}
+calls, sources = {}, {}
 def recorder(see, measure, infer, **kw):
     mod = inspect.stack()[1].frame.f_globals.get("__name__")
     short = kw.get("short")
+    sources[mod] = kw.get("sources")
     calls[mod] = [list(see), list(measure), list(infer),
                   None if short is None else
                   {k: list(v) for k, v in short.items()}]
@@ -190,7 +218,9 @@ def plain(text):
     return done
 for p in __PLANETS__:
     key = "one_bar_level" if p in __GIANTS__ else "crust"
-    words = calls.get(p + "_visualization_shells")
+    key = __HELD__.get(p, (None, key))[1]
+    mod = {"sun": "solar"}.get(p, p) + "_visualization_shells"
+    words = calls.get(mod)
     shell = ((sc.SHELL_CONFIGS.get(p) or sc.SHELL_CONFIGS.get(p.capitalize())
               or {}).get(key)) or {}
     out["planets"][p] = {
@@ -201,7 +231,18 @@ for p in __PLANETS__:
             [{"template": s, "text": plain(s)} for s in part]
             for part in words[:3]],
         "short": None if words is None else words[3],
+        "sources": None if not sources.get(mod) else [
+            {"text": s["text"], "url": s["url"], "color": bool(s.get("color"))}
+            for s in pvu.box_sources(sources[mod])],
     }
+from orrery_colors import MEASURED_COLORS
+out["colored"] = {}
+for body, group, key in __COLORED__:
+    shell = sc.SHELL_CONFIGS[body.capitalize()][key]
+    out["colored"][key] = {
+        "color": shell["color"], "info_border": shell.get("info_border"),
+        "text": MEASURED_COLORS[key]["source"],
+        "url": MEASURED_COLORS[key]["url"]}
 print("\x00" + json.dumps(out))
 '''
 
@@ -225,8 +266,10 @@ def capture(orrery):
     the reason, where the orrery cannot be read."""
     if not os.path.isfile(os.path.join(orrery, "shell_configs.py")):
         return None, "the orrery is not at %s" % orrery
-    planets = list(SERVED) + sorted(WAITING)
+    planets = list(ALL_SERVED) + sorted(WAITING)
     code = (_CAPTURE.replace("__PLANETS__", repr(planets))
+            .replace("__HELD__", repr(HELD))
+            .replace("__COLORED__", repr(COLORED))
             .replace("__GIANTS__", repr(GIANTS)))
     run = subprocess.run([sys.executable, "-c", code], cwd=orrery,
                          capture_output=True, text=True)
@@ -236,8 +279,9 @@ def capture(orrery):
     got = json.loads(run.stdout.split("\x00", 1)[1])
     got["sha"] = git(orrery, "rev-parse", "HEAD")
     files = ["shell_configs.py", "constants_new.py", "constants_rows.py",
-             "planet_visualization_utilities.py"] + [
-        "%s_visualization_shells.py" % p for p in planets]
+             "planet_visualization_utilities.py", "orrery_colors.py"] + [
+        "%s_visualization_shells.py" % {"sun": "solar"}.get(p, p)
+        for p in planets]
     got["dirty"] = [line[3:] for line in git(
         orrery, "status", "--porcelain", "--", *files).splitlines()]
     return got, None
@@ -259,6 +303,10 @@ def record_of(got):
         }
         if p in WAITING:
             planets[p]["waiting"] = WAITING[p]
+        if p in HELD:    # L-588: and where it is served, its list, its color
+            planets[p]["group"] = HELD[p][0]
+            planets[p]["sources"] = entry["sources"]
+            planets[p]["color"] = entry["color"]
     return {
         "_comment": ("Written by tools/surface_words.py --record from the "
                      "orrery's own modules (L-558). The sentences of each "
@@ -267,7 +315,7 @@ def record_of(got):
                      "holds the page's bullets to them, to the letter and "
                      "in number. Do not edit by hand: record again."),
         "orrery_sha": got["sha"], "headings": got["headings"],
-        "planets": planets,
+        "planets": planets, "colored": got["colored"],
     }
 
 
@@ -294,10 +342,22 @@ def compare(got, record):
                 if s != t:
                     out.append("%s, %s, sentence %d: the orrery's %r, the "
                                "record's %r" % (p, part, i + 1, s, t))
-        for f in ("key", "name", "short"):
+        for i, (s, t) in enumerate(zip(a.get("sources") or [],
+                                       b.get("sources") or [])):
+            if s != t:
+                out.append("%s, source %d: the orrery's %r, the record's %r"
+                           % (p, i + 1, s, t))
+        if len(a.get("sources") or []) != len(b.get("sources") or []):
+            out.append("%s: %d sources in the orrery, %d in the record"
+                       % (p, len(a.get("sources") or []),
+                          len(b.get("sources") or [])))
+        for f in ("key", "name", "short", "group", "color"):
             if a.get(f) != b.get(f):
                 out.append("%s: %s %r in the orrery, %r in the record"
                            % (p, f, a.get(f), b.get(f)))
+    if now["colored"] != record.get("colored"):
+        out.append("the colored shells: the orrery's %r, the record's %r"
+                   % (now["colored"], record.get("colored")))
     return out
 
 
@@ -307,7 +367,7 @@ def compare(got, record):
 
 def member_key(planet, row):
     if row == RADIUS_ROW[planet]:
-        return "radius"
+        return RADIUS_KEY.get(planet, "radius")
     prefix = planet.upper() + "_"
     name = row[len(prefix):] if row.startswith(prefix) else row
     return name.lower()
@@ -404,48 +464,185 @@ def add_group(text, planet, entry, rows_named, export_rows):
     return out
 
 
-def set_border(text, planet, key, border):
-    """The config text with a surface's info_border, the color of its info
-    cross's outline, as the orrery sets it (L-594): written after its
-    opacity, or changed where it stands. Nothing else moves."""
+def shell_at(text, place):
+    """(object index, the scanner's node) of the served shell at `place`,
+    (object, group, key)."""
+    slug, group, key = place
     node = mirror_constants.parse_with_spans(text)
-    index = store_writer.object_index(node.value, planet)
+    index = store_writer.object_index(node.value, slug)
     obj = node.members["objects"][0].items[index]
-    surface = (obj.members["features"][0].members[GROUP][0]
-               .members[key][0])
-    if "info_border" in surface.members:
-        child = surface.members["info_border"][0]
-        out = text[:child.start] + json.dumps(border) + text[child.end:]
-    else:
-        after = surface.members["opacity"][0].end
-        sep = mirror_constants.member_separator(text, after)
-        out = (text[:after] + sep + '"info_border": ' + json.dumps(border)
-               + text[after:])
+    return index, (obj.members["features"][0].members[group][0]
+                   .members[key][0])
+
+
+def moved_only(text, out, place, index, change):
+    """`out`, once it is `text` with `change` made to that one shell and
+    nothing else moved."""
+    slug, group, key = place
     before, now = json.loads(text), json.loads(out)
-    before["objects"][index]["features"][GROUP][key]["info_border"] = border
+    change(before["objects"][index]["features"][group][key])
     if before != now:
-        raise SystemExit("REFUSED: writing %s's info_border moved something "
-                         "else" % planet)
+        raise SystemExit("REFUSED: an edit of %s's %s moved something else"
+                         % (slug, key))
     return out
 
 
-def border_diffs(got, root):
-    """[difference] between each served surface's info_border and the
-    orrery's (L-594), read from the config the page is served."""
+def set_member(text, place, name, value, after, body=None):
+    """The config text with one member of a served shell written: changed
+    where it stands, or added after the member `after`. `body` is its JSON
+    text where json.dumps's one line would not do."""
+    index, shell = shell_at(text, place)
+    body = json.dumps(value) if body is None else body
+    if name in shell.members:
+        child = shell.members[name][0]
+        out = text[:child.start] + body + text[child.end:]
+    else:
+        end = shell.members[after][0].end
+        out = (text[:end] + mirror_constants.anchor_separator(text, end)
+               + json.dumps(name) + ": " + body + text[end:])
+    return moved_only(text, out, place, index,
+                      lambda member: member.__setitem__(name, value))
+
+
+def drop_member(text, place, name):
+    """The config text with one member of a served shell taken away, and
+    the comma that joined it to its neighbour (never the first member,
+    which is the shell's name)."""
+    index, shell = shell_at(text, place)
+    order = sorted(shell.members.items(), key=lambda kv: kv[1][1])
+    at = [k for k, _v in order].index(name)
+    out = text[:order[at - 1][1][0].end] + text[order[at][1][0].end:]
+    return moved_only(text, out, place, index,
+                      lambda member: member.pop(name))
+
+
+def place_of(planet, entry):
+    """(object, group, key): where a surface is served."""
+    return (planet,) + HELD.get(planet, (GROUP, entry["key"]))
+
+
+def items_of(sources):
+    """A box's list as the config serves it: text and address, and the
+    label "Color" on the source of the ball's color."""
+    return [dict(({"label": "Color"} if s["color"] else {}),
+                 text=s["text"], url=s["url"]) for s in sources]
+
+
+def drawn_like(got):
+    """[(place, {member: the orrery's value})]: what the served config
+    must hold of each surface's drawing, and of its list of sources."""
+    out = []
+    for planet in ALL_SERVED:
+        entry = got["planets"][planet]
+        want = {"color": entry["color"], "info_border": entry["info_border"]}
+        if planet in HELD:
+            want["source_items"] = items_of(entry["sources"] or [])
+        out.append((place_of(planet, entry), want))
+    for place in COLORED:
+        c = got["colored"][place[2]]
+        out.append((place, {"color": c["color"],
+                            "info_border": c["info_border"],
+                            "color_source": {"text": c["text"],
+                                             "url": c["url"]}}))
+    return out
+
+
+def served_diffs(got, root):
+    """[difference] between the served config and the orrery, in each
+    shell's color, its info cross's border (L-594), and, L-588, its list of
+    sources and its color's source."""
     with open(os.path.join(root, CONFIG), encoding="utf-8") as handle:
         value = json.load(handle)
     out = []
-    for planet in SERVED:
-        entry = got["planets"][planet]
-        index = store_writer.object_index(value, planet)
-        served = (((value["objects"][index].get("features") or {})
-                   .get(GROUP) or {}).get(entry["key"]) or {}
-                  ).get("info_border")
-        if served != entry.get("info_border"):
-            out.append("%s: its info cross's border %r in the orrery, %r in "
-                       "the served config (--write carries it)"
-                       % (planet, entry.get("info_border"), served))
+    for (slug, group, key), want in drawn_like(got):
+        index = store_writer.object_index(value, slug)
+        held = ((value["objects"][index].get("features") or {})
+                .get(group) or {}).get(key) or {}
+        for name, wanted in want.items():
+            served = held.get(name)
+            if served == wanted:
+                continue
+            if name == "source_items" and isinstance(served, list):
+                gone = [s["text"] for s in wanted if s not in served]
+                more = [s.get("text") for s in served if s not in wanted]
+                out.append("%s, %s: its list of sources, %d in the orrery, "
+                           "%d in the served config; not served: %r; not the "
+                           "orrery's: %r%s" % (
+                               slug, key, len(wanted), len(served), gone,
+                               more, "" if gone or more
+                               else "; the order differs"))
+                continue
+            out.append("%s, %s: %s %r in the orrery, %r in the served config "
+                       "(--write carries it)" % (slug, key, name, wanted,
+                                                 served))
     return out
+
+
+def items_text(items, indent):
+    """A list of sources as JSON text, one source to a line."""
+    pad = "\n" + indent + "  "
+    return ("[" + pad + ("," + pad).join(json.dumps(i) for i in items)
+            + "\n" + indent + "]")
+
+
+def write_held(text, planet, entry, rows_named, export_rows, said):
+    """The first half of --write for a surface the config already served
+    (L-588): a linked member for each figure its new words name. The words
+    follow, then clear_held takes away what only the old ones used."""
+    place = place_of(planet, entry)
+    after = "radius"
+    for row in rows_named:
+        key = member_key(planet, row)
+        _index, shell = shell_at(text, place)
+        if key not in shell.members:
+            member = number(row, export_rows)
+            member["orrery_constant"] = STORE + row
+            text = set_member(text, place, key, member, after)
+            said.append("%s: %s added, linked to %s" % (planet, key, row))
+        after = key
+    return text
+
+
+def clear_held(text, planet, entry, rows_named, said):
+    """What only the old words used leaves: each linked figure the new
+    words do not name, and OLD_WORDS."""
+    place = place_of(planet, entry)
+    keep = set(member_key(planet, r) for r in rows_named)
+    keep |= {"radius", "drawn_radius"}
+    _index, shell = shell_at(text, place)
+    for key, value in shell.value.items():
+        old = (isinstance(value, dict) and "orrery_constant" in value
+               and key not in keep)
+        if old or key in OLD_WORDS:
+            text = drop_member(text, place, key)
+            said.append("%s: %s taken away%s" % (
+                planet, key, ", which was " + value["orrery_constant"]
+                if old else ""))
+    return text
+
+
+def write_drawn(text, got, said):
+    """Each shell's color, border, list of sources and color's source."""
+    after = {"color": "name", "info_border": "opacity",
+             "source_items": "source", "color_source": "source"}
+    for place, want in drawn_like(got):
+        for name, wanted in want.items():
+            _index, shell = shell_at(text, place)
+            served = shell.value.get(name)
+            if served == wanted:
+                continue
+            if wanted is None:
+                raise SystemExit("REFUSED: %s's %s serves %s, which the "
+                                 "orrery no longer sets; this tool does not "
+                                 "remove it" % (place[0], place[2], name))
+            body = (items_text(wanted, "            ")
+                    if name == "source_items" else None)
+            text = set_member(text, place, name, wanted, after[name], body)
+            said.append("%s, %s: %s written (%s)" % (
+                place[0], place[2], name, "%d sources" % len(wanted)
+                if name == "source_items" else
+                wanted["url"] if name == "color_source" else wanted))
+    return text
 
 
 def write(got, root):
@@ -458,8 +655,9 @@ def write(got, root):
     with open(os.path.join(root, EXPORT), encoding="utf-8") as handle:
         export_rows = json.load(handle)["rows"]
     said = []
-    for planet in SERVED:
+    for planet in ALL_SERVED:
         entry = got["planets"][planet]
+        group = place_of(planet, entry)[1]
         if not entry["parts"] or not entry["name"]:
             raise SystemExit("REFUSED: the orrery serves no words or shell "
                              "for %s" % planet)
@@ -474,12 +672,16 @@ def write(got, root):
         features = value["objects"][index].get("features")
         if not isinstance(features, dict):
             raise SystemExit("REFUSED: %s has no features block" % planet)
-        if GROUP not in features:
+        if planet in HELD:
+            text = write_held(text, planet, entry, rows_named, export_rows,
+                              said)
+            value = json.loads(text)
+        elif GROUP not in features:
             text = add_group(text, planet, entry, rows_named, export_rows)
             said.append("%s: the group added, %d linked figures"
                         % (planet, len(rows_named)))
             value = json.loads(text)
-        member = value["objects"][index]["features"][GROUP][entry["key"]]
+        member = value["objects"][index]["features"][group][entry["key"]]
         absent = [member_key(planet, r) for r in rows_named
                   if member_key(planet, r) not in member]
         if absent:
@@ -492,21 +694,13 @@ def write(got, root):
             text = store_writer.add_arrival(text, planet, [], False)
             said.append("%s: its arrival block added (drawn none, moon "
                         "false), as Mars's" % planet)
-        base = "/objects/%d/features/%s/%s/" % (index, GROUP, entry["key"])
-        wanted = list(fields.items()) + [("info_url", INFO_URL[planet])]
+        base = "/objects/%d/features/%s/%s/" % (index, group, entry["key"])
+        wanted = list(fields.items()) + (
+            [("info_url", INFO_URL[planet])] if planet in INFO_URL else [])
         for field, words in wanted:
             if member.get(field) != words:
                 text = store_writer.edit(text, [(base + field, words)])
                 said.append("%s: %s written" % (planet, field))
-        # L-594: the info cross's border, where the orrery sets one.
-        border = entry.get("info_border")
-        if border is None and "info_border" in member:
-            raise SystemExit("REFUSED: %s's surface serves an info_border the "
-                             "orrery no longer sets; this tool does not "
-                             "remove it" % planet)
-        if border is not None and member.get("info_border") != border:
-            text = set_border(text, planet, entry["key"], border)
-            said.append("%s: info_border written (%s)" % (planet, border))
         # L-597: the short box's numbers, the orrery's, beside the words.
         short = entry.get("short")
         if short is None and "box_short" in member:
@@ -517,6 +711,9 @@ def write(got, root):
             text = store_writer.edit(text, [(base + "box_short", short)])
             said.append("%s: box_short written (%s)" % (planet, ", ".join(
                 "%s %s" % (k, v) for k, v in sorted(short.items()))))
+        if planet in HELD:
+            text = clear_held(text, planet, entry, rows_named, said)
+    text = write_drawn(text, got, said)
     with open(path, "wb") as handle:
         handle.write(text.encode("ascii"))
     return said
@@ -565,13 +762,13 @@ def main(argv):
     diffs = compare(got, record)
     for line in diffs:
         print("  DIFFERS " + line)
-    # L-594: the served borders, held to the orrery's; no part of the record.
-    borders = border_diffs(got, ROOT)
-    for line in borders:
+    # L-594, L-588: what the config serves of each surface besides its words.
+    served = served_diffs(got, ROOT)
+    for line in served:
         print("  DIFFERS " + line)
-    if borders and not diffs:
-        print("SURFACE WORDS: %d served border(s) differ from the orrery's: %s"
-              % (len(borders), "; ".join(borders)))
+    if served and not diffs:
+        print("SURFACE WORDS: %d served thing(s) differ from the orrery's: %s"
+              % (len(served), "; ".join(served)))
         return 1
     if diffs:
         print("SURFACE WORDS: %d differences from the record of the "

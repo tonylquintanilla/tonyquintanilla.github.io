@@ -359,13 +359,18 @@ REMOVABLE_WORDS = ("source_note",)
 #                         period's sentence saying what set its digits,
 #                         the orrery's words, written by the objects
 #                         mirror from the export, never by this writer.
+#                         text, url, label (L-588, 2026-12-23): one source
+#                         of a surface's list (source_items) or of a
+#                         shell's measured color (color_source), carried
+#                         from the orrery by tools/surface_words.py.
 #   SERVED_SETTINGS       strings that are drawing choices or bookkeeping,
 #                         never printed as words: colours, shapes, a stored
 #                         drawing's name, units, figure counts, links into
 #                         the store, a frame's label, the file's own notes.
 SERVED_WORDS_PATCHED = ("radius_note", "cusp_note", "_model", "centre_hover",
                         "north_pole_hover", "south_pole_hover", "hover_line",
-                        "reason")
+                        "reason", "text", "url",
+                        "label")
 SERVED_SETTINGS = ("color", "colors", "info_border", "info_borders", "shape",
                    "dots", "unit", "figures", "uncertainty",
                    "orrery_constant", "frame", "_comment", "_declared",

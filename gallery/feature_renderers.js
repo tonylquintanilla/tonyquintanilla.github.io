@@ -288,6 +288,10 @@
  *   orientation group), so the page shows the short box; and an Earth
  *   shell's "=" line, its radius in km, sits under the Radius line it
  *   restates, the Altitude after it, in both places that build it.)
+ * Module updated: December 23, 2026 with Anthropic's Claude Opus 5.6
+ *   (L-588: a surface's served list of sources, source_items, is the i
+ *   panel's list, and a measured color's source, color_source, joins the
+ *   shell's: citedItem, withShellWords.)
  */
 
 (function (global) {
@@ -2307,6 +2311,13 @@
              belts: got.belts };
   }
 
+  // L-588: a source served as its text and its address, as the i panel's
+  // list takes it (gallery/source_list.js): the address after the text.
+  function citedItem(s) {
+    return { label: (typeof s.label === "string" && s.label) ? s.label : null,
+             text: s.text + ". " + s.url, note: null };
+  }
+
   /*
    * L-411 (2026-10-17): a plain shell's words -- its description, about and
    * note -- may name served numbers in braces: {radius}, the shell's own,
@@ -2317,6 +2328,8 @@
    * words make keeps a citation the visitor can see; a linked number the
    * words do not name leaves the Source line as it was. A brace that cannot be filled is
    * warned about and that field is not shown, rather than shown with a hole.
+   * L-588: a surface that serves its box's list of sources prints that list
+   * instead, and a shell's color_source is listed after its figures'.
    */
   function withShellWords(cfg, where, warn) {
     // Only a number the words actually name is printed, and brings its
@@ -2364,7 +2377,21 @@
         parts.push(s);
       }
     }
-    if (!parts.length) return copy;
+    // L-588: a surface that serves its box's whole list of sources, the
+    // orrery's (a source for every sentence, a figure's own among them),
+    // prints that list and no figure's citation again.
+    if (Array.isArray(cfg.source_items) && cfg.source_items.length) {
+      copy.source_items = cfg.source_items.map(citedItem);
+      copy.source = copy.source_items.map(function (it) {
+        return it.text; }).join("; ");
+      delete copy.source_note;
+      return copy;
+    }
+    // L-588: a color that is measured brings its own source, last.
+    var colorItem = isDict(cfg.color_source)
+      ? citedItem({ label: "Color", text: cfg.color_source.text,
+                    url: cfg.color_source.url }) : null;
+    if (!parts.length && !colorItem) return copy;
     var own = (typeof copy.source === "string" && copy.source)
       ? copy.source + (typeof copy.source_note === "string" &&
                        copy.source_note ? " -- " + copy.source_note : "")
@@ -2380,6 +2407,7 @@
     for (var p = 0; p < parts.length; p++) {
       items.push({ label: null, text: parts[p], note: null });
     }
+    if (colorItem) { items.push(colorItem); parts.push(colorItem.text); }
     copy.source = (own ? [own] : []).concat(parts).join("; ");
     copy.source_items = items;
     delete copy.source_note;

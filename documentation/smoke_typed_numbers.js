@@ -30,7 +30,10 @@
 //      served cache would build different hovers.
 //   2. Every served citation (a `source`, which is the orrery's row text,
 //      written by the mirror) is replaced by a marker first. A citation's
-//      page numbers and years belong to the row it came from.
+//      page numbers and years belong to the row it came from. So is each
+//      source of a surface's list and of a measured color (`source_items`,
+//      `color_source`; L-588), the orrery's own list, which the Surface
+//      walk holds to the letter.
 //   3. Build again with every served number scaled. A number in a printed
 //      sentence that MOVED came from a row: it is masked. A number that did
 //      not move is STANDING.
@@ -65,6 +68,8 @@
 // rooms' clock: the recorded Earth scene's date is the driver's
 // moment_utc_jd, the date line's minute on UTC, since the old epochJd is
 // gone; it only dates the hovers.)
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588: a
+// surface's list of sources is masked as every other citation is.)
 
 "use strict";
 
@@ -117,6 +122,12 @@ const DATES = [
    "the epoch of the field model the tilt is from, named in the sentence"],
   ["earth", "Earth: Outer Radiation Belt", "in 2020", "IGRF-13",
    "the epoch of the field model the tilt is from, named in the sentence"],
+  // L-588 (2026-12-23): the crust's approved words date two findings by
+  // the paper that states each, both on its list of sources.
+  ["earth", "Earth: Crust", "As of 2013", "Drilling to Earth's mantle",
+   "how deep anyone had drilled, from Umino and others (2013) on the Source line"],
+  ["earth", "Earth: Crust", "As of 2001", "Evidence from detrital zircons",
+   "the oldest known piece of crust, from Wilde and others (2001) on the Source line"],
   // L-465 (2026-10-27): Tony's Carrington bullet, the same words as the
   // orrery's axis hover; the date is on the Carrington row's citation.
   ["sun", "Sun: Rotation Axis", "November 9, 1853", "Differential Rotation of the Sun",
@@ -190,6 +201,7 @@ function shiftDate(v) {
 // mode: "served", "scaled" (every served number times SCALE) or "words"
 // (every served word masked). Citations are masked in all three. "cited"
 // masks nothing; it is read only for the Source lines the date rule needs.
+const CITED_LISTS = new Set(["source_items", "color_source"]);
 function prepare(node, mode, underWords) {
   if (Array.isArray(node)) { return node.map(x => prepare(x, mode, underWords)); }
   if (!node || typeof node !== "object") { return node; }
@@ -199,6 +211,9 @@ function prepare(node, mode, underWords) {
     const word = underWords || WORDS.has(key);
     if (key === "source" && typeof v === "string" && mode !== "cited") {
       out[key] = CITE;
+    } else if (CITED_LISTS.has(key) && mode !== "cited") {
+      const one = s => Object.assign({}, s, { text: CITE, url: CITE });
+      out[key] = Array.isArray(v) ? v.map(one) : one(v);
     } else if (mode === "scaled" && key === "value" && typeof v === "number") {
       // A zero would stay zero when scaled; it is moved instead.
       out[key] = v === 0 ? ZERO_MOVED : v * SCALE;

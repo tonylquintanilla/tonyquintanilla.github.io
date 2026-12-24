@@ -38,6 +38,8 @@
 // and the stand-in Plotly answers update.)
 // Updated November 26, 2026 with Anthropic's Claude Opus 5.5 (L-545: the
 // header says where the library lives and who runs the walks now.)
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588: a walk may
+// load a planted copy of one of the page's own scripts, opts.scripts.)
 const fs = require("fs"), path = require("path");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
@@ -80,13 +82,15 @@ window.Plotly = {
 };`;
 
 class Loader extends ResourceLoader {
-  constructor(root) { super(); this.root = root; }
+  constructor(root, scripts) { super(); this.root = root; this.scripts = scripts || {}; }
   fetch(url, options) {
     const ROOT = this.root;
     if (url.indexOf("plot.ly") >= 0) { return Promise.resolve(Buffer.from(PLOTLY_STUB)); }
     if (url.startsWith("https://palomasorrery.com/")) {
       const rel = url.replace("https://palomasorrery.com/", "").split("?")[0];
-      const p = path.join(ROOT, rel);
+      // L-588: a walk may load a planted copy of one of the page's own
+      // scripts ({scripts: {"gallery/room_views.js": <its path>}}).
+      const p = this.scripts[rel] || path.join(ROOT, rel);
       if (fs.existsSync(p)) { return Promise.resolve(fs.readFileSync(p)); }
     }
     return Promise.resolve(Buffer.from(""));
@@ -107,7 +111,7 @@ vc.on("warn", function (m) { if (String(m).indexOf(EXHIBIT) === 0) { errors.push
 const html = fs.readFileSync((OPTS && OPTS.page) || path.join(ROOT, "interactive.html"), "utf8");
 const dom = new JSDOM(html, {
   url: "https://palomasorrery.com/interactive.html?exhibit=" + EXHIBIT + ((OPTS && OPTS.query) || ""),
-  runScripts: "dangerously", resources: new Loader(ROOT), virtualConsole: vc,
+  runScripts: "dangerously", resources: new Loader(ROOT, OPTS && OPTS.scripts), virtualConsole: vc,
   pretendToBeVisual: true,
   beforeParse: function (win) {
     const payload = fs.readFileSync(PAYLOAD, "utf8");

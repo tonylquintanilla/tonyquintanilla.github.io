@@ -68,6 +68,10 @@
 // bodyBoxParts). hasOwnParts tells such a row; boxText gives its World box
 // as it does the other two, and shortOf keeps its short numbers for the
 // box shown with no view pressed. A surface's row reads as before.
+// Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): in
+// Earth's and the Sun's rooms, whose steps grow the box, a row that carries
+// a surface's parts reads the step's own part (depthOf): Earth's crust and
+// the Sun's photosphere. Every other row there grows as before.
 
 (function (global) {
   "use strict";
@@ -175,6 +179,19 @@
     return !!(p && typeof p === "object" && typeof p.see === "string" && p.see);
   }
 
+  // L-588: the depth a step's box asks of this row. In Earth's and the Sun's
+  // rooms a step's box grows (description, figures, whole). A row that
+  // carries a surface's parts reads the step's own part instead, as a
+  // planet's surface does: what we see, what we measure, what we infer.
+  // The test is the parts the row carries, never which body it is; a body's
+  // own box in three parts (hasOwnParts) is not a surface.
+  var PART_OF = { description: "see", figures: "measure", whole: "infer" };
+  function depthOf(meta, box) {
+    var surface = meta && typeof meta === "object" && meta.box_parts &&
+      typeof meta.box_parts === "object" && !hasOwnParts(meta);
+    return (surface && PART_OF[box]) || box;
+  }
+
   // The text a tapped feature's box shows in this step: the trace's own
   // text, cut at the served depth by the renderers' marks (meta.box_cut,
   // feature_renderers.js markBox). Nothing is rewritten: a cut ends where
@@ -183,6 +200,7 @@
   function boxText(text, meta, box) {
     var t = String(text == null ? "" : text);
     if (!meta || typeof meta !== "object") { return t; }
+    box = depthOf(meta, box);
     // L-596: a body's own box in three parts (the Pluto system's, which
     // has no surface): each view's box is its own, World's too.
     if (hasOwnParts(meta) && typeof meta.box_parts[box] === "string" && meta.box_parts[box]) {
@@ -257,7 +275,7 @@
     // "whole", as every body's; only a surface's is its World box.
     var own = (meta.box_parts && typeof meta.box_parts === "object" && !hasOwnParts(meta))
       ? "see" : "whole";
-    var d = box || own;
+    var d = depthOf(meta, box) || own;
     if (!meta.box_short[d] && (shown === undefined || shown === text)) { d = own; }
     var keep = meta.box_short[d];
     if (!keep) { return null; }

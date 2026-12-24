@@ -179,10 +179,13 @@ check("no Sun info marker within 4 degrees of the z axis",
 // outline, served per shell. The Roche limit is the Sun's only saturated
 // warm shell; every other marker keeps the red outline. Read from the live
 // config, so this fails if the flag leaves it or the renderer ignores it.
+// L-588 (December 23, 2026, Claude Opus 5.6): the chromosphere's is white
+// too, as the orrery sets it since its color became the measured pinkish
+// red, on which a red outline is lost.
 const whiteSun = info.filter(t => t.marker.line && t.marker.line.color === "white")
   .map(t => t.legendgroup).sort();
-check("two-standards outlines: white on the Roche limit only, red on the rest",
-      JSON.stringify(whiteSun) === JSON.stringify(["Sun: Roche Limit (Comets)"]) &&
+check("two-standards outlines: white on the chromosphere and the Roche limit, red on the rest",
+      JSON.stringify(whiteSun) === JSON.stringify(["Sun: Chromosphere", "Sun: Roche Limit (Comets)"]) &&
       info.every(t => t.marker.line && (t.marker.line.color === "white" || t.marker.line.color === "red")),
       "white: " + (whiteSun.join(", ") || "none"));
 

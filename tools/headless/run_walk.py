@@ -166,6 +166,9 @@ last minute (<end>, made like the clock walk's) with ?hold=all, so every
 box is measured on a warning day too; the walk holds every box at 19.
 Updated December 22, 2026 with Anthropic's Claude Opus 5.6 (L-607): a
 walk says that it is working (working, ABOUT_SECONDS).
+Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): the
+surface walk holds Earth's crust and the Sun's photosphere too, their
+sources, colors and boxes by view; a pass's limit is 800 seconds.
 """
 
 import contextlib
@@ -192,7 +195,12 @@ LAST_INSTALL = "last_install.txt"
 
 EXIT_UNREACHABLE = 3
 EXIT_NOT_RUN = 4
-WALK_TIMEOUT_SECONDS = 600
+# L-588 (Dec 23, 2026): 800, from 600. The scene walk, the longest, took 470
+# s alone and 544 in company on Tony's computer and 443 at night: 800 is
+# about one and a half times the slowest, and under the 900 that
+# gallery_maintenance_run.py gives a whole row (TOOL_TIMEOUT_SECONDS), so a
+# walk that hangs is still named here first.
+WALK_TIMEOUT_SECONDS = 800
 WORKING_SECONDS = 30   # between two lines that say a pass is still running
 # About how long one pass takes, in seconds: the real page's, the planted
 # page's. Measured on Tony's computer on Dec 22, 2026, each walk alone.
@@ -296,6 +304,8 @@ WALKS = {
     # printing "What we infer" under "What we measure". The walk plants a
     # changed word in the scene itself as well. "orrery_words": the record
     # is held to the orrery's words first, where the orrery is beside.
+    # L-588: Earth's crust and the Sun's photosphere too, with their sources,
+    # colors and boxes by view, and two more plants inside the walk.
     "surface": {
         "title": "SURFACE WALK",
         "script": "walk_surface_sentences.js",
