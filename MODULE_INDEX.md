@@ -1,6 +1,6 @@
 # Paloma's Orrery - Module Index
 
-**Generated:** December 24, 2026 by `module_atlas.py`  
+**Generated:** December 25, 2026 by `module_atlas.py`  
 **Repository:** Paloma's Orrery - Solar System Visualization Suite  
 **Philosophy:** Data Preservation is Climate Action
 
@@ -11,7 +11,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 (functions, dependencies, consumers) meant for AI-assisted queries.
 
 **Total Python Files:** 67  
-**Total Lines of Code (non-blank):** 43,487  
+**Total Lines of Code (non-blank):** 43,491  
 **Total Public Functions/Classes:** 754
 
 ## Classification Coverage
@@ -134,7 +134,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `pull_objects_export.py` | - copy the orrery's objects export into the gallery, and record the SHA it came from. (105 lines) |
 | `scene_card.py` | - a SCENE: a shared link from the Solar System room kept as a card, made by the gallery editor's New Scene window (L-519, Featured's rethink). (337 lines) |
 | `serve_gallery.py` | - serve this repo over http://localhost and open the assembler dev page in a browser. (107 lines) |
-| `surface_words.py` | - carry the planets', Earth's and the Sun's surfaces' words from the orrery to the website, and keep the record the website's check reads (L-558, the folds after Mars: the second pass's first build, seven planets' surfaces). (721 lines) |
+| `surface_words.py` | - carry the planets', Earth's and the Sun's surfaces' words from the orrery to the website, and keep the record the website's check reads (L-558, the folds after Mars: the second pass's first build, seven planets' surfaces). (725 lines) |
 | `sweep_report.py` | Which cards sweep on a phone in portrait, and why. (152 lines) |
 | `test_artifact1_earth.py` | Artifact 1 (Earth alone) end-to-end, CPython side. (164 lines) |
 | `test_drawer_places.py` | - checks tools/drawer_places.py, the logic behind the gallery editor's drawer tree and its Places list (L-519 part 2, Featured's rethink), without opening the editor. (333 lines) |

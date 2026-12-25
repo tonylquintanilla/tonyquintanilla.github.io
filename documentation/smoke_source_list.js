@@ -59,6 +59,9 @@
 // not cut inside a quotation (CITATION_CASES). Two breaks planted.
 // Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600): nor is a
 // paragraph; a text cut inside a quotation is planted both ways.
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610): a paragraph is,
+// each sentence in its own quotation marks; a citation still is not. Three
+// breaks planted.
 
 "use strict";
 const fs = require("fs");
@@ -122,14 +125,17 @@ const SENTENCE_CASES = [
    ["JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -31.", "Positions measured from the Sun's center."]],
   ["the value drawn is 1.5 AU, near 2.5 R_E. not a sentence end before a small letter",
    ["the value drawn is 1.5 AU, near 2.5 R_E. not a sentence end before a small letter"]],
-  // L-600: a paragraph is not cut inside a quotation either.
+  // L-610: a paragraph's quotation of two sentences is two bullets, each in
+  // its own quotation marks.
   ["Phoebe goes the other way. NASA: \"It is dark. It is small.\" It was found in 1899.",
-   ["Phoebe goes the other way.", "NASA: \"It is dark. It is small.\"", "It was found in 1899."]],
+   ["Phoebe goes the other way.", "NASA: \"It is dark.\"", "\"It is small.\"", "It was found in 1899."]],
+  ["\"One. Two. Three.\" Four.", ["\"One.\"", "\"Two.\"", "\"Three.\"", "Four."]],
+  ["The Sun is 12\" wide here. It is small.", ["The Sun is 12\" wide here.", "It is small."]],
   ["", []],
 ];
 
-// L-588: [citation, its lines]. A quotation, a title or a source's own
-// words, is not cut inside, in a citation or (L-600) in a paragraph.
+// L-588: [citation, its lines]. A quotation in a citation, a title or the
+// words it rests on, is not cut inside.
 const CITATION_CASES = [
   ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1",
    ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1"]],
@@ -147,8 +153,6 @@ function runCases(GS) {
         bad.push("the lines of the citation " + JSON.stringify(text.slice(0, 60)) + ": got " + JSON.stringify(got));
       }
     }
-    const asWords = GS.sentences(CITATION_CASES[0][0]).length;
-    if (asWords !== 1) { bad.push("a paragraph is cut inside a quotation: " + asWords + " sentences, not 1"); }
   }
   if (typeof GS.sentences === "function") {
     for (const [text, want] of SENTENCE_CASES) {
@@ -196,9 +200,11 @@ const BREAKS = [
   ["a sentence cut at a journal's abbreviated name",
    "    if (JOURNAL_WORDS.indexOf(w) >= 0) return false;", ""],
   ["a text cut inside a quotation, at the mark that ends its first sentence",
-   "      if (count(before, '\"') % 2 === 1 &&", "      if (false &&"],
-  ["a quotation kept whole in a citation only",
-   "  function sentences(text) {", "  function sentences(text, quotesWhole) {\n    if (!quotesWhole) { text = String(text || \"\").split('\"').join(\"'\"); }"],
+   "      var opens = (count(before, '\"') + (inside ? 1 : 0)) % 2 === 1 &&", "      var opens = false &&"],
+  ["a citation's title cut in two",
+   "      if (opens && quotesWhole) continue;\n", ""],
+  ["a paragraph's quotation kept in one bullet",
+   "      if (opens && quotesWhole) continue;", "      if (opens) continue;"],
   ["an address keeps the sentence's full stop",
    "if (\".,;:!?'\\\"\".indexOf(last) >= 0)", "if (false)"],
   ["the list ignores the served citations",
@@ -314,13 +320,21 @@ if (page.indexOf('"Source: " + grp.source') >= 0) fail("interactive.html still p
       Object.keys(o).forEach(k => { if (k.charAt(0) !== "_") walk(o[k], at.concat([k])); });
     }
   })(config, []);
+  // L-610: a citation is cut by its own rule; and a paragraph cut inside a
+  // quotation joins back once the marks added at the cut are taken out.
   let cut = 0, pieces = 0;
+  const quoted = [];
   texts.forEach(([where, text]) => {
-    const ss = GS.sentences(text);
+    const cite = /(^|\/)(source|text)$/.test(where);
+    const ss = cite ? GS.sourceBullets([{ label: null, text: text, note: null }]).map(b => b.text) : GS.sentences(text);
+    const bare = s => s.split('"').join("");
     pieces += ss.length;
     if (ss.length > 1) cut++;
-    if (ss.join(" ").replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) {
-      fail("the sentences of " + where + " do not join back to it");
+    const joined = ss.join(" ").replace(/\s+/g, " "), whole = text.trim().replace(/\s+/g, " ");
+    if (joined !== whole) {
+      if (cite || bare(joined) !== bare(whole)) { fail("the sentences of " + where + " do not join back to it"); }
+      else { quoted.push(where); }
+      ss.forEach(s => { if ((s.split('"').length - 1) % 2) { fail("a bullet of " + where + " has a quotation mark open: " + JSON.stringify(s)); } });
     }
     ss.forEach((s, i) => {
       if (i > 0 && /^[a-z]/.test(s)) fail("a sentence of " + where + " starts with a small letter: " + JSON.stringify(s.slice(0, 60)));
@@ -328,6 +342,8 @@ if (page.indexOf('"Source: " + grp.source') >= 0) fail("interactive.html still p
   });
   console.log("  served texts: " + texts.length + ", " + cut + " cut into " +
               "more than one sentence, " + pieces + " sentences in all");
+  console.log("  a quotation cut in two, each in its own marks: " + quoted.map(w => {
+    const p = w.split("/"); return p[0] === "objects" ? config.objects[+p[1]].slug : w; }).join(", "));
   if (texts.length < 100 || cut < 50) fail("too few served texts were cut (" + texts.length + ", " + cut + "): is the walk reading the config?");
 })();
 [["function sunSentenceList(parent, text)", "the page has no sentence list"],

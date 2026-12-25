@@ -99,6 +99,10 @@ surface's color; and it gives the chromosphere its color, its cross's
 border and its color's source (COLORED). The record holds the two lists
 and the two colors, and the comparison holds the served config to the
 orrery's in all of it. What a planet's surface carries is unchanged.
+Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610): every
+planet's surface carries its box's list of sources too, so its i panel
+gives one for every sentence; the record holds all ten lists, Pluto's as
+waiting, and each surface's color.
 Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600): no code; every
 figure from 1,000 up is now {key}, so {key_plain} is left to the smaller
 and to Mars's three equator radii.
@@ -308,10 +312,11 @@ def record_of(got):
         }
         if p in WAITING:
             planets[p]["waiting"] = WAITING[p]
-        if p in HELD:    # L-588: and where it is served, its list, its color
+        # L-588, and L-610 for the planets: its list of sources, its color.
+        planets[p]["sources"] = entry["sources"]
+        planets[p]["color"] = entry["color"]
+        if p in HELD:    # L-588: and where it is served
             planets[p]["group"] = HELD[p][0]
-            planets[p]["sources"] = entry["sources"]
-            planets[p]["color"] = entry["color"]
     return {
         "_comment": ("Written by tools/surface_words.py --record from the "
                      "orrery's own modules (L-558). The sentences of each "
@@ -539,9 +544,8 @@ def drawn_like(got):
     out = []
     for planet in ALL_SERVED:
         entry = got["planets"][planet]
-        want = {"color": entry["color"], "info_border": entry["info_border"]}
-        if planet in HELD:
-            want["source_items"] = items_of(entry["sources"] or [])
+        want = {"color": entry["color"], "info_border": entry["info_border"],
+                "source_items": items_of(entry["sources"] or [])}
         out.append((place_of(planet, entry), want))
     for place in COLORED:
         c = got["colored"][place[2]]

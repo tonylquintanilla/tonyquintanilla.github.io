@@ -6530,6 +6530,9 @@ async function ssFoldsAtOpening() {
     if (roomViewsLineBody) {
         await roomViewsOpen(!!(ssScene && ssScene.linkRows));
     }
+    // L-610: a shared link opens with no view pressed, and its planet's
+    // panel holds the surface's words too, now that the buttons are up.
+    if (roomViews && !roomViewKey) { renderSunDrawer(); }
 }
 
 // ====================================================================
@@ -6701,9 +6704,13 @@ function roomViewSet(key, opening) {
             return viewFrame(Math.max(r, roomViewLineR()), true);
         })
         .then(function () {
+            if (!opening && !roomViewsSunOwn()) { sunFocusIdx = ssIndex(roomViewCentre()); }
             renderSunDrawer();
             sceneAddressWrite();
         })
+        // L-610: a press speaks for the planet, so the i panel is the
+        // planet's again, though Go To had taken it to a row (the Sun's
+        // room was not asked about and keeps its focus).
         // L-597: a press opens the surface's box; the opening and Reset do not.
         .then(function () { return opening ? null : roomViewSurfaceShow(); });
 }
@@ -6716,18 +6723,45 @@ function roomViewSet(key, opening) {
 // roomViewBoxText. One tap on the picture closes it, as any box. None
 // served, nothing opens.
 function roomViewSurfaceShow() {
-    const world = roomViews && roomViews.steps[0];
-    const key = world && world.drawn && world.drawn[0];
+    const key = roomViewSurfaceKey();
     // L-596: a World that names no shell (the Pluto system's) opens the
     // body's own row, whose box is the one in three parts.
     if (!key) {
         const i = ssIndex(roomViewCentre());
         return i >= 0 ? sunLabelShow(i) : null;
     }
-    const rows = roomViewRows().map(roomViewRow).filter(function (row) {
+    const rows = roomViewSurfaceRows(key);
+    return rows.length ? sunLabelShow(rows[0].i, null, "view") : null;
+}
+
+// The surface's shell key, the World step's first drawn; and its rows here.
+function roomViewSurfaceKey() {
+    const world = roomViews && roomViews.steps[0];
+    const key = world && world.drawn && world.drawn[0];
+    return key || null;
+}
+function roomViewSurfaceRows(key) {
+    return roomViewRows().map(roomViewRow).filter(function (row) {
         return row && row.shellKey === key;
     });
-    return rows.length ? sunLabelShow(rows[0].i) : null;
+}
+
+// L-610 (Tony's ruling B of Dec 24, 2026, all planets: "so basically this
+// is a special view with a unique text box set and i panel."): A PLANET'S
+// LINE SPEAKS FOR THE PLANET. While a planet is in the middle with its
+// three buttons up, the box a button opens is titled with the planet's
+// name (sunLabelRefresh) and the planet's i panel holds its surface's
+// words and sources after its own (renderSunInfo). The surface's own row,
+// a tap on the globe and Go To the surface stay "Mars: Crust". This gives
+// the planet's surface row for the planet's own row, or null: for any
+// other row, with the buttons gone, in the Sun's room (not asked about),
+// and for the Pluto system, whose own row already holds its three parts.
+function roomViewLineSurface(grp) {
+    const key = roomViewSurfaceKey();
+    if (!grp || !key || !ssDrawer || roomViewsGone || !roomViewsOnNow() ||
+        roomViewsSunOwn() || grp.key !== roomViewCentre()) { return null; }
+    const rows = roomViewSurfaceRows(key);
+    return rows.length && sunGroups[rows[0].i].measure ? sunGroups[rows[0].i] : null;
 }
 
 // L-578, decision D of the Sun's survey (Tony, Dec 11, "my ruling of Dec 9
@@ -9578,7 +9612,7 @@ const SUN_LABEL_BAND_LINES = 21;
 const SUN_LABEL_BUFFER_LINES = 2;
 let sunLabelGroup = -1;     // the drawer group whose label is up, or -1
 let sunLabelTrace = -1;     // L-497: the trace a tap or a pointer opened it on, or -1
-let sunLabelBy = "";        // L-497: "pointer" when a resting mouse opened it
+let sunLabelBy = "";        // L-497: "pointer" when a resting mouse opened it; L-610: "view", a view's button
 let sunLabelApplied = "";   // group and anchoring last sent, to skip repeats
 let sunLabelBound = false;
 
@@ -9687,7 +9721,8 @@ function sunLabelRelayout(sceneAnns, pageAnns) {
 }
 
 // `ti` (L-497): the trace a tap or a resting pointer landed on, or none
-// for the drawer's name and Go To; `by` is "pointer" for a resting mouse.
+// for the drawer's name and Go To; `by` is "pointer" for a resting mouse,
+// "view" for one of the three buttons (L-610).
 function sunLabelShow(k, ti, by) {
     // L-529: in an encounter a box opened by any route (a tap, the
     // drawer's Go To) pauses the player, so its figures stay the frame's.
@@ -9724,8 +9759,12 @@ function sunLabelRefresh() {
     // L-578: in the Earth room, cut to the view's depth (roomViewBoxText).
     // L-597: the short box where the row serves one (sunLabelWords).
     const words = sunLabelWords(m);
+    // L-610: a box a view's button opened is titled with the planet's name.
+    const planet = sunLabelBy === "view" && !roomViewsSunOwn()
+        ? sunGroups[ssIndex(roomViewCentre())] : null;
+    const titled = planet ? words.replace(/^<b>.*?<\/b>/, "<b>" + planet.name + "</b>") : words;
     const box = {
-        text: sunLabelWrap(words, SUN_LABEL_WRAP_CHARS),
+        text: sunLabelWrap(titled, SUN_LABEL_WRAP_CHARS),
         // Fully opaque (Tony, 2026-11-07, night): the axes drawn behind
         // no longer show through the words. It was 0.95.
         align: "left", bgcolor: "rgb(17, 24, 39)",
@@ -12170,20 +12209,13 @@ function renderSunInfo(grp) {
     const opening = box.lastChild;
     // L-558 (the brief's schema, Half 2): a surface's words in three
     // parts, each under its heading, the headings the renderers' one copy.
-    const parts = (grp.measure && window.GalleryFeatures &&
-                   Array.isArray(GalleryFeatures.SURFACE_PARTS))
-        ? GalleryFeatures.SURFACE_PARTS : null;
-    if (parts) {
-        parts.forEach(function (part) {
-            const words = grp[part[0]];
-            if (typeof words !== "string" || !words) { return; }
-            const h = document.createElement("div");
-            h.className = "info-focus-part";
-            h.textContent = part[1];
-            box.appendChild(h);
-            sunSentenceList(box, words);
-        });
-    } else if (grp.about) { sunSentenceList(box, grp.about); }
+    if (sunSurfaceParts(box, grp)) { /* printed */ }
+    else if (grp.about) { sunSentenceList(box, grp.about); }
+    // L-610: a planet's line, its buttons up: the planet's own text, then
+    // its surface's three parts whole, then the links and sources of both.
+    const surface = roomViewLineSurface(grp);
+    const ownEnd = box.lastChild;
+    if (surface) { sunSurfaceParts(box, surface); }
 
     if (!grp.link) {
         // A blind spot announces. A shell with no link on file says so
@@ -12200,12 +12232,14 @@ function renderSunInfo(grp) {
         // in the Sun and Earth rooms has a link, so this changes nothing
         // there.)
     }
-    for (let i = 0; grp.link && i < grp.link.length; i++) {
+    const links = (grp.link || []).concat(((surface && surface.link) || [])
+        .filter(function (u) { return (grp.link || []).indexOf(u) < 0; }));
+    for (let i = 0; i < links.length; i++) {
         const a = document.createElement("a");
-        a.href = grp.link[i];
+        a.href = links[i];
         a.target = "_blank";
         a.rel = "noopener";
-        a.textContent = sunLinkLabel(grp.link[i]);
+        a.textContent = sunLinkLabel(links[i]);
         box.appendChild(a);
     }
     // L-291 step 3: the served source string, read off the trace's meta
@@ -12221,6 +12255,11 @@ function renderSunInfo(grp) {
     // orrery's, word for word; the website's own words about it are the
     // served source_note.
     const srcs = GallerySources.panelSources(grp);
+    if (surface) {
+        GallerySources.panelSources(surface).items.forEach(function (s) {
+            if (!srcs.items.some(function (x) { return x.text === s.text; })) { srcs.items.push(s); }
+        });
+    }
     if (srcs.items.length) {
         const sh = document.createElement("div");
         sh.className = "info-focus-empty";
@@ -12260,6 +12299,26 @@ function renderSunInfo(grp) {
     if (grp.note) { sunSentenceList(box, grp.note); }   // L-487
     sunReportLink(box, grp);   // L-458
     sunInfoBoxLines(grp, box, opening);   // L-558, Dec 17; L-597, after the class
+    if (surface) { sunInfoBoxLines(surface, box, ownEnd); }   // L-610: its radius line
+}
+
+// A surface's words in three parts, each under its heading; false, and
+// nothing printed, for a row that serves none.
+function sunSurfaceParts(box, grp) {
+    const parts = (grp.measure && window.GalleryFeatures &&
+                   Array.isArray(GalleryFeatures.SURFACE_PARTS))
+        ? GalleryFeatures.SURFACE_PARTS : null;
+    if (!parts) { return false; }
+    parts.forEach(function (part) {
+        const words = grp[part[0]];
+        if (typeof words !== "string" || !words) { return; }
+        const h = document.createElement("div");
+        h.className = "info-focus-part";
+        h.textContent = part[1];
+        box.appendChild(h);
+        sunSentenceList(box, words);
+    });
+    return true;
 }
 
 // L-558 (Tony, Dec 17, 2026: "the i panel should consistently hold all the
@@ -12293,8 +12352,10 @@ function sunInfoBoxLines(grp, box, head) {
     // the panel opens with it a sentence to a bullet, so a bullet whose
     // every sentence is already printed is not printed again.
     const parts = window.RoomViews && RoomViews.hasOwnParts(t.meta) ? t.meta.box_parts : null;
+    // L-610: a quotation the panel cut in two, each half in its own marks,
+    // is printed too, though the box holds it as one bullet.
     const said = function (s) {
-        return parts && window.GallerySources
+        return window.GallerySources && (parts || GallerySources.sentences(s).join(" ") !== s)
             ? GallerySources.sentences(s).every(function (x) { return has.indexOf(x) >= 0; })
             : has.indexOf(s) >= 0;
     };

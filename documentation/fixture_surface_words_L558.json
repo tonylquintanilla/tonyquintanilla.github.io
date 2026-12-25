@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "092c265cdcffb7f8aade566f0a0062f4c18770c4",
+ "orrery_sha": "739eb9a3b8d5932dadc02fb5d47f76ff0d54d5b4",
  "headings": [
   "What we see",
   "What we measure",
@@ -41,7 +41,40 @@
      5,
      7
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Mercury: Facts\"",
+     "url": "https://science.nasa.gov/mercury/facts/",
+     "color": false
+    },
+    {
+     "text": "NASA Photojournal PIA12083, \"Mapping Mercury's Crust\", 2009",
+     "url": "https://science.nasa.gov/photojournal/mapping-mercurys-crust/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "Padovan, S., Wieczorek, M.A., Margot, J.-L., Tosi, N. and Solomon, S.C. 2015, \"Thickness of the crust of Mercury from geoid-to-topography ratios\", Geophysical Research Letters: average crustal thickness 35 +/- 18 km, from MESSENGER's gravity and topography over the northern hemisphere",
+     "url": "https://academiccommons.columbia.edu/doi/10.7916/d8-mnga-mm14",
+     "color": false
+    },
+    {
+     "text": "Beuthe, M. et al. 2020, \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km",
+     "url": "https://arxiv.org/abs/2011.15066",
+     "color": false
+    },
+    {
+     "text": "European Space Agency, \"Science with BepiColombo\"",
+     "url": "https://sci.esa.int/web/bepicolombo/-/59928-science-with-bepicolombo",
+     "color": false
+    }
+   ],
+   "color": "rgb(128, 128, 128)"
   },
   "venus": {
    "key": "crust",
@@ -77,7 +110,80 @@
      9,
      10
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Venus: Facts\"",
+     "url": "https://science.nasa.gov/venus/venus-facts/",
+     "color": false
+    },
+    {
+     "text": "Taylor, F. W., Svedhem, H. and Head, J. W. (2018), \"Venus: The Atmosphere, Climate, Surface, Interior and Near-Space Environment of an Earth-Like Planet\", Space Science Reviews 214",
+     "url": "https://link.springer.com/article/10.1007/s11214-018-0467-8",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Venus's mean radius, 6051.8 +/- 1.0 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "NASA Planetary Data System, the Magellan topography data set's catalog",
+     "url": "https://pds.nasa.gov/data/mgn-v-rss-5-gravity-l2-v1.0/mg_5201/CATALOG/TOPODS.CAT",
+     "color": false
+    },
+    {
+     "text": "NMSU Planetary Atmosphere's Datasets, \"Venus Temperature and Pressure\", lowest row of the Pioneer Venus sounder probe's table: 730.9 K at 92.16 bar, from Seiff, A. et al. 1980, \"Measurements of Thermal Structure and Thermal Contrasts in the Atmosphere of Venus and Related Dynamical Observations: Results from the Four Pioneer Venus Probes\", Journal of Geophysical Research 85",
+     "url": "https://atmos.nmsu.edu/planetary_datasets/venus_temppres.html",
+     "color": false
+    },
+    {
+     "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf",
+     "color": false
+    },
+    {
+     "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+     "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4",
+     "color": false
+    },
+    {
+     "text": "NOAA JetStream, \"Air Pressure\"",
+     "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+     "color": false
+    },
+    {
+     "text": "James, P.B., Zuber, M.T. and Phillips, R.J. 2013, \"Crustal thickness and support of topography on Venus\", Journal of Geophysical Research: Planets: a mean crustal thickness of 8 to 25 km",
+     "url": "https://dspace.mit.edu/handle/1721.1/85638",
+     "color": false
+    },
+    {
+     "text": "NASA, \"NASA's Magellan Data Reveals Volcanic Activity on Venus\", 2023",
+     "url": "https://www.nasa.gov/solar-system/nasas-magellan-data-reveals-volcanic-activity-on-venus/",
+     "color": false
+    },
+    {
+     "text": "Sulcanese, D., Mitri, G. and Mastrogiuseppe, M. (2024), \"Evidence of ongoing volcanic activity on Venus revealed by Magellan radar\", Nature Astronomy 8",
+     "url": "https://www.nature.com/articles/s41550-024-02272-1",
+     "color": false
+    },
+    {
+     "text": "Bhiravarasu, S. S. and others (2026), \"Challenges to detecting present-day volcanism on Venus\", Nature Astronomy 10",
+     "url": "https://doi.org/10.1038/s41550-026-02832-7",
+     "color": false
+    },
+    {
+     "text": "Sulcanese, D., Mitri, G. and Mastrogiuseppe, M. (2026), \"Reply to: Challenges to detecting present-day volcanism on Venus\", Nature Astronomy 10",
+     "url": "https://doi.org/10.1038/s41550-026-02833-6",
+     "color": false
+    },
+    {
+     "text": "Bjonnes, E. E. and others (2012), \"Equilibrium resurfacing of Venus: Results from new Monte Carlo modeling and implications for Venus surface histories\", Icarus 217",
+     "url": "https://www.d.umn.edu/dees/research/planetaryLab/documents/BjonnesEtAlMonteCarloVenus.Icarus2012.pdf",
+     "color": false
+    }
+   ],
+   "color": "rgb(255, 255, 224)"
   },
   "mars": {
    "key": "crust",
@@ -120,7 +226,60 @@
      4,
      5
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Mars: Facts\"",
+     "url": "https://science.nasa.gov/mars/facts/",
+     "color": false
+    },
+    {
+     "text": "Smith, D. E. and others (1999), \"The Global Topography of Mars and Implications for Surface Evolution\", Science 284",
+     "url": "https://authors.library.caltech.edu/52119",
+     "color": false
+    },
+    {
+     "text": "JPL image page PIA00408, \"Tharsis\", 1998",
+     "url": "https://www.jpl.nasa.gov/images/pia00408-tharsis/",
+     "color": false
+    },
+    {
+     "text": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Mars row: mean radius 3389.50 +/- 0.2 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22)",
+     "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+     "color": false
+    },
+    {
+     "text": "Smith, D.E. et al. 2001, \"Mars Orbiter Laser Altimeter: Experiment summary after the first year of global mapping of Mars\", Journal of Geophysical Research: models of Mars's topography and shape with vertical and radial accuracies of about 1 m",
+     "url": "https://authors.library.caltech.edu/27881",
+     "color": false
+    },
+    {
+     "text": "NASA Planetary Data System, Geosciences Node, Mars Global Surveyor MOLA Precision Experiment Data Record catalog: the radius of Mars at the equator varies from 3390.219 to 3411.522 km, with mean 3396.195 km",
+     "url": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-iegdr-l3-v2/mgsl_2xxx/catalog/pedrds.cat",
+     "color": false
+    },
+    {
+     "text": "Connerney, J. E. P. and others (2001), \"The Global Magnetic Field of Mars and Implications for Crustal Evolution\"",
+     "url": "https://mgs-mager.gsfc.nasa.gov/publications/grl_28_connerney/grl_28_connerney_paper.html",
+     "color": false
+    },
+    {
+     "text": "NASA, \"First 3-D Map of Mars Magnetic Topology\", 2017",
+     "url": "https://science.nasa.gov/wp-content/uploads/2023/05/NuggetFirst3_DMapofMarsMagneticTopology20171013.pdf",
+     "color": false
+    },
+    {
+     "text": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: beneath InSight's landing site, 20 +/- 5 km if the second interface is the crust's base, 39 +/- 8 km if the third is",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/34437117/",
+     "color": false
+    },
+    {
+     "text": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: the average thickness of the martian crust lies between 24 and 72 km",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/34437117/",
+     "color": false
+    }
+   ],
+   "color": "rgb(188, 39, 50)"
   },
   "jupiter": {
    "key": "one_bar_level",
@@ -173,7 +332,95 @@
      10,
      11
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Jupiter Facts\"",
+     "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf",
+     "color": false
+    },
+    {
+     "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+     "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4",
+     "color": false
+    },
+    {
+     "text": "NOAA JetStream, \"Air Pressure\"",
+     "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+     "color": false
+    },
+    {
+     "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: the Galileo probe's 166.1 +/- 0.8 K at 1 bar, in one of Jupiter's dry spots (from Seiff et al. 1998)",
+     "url": "https://arxiv.org/abs/2302.07656",
+     "color": false
+    },
+    {
+     "text": "Guillot, T. 2005, \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences: corrected helium ratios raise Jupiter's 1 bar temperature by about 5 K",
+     "url": "https://arxiv.org/abs/astro-ph/0502068",
+     "color": false
+    },
+    {
+     "text": "IAU 2015 Resolution B3 -- nominal jovian equatorial radius at the 1 bar level, 71 492 +/- 4 km",
+     "url": "https://arxiv.org/abs/1605.09788",
+     "color": false
+    },
+    {
+     "text": "IAU 2015 Resolution B3 -- nominal jovian polar radius at the 1 bar level, 66 854 +/- 10 km",
+     "url": "https://arxiv.org/abs/1605.09788",
+     "color": false
+    },
+    {
+     "text": "Militzer, B. and others (2022), \"Juno Spacecraft Measurements of Jupiter's Gravity Imply a Dilute Core\", Planetary Science Journal 3",
+     "url": "https://iopscience.iop.org/article/10.3847/PSJ/ac7ec8",
+     "color": false
+    },
+    {
+     "text": "Lindal, G.F. et al. 1981, \"The atmosphere of Jupiter: an analysis of the Voyager radio occulation measurements\", Journal of Geophysical Research 86: at the 1000-mbar level, 165 +/- 5 K",
+     "url": "https://earthref.org/ERR/27971/",
+     "color": false
+    },
+    {
+     "text": "JPL GENESIS, \"Background\": what radio occultations are",
+     "url": "https://genesis.jpl.nasa.gov/background",
+     "color": false
+    },
+    {
+     "text": "Atreya, S.K. and Wong, A.-S. 2005, \"Coupled clouds and chemistry of the giant planets -- a case for multiprobes\": the Galileo probe's nephelometer found tenuous cloud layers at 1.3, 1.6 and 0.55 bar (Ragent et al. 1998)",
+     "url": "https://public.websites.umich.edu/~atreya/Chapters/2005_JovianCloud_Multiprobes.pdf",
+     "color": false
+    },
+    {
+     "text": "Seiff, A. et al. 1998, \"Thermal structure of Jupiter's atmosphere near the edge of a 5-um hot spot in the north equatorial belt\", Journal of Geophysical Research 103: the Galileo probe's deep atmosphere reached 429 K at 22 bars",
+     "url": "https://earthref.org/ERR/61065/",
+     "color": false
+    },
+    {
+     "text": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level",
+     "url": "https://arxiv.org/abs/1103.3450",
+     "color": false
+    },
+    {
+     "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: a reassessment of Voyager 1's radio occultation gives 170.3 +/- 3.8 K and 167.3 +/- 3.8 K at 1 bar",
+     "url": "https://arxiv.org/abs/2302.07656",
+     "color": false
+    },
+    {
+     "text": "Irwin, P. G. J. and others (2025), \"Clouds and Ammonia in the Atmospheres of Jupiter and Saturn Determined From a Band-Depth Analysis of VLT/MUSE Observations\", JGR Planets",
+     "url": "https://ora.ox.ac.uk/objects/uuid:f781e0b0-545d-4719-881e-a71dc4e441ce/files/rrj430664b",
+     "color": false
+    }
+   ],
+   "color": "rgb(255, 255, 235)"
   },
   "saturn": {
    "key": "one_bar_level",
@@ -232,7 +479,90 @@
      3,
      4
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Saturn: Facts\"",
+     "url": "https://science.nasa.gov/saturn/facts/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf",
+     "color": false
+    },
+    {
+     "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+     "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4",
+     "color": false
+    },
+    {
+     "text": "NOAA JetStream, \"Air Pressure\"",
+     "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+     "color": false
+    },
+    {
+     "text": "Miguel, Y. and Vazan, A. (2023), \"Interior and Evolution of the Giant Planets\", a review",
+     "url": "https://arxiv.org/abs/2302.07656",
+     "color": false
+    },
+    {
+     "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+     "url": "https://arxiv.org/abs/astro-ph/0502068",
+     "color": false
+    },
+    {
+     "text": "Fletcher, L. N. and others (2015), \"Saturn's seasonally changing atmosphere: thermal structure, composition and aerosols\"",
+     "url": "https://arxiv.org/abs/1510.05690",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's polar radius at the one-bar surface, 54364 +/- 10 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "Nettelmann, N. et al. 2013, \"Saturn layered structure and homogeneous evolution models with different EOSs\": 135 K at the 1 bar level, from Voyager's radio occultation (Lindal et al. 1985)",
+     "url": "https://arxiv.org/abs/1304.4707",
+     "color": false
+    },
+    {
+     "text": "JPL GENESIS, \"Background\": what radio occultations are",
+     "url": "https://genesis.jpl.nasa.gov/background",
+     "color": false
+    },
+    {
+     "text": "Atreya, S. K. and others (2024), \"The Origin and Evolution of Saturn: A Post-Cassini Perspective\"",
+     "url": "https://arxiv.org/abs/2205.06914",
+     "color": false
+    },
+    {
+     "text": "Fortney, J. J. and others (2023), \"Saturn's Interior After the Cassini Grand Finale\", a review",
+     "url": "https://arxiv.org/abs/2304.09215",
+     "color": false
+    },
+    {
+     "text": "Militzer, B. et al. 2019, \"Models of Saturn's Interior Constructed with Accelerated Concentric Maclaurin Spheroid Method\": 142.7 K at 1 bar",
+     "url": "https://arxiv.org/abs/1905.08907",
+     "color": false
+    },
+    {
+     "text": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level",
+     "url": "https://arxiv.org/abs/1103.3450",
+     "color": false
+    }
+   ],
+   "color": "rgb(210, 180, 140)"
   },
   "uranus": {
    "key": "one_bar_level",
@@ -288,7 +618,85 @@
      5,
      6
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Uranus: Facts\"",
+     "url": "https://science.nasa.gov/uranus/facts/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf",
+     "color": false
+    },
+    {
+     "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+     "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4",
+     "color": false
+    },
+    {
+     "text": "NOAA JetStream, \"Air Pressure\"",
+     "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+     "color": false
+    },
+    {
+     "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune",
+     "url": "https://arxiv.org/abs/2302.07656",
+     "color": false
+    },
+    {
+     "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+     "url": "https://arxiv.org/abs/astro-ph/0502068",
+     "color": false
+    },
+    {
+     "text": "Fletcher, L.N. 2021, \"The Atmosphere of Uranus\", Oxford Research Encyclopedia of Planetary Science: hydrogen sulfide ice forms an important cloud deck near 2-4 bars",
+     "url": "https://arxiv.org/abs/2105.06377",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's equatorial radius at the one-bar surface, 25559 +/- 4 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's polar radius at the one-bar surface, 24973 +/- 20 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "JPL GENESIS, \"Background\": what radio occultations are",
+     "url": "https://genesis.jpl.nasa.gov/background",
+     "color": false
+    },
+    {
+     "text": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: the tropopause, near the 100-mbar level, at 53 +/- 1 K",
+     "url": "https://earthref.org/ERR/30306/",
+     "color": false
+    },
+    {
+     "text": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: a methane cloud layer centered at the 1.2-bar level",
+     "url": "https://earthref.org/ERR/30306/",
+     "color": false
+    },
+    {
+     "text": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar",
+     "url": "https://arxiv.org/abs/1407.2120",
+     "color": false
+    },
+    {
+     "text": "Helled, R. (2025), \"Ice Giants\", a review",
+     "url": "https://arxiv.org/abs/2504.18219",
+     "color": false
+    }
+   ],
+   "color": "rgb(173, 216, 230)"
   },
   "neptune": {
    "key": "one_bar_level",
@@ -329,7 +737,90 @@
      3,
      8
     ]
-   }
+   },
+   "sources": [
+    {
+     "text": "NASA, \"Neptune: Facts\"",
+     "url": "https://science.nasa.gov/neptune/neptune-facts/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf",
+     "color": false
+    },
+    {
+     "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+     "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4",
+     "color": false
+    },
+    {
+     "text": "NOAA JetStream, \"Air Pressure\"",
+     "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+     "color": false
+    },
+    {
+     "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune",
+     "url": "https://arxiv.org/abs/2302.07656",
+     "color": false
+    },
+    {
+     "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+     "url": "https://arxiv.org/abs/astro-ph/0502068",
+     "color": false
+    },
+    {
+     "text": "NASA, \"Neptune's Disappearing Clouds Linked to the Solar Cycle\"",
+     "url": "https://science.nasa.gov/missions/hubble/neptunes-disappearing-clouds-linked-to-the-solar-cycle/",
+     "color": false
+    },
+    {
+     "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Neptune's equatorial radius at the one-bar surface, 24764 +/- 15 km",
+     "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+     "color": false
+    },
+    {
+     "text": "Lindal, G.F. et al. 1990, \"The atmosphere of Neptune: Results of radio occultation measurements with the Voyager 2 spacecraft\", Geophysical Research Letters 17: the 1 bar surface's polar radius, 24,341 +/- 30 km",
+     "url": "https://earthref.org/ERR/11978/",
+     "color": false
+    },
+    {
+     "text": "JPL GENESIS, \"Background\": what radio occultations are",
+     "url": "https://genesis.jpl.nasa.gov/background",
+     "color": false
+    },
+    {
+     "text": "Hammel, H.B. et al. 1989, \"Neptune's wind speeds obtained by tracking clouds in Voyager images\": from 20 meters per second eastward to 325 meters per second westward, computed with respect to the 16.05-hour radio period",
+     "url": "https://ntrs.nasa.gov/citations/19890067149",
+     "color": false
+    },
+    {
+     "text": "Movshovitz, N. and Fortney, J. J. (2022), \"The Promise and Limitations of Precision Gravity: Application to the Interior Structure of Uranus and Neptune\"",
+     "url": "https://arxiv.org/abs/2203.13221",
+     "color": false
+    },
+    {
+     "text": "Irwin, P.G.J. et al. 2022, \"Hazy blue worlds: A holistic aerosol model for Uranus and Neptune, including Dark Spots\": a thin layer of methane ice particles at about 0.2 bar on Neptune",
+     "url": "https://arxiv.org/abs/2201.04516",
+     "color": false
+    },
+    {
+     "text": "Irwin, P.G.J. et al. 2019, \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice",
+     "url": "https://arxiv.org/abs/1812.05382",
+     "color": false
+    },
+    {
+     "text": "Helled, R. (2025), \"Ice Giants\", a review",
+     "url": "https://arxiv.org/abs/2504.18219",
+     "color": false
+    }
+   ],
+   "color": "rgb(0, 128, 255)"
   },
   "earth": {
    "key": "crust",
@@ -376,7 +867,6 @@
      7
     ]
    },
-   "group": "earth_interior",
    "sources": [
     {
      "text": "NASA, \"Facts About Earth\"",
@@ -464,7 +954,8 @@
      "color": false
     }
    ],
-   "color": "rgb(70, 120, 160)"
+   "color": "rgb(70, 120, 160)",
+   "group": "earth_interior"
   },
   "sun": {
    "key": "photosphere",
@@ -507,7 +998,6 @@
      7
     ]
    },
-   "group": "sun_structures",
    "sources": [
     {
      "text": "University of Colorado, JILA, \"What color is the Sun?\": the color of the Sun's light above the atmosphere, as a screen shows it",
@@ -605,7 +1095,8 @@
      "color": false
     }
    ],
-   "color": "rgb(255, 242, 239)"
+   "color": "rgb(255, 242, 239)",
+   "group": "sun_structures"
   },
   "pluto": {
    "key": "crust",
@@ -641,7 +1132,70 @@
     "It calls a layer that thick implausible."
    ],
    "short": null,
-   "waiting": "L-587 (a feature of a body drawn at another's place)"
+   "waiting": "L-587 (a feature of a body drawn at another's place)",
+   "sources": [
+    {
+     "text": "NASA, \"Pluto: Facts\"",
+     "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+     "color": false
+    },
+    {
+     "text": "NASA, \"NASA's New Horizons Discovers Frozen Plains in the Heart of Pluto's 'Heart'\", 2015",
+     "url": "https://www.nasa.gov/news-release/nasas-new-horizons-discovers-frozen-plains-in-the-heart-of-plutos-heart/",
+     "color": false
+    },
+    {
+     "text": "White, O. L. and others (2017), \"Geological mapping of Sputnik Planitia on Pluto\", Icarus 287",
+     "url": "https://www.boulder.swri.edu/~layoung/eprint/White+2017_Icarus_287_261.pdf",
+     "color": false
+    },
+    {
+     "text": "Nature's summary of Bertrand, T. and Forget, F. (2016), \"Observed glacier and volatile distribution on Pluto from atmosphere-topography processes\", Nature 540",
+     "url": "https://www.nature.com/articles/nature19337",
+     "color": false
+    },
+    {
+     "text": "International Astronomical Union, \"Pluto Features Given First Official Names\", 2017",
+     "url": "https://www.iau.org/Iau/News/PR2017/pluto-features-first-official-names.aspx",
+     "color": false
+    },
+    {
+     "text": "Keane, J. T. and others (2016), \"Reorientation and faulting of Pluto due to volatile loading within Sputnik Planitia\", Nature 540",
+     "url": "https://doi.org/10.1038/nature20120",
+     "color": false
+    },
+    {
+     "text": "Nimmo, F. et al. 2017, \"Mean radius and shape of Pluto and Charon from New Horizons images\", arXiv 1603.00821: Pluto's mean radius, 1188.3 +/- 1.6 km (two standard deviations), from the edge of Pluto's disk in New Horizons images",
+     "url": "https://arxiv.org/abs/1603.00821",
+     "color": false
+    },
+    {
+     "text": "Moore, J.M. et al. 2016, \"The Geology of Pluto and Charon Through the Eyes of New Horizons\": angular blocks up to 40 km across and 5 km high along the west margin of Sputnik Planitia",
+     "url": "https://arxiv.org/abs/1604.05702",
+     "color": false
+    },
+    {
+     "text": "McKinnon, W.B. et al. 2016, \"Convection in a volatile nitrogen-ice-rich layer drives Pluto's geological vigour\", Nature 534: cells or polygons typically about 10 to 40 kilometres across",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/27251279/",
+     "color": false
+    },
+    {
+     "text": "Trilling, D.E. 2016, \"The Surface Age of Sputnik Planum, Pluto, Must Be Less than 10 Million Years\": an order of magnitude estimate",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4720356/",
+     "color": false
+    },
+    {
+     "text": "NASA Photojournal, \"Pluto's Mysterious, Floating Hills\"",
+     "url": "https://science.nasa.gov/photojournal/plutos-mysterious-floating-hills/",
+     "color": false
+    },
+    {
+     "text": "Nimmo, F. et al. 2016, \"Reorientation of Sputnik Planitia implies a Subsurface Ocean on Pluto\": without an ocean, a nitrogen layer more than 40 km thick",
+     "url": "https://arxiv.org/abs/1903.05574",
+     "color": false
+    }
+   ],
+   "color": "rgb(83, 68, 55)"
   }
  },
  "colored": {

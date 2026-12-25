@@ -57,8 +57,23 @@
 // crust's list in the scene; the crust's box growing like any other row's
 // (a planted copy of gallery/room_views.js).
 //
+// L-610 (Dec 24, 2026): EVERY PLANET'S SURFACE is held to the orrery's list of
+// sources and its color. And A PLANET'S LINE SPEAKS FOR THE PLANET (Tony's
+// ruling B of Dec 24): the seven planets' lines and Earth's room are opened as
+// a visitor opens them, and the i panel is read before any press and after
+// each: the planet's name, its own text, then its surface's three parts whole
+// and to the letter, then its own sources and its surface's; each button's
+// box is titled with the planet's name, its words the surface's in that view.
+// Go To the surface gives the surface's own box and panel ("Mars: Crust"),
+// and a press after it the planet's again. Planted on Mars's line, each
+// caught by name: a panel that stays on the planet's own text; a box still
+// titled "Mars: Crust". The Sun's room and the Pluto system's line are not
+// read here: the Sun was not asked about, and the Pluto system's own row
+// already holds its three parts (walk_line_scenes.js, words).
+//
 // Written December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558).
 // Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588, above).
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610, above).
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const RECORD = path.join("documentation", "fixture_surface_words_L558.json");
@@ -148,6 +163,71 @@ function viewProblems(got, label, r) {
   });
   if (!grew) { out.push(label + "'s room: no other row's box grows, so nothing was compared"); }
   return { problems: out, others: others, grew: grew };
+}
+
+// L-610: a line as it stands: {name, own, parts, sources, title, words, want}.
+const READ_LINE = `(function () {
+  const box = document.getElementById("sun-info-focus"), li = (u) => Array.from(u.querySelectorAll("li")).map(x => x.textContent);
+  const c = sunGroups[ssIndex(roomViewCentre())], out = { name: "", own: [], sources: [], title: null, words: null, want: null };
+  let heads = 0;
+  Array.from(box.children).forEach(function (e) {
+    if (e.classList.contains("info-focus-name")) { out.name = e.textContent; }
+    if (e.classList.contains("info-focus-part")) { heads++; }
+    if (e.tagName === "UL" && !heads) { out.own = out.own.concat(li(e)); }
+    if (e.tagName === "UL") { out.sources = li(e); }
+  });
+  out.said = GallerySources.sentences(c.about || "");
+  out.cited = GallerySources.sourceBullets(GallerySources.panelSources(c).items).map(x => x.text);
+  if (sunLabelGroup >= 0) {
+    const l = sunPlotDiv.layout, flat = (s) => s.replace(/<br[^>]*>/g, " ").replace(/\\s+/g, " ");
+    const a = ((l.scene && l.scene.annotations) || []).concat(l.annotations || []).filter(x => /^<b>/.test(x.text || ""))[0];
+    if (a) {
+      out.title = a.text.replace(/<\\/b>[^]*$/, "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+      out.words = flat(a.text.replace(/^<b>[^]*?<\\/b>/, ""));
+      out.want = flat(sunLabelWords(sunLabelMarker(sunLabelGroup)).replace(/^<b>[^]*?<\\/b>/, ""));
+    }
+  }
+  return JSON.parse(JSON.stringify(out));
+})()`;
+// [problem] of one line, opened as a visitor opens it and each button pressed.
+async function lineProblems(w, slug, name, r, heads, settle) {
+  const d = w.document, out = [], label = name + ": " + r.name;
+  const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); };
+  const said = (at, m) => { out.push(slug + "'s line, " + at + ": " + m); };
+  const panel = function (at) {
+    const s = w.eval(READ_LINE), parts = panelParts(d);
+    if (s.name !== name) { said(at, "the i panel is " + s.name + "'s, not " + name + "'s"); }
+    if (!s.said.length || s.said.some(x => s.own.indexOf(x) < 0)) { said(at, "the panel does not open with " + name + "'s own text"); }
+    if (JSON.stringify(parts.map(g => g.head)) !== JSON.stringify(heads)) {
+      said(at, "the panel stays on " + name + "'s own text: its headings are " + JSON.stringify(parts.map(g => g.head)));
+    }
+    parts.forEach(function (g, i) {
+      if (JSON.stringify(g.ss) !== JSON.stringify(r[PARTS[i]])) { said(at, "under " + g.head + ", not the orrery's sentences"); }
+    });
+    const want = s.cited.concat(r.sources.map(sourceLine));
+    if (JSON.stringify(s.sources) !== JSON.stringify(want)) {
+      said(at, "its sources are not " + name + "'s " + s.cited.length + " lines, then the surface's " + r.sources.length + ": " + s.sources.length + " on the page");
+    }
+    return s;
+  };
+  const press = async function (v, at) {
+    const b = Array.from(d.querySelectorAll("#room-views button")).filter(x => x.textContent === v)[0];
+    if (!b) { said(at, "no " + v + " button"); return; }
+    await click(b);
+    const s = panel(at);
+    if (s.title !== name) { said(at, "the box is titled " + JSON.stringify(s.title) + ", not " + name); }
+    if (!s.words || s.words !== s.want) { said(at, "the box's words are not the surface's in that view"); }
+  };
+  panel("before any press");
+  for (const v of ["World", "Measured", "Everything"]) { await press(v, v); }
+  const gi = w.eval("sunGroups.findIndex(g => g.name === " + JSON.stringify(label) + ")");
+  const row = d.querySelector('#sun-drawer-list .sun-row[data-k="' + gi + '"]');
+  if (!row) { said("Go To", "no row " + label); return out; }
+  await click(row.querySelector(".go"));
+  const g = w.eval(READ_LINE);
+  if (g.title !== label || g.name !== label) { said("Go To " + label, "the box is titled " + JSON.stringify(g.title) + " and the panel " + g.name + "'s, not " + label); }
+  await press("Measured", "Measured after Go To");
+  return out;
 }
 
 (async () => {
@@ -241,6 +321,39 @@ function viewProblems(got, label, r) {
   }
   if (sourceCounts.length) { console.log("sources in the panel: " + sourceCounts.join(", ") + ", each as the orrery lists it"); }
 
+  // L-610: each planet's line, opened as a visitor opens it.
+  const lineOf = (slug) => slug === "earth" ? ["earth", {}] : ["solar-system", { query: "&scene=" + slug }];
+  const linesRead = [];
+  if (!plantedPage) {
+    for (const slug of Object.keys(rec.planets).filter(s => s !== "sun" && !rec.planets[s].waiting)) {
+      const [room, opts] = lineOf(slug);
+      const wl = await h.boot(root, room, payload, opts); await settle();
+      const bad = await lineProblems(wl, slug, objs[slug].name, rec.planets[slug], rec.headings, settle);
+      bad.forEach(b => ok(false, b));
+      ok(h.errors.length === 0, slug + "'s line: errors: " + h.errors.join(" | "));
+      if (!bad.length) { n++; linesRead.push(objs[slug].name); }
+      wl.close();
+    }
+    console.log("a planet's line speaks for the planet, before any press and after each: " + linesRead.join(", "));
+    const os = require("os"), html = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
+    for (const [what, was, now, expect] of [
+      ["a panel that stays on the planet's own text", "if (surface) { sunSurfaceParts(box, surface); }", "", "mars's line, before any press: the panel stays on Mars's own text"],
+      ["the box titled with the surface's name", 'const planet = sunLabelBy === "view" && !roomViewsSunOwn()', "const planet = false", "mars's line, World: the box is titled \"Mars: Crust\""]]) {
+      const tmp = path.join(os.tmpdir(), "walk_surface_lines_" + process.pid + ".html");
+      let caught = [];
+      if (ok(html.split(was).length === 2, "the planted cut for " + what + " is not found once in the page")) {
+        fs.writeFileSync(tmp, html.replace(was, now));
+        try {
+          const wp = await h.boot(root, "solar-system", payload, { query: "&scene=mars", page: tmp }); await settle();
+          caught = await lineProblems(wp, "mars", objs.mars.name, rec.planets.mars, rec.headings, settle);
+          wp.close();
+        } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+      }
+      ok(caught.some(x => x.indexOf(expect) === 0), "planted, " + what + ": not caught by name: " + JSON.stringify(caught.slice(0, 2)));
+      console.log("planted, " + what + ": " + String(caught[0]).slice(0, 150) + ", caught");
+    }
+  }
+
   // L-588: the two boxes in their own rooms, view by view.
   const roomsRead = [];
   if (!plantedPage) {
@@ -333,5 +446,6 @@ function viewProblems(got, label, r) {
   console.log("SURFACE SENTENCES: " + n + " checks, all pass; " + total + " sentences of " + counts.length +
               " surfaces to the letter" +
               (sourceCounts.length ? ", sources " + sourceCounts.join(" and ") : "") +
-              (roomsRead.length ? ", Earth's and the Sun's each view its own part" : "") + ", as the orrery's " + String(rec.orrery_sha).slice(0, 8) + " says them");
+              (roomsRead.length ? ", Earth's and the Sun's each view its own part" : "") +
+              (linesRead.length ? ", " + linesRead.length + " planets' lines speaking for the planet" : "") + ", as the orrery's " + String(rec.orrery_sha).slice(0, 8) + " says them");
 })().catch(function (e) { console.log("WALK FAILED:", e.message); console.log(h.errors.join("\n").slice(0, 2000)); process.exit(1); });

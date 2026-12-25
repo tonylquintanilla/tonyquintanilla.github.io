@@ -2593,6 +2593,26 @@ views, below), and Center on never shows the buttons.
   on its name opens it (`sunLabelShow`), cut by `roomViewBoxText`. The
   opening, a line's World and Reset run `roomViewSet` with `opening` true
   and open nothing. One tap on the picture closes the box, as any box.
+  On a planet's line and in Earth's room that box is titled with the
+  planet's name (next).
+- A PLANET'S LINE SPEAKS FOR THE PLANET (L-610; Tony's ruling B of Dec 24,
+  2026, all the planets: "so basically this is a special view with a
+  unique text box set and i panel."; Earth's room too, "Earth as you
+  showed it: yes."). While a planet is in the middle with its three
+  buttons up, `roomViewLineSurface` gives its own row its surface's row.
+  THE BOX a button opens (`sunLabelBy` "view") has the planet's name for
+  its title, "Mars", its words the surface's in that view as they were
+  (`sunLabelRefresh`). THE I PANEL (`renderSunInfo`), the same before any
+  press and after each: the planet's name and its own text; the surface's
+  three parts whole (`sunSurfaceParts`); the links of both; the sources of
+  both, none twice; the surface's radius line. A press brings the panel
+  back to the planet after Go To or a name took it elsewhere
+  (`roomViewSet`), and a shared link's panel holds the same, its buttons
+  up with none pressed (`ssFoldsAtOpening`). Go To the surface, or a tap
+  on the globe, gives the surface's own box and panel, "Mars: Crust". With
+  the buttons gone the planet's row is its own again. Not for the Sun's
+  room, which was not asked about, nor the Pluto system, whose own row
+  holds its three parts.
   In Earth's and the Sun's rooms the surface's box shows its view's own
   part (L-588); every other row's there grows (next).
 - THE BUTTONS LEAVE ON A NEW TICK (L-597; Tony, Dec 19, 10:53: "The
@@ -2892,16 +2912,20 @@ EARTH'S CRUST AND THE SUN'S PHOTOSPHERE are two more (L-588, Dec 23,
 `sun_structures.photosphere` (`HELD` in `tools/surface_words.py`). Their
 `radius` stays in the Earth's and the Sun's radii, and the kilometres
 their words print are a member of their own (`mean_radius_km`,
-`nominal_radius_km`). THEIR SOURCES are the box's whole list, the
-orrery's `box_sources()`: `source_items` on the surface, each a `text` and
-a `url`, "Color" labelled, every sentence's source and not only a
-figure's. `withShellWords` prints that list and no figure's citation
-again. TWO COLORS ARE MEASURED, the photosphere's and the chromosphere's,
+`nominal_radius_km`). TWO COLORS ARE MEASURED, the photosphere's and the chromosphere's,
 from the orrery's `MEASURED_COLORS`; the chromosphere serves its color's
 source as `color_source`, printed after its figures' citations, and a
 white `info_border`, a red outline being lost on its pinkish red. Their
 info crosses stand 0.365 of the Sun's radius apart by the page's own
 steps, so the orrery's 20 degree step is not served.
+
+THE SOURCES, of all nine surfaces (Earth's and the Sun's since L-588, the
+seven planets' since L-610, Dec 24, 2026), are the box's whole list, the
+orrery's `box_sources()`: `source_items` on the surface, each a `text` and
+a `url`, Earth's and the Sun's color's labelled "Color", every sentence's
+source and not only a figure's. `withShellWords` prints that list and no
+figure's citation again. `tools/surface_words.py` writes it; the record
+holds ten lists, Pluto's waiting with its words.
 
 THE SERVED GROUP. Each of the seven planets' objects in
 `data/objects_config.json` carries `features.interior`, one of
@@ -2928,7 +2952,8 @@ its front-page line and Center on tick it (until then no scene drew a
 surface and no opening ticked one); a shared link names one
 `<planet>.<member>`, `jupiter.one_bar_level`. Its box in Measured is its
 name and what we measure, in Everything its name and what we infer (A
-planet's three views).
+planet's three views); opened by a view's button, its title is the
+planet's name (A room's three views).
 
 THE WORDS ARE THE ORRERY'S, CARRIED BY A TOOL. The orrery writes each
 surface's three parts once, through `surface_box` in its
@@ -2971,8 +2996,12 @@ names its surface's row and reads the panel: the three headings, and
 under each the bullets, equal to the record's sentences in number and to
 the letter, a difference named by planet, heading and sentence; 195
 today (Mercury 6+3+8, Venus 4+4+10, Mars 4+7+8, Jupiter 7+11+11, Saturn
-9+9+8, Uranus 8+10+6, Neptune 8+11+4, Earth 3+8+7, the Sun 9+6+6). For
-Earth's and the Sun's it holds the list of sources too, line by line, and
+9+9+8, Uranus 8+10+6, Neptune 8+11+4, Earth 3+8+7, the Sun 9+6+6). It
+opens the seven planets' lines and Earth's room as a visitor does and
+reads the box and the panel before any press, after each, after Go To and
+after the press that follows it, two pages planted on Mars's line, each
+caught by name (L-610). It holds each surface's list of sources too, line
+by line, and for Earth's and the Sun's
 the colors; and it opens their two rooms and reads every row's box in
 each view: the surface's is its view's own part, each other's grows.
 Planted there: a source taken away, and a crust whose box grows. Pluto's is named as waiting, and
@@ -3335,8 +3364,12 @@ the orrery's own. A sentence does not end at a common abbreviation,
 initials ("J.", "U.S."), a Roman numeral ("II.") or a journal's
 abbreviated name in a citation ("Celest. Mech. Dyn. Astron."), whose
 words are capitalised. A citation is not cut inside a quotation, a title
-or a source's own words (L-588, Dec 23, 2026), nor is a paragraph
-(L-600, Dec 24, 2026), so a body's box and its panel cut alike. Checked by the Source list check's part 5, which
+or a source's own words (L-588, Dec 23, 2026). A PARAGRAPH IS (L-610;
+Tony, Dec 24, 2026, "two bullets would be better"): a quotation of two
+sentences is two bullets, each in its own quotation marks, added where the
+words are shown and not where they are stored (`GallerySources.sentences`;
+its second argument is the citation's rule). Phoebe, Venus, L4 and L5 have
+one today. The picture box keeps such a quotation in one bullet. Checked by the Source list check's part 5, which
 cuts every served text and names any piece that starts with a small
 letter or loses text, with four breaks; and walked (section 20).
 

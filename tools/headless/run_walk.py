@@ -169,6 +169,8 @@ walk says that it is working (working, ABOUT_SECONDS).
 Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): the
 surface walk holds Earth's crust and the Sun's photosphere too, their
 sources, colors and boxes by view; a pass's limit is 800 seconds.
+Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610): the
+surface walk holds every planet's sources, and its line's box and i panel.
 """
 
 import contextlib
@@ -210,7 +212,7 @@ ABOUT_SECONDS = {
     "held": (8, 8),
     "encounter": (10, 10),
     "scene": (470, 470),
-    "surface": (15, 12),
+    "surface": (45, 40),   # Dec 25, 2026, with the lines (L-610)
     "fit": (20, 20),
     "drawer": (320, 14),
 }
@@ -306,6 +308,8 @@ WALKS = {
     # is held to the orrery's words first, where the orrery is beside.
     # L-588: Earth's crust and the Sun's photosphere too, with their sources,
     # colors and boxes by view, and two more plants inside the walk.
+    # L-610: every planet's sources; the seven lines and Earth's room, the
+    # box and the panel before and after each press, two pages planted.
     "surface": {
         "title": "SURFACE WALK",
         "script": "walk_surface_sentences.js",

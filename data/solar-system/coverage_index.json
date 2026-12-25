@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "generated": "2026-12-25T03:06:43.602423+00:00",
+  "generated": "2026-12-25T06:07:26.644860+00:00",
   "generator": "gallery_cache_builder/1.0",
   "attribution": "Data: JPL/NASA Horizons",
   "serving_base": "data/solar-system",
   "served_window": {
-    "start_jd": 2461311.6606383678,
-    "end_jd": 2461487.5987042785
+    "start_jd": 2461311.786136543,
+    "end_jd": 2461487.7242024536
   },
   "feature_configs": "feature_configs.json",
   "scene_features": [
@@ -2372,7 +2372,7 @@
           "query_target": "399",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:36.476523+00:00"
+          "retrieved": "2026-12-25T06:03:39.238038+00:00"
         }
       },
       "positions": null,
@@ -5238,14 +5238,14 @@
           "observer": "@sun",
           "quantity": "32",
           "epoch_jd_ut": 2461399.5,
-          "retrieved": "2026-12-25T03:06:18.276161+00:00"
+          "retrieved": "2026-12-25T06:07:02.087883+00:00"
         },
         "orbit_source": {
           "query_target": "3",
           "center": "@sun",
           "refplane": "ecliptic",
           "epoch_jd": 2461399.5,
-          "retrieved": "2026-12-25T03:06:18.276161+00:00"
+          "retrieved": "2026-12-25T06:07:02.087883+00:00"
         }
       }
     },
@@ -5272,7 +5272,7 @@
           "query_target": "599",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:37.458030+00:00"
+          "retrieved": "2026-12-25T06:03:40.206588+00:00"
         }
       },
       "positions": null,
@@ -5532,6 +5532,76 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::JUPITER_EQUATORIAL_RADIUS_KM",
             "source": "IAU 2015 Resolution B3 -- nominal jovian equatorial radius at the 1 bar level, 71 492 +/- 4 km, https://arxiv.org/abs/1605.09788",
+            "source_items": [
+              {
+                "text": "NASA, \"Jupiter Facts\"",
+                "url": "https://science.nasa.gov/jupiter/jupiter-facts/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+                "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+              },
+              {
+                "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+                "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4"
+              },
+              {
+                "text": "NOAA JetStream, \"Air Pressure\"",
+                "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+              },
+              {
+                "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: the Galileo probe's 166.1 +/- 0.8 K at 1 bar, in one of Jupiter's dry spots (from Seiff et al. 1998)",
+                "url": "https://arxiv.org/abs/2302.07656"
+              },
+              {
+                "text": "Guillot, T. 2005, \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences: corrected helium ratios raise Jupiter's 1 bar temperature by about 5 K",
+                "url": "https://arxiv.org/abs/astro-ph/0502068"
+              },
+              {
+                "text": "IAU 2015 Resolution B3 -- nominal jovian equatorial radius at the 1 bar level, 71 492 +/- 4 km",
+                "url": "https://arxiv.org/abs/1605.09788"
+              },
+              {
+                "text": "IAU 2015 Resolution B3 -- nominal jovian polar radius at the 1 bar level, 66 854 +/- 10 km",
+                "url": "https://arxiv.org/abs/1605.09788"
+              },
+              {
+                "text": "Militzer, B. and others (2022), \"Juno Spacecraft Measurements of Jupiter's Gravity Imply a Dilute Core\", Planetary Science Journal 3",
+                "url": "https://iopscience.iop.org/article/10.3847/PSJ/ac7ec8"
+              },
+              {
+                "text": "Lindal, G.F. et al. 1981, \"The atmosphere of Jupiter: an analysis of the Voyager radio occulation measurements\", Journal of Geophysical Research 86: at the 1000-mbar level, 165 +/- 5 K",
+                "url": "https://earthref.org/ERR/27971/"
+              },
+              {
+                "text": "JPL GENESIS, \"Background\": what radio occultations are",
+                "url": "https://genesis.jpl.nasa.gov/background"
+              },
+              {
+                "text": "Atreya, S.K. and Wong, A.-S. 2005, \"Coupled clouds and chemistry of the giant planets -- a case for multiprobes\": the Galileo probe's nephelometer found tenuous cloud layers at 1.3, 1.6 and 0.55 bar (Ragent et al. 1998)",
+                "url": "https://public.websites.umich.edu/~atreya/Chapters/2005_JovianCloud_Multiprobes.pdf"
+              },
+              {
+                "text": "Seiff, A. et al. 1998, \"Thermal structure of Jupiter's atmosphere near the edge of a 5-um hot spot in the north equatorial belt\", Journal of Geophysical Research 103: the Galileo probe's deep atmosphere reached 429 K at 22 bars",
+                "url": "https://earthref.org/ERR/61065/"
+              },
+              {
+                "text": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level",
+                "url": "https://arxiv.org/abs/1103.3450"
+              },
+              {
+                "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: a reassessment of Voyager 1's radio occultation gives 170.3 +/- 3.8 K and 167.3 +/- 3.8 K at 1 bar",
+                "url": "https://arxiv.org/abs/2302.07656"
+              },
+              {
+                "text": "Irwin, P. G. J. and others (2025), \"Clouds and Ammonia in the Atmospheres of Jupiter and Saturn Determined From a Band-Depth Analysis of VLT/MUSE Observations\", JGR Planets",
+                "url": "https://ora.ox.ac.uk/objects/uuid:f781e0b0-545d-4719-881e-a71dc4e441ce/files/rrj430664b"
+              }
+            ],
             "box_short": {
               "measure": [
                 1,
@@ -5680,7 +5750,7 @@
           "query_target": "699",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:38.771597+00:00"
+          "retrieved": "2026-12-25T06:03:41.559308+00:00"
         }
       },
       "positions": null,
@@ -5843,6 +5913,72 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::SATURN_RADIUS_KM",
             "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+            "source_items": [
+              {
+                "text": "NASA, \"Saturn: Facts\"",
+                "url": "https://science.nasa.gov/saturn/facts/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+                "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+              },
+              {
+                "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+                "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4"
+              },
+              {
+                "text": "NOAA JetStream, \"Air Pressure\"",
+                "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+              },
+              {
+                "text": "Miguel, Y. and Vazan, A. (2023), \"Interior and Evolution of the Giant Planets\", a review",
+                "url": "https://arxiv.org/abs/2302.07656"
+              },
+              {
+                "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+                "url": "https://arxiv.org/abs/astro-ph/0502068"
+              },
+              {
+                "text": "Fletcher, L. N. and others (2015), \"Saturn's seasonally changing atmosphere: thermal structure, composition and aerosols\"",
+                "url": "https://arxiv.org/abs/1510.05690"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's equatorial radius at the one-bar surface, 60268 +/- 4 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Saturn's polar radius at the one-bar surface, 54364 +/- 10 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "Nettelmann, N. et al. 2013, \"Saturn layered structure and homogeneous evolution models with different EOSs\": 135 K at the 1 bar level, from Voyager's radio occultation (Lindal et al. 1985)",
+                "url": "https://arxiv.org/abs/1304.4707"
+              },
+              {
+                "text": "JPL GENESIS, \"Background\": what radio occultations are",
+                "url": "https://genesis.jpl.nasa.gov/background"
+              },
+              {
+                "text": "Atreya, S. K. and others (2024), \"The Origin and Evolution of Saturn: A Post-Cassini Perspective\"",
+                "url": "https://arxiv.org/abs/2205.06914"
+              },
+              {
+                "text": "Fortney, J. J. and others (2023), \"Saturn's Interior After the Cassini Grand Finale\", a review",
+                "url": "https://arxiv.org/abs/2304.09215"
+              },
+              {
+                "text": "Militzer, B. et al. 2019, \"Models of Saturn's Interior Constructed with Accelerated Concentric Maclaurin Spheroid Method\": 142.7 K at 1 bar",
+                "url": "https://arxiv.org/abs/1905.08907"
+              },
+              {
+                "text": "Helled, R. 2011, \"Jupiter's Occultation Radii: Implications for its Internal Dynamics\": radio occultation data refer directly to the 100 mbar level",
+                "url": "https://arxiv.org/abs/1103.3450"
+              }
+            ],
             "box_short": {
               "see": [
                 1,
@@ -5953,7 +6089,7 @@
           "query_target": "699",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:39.091129+00:00"
+          "retrieved": "2026-12-25T06:03:41.882117+00:00"
         }
       },
       "miss": {
@@ -6019,7 +6155,7 @@
           "query_target": "199",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:39.720486+00:00"
+          "retrieved": "2026-12-25T06:03:42.613582+00:00"
         }
       },
       "positions": null,
@@ -6132,7 +6268,7 @@
               },
               "figures": 2,
               "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_DEFAULT_KM",
-              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+              "source": "Beuthe, M. et al. 2020, \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
             },
             "crust_thickness_beuthe_thin_km": {
               "value": 25.0,
@@ -6166,7 +6302,7 @@
               },
               "figures": 2,
               "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_THIN_KM",
-              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+              "source": "Beuthe, M. et al. 2020, \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
             },
             "crust_thickness_beuthe_thick_km": {
               "value": 45.0,
@@ -6200,7 +6336,7 @@
               },
               "figures": 2,
               "orrery_constant": "constants_new.py::MERCURY_CRUST_THICKNESS_BEUTHE_THICK_KM",
-              "source": "Beuthe, M. et al., \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
+              "source": "Beuthe, M. et al. 2020, \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km, https://arxiv.org/abs/2011.15066"
             },
             "color": "rgb(128, 128, 128)",
             "opacity": 1.0,
@@ -6209,6 +6345,32 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
             "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+            "source_items": [
+              {
+                "text": "NASA, \"Mercury: Facts\"",
+                "url": "https://science.nasa.gov/mercury/facts/"
+              },
+              {
+                "text": "NASA Photojournal PIA12083, \"Mapping Mercury's Crust\", 2009",
+                "url": "https://science.nasa.gov/photojournal/mapping-mercurys-crust/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "Padovan, S., Wieczorek, M.A., Margot, J.-L., Tosi, N. and Solomon, S.C. 2015, \"Thickness of the crust of Mercury from geoid-to-topography ratios\", Geophysical Research Letters: average crustal thickness 35 +/- 18 km, from MESSENGER's gravity and topography over the northern hemisphere",
+                "url": "https://academiccommons.columbia.edu/doi/10.7916/d8-mnga-mm14"
+              },
+              {
+                "text": "Beuthe, M. et al. 2020, \"Mercury's crustal thickness correlates with lateral variations in mantle melt production\": a default average crustal thickness of 35 km, with models at 25 and 45 km",
+                "url": "https://arxiv.org/abs/2011.15066"
+              },
+              {
+                "text": "European Space Agency, \"Science with BepiColombo\"",
+                "url": "https://sci.esa.int/web/bepicolombo/-/59928-science-with-bepicolombo"
+              }
+            ],
             "box_short": {
               "infer": [
                 1,
@@ -6298,9 +6460,9 @@
           "orbit_print": "23a76a9f9479c255",
           "days": [
             {
-              "position_km": 0.1623404771276685,
-              "position_deg": 1.2049871812288887e-07,
-              "distance_km": 0.06950008526668508,
+              "position_km": 0.1623404886336615,
+              "position_deg": 1.2049872542892267e-07,
+              "distance_km": 0.06950009357103511,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -6352,7 +6514,7 @@
           "query_target": "299",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:40.692728+00:00"
+          "retrieved": "2026-12-25T06:03:43.587523+00:00"
         }
       },
       "positions": null,
@@ -6487,6 +6649,64 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::VENUS_RADIUS_KM",
             "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Venus's mean radius, 6051.8 +/- 1.0 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+            "source_items": [
+              {
+                "text": "NASA, \"Venus: Facts\"",
+                "url": "https://science.nasa.gov/venus/venus-facts/"
+              },
+              {
+                "text": "Taylor, F. W., Svedhem, H. and Head, J. W. (2018), \"Venus: The Atmosphere, Climate, Surface, Interior and Near-Space Environment of an Earth-Like Planet\", Space Science Reviews 214",
+                "url": "https://link.springer.com/article/10.1007/s11214-018-0467-8"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Venus's mean radius, 6051.8 +/- 1.0 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "NASA Planetary Data System, the Magellan topography data set's catalog",
+                "url": "https://pds.nasa.gov/data/mgn-v-rss-5-gravity-l2-v1.0/mg_5201/CATALOG/TOPODS.CAT"
+              },
+              {
+                "text": "NMSU Planetary Atmosphere's Datasets, \"Venus Temperature and Pressure\", lowest row of the Pioneer Venus sounder probe's table: 730.9 K at 92.16 bar, from Seiff, A. et al. 1980, \"Measurements of Thermal Structure and Thermal Contrasts in the Atmosphere of Venus and Related Dynamical Observations: Results from the Four Pioneer Venus Probes\", Journal of Geophysical Research 85",
+                "url": "https://atmos.nmsu.edu/planetary_datasets/venus_temppres.html"
+              },
+              {
+                "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+                "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+              },
+              {
+                "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+                "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4"
+              },
+              {
+                "text": "NOAA JetStream, \"Air Pressure\"",
+                "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+              },
+              {
+                "text": "James, P.B., Zuber, M.T. and Phillips, R.J. 2013, \"Crustal thickness and support of topography on Venus\", Journal of Geophysical Research: Planets: a mean crustal thickness of 8 to 25 km",
+                "url": "https://dspace.mit.edu/handle/1721.1/85638"
+              },
+              {
+                "text": "NASA, \"NASA's Magellan Data Reveals Volcanic Activity on Venus\", 2023",
+                "url": "https://www.nasa.gov/solar-system/nasas-magellan-data-reveals-volcanic-activity-on-venus/"
+              },
+              {
+                "text": "Sulcanese, D., Mitri, G. and Mastrogiuseppe, M. (2024), \"Evidence of ongoing volcanic activity on Venus revealed by Magellan radar\", Nature Astronomy 8",
+                "url": "https://www.nature.com/articles/s41550-024-02272-1"
+              },
+              {
+                "text": "Bhiravarasu, S. S. and others (2026), \"Challenges to detecting present-day volcanism on Venus\", Nature Astronomy 10",
+                "url": "https://doi.org/10.1038/s41550-026-02832-7"
+              },
+              {
+                "text": "Sulcanese, D., Mitri, G. and Mastrogiuseppe, M. (2026), \"Reply to: Challenges to detecting present-day volcanism on Venus\", Nature Astronomy 10",
+                "url": "https://doi.org/10.1038/s41550-026-02833-6"
+              },
+              {
+                "text": "Bjonnes, E. E. and others (2012), \"Equilibrium resurfacing of Venus: Results from new Monte Carlo modeling and implications for Venus surface histories\", Icarus 217",
+                "url": "https://www.d.umn.edu/dees/research/planetaryLab/documents/BjonnesEtAlMonteCarloVenus.Icarus2012.pdf"
+              }
+            ],
             "box_short": {
               "infer": [
                 1,
@@ -6629,7 +6849,7 @@
           "query_target": "499",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:41.652734+00:00"
+          "retrieved": "2026-12-25T06:03:44.733794+00:00"
         }
       },
       "positions": null,
@@ -6930,6 +7150,48 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::MARS_MEAN_RADIUS_KM",
             "source": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Mars row: mean radius 3389.50 +/- 0.2 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22). https://ssd.jpl.nasa.gov/planets/phys_par.html",
+            "source_items": [
+              {
+                "text": "NASA, \"Mars: Facts\"",
+                "url": "https://science.nasa.gov/mars/facts/"
+              },
+              {
+                "text": "Smith, D. E. and others (1999), \"The Global Topography of Mars and Implications for Surface Evolution\", Science 284",
+                "url": "https://authors.library.caltech.edu/52119"
+              },
+              {
+                "text": "JPL image page PIA00408, \"Tharsis\", 1998",
+                "url": "https://www.jpl.nasa.gov/images/pia00408-tharsis/"
+              },
+              {
+                "text": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Mars row: mean radius 3389.50 +/- 0.2 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22)",
+                "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+              },
+              {
+                "text": "Smith, D.E. et al. 2001, \"Mars Orbiter Laser Altimeter: Experiment summary after the first year of global mapping of Mars\", Journal of Geophysical Research: models of Mars's topography and shape with vertical and radial accuracies of about 1 m",
+                "url": "https://authors.library.caltech.edu/27881"
+              },
+              {
+                "text": "NASA Planetary Data System, Geosciences Node, Mars Global Surveyor MOLA Precision Experiment Data Record catalog: the radius of Mars at the equator varies from 3390.219 to 3411.522 km, with mean 3396.195 km",
+                "url": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-iegdr-l3-v2/mgsl_2xxx/catalog/pedrds.cat"
+              },
+              {
+                "text": "Connerney, J. E. P. and others (2001), \"The Global Magnetic Field of Mars and Implications for Crustal Evolution\"",
+                "url": "https://mgs-mager.gsfc.nasa.gov/publications/grl_28_connerney/grl_28_connerney_paper.html"
+              },
+              {
+                "text": "NASA, \"First 3-D Map of Mars Magnetic Topology\", 2017",
+                "url": "https://science.nasa.gov/wp-content/uploads/2023/05/NuggetFirst3_DMapofMarsMagneticTopology20171013.pdf"
+              },
+              {
+                "text": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: beneath InSight's landing site, 20 +/- 5 km if the second interface is the crust's base, 39 +/- 8 km if the third is",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/34437117/"
+              },
+              {
+                "text": "Knapmeyer-Endrun, B. et al. 2021, \"Thickness and structure of the martian crust from InSight seismic data\", Science 373: the average thickness of the martian crust lies between 24 and 72 km",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/34437117/"
+              }
+            ],
             "box_short": {
               "measure": [
                 1,
@@ -7078,7 +7340,7 @@
           "query_target": "799",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:42.926075+00:00"
+          "retrieved": "2026-12-25T06:03:46.026883+00:00"
         }
       },
       "positions": null,
@@ -7246,6 +7508,68 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::URANUS_RADIUS_KM",
             "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's equatorial radius at the one-bar surface, 25559 +/- 4 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+            "source_items": [
+              {
+                "text": "NASA, \"Uranus: Facts\"",
+                "url": "https://science.nasa.gov/uranus/facts/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+                "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+              },
+              {
+                "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+                "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4"
+              },
+              {
+                "text": "NOAA JetStream, \"Air Pressure\"",
+                "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+              },
+              {
+                "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune",
+                "url": "https://arxiv.org/abs/2302.07656"
+              },
+              {
+                "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+                "url": "https://arxiv.org/abs/astro-ph/0502068"
+              },
+              {
+                "text": "Fletcher, L.N. 2021, \"The Atmosphere of Uranus\", Oxford Research Encyclopedia of Planetary Science: hydrogen sulfide ice forms an important cloud deck near 2-4 bars",
+                "url": "https://arxiv.org/abs/2105.06377"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's equatorial radius at the one-bar surface, 25559 +/- 4 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Uranus's polar radius at the one-bar surface, 24973 +/- 20 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "JPL GENESIS, \"Background\": what radio occultations are",
+                "url": "https://genesis.jpl.nasa.gov/background"
+              },
+              {
+                "text": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: the tropopause, near the 100-mbar level, at 53 +/- 1 K",
+                "url": "https://earthref.org/ERR/30306/"
+              },
+              {
+                "text": "Lindal, G.F. et al. 1987, \"The atmosphere of Uranus: Results of radio occultation measurements with Voyager 2\", Journal of Geophysical Research 92: a methane cloud layer centered at the 1.2-bar level",
+                "url": "https://earthref.org/ERR/30306/"
+              },
+              {
+                "text": "Orton, G.S. et al. 2014, \"Mid-Infrared Spectroscopy of Uranus from the Spitzer Infrared Spectrometer: 1. Determination of the Mean Temperature Structure of the Upper Troposphere and Stratosphere\": Voyager 2's \"F\" profile matches between roughly 1 and 2 bars, not between 1 bar and 200 mbar",
+                "url": "https://arxiv.org/abs/1407.2120"
+              },
+              {
+                "text": "Helled, R. (2025), \"Ice Giants\", a review",
+                "url": "https://arxiv.org/abs/2504.18219"
+              }
+            ],
             "box_short": {
               "see": [
                 1,
@@ -7322,14 +7646,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 2.4286829422977844e-05
+            "error_deg": 2.4286829435802367e-05
           },
           {
             "offset_days": 30.0,
             "error_deg": 6.025729944833421e-06
           }
         ],
-        "error_rate_deg_per_day": 8.095609807659281e-07,
+        "error_rate_deg_per_day": 8.095609811934122e-07,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 30862.04567155107,
@@ -7355,7 +7679,7 @@
           "query_target": "799",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:43.242405+00:00"
+          "retrieved": "2026-12-25T06:03:46.362535+00:00"
         }
       },
       "miss": {
@@ -7374,23 +7698,23 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 48.76598822733258,
-              "position_deg": 9.412763879678426e-07,
+              "position_km": 48.765988306070376,
+              "position_deg": 9.412763876181104e-07,
               "distance_km": 9.945901852222491,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 48.76598822733258,
-            "position_deg": 9.412763879678426e-07,
+            "position_km": 48.765988306070376,
+            "position_deg": 9.412763876181104e-07,
             "distance_km": 9.945901852222491
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 48.76598822733258,
-          "position_deg": 9.412763879678426e-07,
+          "position_km": 48.765988306070376,
+          "position_deg": 9.412763876181104e-07,
           "distance_km": 9.945901852222491,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -7421,7 +7745,7 @@
           "query_target": "899",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:44.196503+00:00"
+          "retrieved": "2026-12-25T06:03:47.362705+00:00"
         }
       },
       "positions": null,
@@ -7551,14 +7875,14 @@
               "unit": "bar",
               "figures": 2,
               "orrery_constant": "constants_new.py::NEPTUNE_H2S_CLOUD_LOW_BAR",
-              "source": "Irwin, P.G.J. et al., \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
+              "source": "Irwin, P.G.J. et al. 2019, \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
             },
             "h2s_cloud_high_bar": {
               "value": 3.5,
               "unit": "bar",
               "figures": 2,
               "orrery_constant": "constants_new.py::NEPTUNE_H2S_CLOUD_HIGH_BAR",
-              "source": "Irwin, P.G.J. et al., \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
+              "source": "Irwin, P.G.J. et al. 2019, \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice, https://arxiv.org/abs/1812.05382"
             },
             "color": "rgb(0, 128, 255)",
             "opacity": 1.0,
@@ -7567,6 +7891,72 @@
             "_declared": "Drawing choices, not measurements: color and opacity are the orrery's for this surface (shell_configs.py), n_points and marker_size how many dots draw the ball and how large, as Earth's crust is drawn. Where the ball is drawn is radius, the row orrery_constant names.",
             "orrery_constant": "constants_new.py::NEPTUNE_RADIUS_KM",
             "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Neptune's equatorial radius at the one-bar surface, 24764 +/- 15 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf",
+            "source_items": [
+              {
+                "text": "NASA, \"Neptune: Facts\"",
+                "url": "https://science.nasa.gov/neptune/neptune-facts/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22: the giants' radii refer to a one-bar-pressure surface",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "NIST Special Publication 811, \"Guide for the Use of the International System of Units (SI)\", 2008",
+                "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+              },
+              {
+                "text": "General Conference on Weights and Measures, Resolution 4 of its 10th meeting, 1954: the standard atmosphere",
+                "url": "https://www.bipm.org/en/committees/cg/cgpm/10-1954/resolution-4"
+              },
+              {
+                "text": "NOAA JetStream, \"Air Pressure\"",
+                "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+              },
+              {
+                "text": "Miguel, Y. and Vazan, A. 2023, \"Interior and Evolution of the Giant Planets\", a review: Voyager 2's radio occultations give 76 +/- 2 K at 1 bar for Uranus and 72 +/- 2 K for Neptune",
+                "url": "https://arxiv.org/abs/2302.07656"
+              },
+              {
+                "text": "Guillot, T. (2005), \"The Interiors of Giant Planets: Models and Outstanding Questions\", Annual Review of Earth and Planetary Sciences",
+                "url": "https://arxiv.org/abs/astro-ph/0502068"
+              },
+              {
+                "text": "NASA, \"Neptune's Disappearing Clouds Linked to the Solar Cycle\"",
+                "url": "https://science.nasa.gov/missions/hubble/neptunes-disappearing-clouds-linked-to-the-solar-cycle/"
+              },
+              {
+                "text": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Neptune's equatorial radius at the one-bar surface, 24764 +/- 15 km",
+                "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+              },
+              {
+                "text": "Lindal, G.F. et al. 1990, \"The atmosphere of Neptune: Results of radio occultation measurements with the Voyager 2 spacecraft\", Geophysical Research Letters 17: the 1 bar surface's polar radius, 24,341 +/- 30 km",
+                "url": "https://earthref.org/ERR/11978/"
+              },
+              {
+                "text": "JPL GENESIS, \"Background\": what radio occultations are",
+                "url": "https://genesis.jpl.nasa.gov/background"
+              },
+              {
+                "text": "Hammel, H.B. et al. 1989, \"Neptune's wind speeds obtained by tracking clouds in Voyager images\": from 20 meters per second eastward to 325 meters per second westward, computed with respect to the 16.05-hour radio period",
+                "url": "https://ntrs.nasa.gov/citations/19890067149"
+              },
+              {
+                "text": "Movshovitz, N. and Fortney, J. J. (2022), \"The Promise and Limitations of Precision Gravity: Application to the Interior Structure of Uranus and Neptune\"",
+                "url": "https://arxiv.org/abs/2203.13221"
+              },
+              {
+                "text": "Irwin, P.G.J. et al. 2022, \"Hazy blue worlds: A holistic aerosol model for Uranus and Neptune, including Dark Spots\": a thin layer of methane ice particles at about 0.2 bar on Neptune",
+                "url": "https://arxiv.org/abs/2201.04516"
+              },
+              {
+                "text": "Irwin, P.G.J. et al. 2019, \"Probable detection of hydrogen sulphide (H2S) in Neptune's atmosphere\": the principal constituent of the 2.5 - 3.5-bar cloud is likely to be H2S ice",
+                "url": "https://arxiv.org/abs/1812.05382"
+              },
+              {
+                "text": "Helled, R. (2025), \"Ice Giants\", a review",
+                "url": "https://arxiv.org/abs/2504.18219"
+              }
+            ],
             "box_short": {
               "measure": [
                 1,
@@ -7629,14 +8019,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 3.560277066681006e-05
+            "error_deg": 3.560277067174461e-05
           },
           {
             "offset_days": 30.0,
             "error_deg": 2.515509524513155e-05
           }
         ],
-        "error_rate_deg_per_day": 1.186759022227002e-06,
+        "error_rate_deg_per_day": 1.186759022391487e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 60159.759341822006,
@@ -7662,7 +8052,7 @@
           "query_target": "899",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:44.509326+00:00"
+          "retrieved": "2026-12-25T06:03:47.687476+00:00"
         }
       },
       "miss": {
@@ -7728,7 +8118,7 @@
           "query_target": "301",
           "center": "@399",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:45.145505+00:00"
+          "retrieved": "2026-12-25T06:03:48.432040+00:00"
         }
       },
       "positions": null,
@@ -7845,8 +8235,8 @@
         "edge_days": 1,
         "jpl_name": "EM-L1",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -7894,8 +8284,8 @@
         "edge_days": 1,
         "jpl_name": "EM-L2",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -7943,8 +8333,8 @@
         "edge_days": 1,
         "jpl_name": "EM-L4",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -7992,8 +8382,8 @@
         "edge_days": 1,
         "jpl_name": "EM-L5",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -8041,8 +8431,8 @@
         "edge_days": 1,
         "jpl_name": "SEMB-L1",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -8090,8 +8480,8 @@
         "edge_days": 1,
         "jpl_name": "SEMB-L2",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -8139,8 +8529,8 @@
         "edge_days": 1,
         "jpl_name": "SEMB-L4",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -8188,8 +8578,8 @@
         "edge_days": 1,
         "jpl_name": "SEMB-L5",
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "near": {
           "step": "1h",
@@ -8222,7 +8612,7 @@
           "query_target": "401",
           "center": "@499",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:46.203206+00:00"
+          "retrieved": "2026-12-25T06:03:49.445906+00:00"
         }
       },
       "positions": null,
@@ -8324,7 +8714,7 @@
           "query_target": "402",
           "center": "@499",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:47.193498+00:00"
+          "retrieved": "2026-12-25T06:03:50.452066+00:00"
         }
       },
       "positions": null,
@@ -8350,10 +8740,10 @@
           },
           {
             "offset_days": 0.15783242578629758,
-            "error_deg": 0.00043868575815954596
+            "error_deg": 0.0004386857581552624
           }
         ],
-        "error_rate_deg_per_day": 0.0027794400040047477,
+        "error_rate_deg_per_day": 0.0027794400039776075,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.15783242578629758,
@@ -8372,8 +8762,8 @@
           "orbit_print": "94fc1b016b165f74",
           "days": [
             {
-              "position_km": 17.946743881701124,
-              "position_deg": 0.04324333802189019,
+              "position_km": 17.94674388170716,
+              "position_deg": 0.04324333802190248,
               "distance_km": 2.946682604442161,
               "offset_days": 1.0,
               "jd": 2461400.5
@@ -8426,7 +8816,7 @@
           "query_target": "516",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:48.128181+00:00"
+          "retrieved": "2026-12-25T06:03:51.478767+00:00"
         }
       },
       "positions": null,
@@ -8448,14 +8838,14 @@
         "samples": [
           {
             "offset_days": -0.03736743984865125,
-            "error_deg": 0.06509380341188471
+            "error_deg": 0.0650938034118816
           },
           {
             "offset_days": 0.03736743984865125,
-            "error_deg": 0.0649929981337773
+            "error_deg": 0.06499299813377836
           }
         ],
-        "error_rate_deg_per_day": 1.7419925923620434,
+        "error_rate_deg_per_day": 1.7419925923619601,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.03736743984865125,
@@ -8476,22 +8866,22 @@
             {
               "position_km": 36597.34820308702,
               "position_deg": 16.324875676062295,
-              "distance_km": 1406.445560620278,
+              "distance_km": 1406.4455606202619,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 76785.4283446902,
-              "position_deg": 34.743578967510246,
-              "distance_km": 1272.0048290825519,
+              "position_km": 76785.42834469024,
+              "position_deg": 34.74357896751027,
+              "distance_km": 1272.0048290825193,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 76785.4283446902,
-            "position_deg": 34.743578967510246,
-            "distance_km": 1406.445560620278
+            "position_km": 76785.42834469024,
+            "position_deg": 34.74357896751027,
+            "distance_km": 1406.4455606202619
           }
         },
         "over_limit": true,
@@ -8521,15 +8911,15 @@
         "tried": [
           {
             "position_km": 11057.197010182483,
-            "position_deg": 4.942639630694723,
+            "position_deg": 4.942639630694726,
             "distance_km": 1803.1764505365404,
             "spacing_hours": 12,
             "comparisons": 295
           },
           {
             "position_km": 7221.223550155437,
-            "position_deg": 3.1148655474400675,
-            "distance_km": 1803.0827790159246,
+            "position_deg": 3.114865547440064,
+            "distance_km": 1803.082779015941,
             "spacing_hours": 8,
             "comparisons": 298
           },
@@ -8557,7 +8947,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:02:49.357250+00:00"
+              "retrieved": "2026-12-25T06:03:52.782576+00:00"
             }
           },
           {
@@ -8574,7 +8964,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461399.75,
-              "retrieved": "2026-12-25T03:02:49.357286+00:00"
+              "retrieved": "2026-12-25T06:03:52.782643+00:00"
             }
           },
           {
@@ -8591,7 +8981,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:02:49.357304+00:00"
+              "retrieved": "2026-12-25T06:03:52.782690+00:00"
             }
           },
           {
@@ -8608,7 +8998,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461400.25,
-              "retrieved": "2026-12-25T03:02:49.357322+00:00"
+              "retrieved": "2026-12-25T06:03:52.782735+00:00"
             }
           },
           {
@@ -8625,7 +9015,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:02:49.357339+00:00"
+              "retrieved": "2026-12-25T06:03:52.782778+00:00"
             }
           },
           {
@@ -8642,7 +9032,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461400.75,
-              "retrieved": "2026-12-25T03:02:49.357356+00:00"
+              "retrieved": "2026-12-25T06:03:52.782820+00:00"
             }
           },
           {
@@ -8659,7 +9049,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:02:49.357372+00:00"
+              "retrieved": "2026-12-25T06:03:52.782860+00:00"
             }
           },
           {
@@ -8676,7 +9066,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461401.25,
-              "retrieved": "2026-12-25T03:02:49.357388+00:00"
+              "retrieved": "2026-12-25T06:03:52.782904+00:00"
             }
           },
           {
@@ -8693,7 +9083,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:02:49.357405+00:00"
+              "retrieved": "2026-12-25T06:03:52.783017+00:00"
             }
           },
           {
@@ -8710,7 +9100,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461401.75,
-              "retrieved": "2026-12-25T03:02:49.357420+00:00"
+              "retrieved": "2026-12-25T06:03:52.783074+00:00"
             }
           },
           {
@@ -8727,7 +9117,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:02:49.357435+00:00"
+              "retrieved": "2026-12-25T06:03:52.783121+00:00"
             }
           },
           {
@@ -8744,7 +9134,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461402.25,
-              "retrieved": "2026-12-25T03:02:49.357451+00:00"
+              "retrieved": "2026-12-25T06:03:52.783169+00:00"
             }
           },
           {
@@ -8761,7 +9151,7 @@
               "query_target": "516",
               "center": "@599",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:02:49.357466+00:00"
+              "retrieved": "2026-12-25T06:03:52.783214+00:00"
             }
           }
         ]
@@ -8790,7 +9180,7 @@
           "query_target": "515",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:50.006383+00:00"
+          "retrieved": "2026-12-25T06:03:53.642845+00:00"
         }
       },
       "positions": null,
@@ -8884,7 +9274,7 @@
         },
         "tried": [
           {
-            "position_km": 10915.110344626588,
+            "position_km": 10915.110344626575,
             "position_deg": 4.83866682323429,
             "distance_km": 1786.3710979060395,
             "spacing_hours": 12,
@@ -8921,7 +9311,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:02:51.222348+00:00"
+              "retrieved": "2026-12-25T06:03:54.927218+00:00"
             }
           },
           {
@@ -8938,7 +9328,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461399.75,
-              "retrieved": "2026-12-25T03:02:51.222382+00:00"
+              "retrieved": "2026-12-25T06:03:54.927278+00:00"
             }
           },
           {
@@ -8955,7 +9345,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:02:51.222400+00:00"
+              "retrieved": "2026-12-25T06:03:54.927324+00:00"
             }
           },
           {
@@ -8972,7 +9362,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461400.25,
-              "retrieved": "2026-12-25T03:02:51.222421+00:00"
+              "retrieved": "2026-12-25T06:03:54.927368+00:00"
             }
           },
           {
@@ -8989,7 +9379,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:02:51.222439+00:00"
+              "retrieved": "2026-12-25T06:03:54.927411+00:00"
             }
           },
           {
@@ -9006,7 +9396,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461400.75,
-              "retrieved": "2026-12-25T03:02:51.222468+00:00"
+              "retrieved": "2026-12-25T06:03:54.927452+00:00"
             }
           },
           {
@@ -9023,7 +9413,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:02:51.222495+00:00"
+              "retrieved": "2026-12-25T06:03:54.927497+00:00"
             }
           },
           {
@@ -9040,7 +9430,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461401.25,
-              "retrieved": "2026-12-25T03:02:51.222523+00:00"
+              "retrieved": "2026-12-25T06:03:54.927541+00:00"
             }
           },
           {
@@ -9057,7 +9447,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:02:51.222550+00:00"
+              "retrieved": "2026-12-25T06:03:54.927584+00:00"
             }
           },
           {
@@ -9074,7 +9464,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461401.75,
-              "retrieved": "2026-12-25T03:02:51.222576+00:00"
+              "retrieved": "2026-12-25T06:03:54.927630+00:00"
             }
           },
           {
@@ -9091,7 +9481,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:02:51.222601+00:00"
+              "retrieved": "2026-12-25T06:03:54.927676+00:00"
             }
           },
           {
@@ -9108,7 +9498,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461402.25,
-              "retrieved": "2026-12-25T03:02:51.222627+00:00"
+              "retrieved": "2026-12-25T06:03:54.927722+00:00"
             }
           },
           {
@@ -9125,7 +9515,7 @@
               "query_target": "515",
               "center": "@599",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:02:51.222653+00:00"
+              "retrieved": "2026-12-25T06:03:54.927768+00:00"
             }
           }
         ]
@@ -9154,7 +9544,7 @@
           "query_target": "505",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:51.866365+00:00"
+          "retrieved": "2026-12-25T06:03:55.557290+00:00"
         }
       },
       "positions": null,
@@ -9271,7 +9661,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:02:53.074451+00:00"
+              "retrieved": "2026-12-25T06:03:56.885700+00:00"
             }
           },
           {
@@ -9288,7 +9678,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:02:53.074504+00:00"
+              "retrieved": "2026-12-25T06:03:56.885772+00:00"
             }
           },
           {
@@ -9305,7 +9695,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:02:53.074539+00:00"
+              "retrieved": "2026-12-25T06:03:56.885824+00:00"
             }
           },
           {
@@ -9322,7 +9712,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:02:53.074577+00:00"
+              "retrieved": "2026-12-25T06:03:56.885876+00:00"
             }
           },
           {
@@ -9339,7 +9729,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:02:53.074608+00:00"
+              "retrieved": "2026-12-25T06:03:56.885927+00:00"
             }
           },
           {
@@ -9356,7 +9746,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:02:53.074643+00:00"
+              "retrieved": "2026-12-25T06:03:56.885979+00:00"
             }
           },
           {
@@ -9373,7 +9763,7 @@
               "query_target": "505",
               "center": "@599",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:02:53.074680+00:00"
+              "retrieved": "2026-12-25T06:03:56.886084+00:00"
             }
           }
         ]
@@ -9402,7 +9792,7 @@
           "query_target": "514",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:53.696818+00:00"
+          "retrieved": "2026-12-25T06:03:57.513960+00:00"
         }
       },
       "positions": null,
@@ -9424,7 +9814,7 @@
         "samples": [
           {
             "offset_days": -0.08471404336968989,
-            "error_deg": 0.0222870037710883
+            "error_deg": 0.022287003771091073
           },
           {
             "offset_days": 0.08471404336968989,
@@ -9519,7 +9909,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:02:54.914980+00:00"
+              "retrieved": "2026-12-25T06:03:58.813221+00:00"
             }
           },
           {
@@ -9536,7 +9926,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:02:54.915041+00:00"
+              "retrieved": "2026-12-25T06:03:58.813286+00:00"
             }
           },
           {
@@ -9553,7 +9943,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:02:54.915078+00:00"
+              "retrieved": "2026-12-25T06:03:58.813336+00:00"
             }
           },
           {
@@ -9570,7 +9960,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:02:54.915118+00:00"
+              "retrieved": "2026-12-25T06:03:58.813383+00:00"
             }
           },
           {
@@ -9587,7 +9977,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:02:54.915173+00:00"
+              "retrieved": "2026-12-25T06:03:58.813434+00:00"
             }
           },
           {
@@ -9604,7 +9994,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:02:54.915207+00:00"
+              "retrieved": "2026-12-25T06:03:58.813482+00:00"
             }
           },
           {
@@ -9621,7 +10011,7 @@
               "query_target": "514",
               "center": "@599",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:02:54.915241+00:00"
+              "retrieved": "2026-12-25T06:03:58.813534+00:00"
             }
           }
         ]
@@ -9650,7 +10040,7 @@
           "query_target": "501",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:55.547713+00:00"
+          "retrieved": "2026-12-25T06:03:59.491061+00:00"
         }
       },
       "positions": null,
@@ -9698,9 +10088,9 @@
           "orbit_print": "56c343fbcb207c89",
           "days": [
             {
-              "position_km": 2159.0236624387558,
-              "position_deg": 0.2862657852631014,
-              "distance_km": 501.22464392498586,
+              "position_km": 2159.023662438661,
+              "position_deg": 0.2862657852630922,
+              "distance_km": 501.2246439248561,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -9715,14 +10105,14 @@
           "worst": {
             "position_km": 3138.9322060235572,
             "position_deg": 0.42446385704582784,
-            "distance_km": 501.22464392498586
+            "distance_km": 501.2246439248561
           }
         },
         "over_limit": false,
         "served": {
           "position_km": 3138.9322060235572,
           "position_deg": 0.42446385704582784,
-          "distance_km": 501.22464392498586,
+          "distance_km": 501.2246439248561,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "56c343fbcb207c89"
@@ -9752,7 +10142,7 @@
           "query_target": "502",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:56.518227+00:00"
+          "retrieved": "2026-12-25T06:04:00.492589+00:00"
         }
       },
       "positions": null,
@@ -9774,14 +10164,14 @@
         "samples": [
           {
             "offset_days": -0.4441346904039767,
-            "error_deg": 0.0007322666765357211
+            "error_deg": 0.000732266676543062
           },
           {
             "offset_days": 0.4441346904039767,
-            "error_deg": 0.003441046081461085
+            "error_deg": 0.0034410460814562984
           }
         ],
-        "error_rate_deg_per_day": 0.007747753453645275,
+        "error_rate_deg_per_day": 0.007747753453634497,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.4441346904039767,
@@ -9800,30 +10190,30 @@
           "orbit_print": "b2615edf47e56bfd",
           "days": [
             {
-              "position_km": 333.3778577193613,
-              "position_deg": 0.023877949558073378,
-              "distance_km": 177.3983900648998,
+              "position_km": 333.3778577192991,
+              "position_deg": 0.023877949558068642,
+              "distance_km": 177.39839006477,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 1747.453268263982,
-              "position_deg": 0.1424899903093414,
+              "position_km": 1747.4532682639212,
+              "position_deg": 0.1424899903093366,
               "distance_km": 519.2194332688567,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 1747.453268263982,
-            "position_deg": 0.1424899903093414,
+            "position_km": 1747.4532682639212,
+            "position_deg": 0.1424899903093366,
             "distance_km": 519.2194332688567
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 1747.453268263982,
-          "position_deg": 0.1424899903093414,
+          "position_km": 1747.4532682639212,
+          "position_deg": 0.1424899903093366,
           "distance_km": 519.2194332688567,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -9854,7 +10244,7 @@
           "query_target": "503",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:57.515933+00:00"
+          "retrieved": "2026-12-25T06:04:01.419353+00:00"
         }
       },
       "positions": null,
@@ -9956,7 +10346,7 @@
           "query_target": "504",
           "center": "@599",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:58.455412+00:00"
+          "retrieved": "2026-12-25T06:04:02.356916+00:00"
         }
       },
       "positions": null,
@@ -9982,7 +10372,7 @@
           },
           {
             "offset_days": 2.0864182973088847,
-            "error_deg": 0.0022540152602889343
+            "error_deg": 0.002254015260298782
           }
         ],
         "error_rate_deg_per_day": 0.0012605901272705242,
@@ -10058,7 +10448,7 @@
           "query_target": "618",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:02:59.418645+00:00"
+          "retrieved": "2026-12-25T06:04:03.294668+00:00"
         }
       },
       "positions": null,
@@ -10175,7 +10565,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:00.623118+00:00"
+              "retrieved": "2026-12-25T06:04:04.477950+00:00"
             }
           },
           {
@@ -10192,7 +10582,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:00.623166+00:00"
+              "retrieved": "2026-12-25T06:04:04.478013+00:00"
             }
           },
           {
@@ -10209,7 +10599,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:00.623195+00:00"
+              "retrieved": "2026-12-25T06:04:04.478058+00:00"
             }
           },
           {
@@ -10226,7 +10616,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:00.623224+00:00"
+              "retrieved": "2026-12-25T06:04:04.478104+00:00"
             }
           },
           {
@@ -10243,7 +10633,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:00.623254+00:00"
+              "retrieved": "2026-12-25T06:04:04.478151+00:00"
             }
           },
           {
@@ -10260,7 +10650,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:00.623289+00:00"
+              "retrieved": "2026-12-25T06:04:04.478206+00:00"
             }
           },
           {
@@ -10277,7 +10667,7 @@
               "query_target": "618",
               "center": "@699",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:00.623319+00:00"
+              "retrieved": "2026-12-25T06:04:04.478258+00:00"
             }
           }
         ]
@@ -10306,7 +10696,7 @@
           "query_target": "616",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:01.270520+00:00"
+          "retrieved": "2026-12-25T06:04:05.068545+00:00"
         }
       },
       "positions": null,
@@ -10328,7 +10718,7 @@
         "samples": [
           {
             "offset_days": -0.0773407805982403,
-            "error_deg": 0.04292740104101112
+            "error_deg": 0.04292740104101501
           },
           {
             "offset_days": 0.0773407805982403,
@@ -10423,7 +10813,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:02.521723+00:00"
+              "retrieved": "2026-12-25T06:04:06.239155+00:00"
             }
           },
           {
@@ -10440,7 +10830,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:02.521776+00:00"
+              "retrieved": "2026-12-25T06:04:06.239220+00:00"
             }
           },
           {
@@ -10457,7 +10847,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:02.521819+00:00"
+              "retrieved": "2026-12-25T06:04:06.239267+00:00"
             }
           },
           {
@@ -10474,7 +10864,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:02.521868+00:00"
+              "retrieved": "2026-12-25T06:04:06.239324+00:00"
             }
           },
           {
@@ -10491,7 +10881,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:02.521908+00:00"
+              "retrieved": "2026-12-25T06:04:06.239374+00:00"
             }
           },
           {
@@ -10508,7 +10898,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:02.521948+00:00"
+              "retrieved": "2026-12-25T06:04:06.239422+00:00"
             }
           },
           {
@@ -10525,7 +10915,7 @@
               "query_target": "616",
               "center": "@699",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:02.521983+00:00"
+              "retrieved": "2026-12-25T06:04:06.239470+00:00"
             }
           }
         ]
@@ -10554,7 +10944,7 @@
           "query_target": "617",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:03.148362+00:00"
+          "retrieved": "2026-12-25T06:04:06.849702+00:00"
         }
       },
       "positions": null,
@@ -10576,14 +10966,14 @@
         "samples": [
           {
             "offset_days": -0.07926727853743308,
-            "error_deg": 0.0402224240409915
+            "error_deg": 0.04022242404099487
           },
           {
             "offset_days": 0.07926727853743308,
             "error_deg": 0.03996020434357093
           }
         ],
-        "error_rate_deg_per_day": 0.5074278413885108,
+        "error_rate_deg_per_day": 0.5074278413885532,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.07926727853743308,
@@ -10671,7 +11061,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:04.401583+00:00"
+              "retrieved": "2026-12-25T06:04:08.090294+00:00"
             }
           },
           {
@@ -10688,7 +11078,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:04.401635+00:00"
+              "retrieved": "2026-12-25T06:04:08.090361+00:00"
             }
           },
           {
@@ -10705,7 +11095,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:04.401668+00:00"
+              "retrieved": "2026-12-25T06:04:08.090410+00:00"
             }
           },
           {
@@ -10722,7 +11112,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:04.401700+00:00"
+              "retrieved": "2026-12-25T06:04:08.090458+00:00"
             }
           },
           {
@@ -10739,7 +11129,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:04.401736+00:00"
+              "retrieved": "2026-12-25T06:04:08.090508+00:00"
             }
           },
           {
@@ -10756,7 +11146,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:04.401769+00:00"
+              "retrieved": "2026-12-25T06:04:08.090555+00:00"
             }
           },
           {
@@ -10773,7 +11163,7 @@
               "query_target": "617",
               "center": "@699",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:04.401802+00:00"
+              "retrieved": "2026-12-25T06:04:08.090605+00:00"
             }
           }
         ]
@@ -10802,7 +11192,7 @@
           "query_target": "601",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:05.026383+00:00"
+          "retrieved": "2026-12-25T06:04:08.700202+00:00"
         }
       },
       "positions": null,
@@ -10872,8 +11262,8 @@
         },
         "over_limit": true,
         "served": {
-          "position_km": 892.3186972758959,
-          "position_deg": 0.22024353789186873,
+          "position_km": 892.3186972758916,
+          "position_deg": 0.2202435378918667,
           "distance_km": 548.535207837194,
           "basis": "orbits_every_12_hours",
           "spacing_hours": 12,
@@ -10890,14 +11280,14 @@
         "samples": 289,
         "questions": 2,
         "worst": {
-          "position_km": 892.3186972758959,
-          "position_deg": 0.22024353789186873,
+          "position_km": 892.3186972758916,
+          "position_deg": 0.2202435378918667,
           "distance_km": 548.535207837194
         },
         "tried": [
           {
-            "position_km": 892.3186972758959,
-            "position_deg": 0.22024353789186873,
+            "position_km": 892.3186972758916,
+            "position_deg": 0.2202435378918667,
             "distance_km": 548.535207837194,
             "spacing_hours": 12,
             "comparisons": 295
@@ -10919,7 +11309,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:06.237529+00:00"
+              "retrieved": "2026-12-25T06:04:09.944364+00:00"
             }
           },
           {
@@ -10936,7 +11326,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:06.237584+00:00"
+              "retrieved": "2026-12-25T06:04:09.944433+00:00"
             }
           },
           {
@@ -10953,7 +11343,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:06.237627+00:00"
+              "retrieved": "2026-12-25T06:04:09.944484+00:00"
             }
           },
           {
@@ -10970,7 +11360,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:06.237672+00:00"
+              "retrieved": "2026-12-25T06:04:09.944533+00:00"
             }
           },
           {
@@ -10987,7 +11377,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:06.237716+00:00"
+              "retrieved": "2026-12-25T06:04:09.944582+00:00"
             }
           },
           {
@@ -11004,7 +11394,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:06.237758+00:00"
+              "retrieved": "2026-12-25T06:04:09.944631+00:00"
             }
           },
           {
@@ -11021,7 +11411,7 @@
               "query_target": "601",
               "center": "@699",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:06.237798+00:00"
+              "retrieved": "2026-12-25T06:04:09.944683+00:00"
             }
           }
         ]
@@ -11050,7 +11440,7 @@
           "query_target": "602",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:06.876806+00:00"
+          "retrieved": "2026-12-25T06:04:10.539825+00:00"
         }
       },
       "positions": null,
@@ -11076,10 +11466,10 @@
           },
           {
             "offset_days": 0.17181554775901775,
-            "error_deg": 0.014298444259659253
+            "error_deg": 0.014298444259659865
           }
         ],
-        "error_rate_deg_per_day": 0.08321973445449612,
+        "error_rate_deg_per_day": 0.08321973445449968,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.17181554775901775,
@@ -11152,7 +11542,7 @@
           "query_target": "603",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:07.824925+00:00"
+          "retrieved": "2026-12-25T06:04:11.459063+00:00"
         }
       },
       "positions": null,
@@ -11174,14 +11564,14 @@
         "samples": [
           {
             "offset_days": -0.23646050274148545,
-            "error_deg": 0.009268055040358616
+            "error_deg": 0.009268055040362789
           },
           {
             "offset_days": 0.23646050274148545,
             "error_deg": 0.009154423475724795
           }
         ],
-        "error_rate_deg_per_day": 0.03919493925161395,
+        "error_rate_deg_per_day": 0.039194939251631596,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.23646050274148545,
@@ -11254,7 +11644,7 @@
           "query_target": "604",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:08.756381+00:00"
+          "retrieved": "2026-12-25T06:04:12.357852+00:00"
         }
       },
       "positions": null,
@@ -11276,14 +11666,14 @@
         "samples": [
           {
             "offset_days": -0.34254785582797576,
-            "error_deg": 0.005475249503473541
+            "error_deg": 0.0054752495034704855
           },
           {
             "offset_days": 0.34254785582797576,
-            "error_deg": 0.005303318745717052
+            "error_deg": 0.005303318745711936
           }
         ],
-        "error_rate_deg_per_day": 0.015983896586476254,
+        "error_rate_deg_per_day": 0.01598389658646733,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.34254785582797576,
@@ -11302,31 +11692,31 @@
           "orbit_print": "daf67a588f75df42",
           "days": [
             {
-              "position_km": 831.8790796313592,
-              "position_deg": 0.11020352089614811,
-              "distance_km": 402.88317744810826,
+              "position_km": 831.8790796314008,
+              "position_deg": 0.11020352089615114,
+              "distance_km": 402.88317744817317,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 2704.000788907207,
-              "position_deg": 0.40902843555316915,
-              "distance_km": 272.97227085750944,
+              "position_km": 2704.0007889071953,
+              "position_deg": 0.4090284355531691,
+              "distance_km": 272.9722708575743,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 2704.000788907207,
-            "position_deg": 0.40902843555316915,
-            "distance_km": 402.88317744810826
+            "position_km": 2704.0007889071953,
+            "position_deg": 0.4090284355531691,
+            "distance_km": 402.88317744817317
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 2704.000788907207,
-          "position_deg": 0.40902843555316915,
-          "distance_km": 402.88317744810826,
+          "position_km": 2704.0007889071953,
+          "position_deg": 0.4090284355531691,
+          "distance_km": 402.88317744817317,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "daf67a588f75df42"
@@ -11356,7 +11746,7 @@
           "query_target": "605",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:09.705538+00:00"
+          "retrieved": "2026-12-25T06:04:13.289399+00:00"
         }
       },
       "positions": null,
@@ -11404,8 +11794,8 @@
           "orbit_print": "8af118db06620858",
           "days": [
             {
-              "position_km": 186.79991728127288,
-              "position_deg": 0.013930086403842514,
+              "position_km": 186.79991728120848,
+              "position_deg": 0.013930086403834717,
               "distance_km": 135.94991558212706,
               "offset_days": 1.0,
               "jd": 2461400.5
@@ -11458,7 +11848,7 @@
           "query_target": "606",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:10.684602+00:00"
+          "retrieved": "2026-12-25T06:04:14.198179+00:00"
         }
       },
       "positions": null,
@@ -11560,7 +11950,7 @@
           "query_target": "607",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:11.619959+00:00"
+          "retrieved": "2026-12-25T06:04:15.107485+00:00"
         }
       },
       "positions": null,
@@ -11582,7 +11972,7 @@
         "samples": [
           {
             "offset_days": -2.669714721621143,
-            "error_deg": 0.0007517922562656385
+            "error_deg": 0.0007517922562691397
           },
           {
             "offset_days": 2.669714721621143,
@@ -11608,9 +11998,9 @@
           "orbit_print": "041d339ffb8af536",
           "days": [
             {
-              "position_km": 35.38201979152065,
-              "position_deg": 0.0005341881148693601,
-              "distance_km": 32.37734899896548,
+              "position_km": 35.38201979174564,
+              "position_deg": 0.0005341881148798218,
+              "distance_km": 32.37734899922499,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -11662,7 +12052,7 @@
           "query_target": "608",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:12.564223+00:00"
+          "retrieved": "2026-12-25T06:04:16.018888+00:00"
         }
       },
       "positions": null,
@@ -11710,9 +12100,9 @@
           "orbit_print": "d8f34060a69e9da5",
           "days": [
             {
-              "position_km": 18.409784174080684,
-              "position_deg": 0.00017338290861607436,
-              "distance_km": 14.996823128309947,
+              "position_km": 18.40978417298249,
+              "position_deg": 0.00017338290859210558,
+              "distance_km": 14.996823127790925,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -11764,7 +12154,7 @@
           "query_target": "609",
           "center": "@699",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:13.530391+00:00"
+          "retrieved": "2026-12-25T06:04:16.932290+00:00"
         }
       },
       "positions": null,
@@ -11866,7 +12256,7 @@
           "query_target": "712",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:14.471679+00:00"
+          "retrieved": "2026-12-25T06:04:17.828691+00:00"
         }
       },
       "positions": null,
@@ -11983,7 +12373,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:15.689052+00:00"
+              "retrieved": "2026-12-25T06:04:19.015601+00:00"
             }
           },
           {
@@ -12000,7 +12390,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:15.689112+00:00"
+              "retrieved": "2026-12-25T06:04:19.015670+00:00"
             }
           },
           {
@@ -12017,7 +12407,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:15.689152+00:00"
+              "retrieved": "2026-12-25T06:04:19.015718+00:00"
             }
           },
           {
@@ -12034,7 +12424,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:15.689187+00:00"
+              "retrieved": "2026-12-25T06:04:19.015764+00:00"
             }
           },
           {
@@ -12051,7 +12441,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:15.689222+00:00"
+              "retrieved": "2026-12-25T06:04:19.015812+00:00"
             }
           },
           {
@@ -12068,7 +12458,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:15.689254+00:00"
+              "retrieved": "2026-12-25T06:04:19.015859+00:00"
             }
           },
           {
@@ -12085,7 +12475,7 @@
               "query_target": "712",
               "center": "@799",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:15.689285+00:00"
+              "retrieved": "2026-12-25T06:04:19.015909+00:00"
             }
           }
         ]
@@ -12114,7 +12504,7 @@
           "query_target": "726",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:16.336513+00:00"
+          "retrieved": "2026-12-25T06:04:19.613677+00:00"
         }
       },
       "positions": null,
@@ -12169,24 +12559,24 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 1027.4145283316298,
-              "position_deg": 0.6046282740357729,
-              "distance_km": 20.841913246844296,
+              "position_km": 1027.4145283316373,
+              "position_deg": 0.6046282740357765,
+              "distance_km": 20.841913246860514,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 1027.4145283316298,
-            "position_deg": 0.6046282740357729,
-            "distance_km": 20.841913246844296
+            "position_km": 1027.4145283316373,
+            "position_deg": 0.6046282740357765,
+            "distance_km": 20.841913246860514
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 1027.4145283316298,
-          "position_deg": 0.6046282740357729,
-          "distance_km": 20.841913246844296,
+          "position_km": 1027.4145283316373,
+          "position_deg": 0.6046282740357765,
+          "distance_km": 20.841913246860514,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "dbce00a91111f1ca"
@@ -12216,7 +12606,7 @@
           "query_target": "705",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:17.300410+00:00"
+          "retrieved": "2026-12-25T06:04:20.508343+00:00"
         }
       },
       "positions": null,
@@ -12238,14 +12628,14 @@
         "samples": [
           {
             "offset_days": -0.1767489698496345,
-            "error_deg": 0.001852765717543432
+            "error_deg": 0.0018527657175427743
           },
           {
             "offset_days": 0.1767489698496345,
-            "error_deg": 0.0018043072149471957
+            "error_deg": 0.001804307214947705
           }
         ],
-        "error_rate_deg_per_day": 0.010482469680698188,
+        "error_rate_deg_per_day": 0.010482469680694467,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.1767489698496345,
@@ -12264,8 +12654,8 @@
           "orbit_print": "bd582d495eb35d76",
           "days": [
             {
-              "position_km": 279.6588469118031,
-              "position_deg": 0.12281340719131517,
+              "position_km": 279.6588469117909,
+              "position_deg": 0.12281340719131209,
               "distance_km": 27.52622011710709,
               "offset_days": 1.0,
               "jd": 2461400.5
@@ -12318,7 +12708,7 @@
           "query_target": "701",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:18.234717+00:00"
+          "retrieved": "2026-12-25T06:04:21.406314+00:00"
         }
       },
       "positions": null,
@@ -12420,7 +12810,7 @@
           "query_target": "702",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:19.186993+00:00"
+          "retrieved": "2026-12-25T06:04:22.295678+00:00"
         }
       },
       "positions": null,
@@ -12522,7 +12912,7 @@
           "query_target": "703",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:20.130254+00:00"
+          "retrieved": "2026-12-25T06:04:23.234196+00:00"
         }
       },
       "positions": null,
@@ -12577,23 +12967,23 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 107.28270103039358,
-              "position_deg": 0.01029158876174912,
+              "position_km": 107.28270103012679,
+              "position_deg": 0.01029158876169348,
               "distance_km": 73.22184474944844,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 107.28270103039358,
-            "position_deg": 0.01029158876174912,
+            "position_km": 107.28270103012679,
+            "position_deg": 0.01029158876169348,
             "distance_km": 73.22184474944844
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 107.28270103039358,
-          "position_deg": 0.01029158876174912,
+          "position_km": 107.28270103012679,
+          "position_deg": 0.01029158876169348,
           "distance_km": 73.22184474944844,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -12624,7 +13014,7 @@
           "query_target": "704",
           "center": "@799",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:21.080349+00:00"
+          "retrieved": "2026-12-25T06:04:24.150906+00:00"
         }
       },
       "positions": null,
@@ -12726,7 +13116,7 @@
           "query_target": "805",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:22.020683+00:00"
+          "retrieved": "2026-12-25T06:04:25.042401+00:00"
         }
       },
       "positions": null,
@@ -12748,14 +13138,14 @@
         "samples": [
           {
             "offset_days": -0.04193101974511952,
-            "error_deg": 0.0106703830373526
+            "error_deg": 0.010670383037344995
           },
           {
             "offset_days": 0.04193101974511952,
             "error_deg": 0.01064999654175719
           }
         ],
-        "error_rate_deg_per_day": 0.2544746849042363,
+        "error_rate_deg_per_day": 0.2544746849040549,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.04193101974511952,
@@ -12843,7 +13233,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:23.225223+00:00"
+              "retrieved": "2026-12-25T06:04:26.230712+00:00"
             }
           },
           {
@@ -12860,7 +13250,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:23.225279+00:00"
+              "retrieved": "2026-12-25T06:04:26.230780+00:00"
             }
           },
           {
@@ -12877,7 +13267,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:23.225319+00:00"
+              "retrieved": "2026-12-25T06:04:26.230854+00:00"
             }
           },
           {
@@ -12894,7 +13284,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:23.225359+00:00"
+              "retrieved": "2026-12-25T06:04:26.230940+00:00"
             }
           },
           {
@@ -12911,7 +13301,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:23.225397+00:00"
+              "retrieved": "2026-12-25T06:04:26.231013+00:00"
             }
           },
           {
@@ -12928,7 +13318,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:23.225434+00:00"
+              "retrieved": "2026-12-25T06:04:26.231065+00:00"
             }
           },
           {
@@ -12945,7 +13335,7 @@
               "query_target": "805",
               "center": "@899",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:23.225472+00:00"
+              "retrieved": "2026-12-25T06:04:26.231123+00:00"
             }
           }
         ]
@@ -12974,7 +13364,7 @@
           "query_target": "806",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:23.854395+00:00"
+          "retrieved": "2026-12-25T06:04:26.850506+00:00"
         }
       },
       "positions": null,
@@ -13044,7 +13434,7 @@
         },
         "over_limit": true,
         "served": {
-          "position_km": 449.0985646850423,
+          "position_km": 449.09856468503347,
           "position_deg": 0.40490493732768756,
           "distance_km": 105.38625030286275,
           "basis": "orbits_every_12_hours",
@@ -13062,13 +13452,13 @@
         "samples": 289,
         "questions": 2,
         "worst": {
-          "position_km": 449.0985646850423,
+          "position_km": 449.09856468503347,
           "position_deg": 0.40490493732768756,
           "distance_km": 105.38625030286275
         },
         "tried": [
           {
-            "position_km": 449.0985646850423,
+            "position_km": 449.09856468503347,
             "position_deg": 0.40490493732768756,
             "distance_km": 105.38625030286275,
             "spacing_hours": 12,
@@ -13091,7 +13481,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461399.5,
-              "retrieved": "2026-12-25T03:03:25.048969+00:00"
+              "retrieved": "2026-12-25T06:04:28.012041+00:00"
             }
           },
           {
@@ -13108,7 +13498,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461400.0,
-              "retrieved": "2026-12-25T03:03:25.049024+00:00"
+              "retrieved": "2026-12-25T06:04:28.012100+00:00"
             }
           },
           {
@@ -13125,7 +13515,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461400.5,
-              "retrieved": "2026-12-25T03:03:25.049065+00:00"
+              "retrieved": "2026-12-25T06:04:28.012144+00:00"
             }
           },
           {
@@ -13142,7 +13532,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461401.0,
-              "retrieved": "2026-12-25T03:03:25.049106+00:00"
+              "retrieved": "2026-12-25T06:04:28.012188+00:00"
             }
           },
           {
@@ -13159,7 +13549,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461401.5,
-              "retrieved": "2026-12-25T03:03:25.049148+00:00"
+              "retrieved": "2026-12-25T06:04:28.012237+00:00"
             }
           },
           {
@@ -13176,7 +13566,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461402.0,
-              "retrieved": "2026-12-25T03:03:25.049205+00:00"
+              "retrieved": "2026-12-25T06:04:28.012287+00:00"
             }
           },
           {
@@ -13193,7 +13583,7 @@
               "query_target": "806",
               "center": "@899",
               "epoch": 2461402.5,
-              "retrieved": "2026-12-25T03:03:25.049248+00:00"
+              "retrieved": "2026-12-25T06:04:28.012337+00:00"
             }
           }
         ]
@@ -13222,7 +13612,7 @@
           "query_target": "807",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:25.692465+00:00"
+          "retrieved": "2026-12-25T06:04:28.637189+00:00"
         }
       },
       "positions": null,
@@ -13324,7 +13714,7 @@
           "query_target": "808",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:26.666668+00:00"
+          "retrieved": "2026-12-25T06:04:29.539477+00:00"
         }
       },
       "positions": null,
@@ -13426,7 +13816,7 @@
           "query_target": "801",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:27.628761+00:00"
+          "retrieved": "2026-12-25T06:04:30.440104+00:00"
         }
       },
       "positions": null,
@@ -13448,14 +13838,14 @@
         "samples": [
           {
             "offset_days": -0.7346394250590428,
-            "error_deg": 0.00021071615041900576
+            "error_deg": 0.000210716150420615
           },
           {
             "offset_days": 0.7346394250590428,
-            "error_deg": 0.00024272063765038576
+            "error_deg": 0.00024272063764733436
           }
         ],
-        "error_rate_deg_per_day": 0.0003303942442659926,
+        "error_rate_deg_per_day": 0.000330394244261839,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 0.7346394250590428,
@@ -13474,31 +13864,31 @@
           "orbit_print": "160ec3b608d4793f",
           "days": [
             {
-              "position_km": 5.962224310692609,
-              "position_deg": 0.00057903073823165,
+              "position_km": 5.962224310683632,
+              "position_deg": 0.000579030738225639,
               "distance_km": 4.764158683914606,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 26.0039902219236,
-              "position_deg": 0.0036365209415321607,
-              "distance_km": 13.012040221046401,
+              "position_km": 26.003990221918308,
+              "position_deg": 0.0036365209415302117,
+              "distance_km": 13.01204022111128,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 26.0039902219236,
-            "position_deg": 0.0036365209415321607,
-            "distance_km": 13.012040221046401
+            "position_km": 26.003990221918308,
+            "position_deg": 0.0036365209415302117,
+            "distance_km": 13.01204022111128
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 26.0039902219236,
-          "position_deg": 0.0036365209415321607,
-          "distance_km": 13.012040221046401,
+          "position_km": 26.003990221918308,
+          "position_deg": 0.0036365209415302117,
+          "distance_km": 13.01204022111128,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "160ec3b608d4793f"
@@ -13528,7 +13918,7 @@
           "query_target": "802",
           "center": "@899",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:28.566618+00:00"
+          "retrieved": "2026-12-25T06:04:31.337641+00:00"
         }
       },
       "positions": null,
@@ -13630,7 +14020,7 @@
           "query_target": "9",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:29.824216+00:00"
+          "retrieved": "2026-12-25T06:04:32.545341+00:00"
         }
       },
       "positions": null,
@@ -13685,7 +14075,7 @@
           "query_target": "9",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:30.134061+00:00"
+          "retrieved": "2026-12-25T06:04:32.842794+00:00"
         }
       },
       "miss": {
@@ -13751,7 +14141,7 @@
           "query_target": "999",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:30.769335+00:00"
+          "retrieved": "2026-12-25T06:04:33.457384+00:00"
         }
       },
       "positions": null,
@@ -13853,7 +14243,7 @@
           "query_target": "901",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:31.711211+00:00"
+          "retrieved": "2026-12-25T06:04:34.375007+00:00"
         }
       },
       "positions": null,
@@ -13955,7 +14345,7 @@
           "query_target": "905",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:32.648414+00:00"
+          "retrieved": "2026-12-25T06:04:35.266263+00:00"
         }
       },
       "positions": null,
@@ -14057,7 +14447,7 @@
           "query_target": "902",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:33.586539+00:00"
+          "retrieved": "2026-12-25T06:04:36.151865+00:00"
         }
       },
       "positions": null,
@@ -14159,7 +14549,7 @@
           "query_target": "904",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:34.523158+00:00"
+          "retrieved": "2026-12-25T06:04:37.034662+00:00"
         }
       },
       "positions": null,
@@ -14261,7 +14651,7 @@
           "query_target": "903",
           "center": "@9",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:35.457803+00:00"
+          "retrieved": "2026-12-25T06:04:37.951824+00:00"
         }
       },
       "positions": null,
@@ -14283,14 +14673,14 @@
         "samples": [
           {
             "offset_days": -4.833579394308551,
-            "error_deg": 0.19547313389232435
+            "error_deg": 0.19547313389232196
           },
           {
             "offset_days": 4.833579394308551,
-            "error_deg": 0.014357577378489807
+            "error_deg": 0.014357577378490785
           }
         ],
-        "error_rate_deg_per_day": 0.04044065855678098,
+        "error_rate_deg_per_day": 0.04044065855678049,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 4.833579394308551,
@@ -14309,30 +14699,30 @@
           "orbit_print": "82cf929d12381ffa",
           "days": [
             {
-              "position_km": 14.085527185856892,
-              "position_deg": 0.012487494418485528,
-              "distance_km": 1.3109187455155922,
+              "position_km": 14.085527185855776,
+              "position_deg": 0.012487494418483748,
+              "distance_km": 1.3109187455074824,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 36.07967031949403,
-              "position_deg": 0.027011213355803105,
+              "position_km": 36.07967031949646,
+              "position_deg": 0.02701121335580558,
               "distance_km": 19.536269895719784,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 36.07967031949403,
-            "position_deg": 0.027011213355803105,
+            "position_km": 36.07967031949646,
+            "position_deg": 0.02701121335580558,
             "distance_km": 19.536269895719784
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 36.07967031949403,
-          "position_deg": 0.027011213355803105,
+          "position_km": 36.07967031949646,
+          "position_deg": 0.02701121335580558,
           "distance_km": 19.536269895719784,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -14363,7 +14753,7 @@
           "query_target": "2004 MN4",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:36.750383+00:00"
+          "retrieved": "2026-12-25T06:04:39.212429+00:00"
         }
       },
       "positions": null,
@@ -14451,7 +14841,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2004 MN4",
-          "retrieved": "2026-12-25T03:06:18.732832+00:00"
+          "retrieved": "2026-12-25T06:07:02.515673+00:00"
         }
       }
     },
@@ -14602,8 +14992,8 @@
           "end_jd": 2461489.5
         },
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "band": {
           "start_jd": 2461398.5,
@@ -14807,7 +15197,7 @@
         "worst": 0.978,
         "reach": null,
         "questions": 33,
-        "seconds": 14.2,
+        "seconds": 15.1,
         "limits": {
           "fine_points": 3000,
           "questions": 80,
@@ -14936,8 +15326,8 @@
           "end_jd": 2461489.5
         },
         "window": {
-          "start_jd": 2461311.6598917632,
-          "end_jd": 2461487.597957674
+          "start_jd": 2461311.7852971717,
+          "end_jd": 2461487.7233630824
         },
         "band": {
           "start_jd": 2461398.5,
@@ -15090,7 +15480,7 @@
           "max_km": 66528.131
         },
         "questions": 10,
-        "seconds": 16.3,
+        "seconds": 23.7,
         "limits": {
           "fine_points": 3000,
           "questions": 80,
@@ -15570,7 +15960,7 @@
           "query_target": "90000091",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:43.427130+00:00"
+          "retrieved": "2026-12-25T06:04:46.096696+00:00"
         }
       },
       "positions": null,
@@ -15592,14 +15982,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 5.5783970601794986e-05
+            "error_deg": 5.5783970598912383e-05
           },
           {
             "offset_days": 30.0,
-            "error_deg": 2.6125598895492902e-05
+            "error_deg": 2.612559888333003e-05
           }
         ],
-        "error_rate_deg_per_day": 1.8594656867264995e-06,
+        "error_rate_deg_per_day": 1.8594656866304127e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 603.1721380382304,
@@ -15658,7 +16048,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "90000091",
-          "retrieved": "2026-12-25T03:06:19.035401+00:00"
+          "retrieved": "2026-12-25T06:07:02.796068+00:00"
         }
       }
     },
@@ -15685,7 +16075,7 @@
           "query_target": "90000030",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:44.467410+00:00"
+          "retrieved": "2026-12-25T06:04:47.108819+00:00"
         }
       },
       "positions": null,
@@ -15787,7 +16177,7 @@
           "query_target": "90000214",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:45.496951+00:00"
+          "retrieved": "2026-12-25T06:04:48.061489+00:00"
         }
       },
       "positions": null,
@@ -15875,7 +16265,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "90000214",
-          "retrieved": "2026-12-25T03:06:19.730600+00:00"
+          "retrieved": "2026-12-25T06:07:03.449568+00:00"
         }
       }
     },
@@ -15902,7 +16292,7 @@
           "query_target": "90000356",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:46.450319+00:00"
+          "retrieved": "2026-12-25T06:04:48.998831+00:00"
         }
       },
       "positions": null,
@@ -15928,7 +16318,7 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 4.319228622802352e-05
+            "error_deg": 4.319228627531143e-05
           }
         ],
         "error_rate_deg_per_day": 1.5189014795059308e-06,
@@ -15990,7 +16380,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "90000356",
-          "retrieved": "2026-12-25T03:06:20.041273+00:00"
+          "retrieved": "2026-12-25T06:07:03.744245+00:00"
         }
       }
     },
@@ -16017,7 +16407,7 @@
           "query_target": "C/1965 S1-A",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:47.769505+00:00"
+          "retrieved": "2026-12-25T06:04:50.281143+00:00"
         }
       },
       "positions": null,
@@ -16119,7 +16509,7 @@
           "query_target": "90000703",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:48.916221+00:00"
+          "retrieved": "2026-12-25T06:04:51.373436+00:00"
         }
       },
       "positions": null,
@@ -16141,14 +16531,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 3.312314179166316e-05
+            "error_deg": 3.3123141793783456e-05
           },
           {
             "offset_days": 30.0,
-            "error_deg": 3.7523837861533016e-05
+            "error_deg": 3.752383786474265e-05
           }
         ],
-        "error_rate_deg_per_day": 1.2507945953844339e-06,
+        "error_rate_deg_per_day": 1.2507945954914216e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 1174.8707065768854,
@@ -16167,31 +16557,31 @@
           "orbit_print": "48df8bd904c86d2b",
           "days": [
             {
-              "position_km": 0.601401748474226,
-              "position_deg": 3.961509859229185e-08,
-              "distance_km": 0.42257356090141945,
+              "position_km": 0.601401857824598,
+              "position_deg": 3.961510010327891e-08,
+              "distance_km": 0.42257369377101983,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 2.405993578569737,
-              "position_deg": 1.5880472464612738e-07,
-              "distance_km": 1.6890883191125488,
+              "position_km": 2.4059936877311525,
+              "position_deg": 1.5880472692053999e-07,
+              "distance_km": 1.6890884519821492,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 2.405993578569737,
-            "position_deg": 1.5880472464612738e-07,
-            "distance_km": 1.6890883191125488
+            "position_km": 2.4059936877311525,
+            "position_deg": 1.5880472692053999e-07,
+            "distance_km": 1.6890884519821492
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 2.405993578569737,
-          "position_deg": 1.5880472464612738e-07,
-          "distance_km": 1.6890883191125488,
+          "position_km": 2.4059936877311525,
+          "position_deg": 1.5880472692053999e-07,
+          "distance_km": 1.6890884519821492,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "48df8bd904c86d2b"
@@ -16207,7 +16597,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "90000703",
-          "retrieved": "2026-12-25T03:06:20.872812+00:00"
+          "retrieved": "2026-12-25T06:07:04.505995+00:00"
         }
       }
     },
@@ -16234,7 +16624,7 @@
           "query_target": "90000901",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:49.873140+00:00"
+          "retrieved": "2026-12-25T06:04:52.279667+00:00"
         }
       },
       "positions": null,
@@ -16322,7 +16712,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "90000901",
-          "retrieved": "2026-12-25T03:06:21.185238+00:00"
+          "retrieved": "2026-12-25T06:07:04.822362+00:00"
         }
       }
     },
@@ -16349,7 +16739,7 @@
           "query_target": "C/1995 O1",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:51.088674+00:00"
+          "retrieved": "2026-12-25T06:04:53.461744+00:00"
         }
       },
       "positions": null,
@@ -16375,10 +16765,10 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 5.23695622981065e-06
+            "error_deg": 5.23695623350809e-06
           }
         ],
-        "error_rate_deg_per_day": 1.74565207660355e-07,
+        "error_rate_deg_per_day": 1.74565207783603e-07,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 446396.10530277924,
@@ -16437,7 +16827,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/1995 O1",
-          "retrieved": "2026-12-25T03:06:21.625568+00:00"
+          "retrieved": "2026-12-25T06:07:05.269366+00:00"
         }
       }
     },
@@ -16464,7 +16854,7 @@
           "query_target": "C/1996 B2",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:52.474311+00:00"
+          "retrieved": "2026-12-25T06:04:54.789494+00:00"
         }
       },
       "positions": null,
@@ -16519,23 +16909,23 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 3.420347701241758,
-              "position_deg": 2.380141150995906e-08,
+              "position_km": 3.4203476946810434,
+              "position_deg": 2.3801411782081615e-08,
               "distance_km": 0.3907237876010143,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.420347701241758,
-            "position_deg": 2.380141150995906e-08,
+            "position_km": 3.4203476946810434,
+            "position_deg": 2.3801411782081615e-08,
             "distance_km": 0.3907237876010143
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.420347701241758,
-          "position_deg": 2.380141150995906e-08,
+          "position_km": 3.4203476946810434,
+          "position_deg": 2.3801411782081615e-08,
           "distance_km": 0.3907237876010143,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -16552,7 +16942,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/1996 B2",
-          "retrieved": "2026-12-25T03:06:22.095533+00:00"
+          "retrieved": "2026-12-25T06:07:05.724198+00:00"
         }
       }
     },
@@ -16579,7 +16969,7 @@
           "query_target": "C/2020 F3",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:53.850798+00:00"
+          "retrieved": "2026-12-25T06:04:56.128746+00:00"
         }
       },
       "positions": null,
@@ -16605,7 +16995,7 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 1.4933252842962004e-05
+            "error_deg": 1.4933252866000287e-05
           }
         ],
         "error_rate_deg_per_day": 5.03044417345826e-07,
@@ -16627,31 +17017,31 @@
           "orbit_print": "481d5f8364659494",
           "days": [
             {
-              "position_km": 0.8401520660898597,
-              "position_deg": 1.680301731001505e-08,
-              "distance_km": 0.018793076278996068,
+              "position_km": 0.8401523741537754,
+              "position_deg": 1.680302740599392e-08,
+              "distance_km": 0.018782446710964962,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 3.360937899499943,
-              "position_deg": 6.720224646028764e-08,
-              "distance_km": 0.06884824361587753,
+              "position_km": 3.3609386003866812,
+              "position_deg": 6.720226545831822e-08,
+              "distance_km": 0.06883761404784643,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.360937899499943,
-            "position_deg": 6.720224646028764e-08,
-            "distance_km": 0.06884824361587753
+            "position_km": 3.3609386003866812,
+            "position_deg": 6.720226545831822e-08,
+            "distance_km": 0.06883761404784643
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.360937899499943,
-          "position_deg": 6.720224646028764e-08,
-          "distance_km": 0.06884824361587753,
+          "position_km": 3.3609386003866812,
+          "position_deg": 6.720226545831822e-08,
+          "distance_km": 0.06883761404784643,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "481d5f8364659494"
@@ -16667,7 +17057,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/2020 F3",
-          "retrieved": "2026-12-25T03:06:22.551636+00:00"
+          "retrieved": "2026-12-25T06:07:06.164094+00:00"
         }
       }
     },
@@ -16694,7 +17084,7 @@
           "query_target": "C/2025 A6",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:55.219195+00:00"
+          "retrieved": "2026-12-25T06:04:57.442190+00:00"
         }
       },
       "positions": null,
@@ -16720,7 +17110,7 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 9.024059078952493e-06
+            "error_deg": 9.024059078613733e-06
           }
         ],
         "error_rate_deg_per_day": 4.660814885465221e-07,
@@ -16782,7 +17172,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/2025 A6",
-          "retrieved": "2026-12-25T03:06:22.997774+00:00"
+          "retrieved": "2026-12-25T06:07:06.685708+00:00"
         }
       }
     },
@@ -16809,7 +17199,7 @@
           "query_target": "C/2025 R2",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:56.576530+00:00"
+          "retrieved": "2026-12-25T06:04:58.763145+00:00"
         }
       },
       "positions": null,
@@ -16831,7 +17221,7 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 2.3478179854202476e-05
+            "error_deg": 2.3478179752278096e-05
           },
           {
             "offset_days": 30.0,
@@ -16897,7 +17287,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/2025 R2",
-          "retrieved": "2026-12-25T03:06:23.451536+00:00"
+          "retrieved": "2026-12-25T06:07:07.117663+00:00"
         }
       }
     },
@@ -16924,7 +17314,7 @@
           "query_target": "C/2026 A1",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:57.923811+00:00"
+          "retrieved": "2026-12-25T06:05:00.064535+00:00"
         }
       },
       "positions": null,
@@ -16979,23 +17369,23 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 4.849718705869878,
-              "position_deg": 2.5200774292292197e-07,
+              "position_km": 4.849718437069358,
+              "position_deg": 2.52007701105902e-07,
               "distance_km": 3.8227110195483833,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 4.849718705869878,
-            "position_deg": 2.5200774292292197e-07,
+            "position_km": 4.849718437069358,
+            "position_deg": 2.52007701105902e-07,
             "distance_km": 3.8227110195483833
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 4.849718705869878,
-          "position_deg": 2.5200774292292197e-07,
+          "position_km": 4.849718437069358,
+          "position_deg": 2.52007701105902e-07,
           "distance_km": 3.8227110195483833,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -17012,7 +17402,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/2026 A1",
-          "retrieved": "2026-12-25T03:06:23.900751+00:00"
+          "retrieved": "2026-12-25T06:07:07.543856+00:00"
         }
       }
     },
@@ -17039,7 +17429,7 @@
           "query_target": "A898 PA",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:03:59.328912+00:00"
+          "retrieved": "2026-12-25T06:05:01.439839+00:00"
         }
       },
       "positions": null,
@@ -17127,7 +17517,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A898 PA",
-          "retrieved": "2026-12-25T03:06:24.375421+00:00"
+          "retrieved": "2026-12-25T06:07:08.017125+00:00"
         }
       }
     },
@@ -17154,7 +17544,7 @@
           "query_target": "1999 RQ36",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:02.677456+00:00"
+          "retrieved": "2026-12-25T06:05:04.801611+00:00"
         }
       },
       "positions": null,
@@ -17256,7 +17646,7 @@
           "query_target": "1999 JU3",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:05.003772+00:00"
+          "retrieved": "2026-12-25T06:05:07.124581+00:00"
         }
       },
       "positions": null,
@@ -17282,7 +17672,7 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 1.5672519813901404e-05
+            "error_deg": 1.56725198136759e-05
           }
         ],
         "error_rate_deg_per_day": 1.2005119157919196e-06,
@@ -17344,7 +17734,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1999 JU3",
-          "retrieved": "2026-12-25T03:06:26.232090+00:00"
+          "retrieved": "2026-12-25T06:07:09.883796+00:00"
         }
       }
     },
@@ -17371,7 +17761,7 @@
           "query_target": "1998 SF36",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:06.439454+00:00"
+          "retrieved": "2026-12-25T06:05:08.452234+00:00"
         }
       },
       "positions": null,
@@ -17393,7 +17783,7 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 2.1151570853867175e-05
+            "error_deg": 2.1151570860671683e-05
           },
           {
             "offset_days": 30.0,
@@ -17459,7 +17849,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1998 SF36",
-          "retrieved": "2026-12-25T03:06:26.694161+00:00"
+          "retrieved": "2026-12-25T06:07:10.334206+00:00"
         }
       }
     },
@@ -17486,7 +17876,7 @@
           "query_target": "2016 HO3",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:07.895685+00:00"
+          "retrieved": "2026-12-25T06:05:09.843460+00:00"
         }
       },
       "positions": null,
@@ -17534,31 +17924,31 @@
           "orbit_print": "69eb1f3c11aed104",
           "days": [
             {
-              "position_km": 2.4947217662576837,
-              "position_deg": 9.350130532554175e-07,
-              "distance_km": 0.5782054345329606,
+              "position_km": 2.4947217689742134,
+              "position_deg": 9.3501305635418e-07,
+              "distance_km": 0.5782054013155605,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 9.950072718380484,
-              "position_deg": 3.7113599666242705e-06,
-              "distance_km": 2.426036752361455,
+              "position_km": 9.950072723277373,
+              "position_deg": 3.7113599666242696e-06,
+              "distance_km": 2.426036768970155,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 9.950072718380484,
-            "position_deg": 3.7113599666242705e-06,
-            "distance_km": 2.426036752361455
+            "position_km": 9.950072723277373,
+            "position_deg": 3.7113599666242696e-06,
+            "distance_km": 2.426036768970155
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 9.950072718380484,
-          "position_deg": 3.7113599666242705e-06,
-          "distance_km": 2.426036752361455,
+          "position_km": 9.950072723277373,
+          "position_deg": 3.7113599666242696e-06,
+          "distance_km": 2.426036768970155,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "69eb1f3c11aed104"
@@ -17574,7 +17964,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2016 HO3",
-          "retrieved": "2026-12-25T03:06:27.162968+00:00"
+          "retrieved": "2026-12-25T06:07:10.779744+00:00"
         }
       }
     },
@@ -17601,7 +17991,7 @@
           "query_target": "2025 PN7",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:09.303893+00:00"
+          "retrieved": "2026-12-25T06:05:11.180066+00:00"
         }
       },
       "positions": null,
@@ -17623,7 +18013,7 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 9.732938717800308e-05
+            "error_deg": 9.732938719425032e-05
           },
           {
             "offset_days": 30.0,
@@ -17689,7 +18079,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2025 PN7",
-          "retrieved": "2026-12-25T03:06:27.613854+00:00"
+          "retrieved": "2026-12-25T06:07:11.199046+00:00"
         }
       }
     },
@@ -17716,7 +18106,7 @@
           "query_target": "2024 PT5",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:10.683618+00:00"
+          "retrieved": "2026-12-25T06:05:12.493869+00:00"
         }
       },
       "positions": null,
@@ -17804,7 +18194,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2024 PT5",
-          "retrieved": "2026-12-25T03:06:28.060505+00:00"
+          "retrieved": "2026-12-25T06:07:11.641649+00:00"
         }
       }
     },
@@ -17831,7 +18221,7 @@
           "query_target": "2025 PY1",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:12.063152+00:00"
+          "retrieved": "2026-12-25T06:05:13.829721+00:00"
         }
       },
       "positions": null,
@@ -17919,7 +18309,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2025 PY1",
-          "retrieved": "2026-12-25T03:06:28.533732+00:00"
+          "retrieved": "2026-12-25T06:07:12.088545+00:00"
         }
       }
     },
@@ -17946,7 +18336,7 @@
           "query_target": "2023 JF",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:13.568510+00:00"
+          "retrieved": "2026-12-25T06:05:15.164788+00:00"
         }
       },
       "positions": null,
@@ -17968,14 +18358,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 0.0001222690435489075
+            "error_deg": 0.00012226904354893314
           },
           {
             "offset_days": 30.0,
             "error_deg": 9.976962182492261e-05
           }
         ],
-        "error_rate_deg_per_day": 4.075634784963583e-06,
+        "error_rate_deg_per_day": 4.075634784964438e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 756.7096051574131,
@@ -18034,7 +18424,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2023 JF",
-          "retrieved": "2026-12-25T03:06:28.985644+00:00"
+          "retrieved": "2026-12-25T06:07:12.524555+00:00"
         }
       }
     },
@@ -18061,7 +18451,7 @@
           "query_target": "2024 DW",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:14.998421+00:00"
+          "retrieved": "2026-12-25T06:05:16.480545+00:00"
         }
       },
       "positions": null,
@@ -18087,7 +18477,7 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 8.228045873642428e-06
+            "error_deg": 8.228045876353922e-06
           }
         ],
         "error_rate_deg_per_day": 4.0276172273515216e-07,
@@ -18109,9 +18499,9 @@
           "orbit_print": "82c5b735c01782a4",
           "days": [
             {
-              "position_km": 0.5971155361466293,
-              "position_deg": 1.20059940991449e-08,
-              "distance_km": 0.5886149871145232,
+              "position_km": 0.5971156010008504,
+              "position_deg": 1.2005999049951187e-08,
+              "distance_km": 0.5886150535493233,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -18149,7 +18539,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2024 DW",
-          "retrieved": "2026-12-25T03:06:29.431928+00:00"
+          "retrieved": "2026-12-25T06:07:12.956484+00:00"
         }
       }
     },
@@ -18176,7 +18566,7 @@
           "query_target": "2024 YR4",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:16.358511+00:00"
+          "retrieved": "2026-12-25T06:05:17.780660+00:00"
         }
       },
       "positions": null,
@@ -18264,7 +18654,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2024 YR4",
-          "retrieved": "2026-12-25T03:06:29.871242+00:00"
+          "retrieved": "2026-12-25T06:07:13.397276+00:00"
         }
       }
     },
@@ -18291,7 +18681,7 @@
           "query_target": "A801 AA",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:17.751431+00:00"
+          "retrieved": "2026-12-25T06:05:19.167248+00:00"
         }
       },
       "positions": null,
@@ -18379,7 +18769,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A801 AA",
-          "retrieved": "2026-12-25T03:06:30.343783+00:00"
+          "retrieved": "2026-12-25T06:07:13.843823+00:00"
         }
       }
     },
@@ -18406,7 +18796,7 @@
           "query_target": "A807 FA",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:19.169267+00:00"
+          "retrieved": "2026-12-25T06:05:20.568363+00:00"
         }
       },
       "positions": null,
@@ -18494,7 +18884,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A807 FA",
-          "retrieved": "2026-12-25T03:06:30.808324+00:00"
+          "retrieved": "2026-12-25T06:07:14.289768+00:00"
         }
       }
     },
@@ -18521,7 +18911,7 @@
           "query_target": "A852 FA",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:21.051527+00:00"
+          "retrieved": "2026-12-25T06:05:22.396302+00:00"
         }
       },
       "positions": null,
@@ -18576,7 +18966,7 @@
           "query_target": "A852 FA",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:21.515240+00:00"
+          "retrieved": "2026-12-25T06:05:22.851334+00:00"
         }
       },
       "miss": {
@@ -18628,7 +19018,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A852 FA",
-          "retrieved": "2026-12-25T03:06:31.268993+00:00"
+          "retrieved": "2026-12-25T06:07:14.728782+00:00"
         }
       }
     },
@@ -18655,7 +19045,7 @@
           "query_target": "A852 VA",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:22.448400+00:00"
+          "retrieved": "2026-12-25T06:05:23.773002+00:00"
         }
       },
       "positions": null,
@@ -18681,10 +19071,10 @@
           },
           {
             "offset_days": 30.0,
-            "error_deg": 1.3299976949678872e-05
+            "error_deg": 1.3299976955688076e-05
           }
         ],
-        "error_rate_deg_per_day": 4.4333256498929575e-07,
+        "error_rate_deg_per_day": 4.4333256518960253e-07,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 1387.4945722134335,
@@ -18743,7 +19133,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A852 VA",
-          "retrieved": "2026-12-25T03:06:31.733465+00:00"
+          "retrieved": "2026-12-25T06:07:15.174247+00:00"
         }
       }
     },
@@ -18770,7 +19160,7 @@
           "query_target": "1969 VC",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:23.825546+00:00"
+          "retrieved": "2026-12-25T06:05:25.100297+00:00"
         }
       },
       "positions": null,
@@ -18858,7 +19248,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1969 VC",
-          "retrieved": "2026-12-25T03:06:32.180735+00:00"
+          "retrieved": "2026-12-25T06:07:15.598561+00:00"
         }
       }
     },
@@ -18885,7 +19275,7 @@
           "query_target": "1981 EQ5",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:25.170521+00:00"
+          "retrieved": "2026-12-25T06:05:26.419738+00:00"
         }
       },
       "positions": null,
@@ -18907,14 +19297,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 1.0980946803438036e-05
+            "error_deg": 1.0980946798175752e-05
           },
           {
             "offset_days": 30.0,
             "error_deg": 8.659120154275895e-06
           }
         ],
-        "error_rate_deg_per_day": 3.660315601146012e-07,
+        "error_rate_deg_per_day": 3.6603155993919177e-07,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 1344.4398546805296,
@@ -18933,30 +19323,30 @@
           "orbit_print": "6d978b342901fd75",
           "days": [
             {
-              "position_km": 0.5452975043457005,
-              "position_deg": 1.0910486761167302e-08,
+              "position_km": 0.5452974802269931,
+              "position_deg": 1.0910484492477979e-08,
               "distance_km": 0.5394011500873037,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 2.181741477465813,
-              "position_deg": 4.3487176477839106e-08,
+              "position_km": 2.181741477307012,
+              "position_deg": 4.348717610493536e-08,
               "distance_km": 2.158339369239365,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 2.181741477465813,
-            "position_deg": 4.3487176477839106e-08,
+            "position_km": 2.181741477307012,
+            "position_deg": 4.348717610493536e-08,
             "distance_km": 2.158339369239365
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 2.181741477465813,
-          "position_deg": 4.3487176477839106e-08,
+          "position_km": 2.181741477307012,
+          "position_deg": 4.348717610493536e-08,
           "distance_km": 2.158339369239365,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -18973,7 +19363,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1981 EQ5",
-          "retrieved": "2026-12-25T03:06:32.630345+00:00"
+          "retrieved": "2026-12-25T06:07:16.024784+00:00"
         }
       }
     },
@@ -19000,7 +19390,7 @@
           "query_target": "1999 VD57",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:26.521677+00:00"
+          "retrieved": "2026-12-25T06:05:27.693981+00:00"
         }
       },
       "positions": null,
@@ -19088,7 +19478,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1999 VD57",
-          "retrieved": "2026-12-25T03:06:33.065976+00:00"
+          "retrieved": "2026-12-25T06:07:16.458727+00:00"
         }
       }
     },
@@ -19115,7 +19505,7 @@
           "query_target": "1973 SO",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:28.324153+00:00"
+          "retrieved": "2026-12-25T06:05:29.466082+00:00"
         }
       },
       "positions": null,
@@ -19137,14 +19527,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 3.4213233002378065e-05
+            "error_deg": 3.421323300888342e-05
           },
           {
             "offset_days": 30.0,
-            "error_deg": 3.4854565910375576e-05
+            "error_deg": 3.485456592005618e-05
           }
         ],
-        "error_rate_deg_per_day": 1.161818863679186e-06,
+        "error_rate_deg_per_day": 1.1618188640018726e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 4354.462033353207,
@@ -19170,7 +19560,7 @@
           "query_target": "1973 SO",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:28.766904+00:00"
+          "retrieved": "2026-12-25T06:05:29.906823+00:00"
         }
       },
       "miss": {
@@ -19182,30 +19572,30 @@
           "orbit_print": "5f68fd171a89faa4",
           "days": [
             {
-              "position_km": 0.6472429686459624,
-              "position_deg": 3.874872742045205e-08,
+              "position_km": 0.6472429922321141,
+              "position_deg": 3.874873065969714e-08,
               "distance_km": 0.3118967712567349,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
             {
-              "position_km": 2.591002352393214,
-              "position_deg": 1.5504303304502362e-07,
+              "position_km": 2.59100239931966,
+              "position_deg": 1.550430395219115e-07,
               "distance_km": 1.25025271494994,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 2.591002352393214,
-            "position_deg": 1.5504303304502362e-07,
+            "position_km": 2.59100239931966,
+            "position_deg": 1.550430395219115e-07,
             "distance_km": 1.25025271494994
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 2.591002352393214,
-          "position_deg": 1.5504303304502362e-07,
+          "position_km": 2.59100239931966,
+          "position_deg": 1.550430395219115e-07,
           "distance_km": 1.25025271494994,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -19222,7 +19612,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1973 SO",
-          "retrieved": "2026-12-25T03:06:33.509798+00:00"
+          "retrieved": "2026-12-25T06:07:16.884666+00:00"
         }
       }
     },
@@ -19249,7 +19639,7 @@
           "query_target": "A906 UL",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:29.724720+00:00"
+          "retrieved": "2026-12-25T06:05:30.815950+00:00"
         }
       },
       "positions": null,
@@ -19337,7 +19727,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "A906 UL",
-          "retrieved": "2026-12-25T03:06:33.971802+00:00"
+          "retrieved": "2026-12-25T06:07:17.342349+00:00"
         }
       }
     },
@@ -19364,7 +19754,7 @@
           "query_target": "1999 WB2",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:31.531289+00:00"
+          "retrieved": "2026-12-25T06:05:32.564078+00:00"
         }
       },
       "positions": null,
@@ -19419,7 +19809,7 @@
           "query_target": "1999 WB2",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:31.986939+00:00"
+          "retrieved": "2026-12-25T06:05:32.991760+00:00"
         }
       },
       "miss": {
@@ -19471,7 +19861,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1999 WB2",
-          "retrieved": "2026-12-25T03:06:34.409557+00:00"
+          "retrieved": "2026-12-25T06:07:17.751533+00:00"
         }
       }
     },
@@ -19498,7 +19888,7 @@
           "query_target": "1997 TS25",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:33.338166+00:00"
+          "retrieved": "2026-12-25T06:05:34.303728+00:00"
         }
       },
       "positions": null,
@@ -19553,7 +19943,7 @@
           "query_target": "1997 TS25",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:33.785341+00:00"
+          "retrieved": "2026-12-25T06:05:34.740072+00:00"
         }
       },
       "miss": {
@@ -19572,24 +19962,24 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 2.6651000657503197,
-              "position_deg": 1.3146249001875788e-07,
-              "distance_km": 1.835481254559353,
+              "position_km": 2.665100098500129,
+              "position_deg": 1.3146249646410954e-07,
+              "distance_km": 1.8354811216897529,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 2.6651000657503197,
-            "position_deg": 1.3146249001875788e-07,
-            "distance_km": 1.835481254559353
+            "position_km": 2.665100098500129,
+            "position_deg": 1.3146249646410954e-07,
+            "distance_km": 1.8354811216897529
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 2.6651000657503197,
-          "position_deg": 1.3146249001875788e-07,
-          "distance_km": 1.835481254559353,
+          "position_km": 2.665100098500129,
+          "position_deg": 1.3146249646410954e-07,
+          "distance_km": 1.8354811216897529,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "899cfa88c6288535"
@@ -19605,7 +19995,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1997 TS25",
-          "retrieved": "2026-12-25T03:06:34.851216+00:00"
+          "retrieved": "2026-12-25T06:07:18.232520+00:00"
         }
       }
     },
@@ -19632,7 +20022,7 @@
           "query_target": "1999 VQ10",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:34.694505+00:00"
+          "retrieved": "2026-12-25T06:05:35.615467+00:00"
         }
       },
       "positions": null,
@@ -19720,7 +20110,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1999 VQ10",
-          "retrieved": "2026-12-25T03:06:35.304608+00:00"
+          "retrieved": "2026-12-25T06:07:18.668488+00:00"
         }
       }
     },
@@ -19747,7 +20137,7 @@
           "query_target": "1997 CU26",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:36.513497+00:00"
+          "retrieved": "2026-12-25T06:05:37.363472+00:00"
         }
       },
       "positions": null,
@@ -19802,7 +20192,7 @@
           "query_target": "1997 CU26",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:36.964432+00:00"
+          "retrieved": "2026-12-25T06:05:37.790226+00:00"
         }
       },
       "miss": {
@@ -19821,24 +20211,24 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 3.145734133519692,
-              "position_deg": 2.1968763220405537e-08,
-              "distance_km": 2.9757943404075657,
+              "position_km": 3.1457345081386285,
+              "position_deg": 2.1968760494891112e-08,
+              "distance_km": 2.9757948718859675,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.145734133519692,
-            "position_deg": 2.1968763220405537e-08,
-            "distance_km": 2.9757943404075657
+            "position_km": 3.1457345081386285,
+            "position_deg": 2.1968760494891112e-08,
+            "distance_km": 2.9757948718859675
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.145734133519692,
-          "position_deg": 2.1968763220405537e-08,
-          "distance_km": 2.9757943404075657,
+          "position_km": 3.1457345081386285,
+          "position_deg": 2.1968760494891112e-08,
+          "distance_km": 2.9757948718859675,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "56d8826613bb91fe"
@@ -19854,7 +20244,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "1997 CU26",
-          "retrieved": "2026-12-25T03:06:35.749360+00:00"
+          "retrieved": "2026-12-25T06:07:19.084822+00:00"
         }
       }
     },
@@ -19881,7 +20271,7 @@
           "query_target": "2004 DW",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:38.365934+00:00"
+          "retrieved": "2026-12-25T06:05:39.147120+00:00"
         }
       },
       "positions": null,
@@ -19936,7 +20326,7 @@
           "query_target": "2004 DW",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:38.841215+00:00"
+          "retrieved": "2026-12-25T06:05:39.604201+00:00"
         }
       },
       "miss": {
@@ -19988,7 +20378,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2004 DW",
-          "retrieved": "2026-12-25T03:06:36.208209+00:00"
+          "retrieved": "2026-12-25T06:07:19.518904+00:00"
         }
       }
     },
@@ -20015,7 +20405,7 @@
           "query_target": "2003 EL61",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:40.228783+00:00"
+          "retrieved": "2026-12-25T06:05:40.958667+00:00"
         }
       },
       "positions": null,
@@ -20070,7 +20460,7 @@
           "query_target": "2003 EL61",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:40.693954+00:00"
+          "retrieved": "2026-12-25T06:05:41.401863+00:00"
         }
       },
       "miss": {
@@ -20122,7 +20512,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2003 EL61",
-          "retrieved": "2026-12-25T03:06:36.671817+00:00"
+          "retrieved": "2026-12-25T06:07:19.952638+00:00"
         }
       }
     },
@@ -20149,7 +20539,7 @@
           "query_target": "2003 UB313",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:42.080153+00:00"
+          "retrieved": "2026-12-25T06:05:42.760047+00:00"
         }
       },
       "positions": null,
@@ -20204,7 +20594,7 @@
           "query_target": "2003 UB313",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:42.542548+00:00"
+          "retrieved": "2026-12-25T06:05:43.200336+00:00"
         }
       },
       "miss": {
@@ -20256,7 +20646,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2003 UB313",
-          "retrieved": "2026-12-25T03:06:37.125580+00:00"
+          "retrieved": "2026-12-25T06:07:20.392835+00:00"
         }
       }
     },
@@ -20283,7 +20673,7 @@
           "query_target": "2005 FY9",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:43.997099+00:00"
+          "retrieved": "2026-12-25T06:05:44.560248+00:00"
         }
       },
       "positions": null,
@@ -20338,7 +20728,7 @@
           "query_target": "2005 FY9",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:44.463293+00:00"
+          "retrieved": "2026-12-25T06:05:45.012669+00:00"
         }
       },
       "miss": {
@@ -20390,7 +20780,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2005 FY9",
-          "retrieved": "2026-12-25T03:06:37.624918+00:00"
+          "retrieved": "2026-12-25T06:07:20.838879+00:00"
         }
       }
     },
@@ -20417,7 +20807,7 @@
           "query_target": "2007 OR10",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:45.853280+00:00"
+          "retrieved": "2026-12-25T06:05:46.351680+00:00"
         }
       },
       "positions": null,
@@ -20472,7 +20862,7 @@
           "query_target": "2007 OR10",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:46.312250+00:00"
+          "retrieved": "2026-12-25T06:05:46.791318+00:00"
         }
       },
       "miss": {
@@ -20524,7 +20914,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2007 OR10",
-          "retrieved": "2026-12-25T03:06:38.083939+00:00"
+          "retrieved": "2026-12-25T06:07:21.282199+00:00"
         }
       }
     },
@@ -20551,7 +20941,7 @@
           "query_target": "2002 LM60",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:47.725991+00:00"
+          "retrieved": "2026-12-25T06:05:48.099323+00:00"
         }
       },
       "positions": null,
@@ -20606,7 +20996,7 @@
           "query_target": "2002 LM60",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:48.178857+00:00"
+          "retrieved": "2026-12-25T06:05:48.552127+00:00"
         }
       },
       "miss": {
@@ -20625,23 +21015,23 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 3.3810453509061094,
-              "position_deg": 1.5342285088923296e-08,
+              "position_km": 3.381045420843796,
+              "position_deg": 1.5342297149268346e-08,
               "distance_km": 2.918907018218691,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.3810453509061094,
-            "position_deg": 1.5342285088923296e-08,
+            "position_km": 3.381045420843796,
+            "position_deg": 1.5342297149268346e-08,
             "distance_km": 2.918907018218691
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.3810453509061094,
-          "position_deg": 1.5342285088923296e-08,
+          "position_km": 3.381045420843796,
+          "position_deg": 1.5342297149268346e-08,
           "distance_km": 2.918907018218691,
           "basis": "one_orbit",
           "spacing_hours": null,
@@ -20658,7 +21048,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2002 LM60",
-          "retrieved": "2026-12-25T03:06:38.548501+00:00"
+          "retrieved": "2026-12-25T06:07:21.710066+00:00"
         }
       }
     },
@@ -20685,7 +21075,7 @@
           "query_target": "2003 VB12",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:49.582943+00:00"
+          "retrieved": "2026-12-25T06:05:49.880126+00:00"
         }
       },
       "positions": null,
@@ -20707,7 +21097,7 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 3.2570127850103e-06
+            "error_deg": 3.2570127305519547e-06
           },
           {
             "offset_days": 30.0,
@@ -20740,7 +21130,7 @@
           "query_target": "2003 VB12",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:50.057210+00:00"
+          "retrieved": "2026-12-25T06:05:50.332108+00:00"
         }
       },
       "miss": {
@@ -20792,7 +21182,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2003 VB12",
-          "retrieved": "2026-12-25T03:06:39.018227+00:00"
+          "retrieved": "2026-12-25T06:07:22.155755+00:00"
         }
       }
     },
@@ -20819,7 +21209,7 @@
           "query_target": "2002 MS4",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:51.438738+00:00"
+          "retrieved": "2026-12-25T06:05:51.701383+00:00"
         }
       },
       "positions": null,
@@ -20874,7 +21264,7 @@
           "query_target": "2002 MS4",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:51.893202+00:00"
+          "retrieved": "2026-12-25T06:05:52.145654+00:00"
         }
       },
       "miss": {
@@ -20926,7 +21316,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2002 MS4",
-          "retrieved": "2026-12-25T03:06:39.468882+00:00"
+          "retrieved": "2026-12-25T06:07:22.579737+00:00"
         }
       }
     },
@@ -20953,7 +21343,7 @@
           "query_target": "2001 KX76",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:53.281374+00:00"
+          "retrieved": "2026-12-25T06:05:53.533840+00:00"
         }
       },
       "positions": null,
@@ -20975,14 +21365,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 3.982591366080907e-06
+            "error_deg": 3.98259138442152e-06
           },
           {
             "offset_days": 30.0,
-            "error_deg": 4.584453047768335e-06
+            "error_deg": 4.584453047504111e-06
           }
         ],
-        "error_rate_deg_per_day": 1.5281510159227781e-07,
+        "error_rate_deg_per_day": 1.5281510158347037e-07,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 90171.75939979657,
@@ -21008,7 +21398,7 @@
           "query_target": "2001 KX76",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:53.741260+00:00"
+          "retrieved": "2026-12-25T06:05:53.978969+00:00"
         }
       },
       "miss": {
@@ -21020,8 +21410,8 @@
           "orbit_print": "1b3d17dda4123eac",
           "days": [
             {
-              "position_km": 0.8427745032100064,
-              "position_deg": 4.810974273717287e-09,
+              "position_km": 0.8427747665482361,
+              "position_deg": 4.810978382724371e-09,
               "distance_km": 0.7002429902283914,
               "offset_days": 1.0,
               "jd": 2461400.5
@@ -21060,7 +21450,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2001 KX76",
-          "retrieved": "2026-12-25T03:06:39.931395+00:00"
+          "retrieved": "2026-12-25T06:07:23.014426+00:00"
         }
       }
     },
@@ -21087,7 +21477,7 @@
           "query_target": "2000 WR106",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:55.119647+00:00"
+          "retrieved": "2026-12-25T06:05:55.348895+00:00"
         }
       },
       "positions": null,
@@ -21109,14 +21499,14 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 1.0972236292635328e-06
+            "error_deg": 1.0972236351668857e-06
           },
           {
             "offset_days": 30.0,
             "error_deg": 1.0608624171699424e-06
           }
         ],
-        "error_rate_deg_per_day": 3.6574120975451095e-08,
+        "error_rate_deg_per_day": 3.657412117222953e-08,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
         "window_days": 103740.8282414774,
@@ -21142,7 +21532,7 @@
           "query_target": "2000 WR106",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:55.573623+00:00"
+          "retrieved": "2026-12-25T06:05:55.791838+00:00"
         }
       },
       "miss": {
@@ -21194,7 +21584,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2000 WR106",
-          "retrieved": "2026-12-25T03:06:40.387222+00:00"
+          "retrieved": "2026-12-25T06:07:23.520576+00:00"
         }
       }
     },
@@ -21221,7 +21611,7 @@
           "query_target": "2004 GV9",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:57.053181+00:00"
+          "retrieved": "2026-12-25T06:05:57.144787+00:00"
         }
       },
       "positions": null,
@@ -21276,7 +21666,7 @@
           "query_target": "2004 GV9",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:57.519411+00:00"
+          "retrieved": "2026-12-25T06:05:57.629792+00:00"
         }
       },
       "miss": {
@@ -21328,7 +21718,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2004 GV9",
-          "retrieved": "2026-12-25T03:06:40.846658+00:00"
+          "retrieved": "2026-12-25T06:07:23.952096+00:00"
         }
       }
     },
@@ -21355,7 +21745,7 @@
           "query_target": "2015 TG387",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:58.919732+00:00"
+          "retrieved": "2026-12-25T06:05:59.089409+00:00"
         }
       },
       "positions": null,
@@ -21410,7 +21800,7 @@
           "query_target": "2015 TG387",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:04:59.383354+00:00"
+          "retrieved": "2026-12-25T06:05:59.528655+00:00"
         }
       },
       "miss": {
@@ -21462,7 +21852,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2015 TG387",
-          "retrieved": "2026-12-25T03:06:41.329555+00:00"
+          "retrieved": "2026-12-25T06:07:24.397787+00:00"
         }
       }
     },
@@ -21489,7 +21879,7 @@
           "query_target": "2017 OF201",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:00.822643+00:00"
+          "retrieved": "2026-12-25T06:06:00.889679+00:00"
         }
       },
       "positions": null,
@@ -21544,7 +21934,7 @@
           "query_target": "2017 OF201",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:01.296385+00:00"
+          "retrieved": "2026-12-25T06:06:01.344454+00:00"
         }
       },
       "miss": {
@@ -21596,7 +21986,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2017 OF201",
-          "retrieved": "2026-12-25T03:06:41.796144+00:00"
+          "retrieved": "2026-12-25T06:07:24.876009+00:00"
         }
       }
     },
@@ -21623,7 +22013,7 @@
           "query_target": "2023 KQ14",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:02.676527+00:00"
+          "retrieved": "2026-12-25T06:06:02.668594+00:00"
         }
       },
       "positions": null,
@@ -21678,7 +22068,7 @@
           "query_target": "2023 KQ14",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:03.135332+00:00"
+          "retrieved": "2026-12-25T06:06:03.105035+00:00"
         }
       },
       "miss": {
@@ -21697,24 +22087,24 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 3.419103004965036,
-              "position_deg": 1.764122768604914e-08,
-              "distance_km": 1.1155455279877329,
+              "position_km": 3.419102094964998,
+              "position_deg": 1.7641227686049136e-08,
+              "distance_km": 1.1155434020741266,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.419103004965036,
-            "position_deg": 1.764122768604914e-08,
-            "distance_km": 1.1155455279877329
+            "position_km": 3.419102094964998,
+            "position_deg": 1.7641227686049136e-08,
+            "distance_km": 1.1155434020741266
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.419103004965036,
-          "position_deg": 1.764122768604914e-08,
-          "distance_km": 1.1155455279877329,
+          "position_km": 3.419102094964998,
+          "position_deg": 1.7641227686049136e-08,
+          "distance_km": 1.1155434020741266,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "e97c0cbda98ae44e"
@@ -21730,7 +22120,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2023 KQ14",
-          "retrieved": "2026-12-25T03:06:42.241296+00:00"
+          "retrieved": "2026-12-25T06:07:25.300607+00:00"
         }
       }
     },
@@ -21757,7 +22147,7 @@
           "query_target": "2014 MU69",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:04.551113+00:00"
+          "retrieved": "2026-12-25T06:06:04.488375+00:00"
         }
       },
       "positions": null,
@@ -21812,7 +22202,7 @@
           "query_target": "2014 MU69",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:05.045716+00:00"
+          "retrieved": "2026-12-25T06:06:04.936458+00:00"
         }
       },
       "miss": {
@@ -21824,9 +22214,9 @@
           "orbit_print": "0c0c17a274ae5f8d",
           "days": [
             {
-              "position_km": 0.8439288186754487,
-              "position_deg": 1.881297030344008e-09,
-              "distance_km": 0.8170151727909135,
+              "position_km": 0.8439280133762221,
+              "position_deg": 1.8813004653047524e-09,
+              "distance_km": 0.8170130468773074,
               "offset_days": 1.0,
               "jd": 2461400.5
             },
@@ -21864,7 +22254,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2014 MU69",
-          "retrieved": "2026-12-25T03:06:42.695824+00:00"
+          "retrieved": "2026-12-25T06:07:25.737602+00:00"
         }
       }
     },
@@ -21891,7 +22281,7 @@
           "query_target": "2026 ED138",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:06.430750+00:00"
+          "retrieved": "2026-12-25T06:06:06.232927+00:00"
         }
       },
       "positions": null,
@@ -21946,7 +22336,7 @@
           "query_target": "2026 ED138",
           "center": "@0",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:06.893399+00:00"
+          "retrieved": "2026-12-25T06:06:06.668814+00:00"
         }
       },
       "miss": {
@@ -21998,7 +22388,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "2026 ED138",
-          "retrieved": "2026-12-25T03:06:43.153253+00:00"
+          "retrieved": "2026-12-25T06:07:26.161823+00:00"
         }
       }
     },
@@ -22270,7 +22660,7 @@
           "query_target": "C/2025 K1-C",
           "center": "@sun",
           "epoch": 2461399.5,
-          "retrieved": "2026-12-25T03:05:24.770711+00:00"
+          "retrieved": "2026-12-25T06:06:10.848406+00:00"
         }
       },
       "positions": null,
@@ -22292,21 +22682,21 @@
         "samples": [
           {
             "offset_days": -30.0,
-            "error_deg": 4.7081892249014885e-05
+            "error_deg": 4.7081894611795686e-05
           },
           {
             "offset_days": 30.0,
             "error_deg": 4.402852760346238e-05
           }
         ],
-        "error_rate_deg_per_day": 1.5693964083004962e-06,
+        "error_rate_deg_per_day": 1.5693964870598562e-06,
         "tolerance_deg": 0.5,
         "guard_k": 2.0,
-        "window_days": 159296.9110148058,
+        "window_days": 159296.9030205718,
         "cap_applied": null,
         "window": {
-          "start_jd": 2302102.588985194,
-          "end_jd": 2620696.411014806
+          "start_jd": 2302102.596979428,
+          "end_jd": 2620696.403020572
         }
       },
       "miss": {
@@ -22325,24 +22715,24 @@
               "jd": 2461400.5
             },
             {
-              "position_km": 3.2903971132407617,
-              "position_deg": 2.0340320730859376e-07,
-              "distance_km": 0.5994570136366513,
+              "position_km": 3.2903923783508118,
+              "position_deg": 2.0340101151338677e-07,
+              "distance_km": 0.5996193802883264,
               "offset_days": 2.0,
               "jd": 2461401.5
             }
           ],
           "worst": {
-            "position_km": 3.2903971132407617,
-            "position_deg": 2.0340320730859376e-07,
-            "distance_km": 0.5994570136366513
+            "position_km": 3.2903923783508118,
+            "position_deg": 2.0340101151338677e-07,
+            "distance_km": 0.5996193802883264
           }
         },
         "over_limit": false,
         "served": {
-          "position_km": 3.2903971132407617,
-          "position_deg": 2.0340320730859376e-07,
-          "distance_km": 0.5994570136366513,
+          "position_km": 3.2903923783508118,
+          "position_deg": 2.0340101151338677e-07,
+          "distance_km": 0.5996193802883264,
           "basis": "one_orbit",
           "spacing_hours": null,
           "orbit_print": "db96d64da7e03e44"
@@ -22358,7 +22748,7 @@
           "service": "JPL Horizons vector table 2xr",
           "column": "R_s, 1-sigma, times 3",
           "query_target": "C/2025 K1-C",
-          "retrieved": "2026-12-25T03:06:43.601559+00:00"
+          "retrieved": "2026-12-25T06:07:26.644046+00:00"
         }
       }
     },
@@ -22575,7 +22965,7 @@
   },
   "frame_constants": {
     "export": "data/constants_export.json",
-    "orrery_sha": "57e14aba986db8385b54cced19c77edf0ed97db7",
+    "orrery_sha": "739eb9a3b8d5932dadc02fb5d47f76ff0d54d5b4",
     "rows": {
       "KM_PER_AU": {
         "value": 149597870.7,
@@ -22666,57 +23056,57 @@
   },
   "orbit_ceiling": [],
   "clock": {
-    "tdb_minus_utc_s": 69.183723,
+    "tdb_minus_utc_s": 69.183726,
     "figure_from": "jpl",
     "minutes_utc_jd": {
-      "start": 2461311.6606383678,
-      "at": 2461399.629166667,
-      "end": 2461487.5987042785
+      "start": 2461311.786136543,
+      "at": 2461399.7548611113,
+      "end": 2461487.7242024536
     },
     "jpl": {
       "tdb_minus_utc_s": {
-        "start": 69.182383,
-        "at": 69.183723,
-        "end": 69.185607
+        "start": 69.182382,
+        "at": 69.183726,
+        "end": 69.185608
       },
       "source": "JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), the vector table's TDB-UT, asked for Mercury (Horizons id 199) at each minute; the Horizons manual, Specification of Time: \"After 1962, UT means UTC\" (https://ssd.jpl.nasa.gov/horizons/manual.html, read 2026-11-21)",
-      "retrieved": "2026-12-25T03:06:43.944842+00:00"
+      "retrieved": "2026-12-25T06:07:27.121399+00:00"
     },
     "astropy": {
       "tdb_minus_utc_s": {
-        "start": 69.18237901940304,
-        "at": 69.18372296641112,
-        "end": 69.18560447006321
+        "start": 69.18237853421596,
+        "at": 69.1837264718071,
+        "end": 69.18560515588581
       },
-      "source": "astropy 8.0.3 (https://www.astropy.org/), Time, TDB minus UTC; leap seconds from its table (erfa), which expires 2027-06-23"
+      "source": "astropy 7.0.1 (https://www.astropy.org/), Time, TDB minus UTC; leap seconds from its table (erfa), which expires 2027-06-28"
     },
     "agree_tolerance_s": 0.001,
     "window_tolerance_s": 0.004
   },
   "witness": {
-    "minute_utc_jd": 2461399.629166667,
-    "minute_tdb_jd": 2461399.629967405,
+    "minute_utc_jd": 2461399.7548611113,
+    "minute_tdb_jd": 2461399.755661849,
     "bodies": {
       "mercury": {
-        "x_km": -12707673.243704956,
-        "y_km": -68494408.7136764,
-        "z_km": -4432157.794828285,
-        "jd": 2461399.629967405,
+        "x_km": -12293381.250042224,
+        "y_km": -68562576.49170166,
+        "z_km": -4475725.980032507,
+        "jd": 2461399.755661849,
         "targetname": "Mercury (199)",
         "horizons_id": "199",
         "center": "@sun"
       },
       "atlas_3i": {
-        "x_km": -422844274.9304076,
-        "y_km": 2156766532.446776,
-        "z_km": -122290948.28340971,
-        "jd": 2461399.629967405,
+        "x_km": -422899813.0255331,
+        "y_km": 2157403744.473742,
+        "z_km": -122330554.31800236,
+        "jd": 2461399.755661849,
         "targetname": "ATLAS (C/2025 N1)",
         "horizons_id": "C/2025 N1",
         "center": "@sun"
       }
     },
     "source": "JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), vector table, ecliptic, measured from the Sun's centre, asked at the build's own UTC minute turned to JPL's clock (TDB) by astropy",
-    "retrieved": "2026-12-25T03:06:44.398168+00:00"
+    "retrieved": "2026-12-25T06:07:27.572342+00:00"
   }
 }

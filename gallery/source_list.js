@@ -37,11 +37,14 @@
 // and its pieces read when this was built (documentation/smoke_source_list.js,
 // part 5, prints the cuts it makes in the served config).
 // sourceBullets() gives each sentence of each citation its own line, the
-// label on the first and the website's note after the last. A quotation is
-// one thing, a title or a source's own words, so no text is cut inside one:
-// a citation since L-588 ("Resolution of the Solar Convective Conundrum?
-// New Results Using ..." was two lines), a paragraph since L-600 (NASA's
-// sentences on Venus, Phoebe and Earth's L4 and L5 were cut in two).
+// label on the first and the website's note after the last. A citation is
+// not cut inside a quotation, which there is a title or the words it rests
+// on (L-588: "Resolution of the Solar Convective Conundrum? New Results
+// Using ..." was two lines). A paragraph's quotation is a source's own
+// sentences, so each is its own bullet in its own quotation marks (L-610;
+// Tony, Dec 24, 2026: two sentences, two bullets): where the cut falls
+// inside one, the marks are closed before it and opened after it. The
+// served words are unchanged; the marks are added where they are shown.
 //
 // Module updated: October 20, 2026 with Anthropic's Claude Opus 5.5
 // (new, L-456; Tony from his phone, 2026-10-20: "need hyperlinks" and
@@ -52,6 +55,8 @@
 // (L-588: a citation is not cut inside a quotation).
 // Module updated: December 24, 2026 with Anthropic's Claude Opus 5.6
 // (L-600: nor is a paragraph).
+// Module updated: December 24, 2026 with Anthropic's Claude Opus 5.6
+// (L-610: a paragraph is, each sentence in its own marks).
 
 (function (global) {
   "use strict";
@@ -158,24 +163,28 @@
   }
 
   // The sentences of a paragraph, in order, each trimmed; joined with
-  // single spaces they give back the paragraph. [] for nothing.
-  // No cut where a double quotation mark is open and closes further on.
-  function sentences(text) {
+  // single spaces they give back the paragraph, but for the marks added
+  // where a cut falls inside a quotation (a double quotation mark open that
+  // closes further on): closed at the cut, opened again after it.
+  // quotesWhole: no cut there at all, a citation's rule (sourceBullets).
+  function sentences(text, quotesWhole) {
     if (!isText(text) || !text.trim()) return [];
-    var out = [], start = 0, m;
+    var out = [], start = 0, inside = false, m;
     var re = /[.!?]["')\]]*(\s+)(?=["'(\[]?[A-Z])/g;
     while ((m = re.exec(text)) !== null) {
       var end = m.index + m[0].length - m[1].length;
       var before = text.slice(start, end);
       var word = before.slice(before.search(/\S+$/));
       if (!endsSentence(word)) continue;
-      if (count(before, '"') % 2 === 1 &&
-          text.indexOf('"', end) >= 0) continue;
-      out.push(before.trim());
+      var opens = (count(before, '"') + (inside ? 1 : 0)) % 2 === 1 &&
+                  text.indexOf('"', end) >= 0;
+      if (opens && quotesWhole) continue;
+      out.push((inside ? '"' : "") + before.trim() + (opens ? '"' : ""));
+      inside = opens;
       start = end;
     }
     var rest = text.slice(start).trim();
-    if (rest) out.push(rest);
+    if (rest) out.push((inside ? '"' : "") + rest);
     return out;
   }
 
@@ -185,7 +194,7 @@
   function sourceBullets(items) {
     var out = [];
     (items || []).forEach(function (it) {
-      var ss = sentences(it && it.text);
+      var ss = sentences(it && it.text, true);
       for (var i = 0; i < ss.length; i++) {
         out.push({ label: i === 0 ? it.label : null, text: ss[i],
                    note: i === ss.length - 1 ? it.note : null });
