@@ -51,6 +51,9 @@
 //
 // Written November 20, 2026 with Anthropic's Claude Opus 5.5 (L-529,
 // slice 1: ESCAPADE's Earth flybys).
+//
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: US spelling,
+// "center", in the three sentences a visitor reads).
 
 (function (global) {
   "use strict";
@@ -69,11 +72,11 @@
     centreLine: function (centre) {
       // Tony's wording of 2026-11-20 (Part B's look): "relative to Earth".
       return "Every position in this view is measured from " + centre +
-        "'s centre, and every speed is relative to " + centre + ".";
+        "'s center, and every speed is relative to " + centre + ".";
     },
     jplStatesNone: "JPL states no accuracy for this position.",
     at: function (when, km, speed, centre) {
-      return "At " + when + ": " + km + " from " + centre + "'s centre, " +
+      return "At " + when + ": " + km + " from " + centre + "'s center, " +
         "moving at " + speed + ".";
     },
     // Two lines, so the words stay on a phone's screen beside the mark.
@@ -84,7 +87,7 @@
     source: function (b, centre, retrieved) {
       return "Source: JPL Horizons, id " + b.horizons_id + ", " +
         b.jpl_name.replace(/\s*\(-?\d+\)\s*$/, "") + ", around " + centre +
-        "'s centre, retrieved " + retrieved + ".";
+        "'s center, retrieved " + retrieved + ".";
     },
     trajectory: function (text) { return "JPL's record: \"" + text + "\""; },
     windowLine: function (from, to) {

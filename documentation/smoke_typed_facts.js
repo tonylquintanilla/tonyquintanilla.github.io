@@ -101,6 +101,8 @@
 // rooms' clock: the recorded Earth scene's date is the driver's
 // moment_utc_jd, the date line's minute on UTC, since the old epochJd is
 // gone.)
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: the Sun
+// line's allowed sentence says "center", as the page does.)
 
 "use strict";
 
@@ -142,7 +144,7 @@ const ALLOWED = [
    "the picture: the axis's drawn length"],
   ["The turning is not animated, because nothing on the crust marks a longitude to watch it by.",
    "the picture: why the turning is not shown"],
-  ["Toward the Sun at ###, from Earth's centre.",
+  ["Toward the Sun at ###, from Earth's center.",
    "the picture: the Sun line's date"],
   ["Earth-Sun distance: # km (# AU)",
    "the scene: the page's own propagated distance"],

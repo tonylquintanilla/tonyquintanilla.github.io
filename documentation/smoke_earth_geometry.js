@@ -56,6 +56,8 @@
 // gone; and the Moon's arc says its dates are on JPL's clock, TDB, as
 // they are (its window is the trust window around the elements' date),
 // where it said UTC.)
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: the
+// terminator's hover says "modeled".)
 
 const fs = require("fs");
 const path = require("path");
@@ -301,7 +303,7 @@ check("terminator hover marker lies ON the circle (perpendicular to the Sun line
 // a soft break may fall inside a phrase; read it with the breaks as spaces.
 const termPlain = termMarker.text[0].split("<br soft>").join(" ");
 check("terminator hover says it is FROZEN and that there is no lighting model",
-      /FROZEN/.test(termPlain) && /no lighting is modelled/.test(termPlain));
+      /FROZEN/.test(termPlain) && /no lighting is modeled/.test(termPlain));
 // Spin arcs: two 60-point arcs, one at each pole tip, each with a cone.
 const arcs = axisG.filter(t => t.mode === "lines" && t.x.length === 60);
 const cones = axisG.filter(t => t.type === "cone");

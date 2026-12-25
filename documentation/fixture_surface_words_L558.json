@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/surface_words.py --record from the orrery's own modules (L-558). The sentences of each planet's surface as the orrery prints them; the website's check, tools/headless/walk_surface_sentences.js, holds the page's bullets to them, to the letter and in number. Do not edit by hand: record again.",
- "orrery_sha": "7f18f5f556e58b8b431af816f67499b866b987ea",
+ "orrery_sha": "092c265cdcffb7f8aade566f0a0062f4c18770c4",
  "headings": [
   "What we see",
   "What we measure",
@@ -19,7 +19,7 @@
     "Many large areas of smooth plains show signs that volcanoes made them."
    ],
    "measure": [
-    "This ball is drawn at Mercury's mean radius: 2439.4 km, give or take 0.1 km.",
+    "This ball is drawn at Mercury's mean radius: 2,439.4 km, give or take 0.1 km.",
     "The data from the MESSENGER spacecraft use this radius.",
     "The choice follows a 2015 analysis of laser altimeter and radio measurements."
    ],
@@ -53,7 +53,7 @@
     "The first photographs from the ground, taken at Venera 9's landing site in 1975, showed plains of broken volcanic rock."
    ],
    "measure": [
-    "This ball is drawn at Venus's mean radius: 6051.8 km, give or take 1.0 km.",
+    "This ball is drawn at Venus's mean radius: 6,051.8 km, give or take 1.0 km.",
     "Height measurements by the Magellan spacecraft, with Pioneer Venus and Venera data added, gave nearly the same mean radius.",
     "Where one probe landed, a table of temperatures and pressures gives 730.9 kelvin and 92.16 bar.",
     "One bar is close to the pressure of the air at sea level on Earth."
@@ -89,7 +89,7 @@
     "Its main features include the volcanic Tharsis region and the Hellas impact basin."
    ],
    "measure": [
-    "This ball is drawn at Mars's mean radius: 3389.50 km, give or take 0.2 km.",
+    "This ball is drawn at Mars's mean radius: 3,389.50 km, give or take 0.2 km.",
     "The Mars Orbiter Laser Altimeter measured the height of Mars's ground.",
     "Its measurements were turned into models of Mars's shape that are accurate in height to about 1 meter.",
     "Around the equator the radius varies from 3390.219 km to 3411.522 km, with a mean of 3396.195 km.",
@@ -340,7 +340,7 @@
     "From space we see ocean, land, sea ice and clouds."
    ],
    "measure": [
-    "This ball is drawn at Earth's mean radius: 6371.000 km.",
+    "This ball is drawn at Earth's mean radius: 6,371.0084 km.",
     "Laser pulses timed from the ground to satellites and back help measure changes in Earth's size.",
     "The ocean covers about 71 percent of the surface.",
     "Earthquake waves speed up sharply at the bottom of the crust.",
@@ -389,8 +389,8 @@
      "color": false
     },
     {
-     "text": "NASA Planetary Fact Sheet, Earth -- volumetric mean radius",
-     "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+     "text": "JPL Solar System Dynamics, \"Planetary Physical Parameters\", the Earth row: mean radius 6371.0084 +/- 0.0001 km, the radius of a sphere with the planet's volume (its reference [D]: Archinal, B.A. et al. 2018, Celest. Mech. Dyn. Astr. 130:22)",
+     "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
      "color": false
     },
     {
@@ -475,7 +475,7 @@
     "This ball shows it.",
     "Sunlight is all colors mixed together, which our eyes see as white.",
     "Close up, the photosphere is covered with grains called granules.",
-    "The regular ones average about 1050 km across, and they typically last 5 to 10 minutes.",
+    "The regular ones average about 1,050 km across, and they typically last 5 to 10 minutes.",
     "Sunspots look darker because they are cooler.",
     "The Sun's edge looks dimmer because there we see only the upper, cooler gas.",
     "This is called limb darkening."
@@ -486,7 +486,7 @@
     "Timing Mercury as it crossed the Sun gave a radius of 696,342 km, give or take 65 km.",
     "The Sun's effective temperature is 5,772 kelvin.",
     "That is how hot a perfect radiator (a black body) of the Sun's size would have to be to give off the same amount of light.",
-    "The sunlight reaching Earth's distance is 1361 watts per square meter, give or take 1."
+    "The sunlight reaching Earth's distance is 1,361 watts per square meter, give or take 1."
    ],
    "infer": [
     "The photosphere is about 500 km thick, counted up to its coolest level.",
@@ -621,7 +621,7 @@
     "It lies three to four kilometers below the rugged uplands around it."
    ],
    "measure": [
-    "This ball is drawn at Pluto's mean radius: 1188.3 km, give or take 1.6 km.",
+    "This ball is drawn at Pluto's mean radius: 1,188.3 km, give or take 1.6 km.",
     "The radius was measured on images the New Horizons spacecraft took on its approach.",
     "The measurement uses where the edge of Pluto's disk falls in each image.",
     "Along the plain's west edge runs a broken chain of mountains: angular blocks up to 40 km across and 5 km high.",

@@ -373,11 +373,11 @@ page:
   elements' day from their Julian date, never converted: "dated <day>,
   midnight on JPL's ephemeris clock (TDB, 69 seconds ahead of UTC;
   Julian date <JD>)"; then "retrieved <day> UTC". For elements measured
-  from the Sun's centre it adds Tony's approved sentence
+  from the Sun's center it adds Tony's approved sentence
   (`SOLAR_SYSTEM_CENTRE_WORDS`): another reference measuring the orbit
-  from the solar system's centre of mass, or on another date, gives
+  from the solar system's center of mass, or on another date, gives
   slightly different numbers, because the Sun itself moves around that
-  centre. The seconds are read from the served difference between JPL's
+  center. The seconds are read from the served difference between JPL's
   clock and UTC (`solarSystemClockWords`, from `sceneClockS`; L-541), to
   the whole second, and the bracket reads "(TDB; Julian date <JD>)" where
   none is served.
@@ -1901,7 +1901,7 @@ Plotly.
   kind is `comet_path`. The text box, Tony's words of 2026-10-26
   (documentation/WORDS_L443_comets_20261026.md): the distance line and
   its note, as a spacecraft's; "Its path is solid where it has already
-  travelled, and dashed where JPL predicts it will go, as far as <the
+  traveled, and dashed where JPL predicts it will go, as far as <the
   last day>."; and "It is drawn from a year before its perihelion to a
   year after today, or less where JPL's path stops sooner; those two
   years are our choice for the picture." The source line names no "as
@@ -2946,7 +2946,10 @@ sentences as the orrery prints them, the headings and the orrery's
 commit; with no flag it compares the orrery's words now with the record.
 THREE WAYS TO SAY A SERVED NUMBER (`servedForms`, in `withShellWords`):
 `{key}` as every number prints, with a comma from 1,000; `{key_plain}`
-without it, where the orrery's sentence has none ("2439.4");
+without it, where the orrery's sentence prints it so: a
+figure under 1,000, or one with exactly three decimals, Mars's three
+equator radii, since "3,390.219" reads like three million (Tony, Dec 24,
+2026, L-600);
 `{key_unc}` the row's served uncertainty, the orrery's "give or take".
 `withFilledWords` fills `measure` as it fills `about` and `note`, and
 each number the words name brings its citation to the Sources list.
@@ -3332,8 +3335,8 @@ the orrery's own. A sentence does not end at a common abbreviation,
 initials ("J.", "U.S."), a Roman numeral ("II.") or a journal's
 abbreviated name in a citation ("Celest. Mech. Dyn. Astron."), whose
 words are capitalised. A citation is not cut inside a quotation, a title
-or a source's own words (L-588, Dec 23, 2026: `sourceBullets` asks
-`sentences` for it; a paragraph is cut as before). Checked by the Source list check's part 5, which
+or a source's own words (L-588, Dec 23, 2026), nor is a paragraph
+(L-600, Dec 24, 2026), so a body's box and its panel cut alike. Checked by the Source list check's part 5, which
 cuts every served text and names any piece that starts with a small
 letter or loses text, with four breaks; and walked (section 20).
 

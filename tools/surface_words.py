@@ -51,7 +51,9 @@ it:
   The words name their figures in braces, the page filling each from
   its served row: {key} prints as the page prints every number, with a
   comma from 1,000; {key_plain} without the comma, where the orrery's
-  sentence has none ("2439.4"); {key_unc} the row's stated
+  sentence prints it so: under 1,000, or with exactly three decimals,
+  Mars's three equator radii (L-600, Dec 24, 2026; the rule is in the
+  orrery's surface_box); {key_unc} the row's stated
   uncertainty, the orrery's "give or take". An existing group is not
   rebuilt: its words are rewritten where they changed, and a word that
   names a member the group does not hold is refused, by name.
@@ -97,6 +99,9 @@ surface's color; and it gives the chromosphere its color, its cross's
 border and its color's source (COLORED). The record holds the two lists
 and the two colors, and the comparison holds the served config to the
 orrery's in all of it. What a planet's surface carries is unchanged.
+Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600): no code; every
+figure from 1,000 up is now {key}, so {key_plain} is left to the smaller
+and to Mars's three equator radii.
 """
 import json
 import os

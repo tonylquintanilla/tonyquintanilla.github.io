@@ -292,6 +292,9 @@
  *   (L-588: a surface's served list of sources, source_items, is the i
  *   panel's list, and a measured color's source, color_source, joins the
  *   shell's: citedItem, withShellWords.)
+ * Module updated: December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600:
+ *   US spelling, "center", in the belts' line and the galactic plane's
+ *   source label.)
  */
 
 (function (global) {
@@ -1729,7 +1732,7 @@
         var what = (typeof peaksOf[i] === "string" && peaksOf[i])
           ? "the measured flux of " + peaksOf[i]
           : "the measured particle flux";
-        return wrapHover(at + " from " + bodyName + "'s centre, at the" +
+        return wrapHover(at + " from " + bodyName + "'s center, at the" +
                          " magnetic equator: near where " + what +
                          " is greatest.");
       };
@@ -2417,8 +2420,9 @@
   /*
    * L-558 (Dec 16, 2026): the two other ways a shell's words say a served
    * number. {key_plain} is the number at its served count with no
-   * thousands comma, as the orrery prints a row it does not group
-   * ("2439.4"); {key_unc} is the row's stated uncertainty as served, the
+   * thousands comma, as the orrery prints a row it does not group (under
+   * 1,000, or with exactly three decimals, L-600);
+   * {key_unc} is the row's stated uncertainty as served, the
    * string the orrery's "give or take" prints ("0.1"). A node that serves
    * neither leaves both out, and a word naming one is warned about, as
    * any brace is.
@@ -3792,7 +3796,7 @@
               withGatheredSource(withFilledWords(cfg, {angle: gpDrawn.angle},
                                                  where + "/" + key, warn),
                 [["ring_radius", "Ring"], ["galactic_pole", "Galactic pole"],
-                 ["galactic_centre", "Galactic centre"],
+                 ["galactic_centre", "Galactic center"],
                  ["about_source", "The Hills cloud and the tide"]])), key));
             drawn += 1;
           }

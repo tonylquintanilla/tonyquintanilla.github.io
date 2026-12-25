@@ -56,8 +56,9 @@
 // moment_utc_jd, the date line's minute on UTC, since the old epochJd is
 // gone.)
 // Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588): a citation is
-// not cut inside a quotation (CITATION_CASES); a paragraph still is. Two
-// breaks planted.
+// not cut inside a quotation (CITATION_CASES). Two breaks planted.
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600): nor is a
+// paragraph; a text cut inside a quotation is planted both ways.
 
 "use strict";
 const fs = require("fs");
@@ -117,15 +118,18 @@ const SENTENCE_CASES = [
    ["Kelsall et al. (1998), The COBE Diffuse Infrared Background Experiment Search for the Cosmic Infrared Background: II. Model of the Interplanetary Dust Cloud."]],
   ["See e.g. Smith (2001). The U.S. Naval Observatory gives it. Done!",
    ["See e.g. Smith (2001).", "The U.S. Naval Observatory gives it.", "Done!"]],
-  ["JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -31. Positions measured from the Sun's centre.",
-   ["JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -31.", "Positions measured from the Sun's centre."]],
+  ["JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -31. Positions measured from the Sun's center.",
+   ["JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -31.", "Positions measured from the Sun's center."]],
   ["the value drawn is 1.5 AU, near 2.5 R_E. not a sentence end before a small letter",
    ["the value drawn is 1.5 AU, near 2.5 R_E. not a sentence end before a small letter"]],
+  // L-600: a paragraph is not cut inside a quotation either.
+  ["Phoebe goes the other way. NASA: \"It is dark. It is small.\" It was found in 1899.",
+   ["Phoebe goes the other way.", "NASA: \"It is dark. It is small.\"", "It was found in 1899."]],
   ["", []],
 ];
 
 // L-588: [citation, its lines]. A quotation, a title or a source's own
-// words, is not cut inside; the same text as a paragraph still is.
+// words, is not cut inside, in a citation or (L-600) in a paragraph.
 const CITATION_CASES = [
   ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1",
    ["Stefan, J. T. and others (2025), \"Resolution of the Solar Convective Conundrum? New Results Using the Time-Distance Deep-Focus Method\". https://arxiv.org/html/2505.05454v1"]],
@@ -144,7 +148,7 @@ function runCases(GS) {
       }
     }
     const asWords = GS.sentences(CITATION_CASES[0][0]).length;
-    if (asWords !== 2) { bad.push("a paragraph's own cut changed: " + asWords + " sentences, not 2"); }
+    if (asWords !== 1) { bad.push("a paragraph is cut inside a quotation: " + asWords + " sentences, not 1"); }
   }
   if (typeof GS.sentences === "function") {
     for (const [text, want] of SENTENCE_CASES) {
@@ -191,10 +195,10 @@ const BREAKS = [
    "    if (!endsSentence(word)) continue;", "    if (false) continue;"],
   ["a sentence cut at a journal's abbreviated name",
    "    if (JOURNAL_WORDS.indexOf(w) >= 0) return false;", ""],
-  ["a citation cut inside a title, at its question mark",
-   "      if (quotesWhole && count(before, '\"') % 2 === 1 &&", "      if (false &&"],
-  ["a paragraph no longer cut inside a quotation",
-   "      if (quotesWhole && count(before, '\"') % 2 === 1 &&", "      if (count(before, '\"') % 2 === 1 &&"],
+  ["a text cut inside a quotation, at the mark that ends its first sentence",
+   "      if (count(before, '\"') % 2 === 1 &&", "      if (false &&"],
+  ["a quotation kept whole in a citation only",
+   "  function sentences(text) {", "  function sentences(text, quotesWhole) {\n    if (!quotesWhole) { text = String(text || \"\").split('\"').join(\"'\"); }"],
   ["an address keeps the sentence's full stop",
    "if (\".,;:!?'\\\"\".indexOf(last) >= 0)", "if (false)"],
   ["the list ignores the served citations",

@@ -378,9 +378,19 @@ const SOFT_BR = "<br soft>";
 // exactly these four, by name, before the re-record; every other hover is
 // byte for byte. The 8be9993f one is left in place, unreferenced. Updated
 // with Anthropic's Claude Opus 5.6.
-const FIXTURE_AT = "c840f5e8";
+// L-600 (Earth's mean radius from JPL, a comma from 1,000 up, US spelling),
+// December 24, 2026: re-recorded as fixture_hovers_L600_on_99f5c0f7.json. The
+// hovers that moved, each on purpose: "sun/Sun: Photosphere", the comma in
+// its granules' width; and "center" for the British spelling in
+// "sun/Sun: Galactic Plane" and its "#4", "earth/Earth: Inner Radiation
+// Belt", "scene/Earth: Sun Direction" and "scene/Earth: Terminator
+// (day-night line)" ("modeled" and "solar-disk" there too). The old fixture
+// failed on exactly these six, by name, before the re-record. The c840f5e8
+// one is left in place, unreferenced. Updated with Anthropic's Claude Opus
+// 5.6.
+const FIXTURE_AT = "99f5c0f7";
 const FIXTURE = path.join(root, "documentation",
-                          "fixture_hovers_L588_on_c840f5e8.json");
+                          "fixture_hovers_L600_on_99f5c0f7.json");
 
 const failures = [];
 function fail(msg) { failures.push(msg); }
@@ -608,7 +618,7 @@ const ACCEPTANCE = {
   "Earth: Lower Mantle":                  { radius: "5,710 km", radii: "0.895" },
   "Earth: Upper Mantle":                  { radius: "6,346.6 km", radii: "0.99506" },
   // L-345: at the mean radius since 2026-09-28 (Tony).
-  "Earth: Crust":                         { radius: "6,371.000 km" },
+  "Earth: Crust":                         { radius: "6,371.0084 km" },
   "Earth: Lower Atmosphere (to the stratopause)":
       { radius: "6,428 km", altitude: "50 km" },
   "Earth: Upper Atmosphere (to the thermopause)":
@@ -704,7 +714,7 @@ const ACCEPTANCE_LINES = {
     // 2026-10-05.
     // L-330 (Tony, 2026-10-17): "Thickest at" for the dots; the plane
     // sentence, with the tilt, is in the i panel for the 17-line ceiling.
-    lines: ["Thickest at 1.5 Earth radii from Earth's centre, at the " +
+    lines: ["Thickest at 1.5 Earth radii from Earth's center, at the " +
             "magnetic equator: near where the measured flux of trapped " +
             "protons is greatest.",
             // L-345; L-484 (2026-11-01): the orrery's export rounds the km

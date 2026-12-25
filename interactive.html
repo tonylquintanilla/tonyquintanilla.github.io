@@ -794,6 +794,8 @@
         buttons (ssGoToIsLooking, roomViewsTickLeave).
         INTERACTIVE_AS_BUILT.md, "A room's three views" and "A planet's
         three views".)
+     Updated: December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: US
+       spelling, "center" and "traveled", in the words written here.)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -4677,9 +4679,9 @@ const JPL_HORIZONS_URL = "https://ssd.jpl.nasa.gov/horizons/";
 // drafted" (2026-10-29, morning). About the page's data, so typed here,
 // and printed only for elements measured from the Sun's centre.
 const SOLAR_SYSTEM_CENTRE_WORDS = "Another reference that measures this " +
-    "orbit from the solar system's centre of mass, or on another date, " +
+    "orbit from the solar system's center of mass, or on another date, " +
     "gives slightly different numbers, because the Sun itself moves " +
-    "around that centre.";
+    "around that center.";
 // L-515 step 2b: centreName, for a moon drawn in the root, names what its
 // elements are measured from ("Jupiter's centre", "the Pluto-Charon
 // barycenter").
@@ -4702,10 +4704,10 @@ function solarSystemSourceLine(src, sourceNote, centreName) {
         Math.abs((src.epoch - 0.5) - Math.round(src.epoch - 0.5)) < 1e-9;
     const got = solarSystemDay(new Date(String(src.retrieved)));
     const centre = (src.center === "@sun")
-        ? "measured from the Sun's centre"
-        : (centreName ? "measured from " + centreName + " (Horizons centre " +
+        ? "measured from the Sun's center"
+        : (centreName ? "measured from " + centreName + " (Horizons center " +
                         src.center + ")"
-                      : "measured from the Horizons centre " + src.center);
+                      : "measured from the Horizons center " + src.center);
     return "JPL Horizons (" + JPL_HORIZONS_URL + "), Horizons id: " + src.query_target +
         (sourceNote ? ", " + sourceNote : "") +
         ". Osculating orbital elements " + centre +
@@ -4752,7 +4754,7 @@ const SPACECRAFT_PATH_WORDS = "Its path is solid where it has already " +
 // year after today, inside JPL's data; the two margins are drawing
 // choices, and the second sentence says so.
 const COMET_PATH_WORDS = "Its path is solid where it has already " +
-    "travelled, and dashed where JPL predicts it will go, as far as ";
+    "traveled, and dashed where JPL predicts it will go, as far as ";
 // L-507, historical missions: Tony's words of 2026-11-02
 // (documentation/WORDS_L507_historical_missions_20261102.md in the
 // orrery). An ended mission's box opens with the day it ended, as he
@@ -4893,8 +4895,8 @@ function spacecraftSourceLine(b, meta) {
     const to = solarSystemTdbDay(meta.path_end_jd);
     const got = solarSystemDay(new Date(String(src.retrieved)));
     const centre = (src.center === "@sun")
-        ? "measured from the Sun's centre"
-        : "measured from the Horizons centre " + src.center;
+        ? "measured from the Sun's center"
+        : "measured from the Horizons center " + src.center;
     const m = /^(\d+)d$/.exec(String(b.path_step || ""));
     const step = m ? (m[1] === "1" ? "A point every day" :
                       "A point every " + m[1] + " days") : null;
@@ -4989,7 +4991,7 @@ const SOLAR_SYSTEM_INFO_HTML = [
     "<li>The comets on hyperbolic orbits, open curves rather than ellipses,",
     " are in a group after the Comets, and the interstellar objects, which",
     " came from other star systems, in a group after that. Each path is",
-    " solid where the comet has already travelled and dashed where JPL",
+    " solid where the comet has already traveled and dashed where JPL",
     " predicts it will go.</li>",
     "<li>Each body's own shells &mdash; its atmosphere, rings and magnetic",
     " surroundings &mdash; live in that body's own room; so far the Sun",
@@ -5385,7 +5387,7 @@ const EXHIBITS = {
                                 pextra.box_short = b.box_short;
                                 pextra.box_numbering = { whole: pbox.numbering.slice() };
                             }
-                            const pline = pointSourceLine(b, t.meta || {}, parentLabel + "'s centre");
+                            const pline = pointSourceLine(b, t.meta || {}, parentLabel + "'s center");
                             if (pline) { pextra.source = pline; }
                             t.meta = Object.assign({}, t.meta || {}, pextra);
                             continue;
@@ -5409,7 +5411,7 @@ const EXHIBITS = {
                         const extra = Object.assign({ label_target: true }, box.meta || {});
                         delete extra.citations;
                         const line = solarSystemSourceLine(b.source, null,
-                            parentNote || parentLabel + "'s centre");
+                            parentNote || parentLabel + "'s center");
                         // L-566's slice (Nov 30, 15:13): the panel lists the
                         // elements' source line, then the moon's accuracy
                         // citation and Morgado's check where served
@@ -5543,7 +5545,7 @@ const EXHIBITS = {
                             pextra.box_short = b.box_short;
                             pextra.box_numbering = { whole: pbox.numbering.slice() };
                         }
-                        const pline = pointSourceLine(b, t.meta || {}, "the Sun's centre");
+                        const pline = pointSourceLine(b, t.meta || {}, "the Sun's center");
                         if (pline) { pextra.source = pline; }
                         t.meta = Object.assign({}, t.meta || {}, pextra);
                         continue;

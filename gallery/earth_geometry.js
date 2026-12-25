@@ -114,6 +114,8 @@
  * Updated December 20, 2026 with Anthropic's Claude Opus 5.5 (L-597, the
  * buffer of two lines: the Sun line's and the terminator's short boxes,
  * the Sun line's numbered by kind, meta.box_numbering.)
+ * Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: US
+ * spelling, "center", in the Sun line's hover.)
  * Updated November 7, 2026 with Anthropic's Claude Opus 5.5 (L-515 step
  * 2a, one drawer: the assembler's centre marker is kept, first, as Earth's
  * fixed row, its box and panel the orrery's name, description and link
@@ -552,7 +554,7 @@
         warn(name + "/period: no orbital period served for Earth -- none stated");
       }
       var hSun = "<b>" + gSun + "</b><br><br>" +
-        "Toward the Sun at " + (opts.epochIso || "the scene epoch") + ", from Earth's centre.<br>" +
+        "Toward the Sun at " + (opts.epochIso || "the scene epoch") + ", from Earth's center.<br>" +
         guideWords("subsolar") + "<br>" +
         (isNum(opts.sun.distAu)
           ? "Earth-Sun distance: " + kmAndAu(K, opts.sun.distAu) + "<br>" : "") +

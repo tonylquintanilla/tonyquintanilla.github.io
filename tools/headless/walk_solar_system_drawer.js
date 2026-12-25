@@ -314,6 +314,9 @@
 // unticking Io with Jupiter at the middle and a group's Reset keeping the
 // view, each caught by name on a page with the old reframe back in its one
 // line; section 45, open=list putting the list at its top, planted.
+// Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600): the
+// comets' path sentence says "traveled" and two source lines "center", as the
+// page does.
 const h = require("./page_harness.js");
 function solarDay(jd) {
   const dd = new Date(Math.round((jd - 2440587.5) * 86400000));
@@ -2234,7 +2237,7 @@ async function untickKeeps(root, given) {
        joined.indexOf("Orbital period") < 0 && joined.indexOf("Orbit:") < 0,
        "Juno's text box is not its four lines: " + joined.slice(0, 320));
     ok(mk.meta.source.indexOf("JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: -61. " +
-       "Positions measured from the Sun's centre, from ") === 0 &&
+       "Positions measured from the Sun's center, from ") === 0 &&
        mk.meta.source.indexOf("A point every 7 days, closer together around each flyby") > 0,
        "Juno's source line: " + mk.meta.source.slice(0, 200));
     ok(mk.meta.about === data.bodies.juno.description && mk.meta.info_url === data.bodies.juno.info_url,
@@ -2436,7 +2439,7 @@ async function untickKeeps(root, given) {
        wl[1].indexOf("&#8226; Open orbit:") === 0 &&
        joined.indexOf("&#8226; " + openAbout) > 0 &&
        joined.indexOf("&#8226; " + hypAbout) > joined.indexOf("&#8226; " + openAbout) &&
-       joined.indexOf("Its path is solid where it has already travelled, and dashed where JPL " +
+       joined.indexOf("Its path is solid where it has already traveled, and dashed where JPL " +
                       "predicts it will go, as far as " + endDay + ".") >= 0 &&
        joined.indexOf("It is drawn from a year before its perihelion, its closest point to the Sun, to a year after today") >= 0 &&
        joined.indexOf("Orbital period") < 0 && joined.indexOf("Orbit:") < 0,
@@ -2447,7 +2450,7 @@ async function untickKeeps(root, given) {
        "West's panel does not open with its class explained: " +
        (westLists.length ? westLists[0].textContent : "no list"));
     ok(mk.meta.source.indexOf("JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), Horizons id: C/1975 V1-A. " +
-       "Positions measured from the Sun's centre, from ") === 0 &&
+       "Positions measured from the Sun's center, from ") === 0 &&
        mk.meta.source.indexOf("as far as JPL's data runs") < 0 &&
        mk.meta.source.indexOf("closer together around its perihelion") > 0,
        "West's source line: " + mk.meta.source.slice(0, 220));
