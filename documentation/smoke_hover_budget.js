@@ -390,7 +390,7 @@ eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "encounter.js"), "utf
     const ENC = global.Encounter;
     const meta = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "gallery",
         "gallery_metadata.json"), "utf8"));
-    const card = (meta.visualizations || []).find(v => v && v.encounter && v.encounter.package);
+    const card = (meta.visualizations || []).find(v => v && v.encounter && v.encounter.package && !v.encounter.story);
     if (!card) {
         console.log("  FAIL  no encounter card in gallery_metadata.json; no encounter was measured");
         failures++;
@@ -428,6 +428,31 @@ eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "encounter.js"), "utf
                     "bodies' boxes and the Hill sphere's, and three frames' box words); " +
                     "the longest " + Math.max.apply(null, mine.map(h => h.lines)) + " lines");
         check("the encounter was measured", mine.length > 0);
+    }
+
+    // 5. L-529 (2026-12-26): each encounter that is a story, its boxes
+    //    built by gallery/encounter_story.js from the orrery's served words
+    //    and its package. They are the page's own boxes, not hovers, and
+    //    wrap in type of 14 px at about 45 characters a line on a phone;
+    //    the budget there is 19 lines.
+    eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "encounter_story.js"), "utf8"));
+    const told = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data",
+        "objects_export.json"), "utf8")).encounter_words || {};
+    const boxLines = html => html.split(/<\/(?:p|h4|h5)>/).map(s => s.replace(/<[^>]+>/g, "").trim())
+        .filter(Boolean).reduce((n, s) => n + Math.ceil(s.length / 45), 0);
+    const over = boxLines("<p>" + "word ".repeat(200) + "</p>");
+    check("a box of 200 words would be over the 19 lines", over > 19, over + " lines");
+    const stories = (meta.visualizations || []).filter(v => v && v.encounter && v.encounter.story);
+    check("there is a story to measure", stories.length > 0, stories.length + " found");
+    for (const s of stories) {
+        const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", s.encounter.package), "utf8"));
+        const words = told[s.encounter.words];
+        const sizes = Object.keys(words.features).map(k =>
+            [k, boxLines(global.EncounterStory.featureBoxHtml(words, k))]);
+        sizes.push(["craft", boxLines(global.EncounterStory.craftBoxHtml(pkg, words, pkg.moments.utc.length - 1))]);
+        check(s.encounter.id + ": every box is 19 lines at the most",
+              sizes.length === 3 && sizes.every(x => x[1] > 0 && x[1] <= 19),
+              sizes.map(x => x[0] + " " + x[1]).join(", "));
     }
 }
 

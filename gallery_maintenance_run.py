@@ -1066,6 +1066,15 @@ OFFLINE_CHECKERS = [
     ("Encounter walk", "walk",
      ["tools/headless/run_walk.py", "encounter"], ".", "ENCOUNTER WALK:", False),
 
+    # L-529 (Dec 26, 2026): BepiColombo's arrival, an encounter that is a
+    # story, from its row under Mercury to Back: the card's sentences are
+    # the orrery's, and at every picture the Hill sphere, the sodium tail,
+    # the gold and the craft are where the package and the orrery's rows
+    # put them. Planted: the tail drawn toward the Sun. Its dashboard
+    # button is owed in the orrery (L-550). Gate.
+    ("Story walk", "walk",
+     ["tools/headless/run_walk.py", "story"], ".", "STORY WALK:", False),
+
     # L-578 push 4 (Dec 12, 2026; Tony's change 2 of that evening): every
     # line of the front page opens its scene; the walk prints each line's
     # rows drawn by name, on arrival and after Reset, against the brief's
@@ -1235,6 +1244,12 @@ SERVED_FILES = [
     # card's package is not listed here.
     "gallery/encounter.js",
     "data/encounters/escapade_earth_2026.json",
+    # L-529 (2026-12-26): a story, BepiColombo's arrival: the page loads
+    # its script with a tag, and it fetches its package and the orrery's
+    # words for it.
+    "gallery/encounter_story.js",
+    "data/encounters/bepicolombo_mercury_2026.json",
+    "data/objects_export.json",
     # L-578 (2026-12-09): the page loads it with a script tag, a room's
     # three views, on every ?exhibit=earth since Dec 11
     # (gallery/room_views.js).

@@ -310,6 +310,13 @@ function cases(P, S) {
        "an encounter does not carry its dates and its own address");
   want(P.isEncounter(META8.visualizations[0]) && !P.isEncounter(META8.visualizations[1]) &&
        !P.isEncounter({ encounter: {} }), "an encounter is not told from a scene, or a block with no id passes");
+  // A story (L-529, 2026-12-26) says so on its entry, and only a story does:
+  // the page gives a fold of stories their own line.
+  const META8S = JSON.parse(JSON.stringify(META8));
+  META8S.visualizations[0].encounter.story = true;
+  want(ee.story !== true && (P.foldsFrom(META8S, ROWS, false, null).byKey["encounters:earth"][0] || {}).story === true &&
+       P.WORDS.storiesLine && P.WORDS.storiesLine !== P.WORDS.encountersLine,
+       "a story is not told from a pass, or has no line of its own");
   const w8 = P.searchWords(e8);
   const fl = S.searchHits(ROWS, "flybys", NAMES, w8);
   want(fl && fl.picIds.enc_e && fl.e === 1 && fl.p === 0 && fl.s === 0 && fl.picRows.earth,
@@ -416,6 +423,8 @@ const breaks = [
   // L-529: encounters.
   ["an encounter listed among the saved pictures",
    brokenPF("if (!v || isScene(v) || isEncounter(v) || isLink(v) || !placesOf(v).length) { return; }", "if (!v || isScene(v) || isLink(v) || !placesOf(v).length) { return; }")],
+  ["a story not marked as one",
+   brokenPF("if (v[ENCOUNTER_FIELD].story === true) { e.story = true; }", "")],
   ["an encounter's fold after its row's saved pictures",
    brokenPF('["scenes", "encounters", "links", "pictures"]', '["scenes", "links", "pictures", "encounters"]')],
   ["an encounter hidden while a body matches",
@@ -573,7 +582,7 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  ["if (e.encounter && e.dates) {", "an encounter's dates are not printed beside its name (L-529)"],
  ["PF.foldsAt(pics, rowKey).forEach(function (foldId) {", "a row's folds are not built in the file's order, Scenes first (L-519)"],
  ["head.querySelector(\".rname\").textContent = scenes ? PF.WORDS.scenes :\n        (encs ? PF.WORDS.encounters : (links ? PF.WORDS.links : PF.WORDS.fold));", "the Scenes, Encounters and Links folds do not carry their own names (L-519, L-529, L-540)"],
- ["line.textContent = scenes ? PF.WORDS.scenesLine :\n        (encs ? PF.WORDS.encountersLine : (links ? PF.WORDS.linksLine : PF.WORDS.line));", "the Scenes, Encounters and Links folds do not carry their own lines (L-519, L-529, L-540)"],
+ ["line.textContent = scenes ? PF.WORDS.scenesLine :\n        (encs ? (entries.every(function (e) { return e.story; }) ?\n            PF.WORDS.storiesLine : PF.WORDS.encountersLine) : (links ? PF.WORDS.linksLine : PF.WORDS.line));", "the Scenes, Encounters and Links folds do not carry their own lines (L-519, L-529, L-540)"],
  ["(scenes ? SCENE_MARK : (encs ? ENCOUNTER_MARK : (links ? LINK_MARK : PICTURE_MARK)))", "the Scenes, Encounters and Links folds do not carry their own marks (L-519, L-529, L-540)"],
  ["const LINK_MARK =\n    '<svg class=\"picmark\" viewBox=\"0 0 14 12\" aria-hidden=\"true\">'", "the Links fold has no mark of its own in the picture marks' style (L-540)"],
  ["        if (e.link) {\n            a.target = \"_blank\";\n            a.rel = \"noopener\";\n        } else {\n            a.addEventListener(\"click\", function () { ssPicOpen(foldId, e); });\n        }",

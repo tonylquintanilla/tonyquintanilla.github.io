@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_walk.py -- run one of the seven walks of the real page as a check of
+run_walk.py -- run one of the nine walks of the real page as a check of
 the website's maintenance run, or install the library they need.
 
     python tools/headless/run_walk.py drawer     the drawer walk
@@ -8,6 +8,7 @@ the website's maintenance run, or install the library they need.
     python tools/headless/run_walk.py reset      the shell Reset walk
     python tools/headless/run_walk.py held       the held-body walk
     python tools/headless/run_walk.py encounter  the encounter walk
+    python tools/headless/run_walk.py story      BepiColombo's arrival
     python tools/headless/run_walk.py scene      the front page's line scenes
     python tools/headless/run_walk.py surface    the planets' surfaces' words
     python tools/headless/run_walk.py fit        every box fits the small phone
@@ -211,6 +212,7 @@ ABOUT_SECONDS = {
     "reset": (30, 30),
     "held": (8, 8),
     "encounter": (10, 10),
+    "story": (15, 15),     # Dec 26, 2026 (L-529)
     "scene": (470, 470),
     "surface": (45, 40),   # Dec 25, 2026, with the lines (L-610)
     "fit": (20, 20),
@@ -276,6 +278,22 @@ WALKS = {
         "old": 'a.href = "interactive.html?exhibit=" + encodeURIComponent(centre.slug);',
         "new": 'a.href = "interactive.html";',
         "caught": "Back to Earth",
+    },
+    # L-529 (Dec 26, 2026): an encounter that is a story, BepiColombo's
+    # arrival: its row under Mercury, its card, what its 3D view draws at
+    # every picture held to the package and the orrery's rows, its player
+    # and its boxes. Planted in the story's own script: the tail drawn
+    # toward the Sun.
+    "story": {
+        "title": "STORY WALK",
+        "script": "walk_encounter_story.js",
+        "cases": [["<scene>"]],
+        "planted_case": ["<scene>"],
+        "plant_file": "gallery/encounter_story.js",
+        "fault": "the sodium tail drawn toward the Sun",
+        "old": "var w = norm([-sun[0], -sun[1], -sun[2]]), a = norm(cross([0, 0, 1], w)), b = cross(w, a);",
+        "new": "var w = norm([sun[0], sun[1], sun[2]]), a = norm(cross([0, 0, 1], w)), b = cross(w, a);",
+        "caught": "the tail points away from the Sun",
     },
     # L-578 push 4 (Dec 12, 2026; Tony's change 2 of that evening): each
     # front-page line's scene, drawn on arrival and after Reset, by name
@@ -836,7 +854,7 @@ def main(argv):
         return run(argv[1])
     if len(argv) == 3 and argv[2] == "--night" and WALKS.get(argv[1], {}).get("night"):
         return run(argv[1], night=True)
-    print("usage: run_walk.py drawer | clock | reset | held | encounter | scene | surface "
+    print("usage: run_walk.py drawer | clock | reset | held | encounter | story | scene | surface "
           "| fit [--night] | --install")
     return 2
 

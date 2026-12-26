@@ -54,6 +54,9 @@
 //
 // Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: US spelling,
 // "center", in the three sentences a visitor reads).
+// Updated December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529: a story's
+// dates, by the events its card names; the story itself is
+// gallery/encounter_story.js).
 
 (function (global) {
   "use strict";
@@ -239,19 +242,42 @@
 
   // ---- the row's dates ------------------------------------------------
 
+  // The dates of the events a story's card names, or null when the plan
+  // does not hold exactly one event of that kind at the centre on that day.
+  function eventDays(enc, cfg, centre) {
+    var out = [];
+    for (var i = 0; i < enc.events.length; i++) {
+      var want = enc.events[i], e = entryOf(cfg, enc.craft[0]);
+      var hits = ((e && e.path && e.path.events) || []).filter(function (ev) {
+        return ev && ev.kind === want.kind && ev.body === centre.name &&
+          String(ev.closest).indexOf(want.day + " ") === 0;
+      });
+      var d = hits.length === 1 ? parseUtc(hits[0].closest) : null;
+      if (!d) { return null; }
+      var mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+      if (mins < 2 || mins > 1437) { return null; }
+      out.push(d);
+    }
+    return out.length ? out : null;
+  }
+
   // The dates beside an encounter's name, from the plan's events on the
   // craft's entries: "7 and 9 November 2026". card.encounter names the
   // centre and the craft. The plan's moment is on JPL's clock (TDB), about
   // 69 seconds ahead of UTC; a date is printed only when the moment is more
   // than two minutes from midnight, where the two clocks agree on the day.
   // Returns null, never a guess, when any date cannot be read.
+  // L-529 (Dec 26, 2026): a story's card names the plan's events it is
+  // about, each by kind and day (encounter.events), and only those are read:
+  // BepiColombo's first flyby of Mercury on its plan is October 1, 2021.
   function rowDates(card, cfg) {
     var enc = card && card.encounter;
     if (!isDict(enc) || typeof enc.centre !== "string" || !Array.isArray(enc.craft)) { return null; }
     var centre = entryOf(cfg, enc.centre);
     if (!centre) { return null; }
-    var days = [];
-    for (var i = 0; i < enc.craft.length; i++) {
+    var days = Array.isArray(enc.events) ? eventDays(enc, cfg, centre) : [];
+    if (!days) { return null; }
+    for (var i = 0; !enc.events && i < enc.craft.length; i++) {
       var e = entryOf(cfg, enc.craft[i]);
       var evs = (e && e.path && Array.isArray(e.path.events)) ? e.path.events : [];
       var ev = null;
@@ -277,7 +303,12 @@
       var head = nums.length > 1 ? nums.slice(0, -1).join(", ") + " and " + nums[nums.length - 1] : nums[0];
       words = head + " " + MONTHS[uniq[0].getUTCMonth()] + " " + uniq[0].getUTCFullYear();
     } else {
-      var full = uniq.map(dayWords);
+      // One year is said once: "26 October and 21 November 2026".
+      var oneYear = uniq.every(function (d) { return d.getUTCFullYear() === uniq[0].getUTCFullYear(); });
+      var full = uniq.map(function (d, n) {
+        var w = dayWords(d);
+        return oneYear && n < uniq.length - 1 ? w.replace(/ \d+$/, "") : w;
+      });
       words = full.length > 1 ? full.slice(0, -1).join(", ") + " and " + full[full.length - 1] : full[0];
     }
     return words;

@@ -149,6 +149,8 @@
     // L-529: words for Tony's phone look.
     encounters: "Encounters",
     encountersLine: "Each encounter plays a completed pass, one hour to a frame.",
+    // L-529 (Dec 26, 2026): a fold whose encounters are stories.
+    storiesLine: "Plays the whole arrival in 3D.",
     // L-540: words for Tony's phone look.
     links: "Links",
     linksLine: "Each link opens another website in a new tab."
@@ -287,6 +289,7 @@
         if (what === "encounters") {
           e.encounter = true;
           e.dates = (typeof datesOf === "function") ? (datesOf(v) || null) : null;
+          if (v[ENCOUNTER_FIELD].story === true) { e.story = true; }
         }
         if (what === "links") { e.link = true; }
         byKey[fold].push(e);

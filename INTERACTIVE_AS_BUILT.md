@@ -3853,6 +3853,75 @@ in one encounter, with the Moon and Earth-Sun L2, around Earth's centre.
   a scene, and opens its own address); the Drawer places row; and walked
   (`tools/headless/walk_encounter.js`).
 
+### A story: BepiColombo's arrival
+
+L-529, built 2026-12-26 on the design Tony approved (the orrery's
+COORD_L529_bepicolombo_build_brief_20261225.md) and his rulings of that
+day. A STORY is an encounter whose card says `story: true`: a craft's
+whole arrival, with a card of words first. ESCAPADE's encounter stays a
+pass and is drawn as before.
+
+- **The package** is `data/encounters/bepicolombo_mercury_2026.json`,
+  its schema encounter-story/1, written by
+  `python tools/encounter_fetch.py bepicolombo-mercury-2026`: BepiColombo
+  (-121) and the Sun around Mercury's centre, from JPL Horizons, October
+  12, 2026, 05:00 UTC to December 9, 2026, 23:00 UTC. 3,428 moments; 2,740
+  of them are pictures (`moments.frame`), one an hour and, from
+  `window.fine_from_utc`, one every quarter hour. The tool works out the
+  distance, the Hill sphere's size at each moment (the Sun's distance
+  times the orrery's row), inside or outside, the crossings and the
+  loops. It copies the plan's two events, chosen by kind and day because
+  the plan holds six flybys of Mercury, and refuses to guess between two.
+  It copies the rows it uses from `data/constants_export.json`.
+- **The words** are the orrery's, read live from
+  `data/objects_export.json` (`encounter_words.bepicolombo_arrival`): the
+  card, the Hill sphere's and the sodium tail's boxes and i panel, each
+  sentence with its sources. What the page types is `WORDS` in
+  `gallery/encounter_story.js`: controls, headings and marks, and three
+  sentences in the i panel.
+- **The page.** `encStoryOpen()` in `interactive.html` runs ahead of the
+  pass's opening and hands over to `EncounterStory.open`; `window.encStory`
+  is the open story, for a walk. The body carries `enc-story`, and only
+  under it do the story's styles apply.
+- **The card** opens first on a first visit
+  (`localStorage`, `enc-card-seen:<id>`), and "The story" brings it back.
+  Its chart is drawn from the package. Its button stays in sight on a
+  short screen.
+- **The picture.** Mercury at its size; the Hill sphere at its size for
+  the date shown, with dashed circles for its largest and smallest; the
+  path flown bright, the path to come faint, gold where the craft was
+  outside; the sodium tail away from the Sun, its width the measured one
+  where it was measured. The mission's three marks appear when their
+  moment comes, two of them only close in. On a wide screen the tail and
+  the scene's box reach farther, and the camera stands nearer, so the
+  opening view is the same.
+- **Why it does not use `Plotly.update`:** at 3,428 points a picture that
+  took the phone's frame. Each picture goes straight to the drawn traces
+  (`scene._scene.traces[uid].update`, then `glplot.redraw`), and is kept
+  in `gd.data` too. These are plotly.js 2.35.2's inner parts: a change of
+  that version needs the story walk and a look on the phone.
+- **The player** keeps to the clock and leaves pictures out when a device
+  is slow, so the story takes 60 seconds anywhere; 40 and 90 can be
+  chosen. IT ZOOMS IN BY ITSELF (Tony: "zoom in by itself, with the button
+  to turn it off") by moving the camera alone. + and - and Home are
+  buttons because finger gestures did not work on his phone; pressing one
+  turns the self-zoom off.
+- **The boxes** hold 19 lines at the most (14 today). A tap on the craft,
+  the tail or the Hill sphere's ring opens its box, as its button does.
+- **The row** sits in an Encounters fold under Mercury, its line
+  `WORDS.storiesLine` when every entry of the fold is a story, its dates
+  the card's own events'. BACK: Mercury has no room of its own, so
+  `encBackMount` opens `interactive.html?scene=mercury`, its front-page
+  line's address.
+- **Checked** by the Encounters row (`check_story`, seven faults planted,
+  the flyby of 2021 among them), the Story walk row
+  (`tools/headless/walk_encounter_story.js`: every picture's sphere, tail
+  and gold against the package and the rows; planted, the tail toward the
+  Sun), and the Typed facts, Hover budget and Picture folds rows.
+- **Not known:** JPL has no path for Mio. ESA gives Mio's height when it
+  separated as 8,847 km; JPL's path puts BepiColombo 8,489 km up then. The
+  page prints neither.
+
 ## The headless recipe
 
    **THE HEADLESS RECIPE** (v1.9, L-405; first used for L-363 step 3b).

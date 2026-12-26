@@ -35,7 +35,30 @@ WHAT IT CHECKS (L-529, guided encounters; the brief's step 13)
     the row fails -- a gap in the hours, a body short of a moment, a
     minute window cut, a pass moved on the entry, a card whose address is
     not its encounter's, the package missing from SERVED_FILES, and the
-    night's allow-list holding data/encounters/. Nothing is fetched.
+    night's allow-list holding data/encounters/; and in the story, the 2021
+    flyby, a Hill sphere of another size, a gold stretch in the wrong
+    place, a picture missing, a row that is not the export's, and a card's
+    distance changed. Nothing is fetched.
+
+    A STORY (a card whose encounter block says "story": true; since
+    December 26, 2026, BepiColombo's arrival) is held to its own rules,
+    check_story:
+    - its craft's and the Sun's names are JPL's, its moments rise, and
+      every list holds one value to a moment;
+    - ITS PICTURES are every hour, and every quarter hour from the moment
+      the package names, none missing, none twice;
+    - ITS EVENTS are the ones its card names, by kind and day, and each is
+      the plan's own event, held at the plan's moment and distance: a
+      flyby of another year is refused;
+    - THE HILL SPHERE at every moment is the Sun's distance times the
+      exported row, and the craft's distance is its place's; INSIDE OR
+      OUTSIDE at every moment, and the crossings, follow from the two;
+    - ITS ROWS are the export's today, by value and unit;
+    - THE CARD'S TYPED FIGURES agree with the package: the distance and
+      day of the pass, the days it fired and Mio separated, the days of
+      the two crossings in the Hill sphere's words, the loops' height
+      above the surface, the sphere's smallest and largest, and the day of the
+      smallest.
 
 HOW TO RUN IT
     From VS Code: open this file and press Run. The gallery run runs it as
@@ -46,6 +69,8 @@ Domain: gallery
 
 Written November 20, 2026 with Anthropic's Claude Opus 5.5 (L-529,
 slice 1: ESCAPADE's Earth flybys).
+Updated December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529:
+BepiColombo's arrival, a story).
 """
 
 import copy
@@ -248,10 +273,149 @@ def check_package(pkg, card, config, counts):
     return bad
 
 
+MONTHS = ("January February March April May June July August September "
+          "October November December").split()
+
+
+def day_words(utc):
+    return "%s %d" % (MONTHS[utc.month - 1], utc.day)
+
+
+def near_words(km, step):
+    return "{:,.0f}".format(round(km / step) * step)
+
+
+def low_between(jds, dist, i):
+    """The least distance near moment i, between the package's points. Close
+    to a low point the distance squared is a parabola in time, so the one
+    through three points gives it; the nearest point alone can be 20 km
+    high, being up to 2.5 minutes off."""
+    t = [(jds[k] - jds[i]) * 86400.0 for k in (i - 1, i, i + 1)]
+    y = [dist[k] ** 2 for k in (i - 1, i, i + 1)]
+    d1 = (y[1] - y[0]) / (t[1] - t[0])
+    d2 = (y[2] - y[1]) / (t[2] - t[1])
+    a = (d2 - d1) / (t[2] - t[0])
+    v = d1 + a * (t[1] - t[0])             # the slope at the middle point
+    return math.sqrt(y[1] - v * v / (4 * a)) if a > 0 else dist[i]
+
+
+def check_story(pkg, card, config, export, words, counts):
+    """Failures for a story's package against its card, the plan, the
+    exported rows and the orrery's words for it."""
+    bad = []
+    enc = card["encounter"]
+    m, c, sun = pkg.get("moments") or {}, pkg.get("craft") or {}, pkg.get("sun") or {}
+    jds, hill = m.get("jd_tdb") or [], pkg.get("hill_km") or []
+    n = len(jds)
+    lists = {"utc": m.get("utc"), "frame": m.get("frame"), "the craft's pos_km": c.get("pos_km"),
+             "dist_km": c.get("dist_km"), "outside": c.get("outside"),
+             "the Sun's pos_km": sun.get("pos_km"), "hill_km": hill}
+    short = [k for k, v in lists.items() if not isinstance(v, list) or len(v) != n]
+    if n < 2 or short:
+        return ["%s: not one value to a moment" % (", ".join(short) or "its moments")]
+    if any(not (jds[i] > jds[i - 1]) for i in range(1, n)):
+        bad.append("its moments do not rise")
+    counts["moments"] += n
+    counts["bodies"] += 2
+    centre, e = entry_of(config, enc["centre"]), entry_of(config, enc["craft"][0])
+    if centre is None or e is None:
+        return bad + ["its centre or its craft has no entry in the config"]
+    if c.get("jpl_name") != "%s (%s)" % (e["horizons_name"], e["horizons_id"]):
+        bad.append("JPL's name %r is not its entry's %r" % (c.get("jpl_name"), e["horizons_name"]))
+    if sun.get("jpl_name") != "Sun (10)":
+        bad.append("JPL's name for the Sun reads %r" % sun.get("jpl_name"))
+    # The pictures: every hour, and closer from the moment it names.
+    w = pkg.get("window") or {}
+    w0, w1, wf = utc_of(w["start_utc"]), utc_of(w["end_utc"]), utc_of(w["fine_from_utc"])
+    step = 60 * int(w["fine_step_min"])
+    want = {w0.timestamp() + 3600 * k for k in range(int((w1 - w0).total_seconds() // 3600) + 1)}
+    want |= {wf.timestamp() + step * k for k in range(int((w1 - wf).total_seconds() // step) + 1)}
+    got = [utc_of(m["utc"][i]).timestamp() for i in range(n) if m["frame"][i]]
+    counts["hours"] += len(got)
+    if got != sorted(want):
+        bad.append("its pictures are not every one of the window: %d for %d" % (len(got), len(want)))
+    # The events, by kind and day, and each the plan's own.
+    evs = [(x.get("kind"), x.get("day")) for x in enc.get("events") or []]
+    held = pkg.get("events") or []
+    if [(x["event"].get("kind"), str(x["event"].get("closest"))[:10]) for x in held] != evs or not evs:
+        bad.append("its events are not the ones its card names, %s" % evs)
+    for x in held:
+        ev = x["event"]
+        if ev not in ((e.get("path") or {}).get("events") or []):
+            bad.append("its %s of %s is not its entry's event" % (ev.get("kind"), ev.get("closest")))
+        i = x.get("index")
+        if not isinstance(i, int) or not 0 <= i < n or abs(jds[i] - calendar_jd(ev["closest"])) > EPS:
+            bad.append("its %s is not at the plan's moment, %s TDB" % (ev.get("kind"), ev.get("closest")))
+        elif round(c["dist_km"][i], 1) != round(float(ev["dist_km"]), 1):
+            bad.append("its %s is %.1f km away, the plan's %.1f km"
+                       % (ev.get("kind"), c["dist_km"][i], ev["dist_km"]))
+        else:
+            counts["passes"] += 1
+    # The rows, the export's today.
+    rows = export.get("rows") or {}
+    for name, r in sorted((pkg.get("rows") or {}).items()):
+        now = rows.get(name) or {}
+        if (r.get("value"), r.get("unit")) != (now.get("value"), now.get("unit")):
+            bad.append("its row %s is %s %s, the export's %s %s: run tools/encounter_fetch.py %s"
+                       % (name, r.get("value"), r.get("unit"), now.get("value"), now.get("unit"),
+                          pkg.get("id")))
+    val = {k: r["value"] for k, r in (pkg.get("rows") or {}).items()}
+    # Every moment: the two distances, the sphere, inside or outside.
+    def size(p):
+        return math.sqrt(sum(v * v for v in p))
+    factor = (rows.get(pkg.get("hill_row")) or {}).get("value") or 0
+    off_d = max(abs(size(c["pos_km"][i]) - c["dist_km"][i]) for i in range(n))
+    off_h = max(abs(size(sun["pos_km"][i]) * factor - hill[i]) for i in range(n))
+    if off_d > 0.2:
+        bad.append("its craft's distance is %.1f km from its place's" % off_d)
+    if off_h > 0.2:
+        bad.append("its Hill sphere is %.1f km from the Sun's distance times the row" % off_h)
+    out = [1 if c["dist_km"][i] > hill[i] else 0 for i in range(n)]
+    cross = [{"way": "out" if out[i] else "in", "index": i} for i in range(1, n) if out[i] != out[i - 1]]
+    if out != c["outside"] or cross != pkg.get("crossings"):
+        bad.append("its outside stretch does not agree with the crossings")
+    counts["story"] += n
+    # The card's typed figures, and the words' days.
+    if not words:
+        return bad + ["the export holds no words %r for it" % enc.get("words")]
+    cardw = words["card"]
+    items = " ".join(cardw["items"])
+    def says(text, piece, what):
+        if piece not in text:
+            bad.append("the words do not say %r (%s)" % (piece, what))
+    utc = [utc_of(u) for u in m["utc"]]
+    if len(held) == 2 and len(cross) == 3 and not bad:
+        fly, arr = held[0]["index"], held[1]["index"]
+        says(items, "On %s, %d, it passed about %s km" % (day_words(utc[fly]), utc[fly].year,
+             near_words(c["dist_km"][fly], 1000)), "the pass")
+        says(items, "on %s it fired its thrusters" % day_words(utc[arr]), "the arrival")
+        says(items, "on %s Japan's orbiter, Mio, separated" % day_words(utc[pkg["marks"][0]["index"]]), "Mio")
+        lows = [low_between(jds, c["dist_km"], x["low"]) - val["MERCURY_RADIUS_KM"] for x in pkg["loops"]]
+        counts["lows"] = "%.0f to %.0f km" % (min(lows), max(lows))
+        for v in (min(lows), max(lows)):
+            says(cardw["chart"][2], "about %s km" % near_words(v, 100), "the loops' height, %.0f km" % v)
+        hs = words["features"]["hill_sphere"]
+        hw = " ".join(hs["box"]["measure"])
+        says(hw, "around %s and came back inside around %s" % (day_words(utc[cross[1]["index"]]),
+             day_words(utc[cross[2]["index"]])), "the crossings")
+        says(" ".join(hs["box"]["infer"]), "about %s km, and largest when farthest, about %s km"
+             % (near_words(val["MERCURY_HILL_SPHERE_SMALLEST_KM"], 1000),
+                near_words(val["MERCURY_HILL_SPHERE_LARGEST_KM"], 1000)), "the sphere's sizes")
+        near = min(range(n), key=lambda i: hill[i])
+        says(" ".join(hs["panel"]["infer"]), "at the smallest, on %s, 2026" % day_words(utc[near]),
+             "Mercury nearest the Sun")
+        counts["words"] += 9
+    return bad
+
+
 def check_wiring(cards, served_files, allow, known_folders):
     bad = []
-    if "gallery/encounter.js" not in served_files:
-        bad.append("gallery/encounter.js is not in the maintenance run's SERVED_FILES")
+    need = ["gallery/encounter.js"]
+    if any(c["encounter"].get("story") is True for c in cards):
+        need += ["gallery/encounter_story.js", "data/objects_export.json"]
+    for f in need:
+        if f not in served_files:
+            bad.append("%s is not in the maintenance run's SERVED_FILES" % f)
     for c in cards:
         p = c["encounter"].get("package")
         if p not in served_files:
@@ -267,7 +431,10 @@ def check_wiring(cards, served_files, allow, known_folders):
 
 
 def run_all(metadata, config, read_text, served_files, allow, known_folders):
-    counts = {"cards": 0, "bodies": 0, "moments": 0, "hours": 0, "minutes": 0, "passes": 0}
+    counts = {"cards": 0, "bodies": 0, "moments": 0, "hours": 0, "minutes": 0, "passes": 0,
+              "story": 0, "words": 0}
+    export = json.loads(read_text("data/constants_export.json") or "{}")
+    told = json.loads(read_text("data/objects_export.json") or "{}").get("encounter_words") or {}
     bad = []
     cards = encounter_cards(metadata)
     counts["cards"] = len(cards)
@@ -275,8 +442,12 @@ def run_all(metadata, config, read_text, served_files, allow, known_folders):
         cb, pkg = check_card(c, read_text)
         bad.extend(cb)
         if pkg is not None:
-            bad.extend("%s: %s" % (c["encounter"]["id"], s)
-                       for s in check_package(pkg, c, config, counts))
+            if c["encounter"].get("story") is True:
+                found = check_story(pkg, c, config, export,
+                                    told.get(c["encounter"].get("words")), counts)
+            else:
+                found = check_package(pkg, c, config, counts)
+            bad.extend("%s: %s" % (c["encounter"]["id"], s) for s in found)
     bad.extend(check_wiring(cards, served_files, allow, known_folders))
     return bad, counts
 
@@ -307,7 +478,7 @@ def self_test(real):
     """Each fault planted in a copy must be caught. Returns the faults that
     were not."""
     metadata, config, read_text, served, allow, known = real
-    cards = encounter_cards(metadata)
+    cards = [c for c in encounter_cards(metadata) if c["encounter"].get("story") is not True]
     if not cards:
         return ["there is no encounter card to plant faults in"]
     card = cards[0]
@@ -315,9 +486,10 @@ def self_test(real):
     pkg_path = card["encounter"]["package"]
     missed = []
 
-    def caught(label, md=None, cfg=None, pk=None, sv=None, al=None, kn=None, words=None):
+    def caught(label, md=None, cfg=None, pk=None, sv=None, al=None, kn=None, words=None,
+               at=None):
         def rt(rel):
-            if pk is not None and rel == pkg_path:
+            if pk is not None and rel == (at or pkg_path):
                 return json.dumps(pk)
             return read_text(rel)
         bad, _c = run_all(md or metadata, cfg or config, rt, sv or served,
@@ -371,6 +543,40 @@ def self_test(real):
     # The night's allow-list holding data/encounters/.
     caught("the night's allow-list holding data/encounters/",
            al=(allow[0], list(allow[1]) + ["data/encounters/"]), words="allow-list holds")
+    # The story's own faults.
+    stories = [c for c in encounter_cards(metadata) if c["encounter"].get("story") is True]
+    if not stories:
+        return missed + ["there is no story to plant faults in"]
+    st = stories[0]["encounter"]
+    spath = st["package"]
+    real_s = read_text(spath)
+    plan = entry_of(config, st["craft"][0])["path"]["events"]
+    centre = entry_of(config, st["centre"])["name"]
+
+    s1 = json.loads(real_s)
+    s1["events"][0]["event"] = [ev for ev in plan if ev["kind"] == "flyby" and ev["body"] == centre][0]
+    caught("the flyby of 2021 for the one of 2026", pk=s1, at=spath, words="not the ones its card names")
+    m7 = copy.deepcopy(metadata)
+    for v in encounter_cards(m7):
+        if v["encounter"].get("story") is True:
+            v["encounter"]["events"][0]["day"] = "2021-10-01"
+    caught("a card naming the flyby of 2021", md=m7, words="not the ones its card names")
+    s2 = json.loads(real_s)
+    s2["hill_km"][700] += 500.0
+    caught("a Hill sphere 500 km too large at one moment", pk=s2, at=spath, words="its Hill sphere is")
+    s3 = json.loads(real_s)
+    s3["craft"]["outside"][s3["crossings"][1]["index"]] = 0
+    caught("the gold stretch an hour short", pk=s3, at=spath, words="outside stretch")
+    s4 = json.loads(real_s)
+    s4["moments"]["frame"][300] = 0
+    caught("a picture missing from the story", pk=s4, at=spath, words="its pictures are not every one")
+    s5 = json.loads(real_s)
+    s5["rows"]["MERCURY_SODIUM_TAIL_WIDTH_KM"]["value"] = 4300.0
+    caught("a tail's width that is not the export's", pk=s5, at=spath, words="its row MERCURY_SODIUM_TAIL_WIDTH_KM")
+    s6 = json.loads(read_text("data/objects_export.json"))
+    its = s6["encounter_words"][st["words"]]["card"]["items"]
+    its[0] = its[0].replace("88,000", "98,000")
+    caught("the card's 88,000 km changed to 98,000", pk=s6, at="data/objects_export.json", words="the pass")
     return missed
 
 
@@ -384,12 +590,14 @@ def main():
         print("  examined: card %s -> %s (%s)" % (c["id"], c["encounter"].get("package"),
                                               ", ".join(c["encounter"].get("craft") or [])))
     print("  examined: %d card(s); %d bodies at %d moments in all; %d hourly frames; "
-          "%d flyby minutes; %d passes held to the plan"
+          "%d flyby minutes; %d passes held to the plan; the story's Hill sphere and "
+          "outside stretch at %d moments; %d of its typed figures and days"
           % (counts["cards"], counts["bodies"], counts["moments"], counts["hours"],
-             counts["minutes"], counts["passes"]))
+             counts["minutes"], counts["passes"], counts["story"], counts["words"]))
     print("  examined: SERVED_FILES, the night's allow-list (%d files, folders %s), "
           "the sibling check's known folders (%s)"
           % (len(real[4][0]), ", ".join(real[4][1]), ", ".join(sorted(real[5]))))
+    print("  worked out: each loop's lowest height above the surface, %s" % counts.get("lows"))
     for b in bad:
         print("  FAIL " + b)
     if missed:

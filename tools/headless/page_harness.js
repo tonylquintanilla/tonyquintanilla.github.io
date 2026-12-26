@@ -40,6 +40,10 @@
 // header says where the library lives and who runs the walks now.)
 // Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588: a walk may
 // load a planted copy of one of the page's own scripts, opts.scripts.)
+// Updated December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529: opts.ready
+// is handed the window as soon as the stand-in Plotly is in it, before the
+// page draws; opts.local fills localStorage as opts.session does the other; opts.address
+// opens the page at that whole address, as the browser's Back does.)
 const fs = require("fs"), path = require("path");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
@@ -110,7 +114,7 @@ vc.on("warn", function (m) { if (String(m).indexOf(EXHIBIT) === 0) { errors.push
 // can fail, and a phone's width ({width}).
 const html = fs.readFileSync((OPTS && OPTS.page) || path.join(ROOT, "interactive.html"), "utf8");
 const dom = new JSDOM(html, {
-  url: "https://palomasorrery.com/interactive.html?exhibit=" + EXHIBIT + ((OPTS && OPTS.query) || ""),
+  url: (OPTS && OPTS.address) || "https://palomasorrery.com/interactive.html?exhibit=" + EXHIBIT + ((OPTS && OPTS.query) || ""),
   runScripts: "dangerously", resources: new Loader(ROOT, OPTS && OPTS.scripts), virtualConsole: vc,
   pretendToBeVisual: true,
   beforeParse: function (win) {
@@ -122,6 +126,14 @@ const dom = new JSDOM(html, {
     }
     const session = (OPTS && OPTS.session) || {};
     Object.keys(session).forEach(function (k) { win.sessionStorage.setItem(k, session[k]); });
+    const local = (OPTS && OPTS.local) || {};
+    Object.keys(local).forEach(function (k) { win.localStorage.setItem(k, local[k]); });
+    if (OPTS && OPTS.ready) {
+      Object.defineProperty(win, "Plotly", { configurable: true, set: function (v) {
+        Object.defineProperty(win, "Plotly", { value: v, writable: true, configurable: true });
+        OPTS.ready(win);
+      } });
+    }
     const serve = (OPTS && OPTS.serve) || {};
     win.fetch = function (url) {
       const rel = String(url).replace("https://palomasorrery.com/", "").split("?")[0];

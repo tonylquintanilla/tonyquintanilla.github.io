@@ -347,6 +347,42 @@
       "drawer_row": "tno_2026_ed138"
     },
     {
+      "id": "encounter_bepicolombo_mercury_2026",
+      "title": "BepiColombo's arrival",
+      "description": "BepiColombo's arrival",
+      "room": "solar_system",
+      "shape": "9:16",
+      "files": {},
+      "live": "interactive.html?encounter=bepicolombo-mercury-2026",
+      "featured": false,
+      "encounter": {
+        "id": "bepicolombo-mercury-2026",
+        "package": "data/encounters/bepicolombo_mercury_2026.json",
+        "centre": "mercury",
+        "craft": [
+          "bepicolombo"
+        ],
+        "story": true,
+        "words": "bepicolombo_arrival",
+        "events": [
+          {
+            "kind": "flyby",
+            "day": "2026-10-26"
+          },
+          {
+            "kind": "arrival",
+            "day": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        "JPL Horizons, https://ssd.jpl.nasa.gov/horizons/, in the encounter's package."
+      ],
+      "converted": "2026-12-26 14:00",
+      "size_kb": {},
+      "drawer_row": "mercury"
+    },
+    {
       "id": "encounter_escapade_earth_2026",
       "title": "ESCAPADE's Earth flybys",
       "description": "ESCAPADE's Earth flybys",
@@ -2626,6 +2662,6 @@
       "drawer_row": "earth"
     }
   ],
-  "last_updated": "2026-11-21 22:20",
-  "total_count": 139
+  "last_updated": "2026-12-26 14:00",
+  "total_count": 140
 }

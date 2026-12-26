@@ -886,6 +886,9 @@
          too. Its own file so that the checks can require it
          (smoke_typed_facts.js, smoke_hover_budget.js). -->
     <script src="gallery/encounter.js"></script>
+    <!-- L-529 (Dec 26, 2026): an encounter that is a story, BepiColombo's
+         arrival: its card, its picture and its player. -->
+    <script src="gallery/encounter_story.js"></script>
 
     <!-- Fonts -- match gallery viewer -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1357,6 +1360,106 @@
         }
         .enc-play:focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
         .enc-slider { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--interactive); }
+        /* L-529 (Dec 26, 2026): an encounter that is a story
+           (gallery/encounter_story.js). It has a screen of its own, by the
+           approved drawings (DESIGN_L529_player_phone_20261225.html and the
+           two card drawings, in the orrery), so the room's drawer, zoom
+           buttons and frame figures are not shown. Every button is 44 px
+           tall. All of it sits under the i panel (50). */
+        body.enc-story .sun-chrome, body.enc-story .nav-btn,
+        body.enc-story .nav-cluster, body.enc-story .nav-cross-apart { display: none !important; }
+        body.enc-story #enc-date, body.enc-story #enc-sizes {
+            position: absolute; left: 0; right: 0; text-align: center; z-index: 20;
+            pointer-events: none; color: var(--text-secondary);
+            font: 400 15px/1.4 'DM Sans', system-ui, sans-serif;
+        }
+        body.enc-story #enc-date { top: 10px; }
+        body.enc-story #enc-sizes { top: 32px; font-size: 13px; }
+        body.enc-story #enc-zoom {
+            position: absolute; top: 60px; left: 12px; z-index: 30;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        #enc-zoom button, #enc-foot button, #enc-foot select {
+            height: 44px; border-radius: 22px; border: 1px solid var(--text-secondary);
+            background: var(--bg-void); color: var(--text-primary); cursor: pointer;
+            font: 500 14px 'DM Sans', system-ui, sans-serif; touch-action: manipulation;
+        }
+        #enc-zoom button { width: 46px; border-radius: 12px; font-size: 22px; }
+        #enc-zoom #enc-home { font-size: 12px; }
+        body.enc-story #plotly-container { height: calc(100% - 160px); }
+        #enc-foot {
+            position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+            background: var(--bg-panel); border-top: 1px solid var(--border);
+            padding: 6px 12px; display: flex; flex-direction: column; gap: 6px;
+        }
+        #enc-foot .enc-row {
+            display: flex; gap: 8px; align-items: center; width: 100%;
+            max-width: 720px; margin: 0 auto;
+        }
+        #enc-foot .enc-names button { flex: 1 1 auto; padding: 0 4px; font-size: 13px; white-space: nowrap; }
+        #enc-foot button[aria-pressed="true"] { background: var(--text-secondary); color: var(--bg-void); }
+        #enc-foot #enc-auto { flex: 1; }
+        #enc-foot #enc-speed { width: 86px; padding: 0 10px; }
+        #enc-foot #enc-story-play { flex: none; width: 96px; }
+        #enc-story-slider { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--interactive); }
+        #enc-box {
+            position: absolute; left: 50%; transform: translateX(-50%); bottom: 170px;
+            z-index: 32; width: 306px; max-width: calc(100% - 24px); padding: 8px 40px 8px 12px;
+            background: var(--bg-panel); border: 2px solid #8ea6ff;
+            font: 400 14px/1.45 'DM Sans', system-ui, sans-serif;
+        }
+        #enc-box.enc-out { border-color: #e0b94f; }
+        #enc-box.enc-words { width: 420px; border-color: var(--text-secondary);
+            max-height: calc(100% - 184px); overflow-y: auto; padding-right: 40px; }
+        #enc-box h4 { font: inherit; font-weight: 600; }
+        #enc-box h5 { font: inherit; font-weight: 600; color: var(--text-secondary); }
+        #enc-box .enc-gold { color: #e0b94f; }
+        #enc-box-x {
+            position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0;
+            background: transparent; color: var(--text-primary); font-size: 22px; cursor: pointer;
+        }
+        #enc-card {
+            position: absolute; inset: 0; z-index: 45; overflow-y: auto; background: var(--bg-void);
+            color: var(--text-primary); font-family: 'DM Sans', system-ui, sans-serif;
+        }
+        #enc-card .enc-card-in { background: var(--bg-panel); min-height: 100%; padding: 12px 20px 0;
+            display: flex; flex-direction: column; gap: 8px; }
+        #enc-card h1 { font: 600 34px/1.05 'Cormorant Garamond', Georgia, serif; text-wrap: balance; }
+        #enc-card .enc-card-open { font-size: 16px; line-height: 1.4; }
+        #enc-card a { color: var(--text-primary); text-decoration-color: var(--text-secondary); text-underline-offset: 3px; }
+        #enc-card .enc-card-small { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+        #enc-card svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 2px auto 0;
+            font-family: 'DM Sans', system-ui, sans-serif; }
+        #enc-card svg.enc-chart-wide { display: none; }
+        #enc-card ol { list-style: none; display: flex; flex-direction: column; gap: 9px;
+            font-size: 15px; line-height: 1.4; margin-bottom: 12px; }
+        #enc-card li { display: flex; gap: 12px; align-items: flex-start; }
+        #enc-card li b { flex: none; width: 22px; height: 22px; border-radius: 11px; background: var(--text-primary);
+            color: var(--bg-void); font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; }
+        #enc-card li b.gold { background: #e0b94f; }
+        /* The button stays in sight on a short screen, the card scrolling
+           behind it. */
+        #enc-card .enc-card-go-row { position: sticky; bottom: 0; background: var(--bg-panel); padding: 8px 0 12px; }
+        #enc-card-go { width: 100%; min-height: 48px; border: 0; border-radius: 8px;
+            background: var(--interactive); color: var(--bg-void); cursor: pointer;
+            font: 600 16px 'DM Sans', system-ui, sans-serif; }
+        #enc-foot button:focus-visible, #enc-foot select:focus-visible, #enc-zoom button:focus-visible,
+        #enc-box-x:focus-visible, #enc-card-go:focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
+        @media (min-width: 900px) {
+            #enc-card { padding: 28px 0; }
+            #enc-card .enc-card-in { width: 1080px; max-width: calc(100% - 40px); min-height: 0; margin: 0 auto;
+                padding: 40px 44px; gap: 28px; border: 1px solid var(--border); border-radius: 12px; }
+            #enc-card h1 { font-size: 46px; }
+            #enc-card .enc-card-open { font-size: 19px; margin-top: -20px; }
+            #enc-card .enc-card-two { display: flex; gap: 48px; }
+            #enc-card .enc-card-chart { flex: 1 1 548px; min-width: 0; }
+            #enc-card .enc-card-side { flex: 1 1 390px; padding-top: 24px; display: flex;
+                flex-direction: column; justify-content: space-between; }
+            #enc-card .enc-card-small { font-size: 14px; }
+            #enc-card svg.enc-chart-phone { display: none; }
+            #enc-card svg.enc-chart-wide { display: block; max-width: none; }
+            #enc-card ol { font-size: 17px; line-height: 1.45; gap: 18px; }
+        }
         /* L-529: the encounter's way back, in the top bar. */
         .enc-back {
             color: var(--interactive); text-decoration: none;
@@ -6132,6 +6235,47 @@ async function encOpen(cfgObj) {
              warnings: drawn.warnings || [], room: null };
 }
 
+// L-529 (Dec 26, 2026): an encounter whose card says "story": true, a
+// craft's arrival over weeks, is drawn and played by
+// gallery/encounter_story.js on a screen of its own. Resolves true when it
+// opened one, false for a pass (ESCAPADE's), which goes on as it did. Its
+// words are the orrery's, from the file the night pulls
+// (data/objects_export.json, encounter_words).
+async function encStoryOpen() {
+    const meta = JSON.parse(await fetchTextOrThrow("gallery/gallery_metadata.json"));
+    const card = (meta.visualizations || []).filter(function (v) {
+        return v && v.encounter && v.encounter.id === ENCOUNTER_ASKED;
+    })[0];
+    if (!card || card.encounter.story !== true) { return false; }
+    if (!/^data\/encounters\/[a-z0-9_]+\.json$/.test(String(card.encounter.package))) {
+        throw new Error("the card names no package under data/encounters/");
+    }
+    const got = await Promise.all([card.encounter.package, "data/objects_export.json",
+        "data/solar-system/coverage_index.json"].map(fetchTextOrThrow));
+    const pkg = JSON.parse(got[0]);
+    const words = (JSON.parse(got[1]).encounter_words || {})[card.encounter.words];
+    GalleryFeatures.setFrameConstants(JSON.parse(got[2]).frame_constants);
+    const problems = window.EncounterStory.validate(pkg, words);
+    if (problems.length) { throw new Error("the encounter's package: " + problems.join("; ")); }
+    EX.title = card.title;
+    document.title = "Paloma's Orrery - " + card.title;
+    document.getElementById("top-title").textContent = card.title;
+    document.getElementById("info-panel").innerHTML =
+        window.EncounterStory.panelHtml(pkg, words, card.title);
+    mountAboutLink();
+    encBackMount(pkg.centre);
+    document.body.classList.add("enc-story");
+    let store = null;
+    try { store = window.localStorage; } catch (e) { store = null; }
+    window.encStory = await window.EncounterStory.open(pkg, words, {
+        host: document.querySelector(".viz-area"), gd: document.getElementById("plotly-container"),
+        Plotly: Plotly, kmPerAu: GalleryFeatures._KM_PER_AU, poleBasis: GalleryFeatures._poleBasis,
+        storage: store, onView: infoHintMaybeShow
+    });
+    document.getElementById("loading-status").textContent = "Ready";
+    return true;
+}
+
 // The way back, in the top bar: "Back to Earth". Opened from the room's
 // fold in this tab, it steps back through history, so the room opens at
 // the fold (the room kept it, PictureFolds.returnFor's "take"); opened any
@@ -6143,6 +6287,11 @@ function encBackMount(centre) {
     a.id = "enc-back";
     a.className = "enc-back";
     a.href = "interactive.html?exhibit=" + encodeURIComponent(centre.slug);
+    // L-529 (Dec 26, 2026): a body with no room of its own (Mercury) opens
+    // at its front-page line's address.
+    if (!EXHIBITS.hasOwnProperty(centre.slug) && !EXHIBIT_ADDRESSES.hasOwnProperty(centre.slug)) {
+        a.href = "interactive.html?scene=" + encodeURIComponent(centre.slug);
+    }
     a.textContent = window.Encounter.WORDS.back(centre.name);
     a.addEventListener("click", function (ev) {
         let fromRoom = false;
@@ -8565,6 +8714,12 @@ async function initSunExhibit() {
         }
         status.textContent = "Reading the encounter\u2026";
         bar.style.width = "40%";
+        // L-529 (Dec 26, 2026): a story has a screen of its own.
+        if (await encStoryOpen()) {
+            bar.style.width = "100%";
+            document.getElementById("loading-overlay").classList.add("hidden");
+            return;
+        }
         cov = await fetchTextOrThrow("data/solar-system/coverage_index.json");
         cfg = await fetchTextOrThrow("data/objects_config.json");
         frameNotes = GalleryFeatures.setFrameConstants(
@@ -11325,7 +11480,8 @@ function ssPictureFoldOne(list, foldId, depth, kind) {
     line.setAttribute("data-pf", foldId);
     line.hidden = true;
     line.textContent = scenes ? PF.WORDS.scenesLine :
-        (encs ? PF.WORDS.encountersLine : (links ? PF.WORDS.linksLine : PF.WORDS.line));
+        (encs ? (entries.every(function (e) { return e.story; }) ?
+            PF.WORDS.storiesLine : PF.WORDS.encountersLine) : (links ? PF.WORDS.linksLine : PF.WORDS.line));
     list.appendChild(line);
     entries.forEach(function (e) {
         const a = document.createElement("a");

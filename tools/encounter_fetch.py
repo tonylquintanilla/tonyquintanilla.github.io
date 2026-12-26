@@ -85,8 +85,36 @@ HOW TO RUN IT
                                               tools/check_encounters.py,
                                               which reads the real one).
 
+    python tools/encounter_fetch.py <id>      one encounter alone, by its
+                                              id (bepicolombo-mercury-2026).
+
     The nightly builder never runs it, and the night never commits or
     swaps data/encounters/ (daily_run.py, night_allow_list).
+
+A STORY (STORIES, since December 26, 2026; L-529, BepiColombo's arrival)
+
+    An arrival is not one pass: it is a story of weeks in which the
+    centre's Hill sphere changes size and its tail swings. Its package has
+    its own schema (encounter-story/1) and its own builder (build_story);
+    ESCAPADE's, above, is as it was. What it holds that a pass does not:
+    - the Sun, asked of JPL around the centre at the same moments, so the
+      page knows which way is away from the Sun;
+    - at each moment the craft's distance, the Hill sphere's size (the
+      Sun's distance times the exported row the story names) and whether
+      the craft was outside it, worked out here once: the page works out
+      none of them;
+    - the exported rows the drawing uses, copied by name, value and unit
+      from data/constants_export.json (the check holds them to it);
+    - the plan's own events it is about, each named by its kind and its
+      day (plan_event). A craft can pass one planet many times:
+      BepiColombo's first flyby of Mercury is October 1, 2021, so the
+      first flyby on the plan is never taken for this one;
+    - marks: a moment another agency states, with its source.
+    Pictures are an hour apart, and closer from the moment fine_from_utc,
+    where the craft goes round in hours. The path has more points still
+    near each low point, so its curve is not cut. Positions are JPL's,
+    rounded to 0.1 km (the Sun's to 1 km), which is far finer than
+    anything drawn or printed.
 
 Role: tool
 Domain: gallery
@@ -94,6 +122,10 @@ Domain: gallery
 Written November 20, 2026 with Anthropic's Claude Opus 5.5 (L-529,
 slice 1: ESCAPADE's Earth flybys; brief
 COORD_L529_encounter_escapade_earth_brief_20261120.md in the orrery).
+
+Updated December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529:
+BepiColombo's arrival at Mercury, a story; brief
+COORD_L529_bepicolombo_build_brief_20261225.md in the orrery).
 """
 
 import json
@@ -108,6 +140,7 @@ CONFIG = os.path.join(ROOT, "data", "objects_config.json")
 OUT_DIR = os.path.join(ROOT, "data", "encounters")
 API = "https://ssd.jpl.nasa.gov/api/horizons.api"
 HORIZONS_PAGE = "https://ssd.jpl.nasa.gov/horizons/"
+CONSTANTS = os.path.join(ROOT, "data", "constants_export.json")
 SCHEMA = "encounter/1"
 
 # The encounters this tool makes. The window is the one typed thing, with
@@ -141,6 +174,53 @@ ENCOUNTERS = [
         "label_sides": {"semb_l2": "top left"},
     },
 ]
+
+# A story's schema, and the stories this tool makes.
+STORY_SCHEMA = "encounter-story/1"
+STORIES = [
+    {
+        "id": "bepicolombo-mercury-2026",
+        "file": "bepicolombo_mercury_2026.json",
+        "centre": "mercury",
+        "craft": "bepicolombo",
+        "window_utc": ["2026-10-12 05:00", "2026-12-09 23:00"],
+        "window_ruled": (
+            "Tony's ruling of 2026-12-24 (\"B\": from about October 12 to "
+            "December 9, 2026), on the crossings measured from JPL on "
+            "2026-12-26: from the hour before the craft's last crossing "
+            "inward before its pass (October 12, 05:20 UTC) to the hour "
+            "after Mio separated (December 9, 22:47 UTC)."),
+        # The plan's events it is about, by kind and day (plan_event).
+        "events": [{"kind": "flyby", "day": "2026-10-26"},
+                   {"kind": "arrival", "day": "2026-11-21"}],
+        # Pictures: hourly, and every 15 minutes from here on (Tony,
+        # 2026-12-26, asked to see the inner loops better).
+        "fine_from_utc": "2026-11-21 12:00",
+        "fine_step_min": 15,
+        # The path's extra points: every 10 minutes for 3 hours, and every
+        # 5 for 1 hour, either side of each low point.
+        "near_low_min": [[180, 10], [60, 5]],
+        "marks": [
+            {"key": "mio", "utc": "2026-12-09 22:47",
+             "source": {
+                 "text": "European Space Agency, \"Arrival: BepiColombo "
+                         "becomes first two-spacecraft mission at Mercury\"",
+                 "url": "https://www.esa.int/articles/about-us/directorates/"
+                        "science/bepicolombo/arrival-bepicolombo-becomes-"
+                        "first-two-spacecraft-mission-at-mercury"},
+             "read": "ESA: 23:47 CET on 9 December 2026, which is 22:47 UTC; "
+                     "JPL's record for -121 gives the same moment in UTC."}],
+        "hill_row": "MERCURY_HILL_SPHERE_PER_SUN_DISTANCE",
+        # What the drawing takes from the orrery's store, by row.
+        "rows": ["MERCURY_HILL_SPHERE_PER_SUN_DISTANCE",
+                 "MERCURY_HILL_SPHERE_SMALLEST_KM", "MERCURY_HILL_SPHERE_LARGEST_KM",
+                 "MERCURY_RADIUS_KM", "MERCURY_POLE_RA_J2000_DEG",
+                 "MERCURY_POLE_DEC_J2000_DEG", "MERCURY_SODIUM_TAIL_LONGEST_KM",
+                 "MERCURY_SODIUM_TAIL_WIDTH_KM", "MERCURY_SODIUM_TAIL_WIDTH_AT_KM",
+                 "MERCURY_SODIUM_TAIL_SIDE_KM"],
+    },
+]
+SUN_ID, SUN_NAME = "10", "Sun"
 
 ASKED = {
     "EPHEM_TYPE": "VECTORS",
@@ -497,15 +577,273 @@ def write_package(path, package):
     return len(text)
 
 
+# ---- a story ------------------------------------------------------------
+
+def plan_event(entry, centre_name, kind, day):
+    """The one event of this kind, at this centre, on this day ('YYYY-MM-DD',
+    JPL's clock) on a craft's path.events. Raises when there is not exactly
+    one: a craft can pass one planet many times, and the first is not the
+    one asked for."""
+    hits = [ev for ev in ((entry.get("path") or {}).get("events") or [])
+            if ev.get("kind") == kind and ev.get("body") == centre_name
+            and str(ev.get("closest") or "").startswith(day + " ")]
+    if len(hits) != 1:
+        raise ValueError("%s's plan holds %d events of kind %r at %s on %s, "
+                         "not one" % (entry.get("name"), len(hits), kind,
+                                      centre_name, day))
+    return hits[0]
+
+
+def _jd_text(jd):
+    """A TDB Julian date as the text Horizons takes, to the millisecond."""
+    from astropy.time import Time
+    return Time(jd, format="jd", scale="tdb").to_datetime().strftime(
+        "%Y-%m-%d %H:%M:%S.%f")[:-3]
+
+
+def story_spans(enc, config):
+    """The spans asked, each on JPL's clock: the hours of the window; every
+    5 minutes from fine_from_utc on; two minutes at each of the plan's
+    events; and two at each mark."""
+    centre, craft = entry_of(config, enc["centre"]), entry_of(config, enc["craft"])
+    w0, w1 = enc["window_utc"]
+    out = [{"kind": "hours", "start": utc_to_tdb_text(w0),
+            "stop": utc_to_tdb_text(w1), "step": "1h"},
+           {"kind": "fine", "start": utc_to_tdb_text(enc["fine_from_utc"]),
+            "stop": utc_to_tdb_text(w1), "step": "5m"}]
+    for want in enc["events"]:
+        ev = plan_event(craft, centre["name"], want["kind"], want["day"])
+        out.append({"kind": "event", "start": ev["closest"],
+                    "stop": _jd_text(tdb_text_to_jd(ev["closest"]) + 2.0 / 1440),
+                    "step": "1m"})
+    for m in enc["marks"]:
+        t = utc_to_tdb_text(m["utc"])
+        out.append({"kind": "mark", "start": t,
+                    "stop": _jd_text(tdb_text_to_jd(t) + 2.0 / 1440), "step": "1m"})
+    return out
+
+
+def _dist(p):
+    return math.sqrt(p[0] ** 2 + p[1] ** 2 + p[2] ** 2)
+
+
+def _story_rows(enc, config, answers, spans, who, hid, want_name, centre):
+    """[(header facts), {span: rows}] for one body, its name and centre held
+    to JPL's own."""
+    facts0, by_span = None, []
+    for k in range(len(spans)):
+        facts, rows = parse_answer(answers[(who, k)])
+        if strip_id(facts["target"] or "", hid) != want_name:
+            raise ValueError("%s: JPL names id %s %r, not %r"
+                             % (who, hid, facts["target"], want_name))
+        if strip_id(facts["centre"] or "", str(centre["horizons_id"])) is None:
+            raise ValueError("%s: JPL's centre is %r, not id %s"
+                             % (who, facts["centre"], centre["horizons_id"]))
+        facts0 = facts0 or facts
+        by_span.append(rows)
+    return facts0, by_span
+
+
+def build_story(enc, config, answers, retrieved, export):
+    """A story's package from JPL's answers (answers[(who, span)], who the
+    craft's slug or "sun") and the exported rows. Refuses a name or a centre
+    that is not JPL's, a Sun answered at other moments, an event the package
+    does not hold at the plan's own distance, and a row not exported."""
+    presentation, rsc = _presentation()
+    centre, craft = entry_of(config, enc["centre"]), entry_of(config, enc["craft"])
+    spans = story_spans(enc, config)
+    rows = {}
+    for name in enc["rows"]:
+        r = (export.get("rows") or {}).get(name)
+        if not r:
+            raise ValueError("data/constants_export.json has no row %s" % name)
+        rows[name] = {"value": r["value"], "unit": r["unit"]}
+    factor = rows[enc["hill_row"]]["value"]
+    hid = str(craft["horizons_id"])
+    facts, cs = _story_rows(enc, config, answers, spans, enc["craft"], hid,
+                            craft.get("horizons_name"), centre)
+    sfacts, ss = _story_rows(enc, config, answers, spans, "sun", SUN_ID, SUN_NAME, centre)
+    for k in range(len(spans)):
+        if [r[0] for r in cs[k]] != [r[0] for r in ss[k]]:
+            raise ValueError("the Sun was answered at other moments than the "
+                             "craft (span %d)" % k)
+
+    def key(jd):
+        return int(round(jd * 86400.0))           # the whole second
+
+    # The moments kept: every hour; in the fine span every quarter hour,
+    # and closer near each low point; each event's minute and each mark's.
+    keep = {}
+    for r, s in zip(cs[0], ss[0]):
+        keep[key(r[0])] = (r, s, 1)
+    fine, fsun = cs[1], ss[1]
+    dist = [_dist(r[1:4]) for r in fine]
+    low = [i for i in range(1, len(fine) - 1)
+           if dist[i] < dist[i - 1] and dist[i] <= dist[i + 1]]
+    step = enc["fine_step_min"] // 5
+    want = {i: 1 for i in range(0, len(fine), step)}
+    for half, every in enc["near_low_min"]:
+        for c in low:
+            for i in range(max(0, c - half // 5), min(len(fine), c + half // 5 + 1)):
+                if i % (every // 5) == 0:
+                    want.setdefault(i, 0)
+    for i, frame in want.items():
+        k = key(fine[i][0])
+        old = keep.get(k)
+        keep[k] = (fine[i], fsun[i], max(frame, old[2] if old else 0))
+    for k in range(2, len(spans)):
+        jk = key(cs[k][0][0])
+        if jk not in keep:
+            keep[jk] = (cs[k][0], ss[k][0], 0)
+    order = sorted(keep)
+    jds = [keep[k][0][0] for k in order]
+    pos = [[round(v, 1) for v in keep[k][0][1:4]] for k in order]
+    sun = [[int(round(v)) for v in keep[k][1][1:4]] for k in order]
+    dist_km = [round(_dist(keep[k][0][1:4]), 1) for k in order]
+    hill_km = [round(_dist(keep[k][1][1:4]) * factor, 1) for k in order]
+    outside = [1 if d > h else 0 for d, h in zip(dist_km, hill_km)]
+    crossings = [{"way": "out" if outside[i] else "in", "index": i}
+                 for i in range(1, len(outside)) if outside[i] != outside[i - 1]]
+
+    def index_of(jd):
+        i = order.index(key(jd)) if key(jd) in keep else None
+        if i is None:
+            raise ValueError("the package holds no moment at %r" % jd)
+        return i
+
+    events = []
+    for want_ev in enc["events"]:
+        ev = plan_event(craft, centre["name"], want_ev["kind"], want_ev["day"])
+        jd = tdb_text_to_jd(ev["closest"])
+        i = index_of(jd)
+        if round(dist_km[i], 1) != round(float(ev["dist_km"]), 1):
+            raise ValueError("%s: JPL's distance at the plan's %s is %.1f km, "
+                             "the plan's %.1f km" % (enc["craft"], ev["kind"],
+                                                     dist_km[i], ev["dist_km"]))
+        events.append({"slug": enc["craft"], "event": ev, "index": i,
+                       "utc": tdb_jd_to_utc(jd)})
+    marks = [dict(m, index=index_of(tdb_text_to_jd(utc_to_tdb_text(m["utc"]))))
+             for m in enc["marks"]]
+    lows = [i for i in range(1, len(order) - 1)
+            if key(fine[0][0]) <= order[i] and
+            dist_km[i] < dist_km[i - 1] and dist_km[i] <= dist_km[i + 1]]
+    loops = []
+    for n, a in enumerate(lows):
+        z = lows[n + 1] if n + 1 < len(lows) else len(order) - 1
+        far = max(range(a, z + 1), key=lambda i: dist_km[i])
+        loops.append({"low": a, "far": far, "whole": n + 1 < len(lows)})
+    return {
+        "schema": STORY_SCHEMA, "id": enc["id"],
+        "made_by": "tools/encounter_fetch.py", "retrieved": retrieved,
+        "source": {"name": "JPL Horizons", "url": HORIZONS_PAGE, "api": API},
+        "centre": {"slug": enc["centre"], "name": centre["name"],
+                   "horizons_id": str(centre["horizons_id"]),
+                   "color": presentation.color_for(enc["centre"]),
+                   "jpl_name": facts["centre"]},
+        "asked": {k: ASKED[k] for k in ("EPHEM_TYPE", "REF_PLANE", "REF_SYSTEM",
+                                         "OUT_UNITS", "VEC_CORR", "TIME_TYPE")},
+        "units": {"position": "km", "jd": "Julian date on JPL's clock (TDB)"},
+        "window": {"start_utc": enc["window_utc"][0], "end_utc": enc["window_utc"][1],
+                   "fine_from_utc": enc["fine_from_utc"],
+                   "fine_step_min": enc["fine_step_min"],
+                   "ruled": enc["window_ruled"]},
+        "spans": spans,
+        "clock_note": CLOCK_NOTE,
+        "rounding_note": ("Positions are JPL's, rounded to 0.1 km; the "
+                          "Sun's to 1 km."),
+        "worked_note": ("Worked out once by tools/encounter_fetch.py from JPL's "
+                        "positions, at each moment: dist_km, the craft's "
+                        "distance from the centre; hill_km, the Hill sphere's "
+                        "size, the Sun's distance times the exported row %s; "
+                        "outside, 1 where dist_km is more than hill_km; the "
+                        "crossings between them; and the loops' low and far "
+                        "points." % enc["hill_row"]),
+        "rows": rows, "hill_row": enc["hill_row"],
+        "moments": {"jd_tdb": jds, "utc": [tdb_jd_to_utc(j) for j in jds],
+                    "frame": [keep[k][2] for k in order]},
+        "craft": {"slug": enc["craft"], "name": craft["name"], "horizons_id": hid,
+                  "jpl_name": facts["target"], "record_revised": facts["revised"],
+                  "trajectory": facts["trajectory"],
+                  "symbol": rsc.MARKER_SYMBOL,
+                  "pos_km": pos, "dist_km": dist_km, "outside": outside},
+        "sun": {"name": SUN_NAME, "horizons_id": SUN_ID,
+                "jpl_name": sfacts["target"], "pos_km": sun},
+        "hill_km": hill_km,
+        "crossings": crossings, "loops": loops,
+        "events": events, "marks": marks,
+    }
+
+
+def run_story(enc, config, retrieved, get=None, out_dir=OUT_DIR):
+    print("ENCOUNTER %s (a story)" % enc["id"])
+    centre, craft = entry_of(config, enc["centre"]), entry_of(config, enc["craft"])
+    with open(CONSTANTS, "r", encoding="utf-8") as f:
+        export = json.load(f)
+    answers = {}
+    for who, hid in ((enc["craft"], str(craft["horizons_id"])), ("sun", SUN_ID)):
+        for k, sp in enumerate(story_spans(enc, config)):
+            text = ask(hid, centre["horizons_id"], sp["start"], sp["stop"],
+                       sp["step"], get=get)
+            facts, rows = parse_answer(text)
+            answers[(who, k)] = text
+            print("  asked JPL for id %s around id %s, %s to %s TDB every %s: %d "
+                  "rows; JPL's name %r" % (hid, centre["horizons_id"], sp["start"],
+                                           sp["stop"], sp["step"], len(rows),
+                                           facts["target"]))
+    pkg = build_story(enc, config, answers, retrieved, export)
+    c, m = pkg["craft"], pkg["moments"]
+    print("  %d moments, %d pictures; JPL's record revised %s: %s"
+          % (len(m["utc"]), sum(m["frame"]), c["record_revised"], c["trajectory"]))
+    for x in pkg["crossings"]:
+        print("  crossed the Hill sphere's edge going %s between %s and %s UTC"
+              % (x["way"], m["utc"][x["index"] - 1], m["utc"][x["index"]]))
+    for e in pkg["events"]:
+        print("  %s: %s, %.1f km from the centre -- the plan's event, held"
+              % (e["event"]["kind"], e["utc"], c["dist_km"][e["index"]]))
+    path = os.path.join(out_dir, enc["file"])
+    old = None
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            old = json.load(f)
+    if old is not None and same_but_retrieved(old, pkg):
+        print("  JPL's answer is the package's, figure for figure: nothing "
+              "written (it keeps its retrieval stamp, %s)" % old.get("retrieved"))
+        return
+    if old is not None:
+        print("  differs from the package on disk in: %s" % ", ".join(
+            k for k in sorted(set(old) | set(pkg))
+            if k != "retrieved" and old.get(k) != pkg.get(k)))
+    # One top-level part to a line, so a diff of it can be read.
+    parts = ['"%s":%s' % (k, json.dumps(v, separators=(",", ":"), ensure_ascii=True))
+             for k, v in pkg.items()]
+    text = "{\n" + ",\n".join(parts) + "\n}\n"
+    os.makedirs(out_dir, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="ascii", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    print("  wrote %s, %d bytes" % (os.path.relpath(path, ROOT).replace(os.sep, "/"),
+                                    len(text)))
+
+
 # ---- the run --------------------------------------------------------------
 
-def run(get=None, out_dir=OUT_DIR, config_path=CONFIG, now=None):
+def run(get=None, out_dir=OUT_DIR, config_path=CONFIG, now=None, only=None):
     with open(config_path, "r", encoding="utf-8") as f:
         config = json.load(f)
     retrieved = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     os.makedirs(out_dir, exist_ok=True)
     status = 0
+    if only is not None and only not in [e["id"] for e in ENCOUNTERS + STORIES]:
+        print("no encounter is named %r; there are %s"
+              % (only, ", ".join(e["id"] for e in ENCOUNTERS + STORIES)))
+        return 1
+    for enc in STORIES:
+        if only in (None, enc["id"]):
+            run_story(enc, config, retrieved, get=get, out_dir=out_dir)
     for enc in ENCOUNTERS:
+        if only not in (None, enc["id"]):
+            continue
         print("ENCOUNTER %s" % enc["id"])
         centre = entry_of(config, enc["centre"])
         spans = spans_for(enc, config)
@@ -694,6 +1032,30 @@ def self_check():
     ok = t.startswith("2026-10-18 20:01:09.18")
     failed += 0 if ok else 1
     print("  %s 2026-10-18 20:00 UTC on JPL's clock: %s" % ("ok  " if ok else "FAIL", t))
+    # A story's events, from the real plan: the one asked for, never the
+    # first of many, and a refusal where there is none or more than one.
+    with open(CONFIG, "r", encoding="utf-8") as f:
+        config = json.load(f)
+    for enc in STORIES:
+        sid = enc["id"]
+        craft, centre = entry_of(config, enc["craft"]), entry_of(config, enc["centre"])["name"]
+        for want in enc["events"]:
+            got = plan_event(craft, centre, want["kind"], want["day"])["closest"]
+            ok = got.startswith(want["day"])
+            failed += not ok
+            print("  %s %s: its %s is the plan's of %s" % ("ok  " if ok else "FAIL", sid, want["kind"], got))
+        first = enc["events"][0]
+        twice = json.loads(json.dumps(craft))
+        twice["path"]["events"].append(plan_event(craft, centre, first["kind"], first["day"]))
+        for what, who, day in (("a day with no pass", craft, "2026-10-27"),
+                               ("the same pass held twice", twice, first["day"])):
+            try:
+                plan_event(who, centre, first["kind"], day)
+                ok, said = False, "taken"
+            except ValueError as e:
+                ok, said = True, "refused: %s" % e
+            failed += not ok
+            print("  %s %s, %s: %s" % ("ok  " if ok else "FAIL", sid, what, said))
     return failed
 
 
@@ -703,4 +1065,5 @@ if __name__ == "__main__":
         bad = self_check()
         print("ENCOUNTER FETCH CHECK: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
         sys.exit(1 if bad else 0)
-    sys.exit(run())
+    asked = [a for a in sys.argv[1:] if not a.startswith("-")]
+    sys.exit(run(only=asked[0] if asked else None))

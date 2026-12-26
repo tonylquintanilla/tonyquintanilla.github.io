@@ -128,6 +128,28 @@ const UNIT_WORDS = new Set([
 // Typed sentences allowed in the rooms' code, each with its reason. Digits
 // are written as # (a number the code computed, not a served one).
 const ALLOWED = [
+  // L-529 (guided encounters), 2026-12-26: BepiColombo's arrival, the
+  // sentences typed in gallery/encounter_story.js (WORDS), for Tony's look
+  // at its words. Its facts are the orrery's served words.
+  ["The bright line is where BepiColombo has been.",
+   "the picture: what its two lines show (L-529)"],
+  ["The faint line is where it goes next.",
+   "the picture: what its two lines show (L-529)"],
+  ["JPL has no path for Mio yet, so only the place where it separated is marked.",
+   "the page's own account of its data: asked of JPL Horizons on 2026-12-26 (L-529)"],
+  ["Hill sphere: largest # km, smallest # km",
+   "the picture: what the two dashed circles are; the figures are the orrery's rows (L-529)"],
+  ["#: the burn",
+   "the picture: a mark's name, its day from the package (L-529)"],
+  ["#: Mio separates",
+   "the picture: a mark's name, its day from the package (L-529)"],
+  ...["Play", "Pause", "Home", "Zoom in", "Zoom out", "Zooms in by itself: on", "Zooms in by itself: off",
+      "How long the story plays", "Date", "Close", "The story", "Hill sphere", "Sodium tail",
+      "Loading the encounter\u2026"].map(s => [s, "a control's name (L-529)"]),
+  ...["What we see", "What we measure", "What we infer", "Sources"].map(s => [s,
+      "a heading over the orrery's served words (L-529)"]),
+  ...["#", "# km", "Oct #", "Nov #", "Dec #"].map(s => [s,
+      "the card's chart: a number in a circle, a line's distance, a day from the package (L-529)"]),
   // L-529 (guided encounters), 2026-11-20: the encounter's typed sentences
   // (gallery/encounter.js, WORDS), for Tony's look at its words.
   ["JPL states no accuracy for this position.",
@@ -497,6 +519,59 @@ function moonTraces(mode) {
 // date it prints moves with it. Read: every trace's words, the box words
 // and the line under the title of the first, a middle and the last frame,
 // and the i panel.
+// L-529 (2026-12-26): each encounter that is a story, everything it prints:
+// the card with its chart, the three boxes at the first, a middle and the
+// last picture, the i panel, the controls and the marks. Its facts are the
+// orrery's (data/objects_export.json, encounter_words), so masked, every
+// one of those reads as the marker; scaled, every distance and moment of
+// its package moves.
+eval(read("gallery/encounter_story.js"));
+function storyTraces(mode) {
+  const STORY = global.EncounterStory, out = [];
+  const meta = JSON.parse(read("gallery/gallery_metadata.json"));
+  const told = JSON.parse(read("data/objects_export.json")).encounter_words;
+  const cards = (meta.visualizations || []).filter(v => v && v.encounter && v.encounter.story);
+  if (!cards.length) { fail("gallery_metadata.json holds no story, so no story was read"); return []; }
+  const wordsOnly = function (v, key) {
+    if (typeof v === "string") { return key === "url" || key === "word" ? v : MARKER; }
+    if (Array.isArray(v)) { return v.map(x => wordsOnly(x, key)); }
+    if (v && typeof v === "object") {
+      const o = {}; Object.keys(v).forEach(k => { o[k] = wordsOnly(v[k], k); }); return o;
+    }
+    return v;
+  };
+  // Tags that end a line, or a word of the chart, end a sentence here.
+  const plain = html => html.replace(/<\/(?:text|h1|h4|h5|span|button|b)>/g, "\n").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+  cards.forEach(function (card) {
+    const pkg = JSON.parse(read(card.encounter.package));
+    let words = told[card.encounter.words], title = card.title;
+    if (mode) {
+      words = wordsOnly(words); title = MARKER;
+      pkg.craft.name = MARKER; pkg.craft.trajectory = MARKER; pkg.centre.name = MARKER;
+      pkg.marks.forEach(m => { if (m.source) { m.source.text = MARKER; } });
+    }
+    if (mode === "scaled") {
+      ["pos_km"].forEach(k => { pkg.craft[k] = pkg.craft[k].map(p => p.map(c => c * SCALE)); });
+      pkg.sun.pos_km = pkg.sun.pos_km.map(p => p.map(c => c * SCALE));
+      pkg.craft.dist_km = pkg.craft.dist_km.map(v => v * SCALE);
+      pkg.hill_km = pkg.hill_km.map(v => v * SCALE);
+      pkg.moments.utc = pkg.moments.utc.map(encShift);
+      pkg.events.forEach(e => { e.utc = encShift(e.utc); });
+      pkg.marks.forEach(e => { e.utc = encShift(e.utc); });
+      pkg.retrieved = encShift(pkg.retrieved);
+    }
+    const put = (where, html) => out.push({ legendgroup: where, text: [plain(html)] });
+    const n = pkg.moments.utc.length, W = STORY.WORDS;
+    put("card", STORY.cardHtml(pkg, words));
+    [0, Math.floor(n / 3), n - 1].forEach(i => put("craft's box " + i, STORY.craftBoxHtml(pkg, words, i)));
+    Object.keys(words.features).forEach(k => put(k + " box", STORY.featureBoxHtml(words, k)));
+    put("i panel", STORY.panelHtml(pkg, words, title));
+    [W.play, W.pause, W.home, W.zoomIn, W.zoomOut, W.selfZoom(true), W.selfZoom(false), W.speed, W.slider,
+     W.close, W.story, W.hill, W.tail, W.loading, W.sizes("1 km", "1 km"),
+     W.burn("1"), W.mio("1")].forEach((s, k) => put("control " + k, s));
+  });
+  return out;
+}
 eval(read("gallery/encounter.js"));
 const ENC = global.Encounter;
 const ENC_SHIFT_MS = (3 * 24 + 7) * 3600 * 1000;
@@ -507,7 +582,7 @@ function encShift(iso) {
 }
 function encounterTraces(mode) {
   const meta = JSON.parse(read("gallery/gallery_metadata.json"));
-  const card = (meta.visualizations || []).find(v => v && v.encounter && v.encounter.package);
+  const card = (meta.visualizations || []).find(v => v && v.encounter && v.encounter.package && !v.encounter.story);
   if (!card) { fail("gallery_metadata.json holds no encounter card, so no encounter was read"); return []; }
   const pkg = JSON.parse(read(card.encounter.package));
   let title = card.title;
@@ -558,6 +633,7 @@ function encounterTraces(mode) {
 const ROOMS = {
   moons: moonTraces,
   encounter: encounterTraces,
+  story: storyTraces,
   sun: function (mode) {
     let f = sunFeatures();
     if (mode) { f = masked(f, mode === "scaled", false); }
