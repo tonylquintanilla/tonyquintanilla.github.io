@@ -1373,6 +1373,7 @@
             pointer-events: none; color: var(--text-secondary);
             font: 400 15px/1.4 'DM Sans', system-ui, sans-serif;
         }
+        body.enc-story .viz-area { background: #060a12; }   /* the picture's own, where it moves up */
         body.enc-story #enc-date { top: 10px; }
         body.enc-story #enc-sizes { top: 32px; font-size: 13px; }
         body.enc-story #enc-zoom {
@@ -1410,8 +1411,25 @@
         }
         #enc-box.enc-out { border-color: #e0b94f; }
         #enc-box.enc-words { width: 420px; border-color: var(--text-secondary);
-            max-height: calc(100% - 184px); overflow-y: auto; padding-right: 40px; }
-        #enc-box h4 { font: inherit; font-weight: 600; }
+            max-height: calc(100% - 184px); overflow-y: auto; padding-right: 12px; }
+        #enc-box h4 { font: inherit; font-weight: 600; padding-right: 32px; }
+        /* A bullet to each sentence, as in the rooms' boxes. */
+        #enc-box ul { list-style: none; margin: 0; padding: 0; }
+        #enc-box li { position: relative; padding-left: 13px; }
+        #enc-box li::before { content: "\2022"; position: absolute; left: 0; }
+        /* The words on the picture (labelPlaces in encounter_story.js). */
+        #enc-labels { position: absolute; inset: 0; z-index: 12; overflow: hidden; pointer-events: none; }
+        #enc-labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        #enc-labels line { stroke-width: 1; opacity: 0.8; }
+        #enc-labels .enc-lab {
+            position: absolute; left: 0; top: 0; display: flex; gap: 5px; align-items: center;
+            padding: 1px 3px; border-radius: 4px; background: rgba(6, 10, 18, 0.72); white-space: nowrap;
+            font: 500 12px/1.25 'DM Sans', system-ui, sans-serif;
+        }
+        #enc-labels .enc-lab b {
+            flex: none; width: 18px; height: 18px; border-radius: 9px; color: #060a12;
+            font-size: 12px; font-weight: 600; line-height: 18px; text-align: center;
+        }
         #enc-box h5 { font: inherit; font-weight: 600; color: var(--text-secondary); }
         #enc-box .enc-gold { color: #e0b94f; }
         #enc-box-x {
@@ -1426,7 +1444,11 @@
             display: flex; flex-direction: column; gap: 8px; }
         #enc-card h1 { font: 600 34px/1.05 'Cormorant Garamond', Georgia, serif; text-wrap: balance; }
         #enc-card .enc-card-open { font-size: 16px; line-height: 1.4; }
-        #enc-card a { color: var(--text-primary); text-decoration-color: var(--text-secondary); text-underline-offset: 3px; }
+        /* The links, as the rest of the page's (.info-focus a). */
+        #enc-card a, body.enc-story .info-panel a {
+            color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+        #enc-card a:hover, body.enc-story .info-panel a:hover { color: var(--text-primary); }
+        #enc-card .enc-card-named { font-size: 15px; line-height: 1.4; margin-bottom: 8px; }
         #enc-card .enc-card-small { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
         #enc-card svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 2px auto 0;
             font-family: 'DM Sans', system-ui, sans-serif; }
@@ -1456,6 +1478,7 @@
             #enc-card .enc-card-side { flex: 1 1 390px; padding-top: 24px; display: flex;
                 flex-direction: column; justify-content: space-between; }
             #enc-card .enc-card-small { font-size: 14px; }
+            #enc-card .enc-card-named { font-size: 17px; line-height: 1.45; margin-bottom: 16px; }
             #enc-card svg.enc-chart-phone { display: none; }
             #enc-card svg.enc-chart-wide { display: block; max-width: none; }
             #enc-card ol { font-size: 17px; line-height: 1.45; gap: 18px; }

@@ -433,14 +433,17 @@ eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "encounter.js"), "utf
     // 5. L-529 (2026-12-26): each encounter that is a story, its boxes
     //    built by gallery/encounter_story.js from the orrery's served words
     //    and its package. They are the page's own boxes, not hovers, and
-    //    wrap in type of 14 px at about 45 characters a line on a phone;
-    //    the budget there is 19 lines.
+    //    wrap in type of 14 px at about 45 characters a line on a phone, 43
+    //    behind a bullet; the budget there is 19 lines.
+    if (!global.GallerySources) {
+        eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "source_list.js"), "utf8"));
+    }
     eval(fs.readFileSync(path.join(__dirname, "..", "gallery", "encounter_story.js"), "utf8"));
     const told = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data",
         "objects_export.json"), "utf8")).encounter_words || {};
-    const boxLines = html => html.split(/<\/(?:p|h4|h5)>/).map(s => s.replace(/<[^>]+>/g, "").trim())
-        .filter(Boolean).reduce((n, s) => n + Math.ceil(s.length / 45), 0);
-    const over = boxLines("<p>" + "word ".repeat(200) + "</p>");
+    const boxLines = html => html.split(/<\/(?:li|h4|h5)>/).map(s => [/<li>/.test(s), s.replace(/<[^>]+>/g, "").trim()])
+        .filter(x => x[1]).reduce((n, x) => n + Math.ceil(x[1].length / (x[0] ? 43 : 45)), 0);
+    const over = boxLines("<li>" + "word ".repeat(200) + "</li>");
     check("a box of 200 words would be over the 19 lines", over > 19, over + " lines");
     const stories = (meta.visualizations || []).filter(v => v && v.encounter && v.encounter.story);
     check("there is a story to measure", stories.length > 0, stories.length + " found");

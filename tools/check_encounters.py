@@ -77,6 +77,7 @@ import copy
 import json
 import math
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -392,8 +393,32 @@ def check_story(pkg, card, config, export, words, counts):
         says(items, "on %s Japan's orbiter, Mio, separated" % day_words(utc[pkg["marks"][0]["index"]]), "Mio")
         lows = [low_between(jds, c["dist_km"], x["low"]) - val["MERCURY_RADIUS_KM"] for x in pkg["loops"]]
         counts["lows"] = "%.0f to %.0f km" % (min(lows), max(lows))
-        for v in (min(lows), max(lows)):
-            says(cardw["chart"][2], "about %s km" % near_words(v, 100), "the loops' height, %.0f km" % v)
+        says(cardw["chart"][2], "%s to %s km" % (near_words(min(lows), 10), near_words(max(lows), 10)),
+             "the loops' heights, %.0f to %.0f km" % (min(lows), max(lows)))
+        # The four points and the i panel's lines: their days, and what is
+        # worked from the path. ESA's height at the burn is ESA's, near JPL's.
+        def short(i):
+            return day_words(utc[i])[:3] + day_words(utc[i])[len(MONTHS[utc[i].month - 1]):]
+        far = max((i for i in range(fly + 1, arr) if out[i]), key=lambda i: c["dist_km"][i])
+        mio = pkg["marks"][0]["index"]
+        for i, p in zip((fly, far, arr, mio), words["points"]):
+            says(p, short(i) + ": ", "a point's day")
+        up = re.search(r"([\d,]+) km up", words["points"][2])
+        if not up or abs(float(up.group(1).replace(",", "")) - lows[0]) > 10:
+            bad.append("the burn's height in the words is not within 10 km of JPL's %.0f km" % lows[0])
+        told = " ".join(words["panel"]["lines"])
+        speed = size([c["pos_km"][fly + 1][k] - c["pos_km"][fly - 1][k] for k in range(3)]) / (
+            (jds[fly + 1] - jds[fly - 1]) * 86400.0)
+        away = math.sqrt(2 * rows["MERCURY_GM_KM3_S2"]["value"] / c["dist_km"][fly])
+        says(told, "about %s km from Mercury's center at %.2f km/s. Escaping Mercury from there takes %.2f km/s"
+             % (near_words(c["dist_km"][fly], 1000), speed, away), "the pass's speed and the escape speed")
+        last = [x for x in pkg["loops"] if x["whole"]][-1]
+        says(told, "from about %s to %s km above the surface, every %.1f hours" % (
+             near_words(lows[pkg["loops"].index(last)], 10),
+             near_words(c["dist_km"][last["far"]] - val["MERCURY_RADIUS_KM"], 10),
+             (jds[pkg["loops"][-1]["low"]] - jds[pkg["loops"][-5]["low"]]) * 24 / 4), "the last loops")
+        counts["worked"] = ("%.3f km/s at the pass, %.3f to escape; the last loops to %.0f km"
+                            % (speed, away, c["dist_km"][last["far"]] - val["MERCURY_RADIUS_KM"]))
         hs = words["features"]["hill_sphere"]
         hw = " ".join(hs["box"]["measure"])
         says(hw, "around %s and came back inside around %s" % (day_words(utc[cross[1]["index"]]),
@@ -404,7 +429,7 @@ def check_story(pkg, card, config, export, words, counts):
         near = min(range(n), key=lambda i: hill[i])
         says(" ".join(hs["panel"]["infer"]), "at the smallest, on %s, 2026" % day_words(utc[near]),
              "Mercury nearest the Sun")
-        counts["words"] += 9
+        counts["words"] += 15
     return bad
 
 
@@ -577,6 +602,14 @@ def self_test(real):
     its = s6["encounter_words"][st["words"]]["card"]["items"]
     its[0] = its[0].replace("88,000", "98,000")
     caught("the card's 88,000 km changed to 98,000", pk=s6, at="data/objects_export.json", words="the pass")
+    s7 = json.loads(read_text("data/objects_export.json"))
+    its = s7["encounter_words"][st["words"]]
+    its["points"][1] = its["points"][1].replace("Nov 6", "Nov 7")
+    caught("point 2 dated a day late", pk=s7, at="data/objects_export.json", words="a point's day")
+    s8 = json.loads(read_text("data/objects_export.json"))
+    its = s8["encounter_words"][st["words"]]["panel"]["lines"]
+    its[1] = its[1].replace("0.71", "0.61")
+    caught("the escape speed changed to 0.61", pk=s8, at="data/objects_export.json", words="the escape speed")
     return missed
 
 
@@ -598,6 +631,7 @@ def main():
           "the sibling check's known folders (%s)"
           % (len(real[4][0]), ", ".join(real[4][1]), ", ".join(sorted(real[5]))))
     print("  worked out: each loop's lowest height above the surface, %s" % counts.get("lows"))
+    print("  worked out: %s" % counts.get("worked"))
     for b in bad:
         print("  FAIL " + b)
     if missed:

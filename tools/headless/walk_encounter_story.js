@@ -26,11 +26,19 @@
 //      where it was measured.
 //   4. THE PLAYER: 60 seconds at the start, with 40 and 90 to choose; it
 //      zooms in by itself until told not to; + and - and Home; Pause.
-//   5. THE BOXES: the orrery's words, and 19 lines at the most.
-//   6. BACK leads to Mercury, open at the fold.
+//   5. THE BOXES: the orrery's words, a bullet to each sentence, and 19
+//      lines at the most.
+//   6. THE WORDS ON THE PICTURE, on a phone's screen of 390 by 664 with a
+//      camera like the page's: at every picture no name is on another, on
+//      the box or the buttons, or past the edge, and each of the four points
+//      reached and in sight has its name; with the Hill sphere's box open
+//      its three sizes are named. The same look at names not kept apart
+//      must find them on one another.
+//   7. BACK leads to Mercury, open at the fold.
 //
 // Role: check. Domain: gallery.
-// Written December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529).
+// Written December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529);
+// part 6 the same day, on Tony's notes from his phone.
 
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -62,13 +70,55 @@ function drawnParts(w) {
         traces["u" + i] = { n: 0, update: function () { this.n++; } };
         return Object.assign({}, t, { uid: "u" + i, marker: Object.assign({}, t.marker) });
       });
-      const cam = { now: layout.scene.camera };
+      const cam = { now: layout.scene.camera }, gl = lens(w, cam, layout.scene.xaxis.range[1]);
       gd._fullLayout = { scene: { camera: cam.now, _scene: { traces: traces, dataScale: [1, 1, 1],
         getCamera: function () { return JSON.parse(JSON.stringify(cam.now)); },
-        setViewport: function (s) { cam.now = s.camera; }, glplot: { redraw: function () {} } } } };
+        setViewport: function (s) { cam.now = s.camera; }, glplot: gl } } };
       return gd;
     });
   };
+}
+// A camera like plotly.js's (45 degrees from top to bottom, looking at the
+// middle), and a phone's screen: where each part of the page stands on it.
+function lens(w, cam, R) {
+  const gl = { busy: false, again: false, onrender: null, redraw: function () {
+    const e = cam.now.eye, n = Math.hypot(e.x, e.y, e.z), z = [e.x / n, e.y / n, e.z / n];
+    const h = Math.hypot(z[0], z[1]), x = [-z[1] / h, z[0] / h, 0], f = 1 / Math.tan(Math.PI / 8), s = 1 / (2 * R);
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    gl.cameraParams = { model: [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1],
+      view: [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, 0, 0, -n, 1],
+      projection: [f * SCREEN.gd.b / SCREEN.w, 0, 0, 0, 0, f, 0, 0, 0, 0, -1, -1, 0, 0, -0.02, 0] };
+    if (gl.busy) { gl.again = true; return; }
+    gl.busy = true;
+    for (let k = 0; k < 90; k++) { gl.again = false; if (gl.onrender) { gl.onrender(); } if (!gl.again) { break; } }
+    gl.busy = false;
+  } };
+  const rect = (l, t, r, b) => ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t });
+  const d = w.document, P = w.HTMLElement.prototype, W = SCREEN.w;
+  P.getBoundingClientRect = function () {
+    if (this.id === "plotly-container") {
+      const up = parseFloat((/translateY\(([-\d.]+)px/.exec(this.style.transform) || [0, 0])[1]);
+      return rect(0, up, W, SCREEN.gd.b + up); }
+    if (this.id === "enc-box") {
+      const wide = this.className === "enc-words" ? 366 : 306, b = SCREEN.h - 170;
+      return this.style.display === "none" ? rect(0, 0, 0, 0) : rect((W - wide) / 2, b - 20 - 20.3 * boxLines(d, this.innerHTML), (W + wide) / 2, b); }
+    const at = SCREEN[this.id];
+    return at ? rect(at.l, at.t, at.r, at.b) : rect(0, 0, W, SCREEN.h);
+  };
+  const longest = e => Math.max(...e.innerHTML.replace(/<b[ >].*?<\/b>/, "").split("<br>").map(s => s.replace(/<[^>]+>/g, "").length));
+  Object.defineProperty(P, "offsetWidth", { configurable: true, get: function () {
+    return this.className === "enc-lab" ? 6 + 6.6 * longest(this) + (/<b /.test(this.innerHTML) ? 23 : 0) : W; } });
+  Object.defineProperty(P, "offsetHeight", { configurable: true, get: function () {
+    return this.className === "enc-lab" ? (/<br>/.test(this.innerHTML) ? 32 : 20) : SCREEN.h; } });
+  return gl;
+}
+const SCREEN = { w: 390, h: 602, gd: { b: 442 }, "enc-date": { l: 0, t: 10, r: 390, b: 31 }, "enc-sizes": { l: 0, t: 32, r: 390, b: 50 },
+  "enc-zoom": { l: 12, t: 60, r: 58, b: 208 }, "enc-foot": { l: 0, t: 442, r: 390, b: 602 } };
+// About 45 characters to a line at a phone's width, in 14 px type, 43 behind
+// a bullet.
+function boxLines(d, html) {
+  const e = d.createElement("div"); e.innerHTML = html;
+  return Array.from(e.querySelectorAll("h4,h5,li")).reduce((k, x) => k + Math.ceil(text(x).length / (x.tagName === "LI" ? 43 : 45)), 0);
 }
 async function story(opts) {
   // The stand-ins go in with the harness's Plotly (its opts.ready), before
@@ -118,6 +168,7 @@ async function main() {
   const c = words.card, items = Array.from(d.querySelectorAll("#enc-card li span")).map(text);
   want(text($("enc-card-title")) === c.title && text(d.querySelector(".enc-card-open")) === c.opening &&
        JSON.stringify(items) === JSON.stringify(c.items) && text($("enc-card")).indexOf(c.sources_line) >= 0 &&
+       text(d.querySelector(".enc-card-named")) === c.named &&
        text($("enc-card-go")) === c.button, "every sentence is the orrery's");
   const links = Array.from(d.querySelectorAll(".enc-card-open a"));
   want(links.length === c.links.length && links.every((a, k) => a.href === c.links[k].url && a.target === "_blank"),
@@ -130,9 +181,12 @@ async function main() {
   $("enc-n-story").click(); want(shown($("enc-card")), "\"The story\" brings it back"); $("enc-card-go").click();
   const info = text($("info-panel")), told = [];
   ["hill_sphere", "sodium_tail"].forEach(k => ["see", "measure", "infer"].forEach(p => told.push(...words.features[k].panel[p])));
-  want(told.concat(c.items).every(s => info.indexOf(s) >= 0), "the i panel holds every approved sentence", told.length + c.items.length);
-  want(words.features.sodium_tail.sources.concat(words.features.hill_sphere.sources, c.sources).every(s =>
+  told.push(...c.items, c.named, ...words.panel.lines);
+  want(told.every(s => info.indexOf(s) >= 0), "the i panel holds every approved sentence", told.length);
+  want(words.features.sodium_tail.sources.concat(words.features.hill_sphere.sources, c.sources, words.panel.sources).every(s =>
        Array.from(d.querySelectorAll("#info-panel a")).some(a => a.getAttribute("href") === s.url)), "and a link to every source");
+  want(!/\[\d+\]/.test(info) && !d.querySelector("#info-panel ol") && words.panel.sources.every(s => info.indexOf(s.text) >= 0),
+       "each source by its name, none by a number");
   want(info.indexOf("About Paloma's Orrery") >= 0, "and ends with the About line");
 
   console.log(" 3. The drawing, at every picture");
@@ -185,10 +239,11 @@ async function main() {
   w.requestAnimationFrame = cb => w.setTimeout(cb, 5);
   want(Array.from($("enc-speed").options).map(o => o.value).join() === "40,60,90" && $("enc-speed").value === "60" && S.state.secs === 60,
        "60 seconds at the start, with 40 and 90 to choose");
+  want(text($("enc-auto")) === "Animation zoom: on", "the zoom's button says it is on");
   S.draw(0); const z0 = S.zoomNow(); S.draw(S.last); const z1 = S.zoomNow();
   want(S.state.auto && close(z0, 1, 0.01) && z1 > 10, "it zooms in by itself", z0.toFixed(1) + " to " + z1.toFixed(1));
   $("enc-auto").click(); const z2 = S.zoomNow(); S.draw(S.last - 5);
-  want(!S.state.auto && close(z2, 1, 0.01) && close(S.zoomNow(), 1, 0.01), "until its button turns that off");
+  want(text($("enc-auto")) === "Animation zoom: off" && !S.state.auto && close(z2, 1, 0.01) && close(S.zoomNow(), 1, 0.01), "until its button turns that off");
   $("enc-zin").click(); $("enc-zin").click(); const z3 = S.zoomNow(); $("enc-zout").click(); const z4 = S.zoomNow(); $("enc-home").click();
   want(close(z3, 2.56, 0.01) && close(z4, 1.6, 0.01) && close(S.zoomNow(), 1, 0.01), "+ and - step it, Home puts it back");
   S.draw(0); const day0 = text($("enc-date")); $("enc-story-play").click(); await sleep(700); $("enc-story-play").click();
@@ -197,15 +252,14 @@ async function main() {
   want(Math.abs(f1 - 0.7 * 1410 / 60) < 12, "on the clock: 0.7 s of 60 is about 16 hours", f1);
 
   console.log(" 5. The boxes");
-  // About 45 characters to a line at a phone's width, in 14 px type.
-  const lines = html => { const e = d.createElement("div"); e.innerHTML = html;
-    return Array.from(e.children).reduce((k, x) => k + Math.ceil(text(x).length / 45), 0); };
   ["hill_sphere", "sodium_tail"].forEach(function (k) {
     if (S.state.box !== null) { $("enc-box-x").click(); }
     $(k === "hill_sphere" ? "enc-n-hill" : "enc-n-tail").click();
     const said = text($("enc-box")), f = words.features[k];
     want(["see", "measure", "infer"].every(p => f.box[p].every(s => said.indexOf(s) >= 0)) && said.indexOf(f.title) === 0, f.title + ": the orrery's words");
-    const h = lines(w.EncounterStory.featureBoxHtml(words, k)); want(h <= 19, "in 19 lines at the most", h);
+    const cuts = [].concat(...["see", "measure", "infer"].map(p => [].concat(...f.box[p].map(s => w.GallerySources.sentences(s)))));
+    want(JSON.stringify(Array.from(d.querySelectorAll("#enc-box li")).map(text)) === JSON.stringify(cuts), "a bullet to each sentence", cuts.length);
+    const h = boxLines(d, w.EncounterStory.featureBoxHtml(words, k)); want(h <= 19, "in 19 lines at the most", h);
   });
   if (S.state.box !== null) { $("enc-box-x").click(); }
   $("enc-n-craft").click(); S.draw(0); const b0 = text($("enc-box"));
@@ -213,7 +267,69 @@ async function main() {
   want(/BepiColombo, inside/.test(b1) && b1.indexOf(words.craft_box.gold) >= 0 && b0.indexOf(words.craft_box.gold) < 0 &&
        /from Mercury's center/.test(b1) && /Hill sphere's edge: /.test(b1), "the craft's box: inside or outside, both distances, and the gold's sentence once there is gold");
 
-  console.log(" 6. Back, and a second visit");
+  console.log(" 6. The words on the picture");
+  if (S.state.box !== "craft") { $("enc-n-craft").click(); }
+  if (!S.state.auto) { $("enc-auto").click(); }
+  const E = w.EncounterStory, four = E.fourPoints(pkg);
+  want(JSON.stringify(four.map(i => pkg.moments.utc[i].slice(0, 10))) === JSON.stringify(["2026-10-26", "2026-11-06", "2026-11-21", "2026-12-09"]),
+       "the four points stand at the chart's four days");
+  want(four.every((i, k) => gd.data[S.scene.named.craft + 1 + k].marker.color === (k === 1 ? "#e0b94f" : "#e8e6e3")), "in the chart's colors, 2 in gold");
+  const hits = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const seen = { pictures: 0, names: 0, on: 0, box: 0, off: 0, bare: 0, first: "" };
+  const look = function (say) {
+    const p = S.placed(), ks = Object.keys(p.at), a = p.free.area; seen.pictures++; seen.names += ks.length;
+    ks.forEach(function (k, n) {
+      const q = p.at[k];
+      if (ks.slice(n + 1).some(m => hits(q, p.at[m]))) { seen.on++; seen.first = seen.first || say + " " + k; }
+      if (p.free.blocks.some(b => hits(q, b))) { seen.box++; }
+      if (q.l < 0 || q.r > SCREEN.w || q.t < a.t || q.b > a.b) { seen.off++; }
+    });
+    return p;
+  };
+  const watch = function (every) {
+    for (let f = 0; f <= S.last; f += every) {
+      S.draw(f); const p = look("picture " + f), i = S.frameIndex(f), a = p.free.area;
+      four.forEach(function (at, k) {
+        if (i < at || p.at["p" + k]) { return; }
+        const q = S.screenOf(...S.scene.place(at));
+        if (q && q[0] > a.l && q[0] < a.r && q[1] > a.t && q[1] < a.b && !p.free.blocks.some(b => q[0] > b.l && q[0] < b.r && q[1] > b.t && q[1] < b.b)) {
+          seen.bare++; seen.first = seen.first || "picture " + f + ": point " + (k + 1) + " has no name"; }
+      });
+    }
+  };
+  watch(1);
+  want(seen.on === 0 && seen.names > 3 * seen.pictures, "no name is on another", seen.names + " names in " + seen.pictures + " pictures" + (seen.first ? "; " + seen.first : ""));
+  want(seen.box === 0 && seen.off === 0, "none behind the box or the buttons, none past the edge");
+  want(seen.bare === 0, "every point reached and in sight has its name", seen.first || undefined);
+  want(four.every((i, k) => text(Array.from(d.querySelectorAll(".enc-lab")).find(e => text(e).charAt(0) === String(k + 1))).replace(/[^A-Za-z0-9]/g, "") ===
+       ((k + 1) + words.points[k]).replace(/[^A-Za-z0-9]/g, "")), "in the orrery's words, with the chart's numbers");
+  // The Hill sphere's box, at a picture a day.
+  let sphere = 0, right = 0, inside = 0, small = Infinity; const before = Object.assign({}, seen);
+  S.draw(0); $("enc-n-hill").click();
+  for (let f = 0; f <= S.last; f += 24) {
+    S.draw(f); const p = look("Hill sphere, picture " + f), i = S.frameIndex(f), all = Array.from(d.querySelectorAll(".enc-lab"));
+    sphere++;
+    const shown2 = all.filter(e => e.style.visibility === "visible").map(e => e.textContent).join("|").replace(/\s/g, "");
+    if (["now", "most", "least"].every(k => p.at[k]) && shown2.indexOf(("Onthisdate:" + E.kmWords(pkg.hill_km[i])).replace(/\s/g, "")) >= 0 &&
+        /Smallest:175,000km/.test(shown2) && /Largest:266,000km/.test(shown2)) { right++; }
+    const t = gd._fullData[S.scene.named.most], q = []; for (let k = 0; k < 96; k += 4) { q.push(S.screenOf(t.x[k], t.y[k], t.z[k])); }
+    const top = Math.min(...q.map(x => x[1])), low = Math.max(...q.map(x => x[1])), box = $("enc-box").getBoundingClientRect();
+    if (top > SCREEN["enc-date"].b && low < box.top) { inside++; } small = Math.min(small, low - top);
+  }
+  want(right === sphere, "with the Hill sphere's box open, its three sizes are named, the date's own among them", right + " of " + sphere);
+  want(seen.on === before.on && seen.box === before.box && seen.off === before.off, "none on another, none behind the box");
+  want(inside === sphere && small > 45, "and the largest circle stands whole above the box", inside + " of " + sphere + ", " + Math.round(small) + " px tall at the least");
+  $("enc-n-hill").click(); $("enc-n-craft").click();
+  want($("plotly-container").style.transform === "" && S.zoomNow() > 10, "the picture goes back when it closes");
+  // The look itself: names that are not kept apart must be found out.
+  const src = PLANTED ? fs.readFileSync(PLANTED, "utf8") : fs.readFileSync(path.join(ROOT, "gallery/encounter_story.js"), "utf8");
+  const keep = "taken.some(function (o) { return !apart(q, o, 3); })", parts = src.split(keep);
+  const at0 = { l: 4, t: 52, r: 386, b: 440 }, two = [{ key: "a", w: 80, h: 20, ats: [[200, 200]] }, { key: "b", w: 80, h: 20, ats: [[202, 201]] }];
+  const loose = {}; new Function("window", parts.join("false"))(loose);
+  const g1 = E.labelPlaces(two, at0, [], [], null), g2 = loose.EncounterStory.labelPlaces(two, at0, [], [], null);
+  want(parts.length === 2 && !hits(g1.a, g1.b) && hits(g2.a, g2.b), "names not kept apart are found on one another");
+
+  console.log(" 7. Back, and a second visit");
   const back = $("enc-back");
   want(back && text(back) === "Back to Mercury" && back.getAttribute("href") === "interactive.html?scene=mercury", "Back to Mercury, by its front-page line's address");
   want(read("gallery/gallery_config.json").lobby.lineup.some(l => l.room === "mercury" && l.address === back.getAttribute("href")),

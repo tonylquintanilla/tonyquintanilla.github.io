@@ -3875,10 +3875,13 @@ pass and is drawn as before.
   It copies the rows it uses from `data/constants_export.json`.
 - **The words** are the orrery's, read live from
   `data/objects_export.json` (`encounter_words.bepicolombo_arrival`): the
-  card, the Hill sphere's and the sodium tail's boxes and i panel, each
-  sentence with its sources. What the page types is `WORDS` in
-  `gallery/encounter_story.js`: controls, headings and marks, and three
-  sentences in the i panel.
+  card, whom the mission is named for, the four points, the i panel's own
+  five lines, the Hill sphere's and the sodium tail's boxes and i panel,
+  each part's sources listed after it by name, as in the rooms' i panel
+  (which sentence each stands behind is kept in the export). What the page
+  types is `WORDS` in
+  `gallery/encounter_story.js`: controls, headings and the spheres' names,
+  and three sentences in the i panel.
 - **The page.** `encStoryOpen()` in `interactive.html` runs ahead of the
   pass's opening and hands over to `EncounterStory.open`; `window.encStory`
   is the open story, for a walk. The body carries `enc-story`, and only
@@ -3891,10 +3894,25 @@ pass and is drawn as before.
   the date shown, with dashed circles for its largest and smallest; the
   path flown bright, the path to come faint, gold where the craft was
   outside; the sodium tail away from the Sun, its width the measured one
-  where it was measured. The mission's three marks appear when their
-  moment comes, two of them only close in. On a wide screen the tail and
+  where it was measured. On a wide screen the tail and
   the scene's box reach farther, and the camera stands nearer, so the
   opening view is the same.
+- **The four points** are the card's chart's (`fourPoints`): the first
+  loop's closest and farthest from the package, ESA's two events, with the
+  chart's numbers and colors, 2 in gold. Each appears when its moment
+  comes.
+- **The words on the picture** are the page's own, in a layer over it
+  (`enc-labels`), since plotly.js cannot keep two apart. After every
+  picture and every turn `labelPlaces` finds each a free place near what it
+  names: not on another, nor behind the box or the buttons, nor past the
+  edge; one with no free place is left out until it has one. It runs from
+  the end of plotly.js's own drawing (`glplot.onrender`).
+- **With the Hill sphere's box open** its three sizes are named on the
+  picture: the date's own, the smallest, the largest. The picture moves up
+  into the room above the box, and `hillFit` sizes it by the circle drawn,
+  so that all three show even while the story is zoomed in; it goes back
+  when the box closes. On a short screen the zoom buttons wait under a long
+  box.
 - **Why it does not use `Plotly.update`:** at 3,428 points a picture that
   took the phone's frame. Each picture goes straight to the drawn traces
   (`scene._scene.traces[uid].update`, then `glplot.redraw`), and is kept
@@ -3906,18 +3924,23 @@ pass and is drawn as before.
   to turn it off") by moving the camera alone. + and - and Home are
   buttons because finger gestures did not work on his phone; pressing one
   turns the self-zoom off.
-- **The boxes** hold 19 lines at the most (14 today). A tap on the craft,
+- **The boxes** have a bullet to each sentence, cut as the rooms' boxes are
+  (`GallerySources.sentences`), and hold 19 lines at the most (17 today).
+  Links here and on the card are gold with a line under them, as in the
+  rooms' i panel. A tap on the craft,
   the tail or the Hill sphere's ring opens its box, as its button does.
 - **The row** sits in an Encounters fold under Mercury, its line
   `WORDS.storiesLine` when every entry of the fold is a story, its dates
   the card's own events'. BACK: Mercury has no room of its own, so
   `encBackMount` opens `interactive.html?scene=mercury`, its front-page
   line's address.
-- **Checked** by the Encounters row (`check_story`, seven faults planted,
-  the flyby of 2021 among them), the Story walk row
-  (`tools/headless/walk_encounter_story.js`: every picture's sphere, tail
-  and gold against the package and the rows; planted, the tail toward the
-  Sun), and the Typed facts, Hover budget and Picture folds rows.
+- **Checked** by the Encounters row (`check_story`, nine faults planted,
+  the flyby of 2021 among them; it works the loops' heights, the pass's
+  speed and the escape speed out of the path and holds the words to them),
+  the Story walk row (`tools/headless/walk_encounter_story.js`: every
+  picture's sphere, tail and gold against the package and the rows, and
+  every picture's names against each other, the box and the edge; planted,
+  the tail toward the Sun), and the Typed facts, Hover budget and Picture folds rows.
 - **Not known:** JPL has no path for Mio. ESA gives Mio's height when it
   separated as 8,847 km; JPL's path puts BepiColombo 8,489 km up then. The
   page prints neither.

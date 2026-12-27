@@ -139,11 +139,9 @@ const ALLOWED = [
    "the page's own account of its data: asked of JPL Horizons on 2026-12-26 (L-529)"],
   ["Hill sphere: largest # km, smallest # km",
    "the picture: what the two dashed circles are; the figures are the orrery's rows (L-529)"],
-  ["#: the burn",
-   "the picture: a mark's name, its day from the package (L-529)"],
-  ["#: Mio separates",
-   "the picture: a mark's name, its day from the package (L-529)"],
-  ...["Play", "Pause", "Home", "Zoom in", "Zoom out", "Zooms in by itself: on", "Zooms in by itself: off",
+  ...["On this date: # km", "Smallest: # km", "Largest: # km"].map(s => [s,
+      "the picture: which circle is which; the figures are the package's and the orrery's rows (L-529)"]),
+  ...["Play", "Pause", "Home", "Zoom in", "Zoom out", "Animation zoom: on", "Animation zoom: off",
       "How long the story plays", "Date", "Close", "The story", "Hill sphere", "Sodium tail",
       "Loading the encounter\u2026"].map(s => [s, "a control's name (L-529)"]),
   ...["What we see", "What we measure", "What we infer", "Sources"].map(s => [s,
@@ -568,7 +566,8 @@ function storyTraces(mode) {
     put("i panel", STORY.panelHtml(pkg, words, title));
     [W.play, W.pause, W.home, W.zoomIn, W.zoomOut, W.selfZoom(true), W.selfZoom(false), W.speed, W.slider,
      W.close, W.story, W.hill, W.tail, W.loading, W.sizes("1 km", "1 km"),
-     W.burn("1"), W.mio("1")].forEach((s, k) => put("control " + k, s));
+     W.sphereNow + "1 km", W.sphereLeast + "1 km", W.sphereMost + "1 km"]
+      .concat(words.points).forEach((s, k) => put("control " + k, s));
   });
   return out;
 }

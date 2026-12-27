@@ -38,7 +38,17 @@
 //
 // Role: rendering. Domain: gallery.
 //
+// THE WORDS ON THE PICTURE are the page's own, in a layer over it, and not
+// plotly.js's, which cannot keep two of them apart. After every picture and
+// every turn each finds a free place near what it names (labelPlaces): not
+// on another, nor behind the box or the buttons, nor past the edge; one
+// with no free place is left out until it has one. The four numbered points
+// are the card's chart's four.
+//
 // Written December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529).
+// Updated the same day, after Tony's look on his phone: the four points, the
+// spheres' names while the Hill sphere's box is open, a bullet to each
+// sentence, the i panel's five lines, whom the mission is named for.
 
 (function (global) {
   "use strict";
@@ -57,12 +67,11 @@
     },
     play: "Play", pause: "Pause", home: "Home",
     zoomIn: "Zoom in", zoomOut: "Zoom out",
-    selfZoom: function (on) { return "Zooms in by itself: " + (on ? "on" : "off"); },
+    selfZoom: function (on) { return "Animation zoom: " + (on ? "on" : "off"); },
     speed: "How long the story plays", seconds: function (s) { return s + " s"; },
     slider: "Date", close: "Close", story: "The story",
     hill: "Hill sphere", tail: "Sodium tail",
-    burn: function (day) { return day + ": the burn"; },
-    mio: function (day) { return day + ": Mio separates"; },
+    sphereNow: "On this date: ", sphereLeast: "Smallest: ", sphereMost: "Largest: ",
     loading: "Loading the encounter\u2026",
     panelWindow: function (a, b) { return "The view runs from " + a + " to " + b + "."; },
     panelPath: "The bright line is where BepiColombo has been. The faint line is where it goes next.",
@@ -76,7 +85,7 @@
     sources: "Sources"
   };
   var SPEEDS = [40, 60, 90], SPEED0 = 60;
-  var GOLD = "#e0b94f", PATH = "#6d8cff", CRAFT = "#8ea6ff", LINE = "#a3b8de", BALL = "#c9b8a6";
+  var GOLD = "#e0b94f", PATH = "#6d8cff", CRAFT = "#8ea6ff", LINE = "#a3b8de", BALL = "#c9b8a6", LIGHT = "#e8e6e3";
 
   // ---- words for figures ---------------------------------------------------
 
@@ -100,6 +109,26 @@
   }
   function linkHtml(words, url) {
     return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(words) + "</a>";
+  }
+  // One sentence to a bullet, cut as the rooms' boxes cut (gallery/text_box.js).
+  function bulletsHtml(list) {
+    var cut = global.GallerySources && global.GallerySources.sentences, out = [];
+    list.forEach(function (s) {
+      var ss = cut ? cut(s) : [];
+      (ss.length ? ss : [s]).forEach(function (q) { out.push("<li>" + esc(q) + "</li>"); });
+    });
+    return "<ul>" + out.join("\n") + "</ul>";
+  }
+  // The i panel's words, then their sources by name, each a link, as the
+  // rooms' i panel lists them: no numbers (Tony, Dec 26, 2026: "just write
+  // out the source name like we do in the rest of the website"). Which source
+  // stands behind which sentence is kept in the orrery's export.
+  function linesHtml(list) {
+    return "<ul>" + list.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+  }
+  function sourcesHtml(sources) {
+    return "<h4>" + WORDS.sources + "</h4><ul>" + sources.map(function (q) {
+      return "<li>" + linkHtml(q.text, q.url) + "</li>"; }).join("") + "</ul>";
   }
 
   // ---- the package ---------------------------------------------------------
@@ -125,7 +154,8 @@
     if (!(pkg.events || []).length || !(pkg.marks || []).length) { out.push("it holds no events or no marks"); }
     NEEDS.forEach(function (k) { if (typeof row(pkg, k) !== "number") { out.push("it has no row " + k); } });
     if (!words || !words.card || !words.features || !words.features.hill_sphere ||
-        !words.features.sodium_tail || !words.craft_box) {
+        !words.features.sodium_tail || !words.craft_box || !words.panel ||
+        (words.points || []).length !== 4) {
       out.push("the orrery's words for it are not in the export");
     }
     return out;
@@ -152,6 +182,13 @@
     });
     return best;
   }
+  // The four numbered points, the chart's and the picture's: two of JPL's
+  // path, the first loop's closest and farthest, and ESA's two events.
+  function fourPoints(pkg) {
+    return [eventOf(pkg, "flyby").index, farthestOutside(pkg),
+            eventOf(pkg, "arrival").index, markOf(pkg, "mio").index];
+  }
+  function pointColor(n) { return n === 1 ? GOLD : LIGHT; }
 
   // ---- the shapes ----------------------------------------------------------
 
@@ -244,34 +281,27 @@
       if (!o.x.length) { o.x.push(null); o.y.push(null); o.z.push(null); }
       return o;
     }
-    var fly = eventOf(pkg, "flyby"), burn = eventOf(pkg, "arrival"), mio = markOf(pkg, "mio");
-    // Each mark appears when its moment has come. The last two sit a pixel
-    // from Mercury in the wide view, so their words wait for the zoom.
-    // One trace to a mark: plotly.js shrinks the words of a trace of three.
-    var marks = [[fly.index, dayWords(fly.utc), false, "middle right"],
-                 [burn.index, WORDS.burn(dayWords(burn.utc)), true, "middle right"],
-                 [mio.index, WORDS.mio(dayWords(mio.utc.replace(" ", "T") + ":00Z")), true, "bottom center"]];
-    function marksAt(i, zoom) {
-      return marks.map(function (m) {
-        var on = i >= m[0], k = m[0];
-        return { x: [on ? X[k] : null], y: [on ? Y[k] : null], z: [on ? Z[k] : null],
-                 text: [on && (!m[2] || zoom >= CLOSE_ZOOM) ? m[1] : ""] };
+    // Each point appears when its moment has come.
+    var points = fourPoints(pkg);
+    function pointsAt(i) {
+      return points.map(function (k) {
+        var on = i >= k;
+        return { x: [on ? X[k] : null], y: [on ? Y[k] : null], z: [on ? Z[k] : null] };
       });
     }
     // The moving pieces, in the traces' order (MOVING).
-    function at(i, zoom) {
+    function at(i) {
       var here = { x: [X[i]], y: [Y[i]], z: [Z[i]] };
       return [ball(pkg.hill_km[i]), ring(pkg.hill_km[i]),
               { x: X.slice(0, i + 1), y: Y.slice(0, i + 1), z: Z.slice(0, i + 1) },
               gold(i), tail(pkg.sun.pos_km[i]),
-              { x: here.x, y: here.y, z: here.z, color: c.outside[i] ? GOLD : CRAFT },
-              here].concat(marksAt(i, zoom || 1));
+              { x: here.x, y: here.y, z: here.z, color: c.outside[i] ? GOLD : CRAFT }].concat(pointsAt(i));
     }
     function line(o, color, width, more) {
       return Object.assign({ type: "scatter3d", mode: "lines", hoverinfo: "skip",
         line: Object.assign({ color: color, width: width }, more || {}) }, o);
     }
-    var a0 = at(0, 1);
+    var a0 = at(0);
     var mesh = function (o, color, more) {
       return Object.assign({ type: "mesh3d", hoverinfo: "skip", i: I, j: J, k: L, color: color }, o, more || {});
     };
@@ -282,10 +312,6 @@
       line({ x: X, y: Y, z: Z }, "rgba(109,140,255,0.35)", 1),
       { type: "scatter3d", mode: "markers", hoverinfo: "skip", x: [0], y: [0], z: [0],
         marker: { size: 3, color: BALL } },
-      // Its name a little under it, so the ball does not hide it close by.
-      { type: "scatter3d", mode: "text", hoverinfo: "skip", x: [0], y: [0],
-        z: [-1.6 * row(pkg, "MERCURY_RADIUS_KM") / K], text: [pkg.centre.name],
-        textposition: "bottom center", textfont: { color: "white", size: 12 } },
       mesh(a0[0], LINE, { opacity: 0.1, name: "hill" }),
       line(a0[1], LINE, 2),
       line(a0[2], PATH, 3),
@@ -294,25 +320,23 @@
         marker: { size: 2.2, color: dots.map(function (q) {
           return "rgba(255,170,90," + (0.8 - q[0] / (1100000 * wide)).toFixed(3) + ")"; }) } },
       { type: "scatter3d", mode: "markers", hoverinfo: "skip", x: a0[5].x, y: a0[5].y, z: a0[5].z,
-        marker: { size: 6, color: a0[5].color, line: { color: "#060a12", width: 1 } } },
-      { type: "scatter3d", mode: "text", hoverinfo: "skip", x: a0[6].x, y: a0[6].y, z: a0[6].z,
-        text: [c.name], textposition: "top center", textfont: { color: "white", size: 12 } }
-    ].concat(marks.map(function (m) {
-      return { type: "scatter3d", mode: "markers+text", hoverinfo: "skip", x: [X[m[0]]], y: [Y[m[0]]],
-        z: [Z[m[0]]], text: [m[1]], textposition: m[3], textfont: { color: LINE, size: 12 },
-        marker: { symbol: "circle-open", size: 4, color: LINE } };
+        marker: { size: 6, color: a0[5].color, line: { color: "#060a12", width: 1 } } }
+    ].concat(points.map(function (k, n) {
+      return { type: "scatter3d", mode: "markers", hoverinfo: "skip", x: [X[k]], y: [Y[k]], z: [Z[k]],
+        marker: { size: 5, color: pointColor(n) } };
     }));
     // The moving traces, by place, and by name for a tap and a check.
-    var moving = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-    return { traces: traces, moving: moving, at: at,
-             named: { hill: 6, ring: 7, flown: 8, gold: 9, tail: 10, craft: 11 },
+    var moving = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    return { traces: traces, moving: moving, at: at, points: points,
+             place: function (i) { return [X[i], Y[i], Z[i]]; },
+             named: { most: 1, least: 2, hill: 5, ring: 6, flown: 7, gold: 8, tail: 9, craft: 10 },
              halfAu: 2 * wide * OPEN_MARGIN * row(pkg, "MERCURY_HILL_SPHERE_LARGEST_KM") / K };
   }
 
   // ---- the zoom ------------------------------------------------------------
 
   // The opening view reaches this much past the largest Hill sphere.
-  var OPEN_MARGIN = 1.1, CLOSE_ZOOM = 3, MOST_ZOOM = 30;
+  var OPEN_MARGIN = 1.1, LEAST_ZOOM = 0.25, MOST_ZOOM = 30;
   // By itself, from the arrival on, the picture closes in on the far point
   // of the loop being flown, so each loop fills it; 1 is the opening view.
   function selfZoomer(pkg) {
@@ -334,54 +358,91 @@
     };
   }
 
+  // ---- the words on the picture ---------------------------------------------
+
+  // Where each name goes, in screen px. items, the first served first:
+  // { key, w, h, ats: [[x, y]] what it may point to, gap: how far off at the
+  // least, far: at the most, lean: [x, y] the side it would rather have }.
+  // area: { l, t, r, b }, the picture's free part; blocks: rectangles nothing
+  // may touch (the box, the buttons); soft: points better left in sight; was:
+  // the last answer, kept while it is nearly as good, so names do not hop.
+  // Hands back { key: { l, t, r, b, x, y, turn, d } }; an item with no free
+  // place is not in it.
+  var TURNS = [], REACH = [0, 14, 30, 48, 70, 96];
+  for (var turn = 0; turn < 16; turn++) { TURNS.push([Math.cos(turn * Math.PI / 8), Math.sin(turn * Math.PI / 8)]); }
+  function apart(a, b, by) { return a.r + by <= b.l || b.r + by <= a.l || a.b + by <= b.t || b.b + by <= a.t; }
+  function labelPlaces(items, area, blocks, soft, was) {
+    var out = {}, taken = blocks.slice();
+    items.forEach(function (it) {
+      var best = null, last = was && was[it.key];
+      it.ats.forEach(function (p, n) {
+        if (p[0] < area.l || p[0] > area.r || p[1] < area.t || p[1] > area.b) { return; }
+        if (blocks.some(function (q) { return p[0] > q.l && p[0] < q.r && p[1] > q.t && p[1] < q.b; })) { return; }
+        TURNS.forEach(function (u, k) {
+          REACH.forEach(function (more) {
+            if (more > (it.far || 96)) { return; }
+            var d = (it.gap || 8) + more, cx = p[0] + u[0] * (d + it.w / 2), cy = p[1] + u[1] * (d + it.h / 2);
+            var q = { l: cx - it.w / 2, t: cy - it.h / 2, r: cx + it.w / 2, b: cy + it.h / 2, x: p[0], y: p[1], turn: k, at: n, more: more, d: d };
+            var cost = more + (it.lean ? 14 * (1 - u[0] * it.lean[0] - u[1] * it.lean[1]) : 0) + (it.cost ? it.cost(n, u) : 0);
+            if (last && last.turn === k && last.at === n && last.more === more) { cost -= 40; }
+            if (best && cost >= best.cost) { return; }
+            if (q.l < area.l || q.r > area.r || q.t < area.t || q.b > area.b) { return; }
+            if (taken.some(function (o) { return !apart(q, o, 3); })) { return; }
+            soft.forEach(function (s) { if (s[0] > q.l && s[0] < q.r && s[1] > q.t && s[1] < q.b) { cost += s[2]; } });
+            if (best && cost >= best.cost) { return; }
+            q.cost = cost; best = q;
+          });
+        });
+      });
+      if (best) { out[it.key] = best; taken.push(best); }
+    });
+    return out;
+  }
+  // A long name on two lines, as near the same length as its words allow.
+  function twoLines(s) {
+    if (s.length < 20) { return [s]; }
+    var w = s.split(" "), best = [s], score = Infinity;
+    for (var a = 1; a < w.length; a++) {
+      var l = [w.slice(0, a).join(" "), w.slice(a).join(" ")], m = Math.max(l[0].length, l[1].length);
+      if (m < score) { score = m; best = l; }
+    }
+    return best;
+  }
+
   // ---- the boxes, the panel and the card, as HTML --------------------------
 
   function craftBoxHtml(pkg, words, i) {
     var c = pkg.craft, was = false;
     for (var k = 1; k <= i; k++) { if (c.outside[k]) { was = true; break; } }
     return "<h4>" + esc(c.name + ", " + (c.outside[i] ? WORDS.outside : WORDS.inside)) + "</h4>" +
-      "<p>" + esc(WORDS.fromCentre(kmWords(c.dist_km[i]), pkg.centre.name)) + "</p>" +
-      "<p>" + esc(WORDS.edge(kmWords(pkg.hill_km[i]))) + "</p>" +
-      (was ? '<p class="enc-gold">' + esc(words.craft_box.gold) + "</p>" : "");
+      bulletsHtml([WORDS.fromCentre(kmWords(c.dist_km[i]), pkg.centre.name), WORDS.edge(kmWords(pkg.hill_km[i]))]) +
+      (was ? "\n" + bulletsHtml([words.craft_box.gold]).replace("<ul>", '<ul class="enc-gold">') : "");
   }
   function featureBoxHtml(words, which) {
     var f = words.features[which];
     return "<h4>" + esc(f.title) + "</h4>" + PARTS.map(function (p) {
-      return (f.box[p[0]] || []).length ? "<h5>" + p[1] + "</h5>" + f.box[p[0]].map(function (s) {
-        return "<p>" + esc(s) + "</p>"; }).join("") : "";
+      return (f.box[p[0]] || []).length ? "<h5>" + p[1] + "</h5>" + bulletsHtml(f.box[p[0]]) : "";
     }).join("");
   }
-  // Every approved sentence with a number for each source it rests on; the
-  // numbered sources follow, each a link.
   function featurePanelHtml(f) {
     var html = "<h3>" + esc(f.title) + "</h3>";
     PARTS.forEach(function (p) {
       var list = f.panel[p[0]] || [];
       if (!list.length) { return; }
-      html += "<h4>" + p[1] + "</h4><ul>" + list.map(function (s, k) {
-        var refs = f.sources.map(function (q, n) {
-          return (q[p[0]] || []).indexOf(k + 1) >= 0 ? linkHtml("[" + (n + 1) + "]", q.url) : "";
-        }).join(" ").trim().replace(/\s+/g, " ");
-        return "<li>" + esc(s) + (refs ? " " + refs : "") + "</li>";
-      }).join("") + "</ul>";
+      html += "<h4>" + p[1] + "</h4>" + linesHtml(list);
     });
-    return html + "<h4>" + WORDS.sources + "</h4><ol>" + f.sources.map(function (q) {
-      return "<li>" + linkHtml(q.text, q.url) + "</li>"; }).join("") + "</ol>";
+    return html + sourcesHtml(f.sources);
   }
   function panelHtml(pkg, words, title) {
-    var u = pkg.moments.utc, mio = markOf(pkg, "mio"), card = words.card;
+    var u = pkg.moments.utc, mio = markOf(pkg, "mio"), card = words.card, told = words.panel;
     var body = [WORDS.panelWindow(momentWords(u[0]), momentWords(u[u.length - 1])),
                 WORDS.panelPath, WORDS.panelMio].map(function (s) { return "<p>" + esc(s) + "</p>"; }).join("");
     var src = esc(WORDS.panelSource(pkg.craft, pkg.centre.name, momentWords(pkg.retrieved)))
       .replace(/https:\/\/[^\s,]+/, function (a) { return linkHtml(a, a); });
-    body += "<p>" + src + "</p><p>" + esc(WORDS.panelRecord(pkg.craft.trajectory)) + "</p>" +
+    body = linesHtml(told.lines) + sourcesHtml(told.sources) + body + "<p>" + src + "</p><p>" + esc(WORDS.panelRecord(pkg.craft.trajectory)) + "</p>" +
       "<p>" + esc(WORDS.panelMark) + linkHtml(mio.source.text, mio.source.url) + "</p>";
-    var lines = [card.opening].concat(card.items);
-    body += "<h3>" + esc(card.title) + "</h3><ul>" + lines.map(function (s, k) {
-      return "<li>" + esc(s) + " " + card.sources.map(function (q, n) {
-        return q.items.indexOf(k) >= 0 ? linkHtml("[" + (n + 1) + "]", q.url) : "";
-      }).join(" ").trim().replace(/\s+/g, " ") + "</li>"; }).join("") + "</ul><h4>" + WORDS.sources + "</h4><ol>" +
-      card.sources.map(function (q) { return "<li>" + linkHtml(q.text, q.url) + "</li>"; }).join("") + "</ol>";
+    body += "<h3>" + esc(card.title) + "</h3>" + linesHtml([card.opening].concat(card.items, [card.named])) +
+      sourcesHtml(card.sources);
     return "<h3>" + esc(title) + "</h3>" + body +
       featurePanelHtml(words.features.hill_sphere) + featurePanelHtml(words.features.sodium_tail);
   }
@@ -418,7 +479,7 @@
         '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + (more || "") + ">" + esc(words) + "</text>";
     };
     var u = pkg.moments.utc, start = Date.parse(u[0]), year = dateOf(u[0]).getUTCFullYear();
-    var light = "#e8e6e3", grid = "", out = "";
+    var light = LIGHT, grid = "", out = "";
     grid += path("M8," + s.k200 + " H" + (s.w - 8) + " M8," + y(100000).toFixed(1) + " H" + (s.w - 8), "#2f3a52", 1);
     var axis = "M8," + s.base + " H" + (s.w - 8), ticks = "";
     CHART_TICKS.forEach(function (t) {
@@ -431,10 +492,10 @@
     out += path(pts(pkg.hill_km, function (i) { return pkg.moments.frame[i]; }), LINE, s.lw[0], ' stroke-dasharray="5 4"');
     out += path(pts(c.dist_km), PATH, s.lw[1]) + path(pts(c.dist_km, function (i) { return i && c.outside[i]; }), GOLD, s.lw[2]);
     out += path("M" + (s.w + s.arrow[0]) + "," + s.arrow[1] + " L" + (s.w + s.arrow[2]) + "," + s.arrow[3], LINE, 1);
-    var four = [eventOf(pkg, "flyby").index, farthestOutside(pkg), eventOf(pkg, "arrival").index, markOf(pkg, "mio").index];
+    var four = fourPoints(pkg);
     var off = [s.n1, [0, s.n2], s.n3, s.n4];
     four.forEach(function (i, n) {
-      var px = x(h[i]), py = y(c.dist_km[i]), qx = px + off[n][0], qy = py + off[n][1], col = n === 1 ? GOLD : light;
+      var px = x(h[i]), py = y(c.dist_km[i]), qx = px + off[n][0], qy = py + off[n][1], col = pointColor(n);
       out += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + s.r + '" fill="' + col + '"></circle>' +
         '<circle cx="' + qx.toFixed(1) + '" cy="' + qy.toFixed(1) + '" r="' + s.R + '" fill="' + col + '"></circle>' +
         text(qx, qy + 4.4, String(n + 1), "middle", "#060a12", ' font-weight="600"');
@@ -471,7 +532,7 @@
       esc(c.chart[0]) + "</div>" + chartSvg(pkg, c, "phone") + chartSvg(pkg, c, "wide") + '</div><div class="enc-card-side"><ol>' +
       c.items.map(function (s, n) {
         return "<li><b" + (n === 1 ? ' class="gold"' : "") + ">" + (n + 1) + "</b><span>" + esc(s) + "</span></li>";
-      }).join("") + '</ol><div><p class="enc-card-small">' + esc(c.sources_line) + "</p>" +
+      }).join("") + '</ol><div><p class="enc-card-named">' + esc(c.named) + '</p><p class="enc-card-small">' + esc(c.sources_line) + "</p>" +
       "</div></div></div>" + '<div class="enc-card-go-row"><button type="button" id="enc-card-go">' +
       esc(c.button) + "</button></div></div>";
   }
@@ -504,6 +565,9 @@
       button("enc-home", WORDS.home));
     var sizes = el("div", "enc-sizes", esc(WORDS.sizes(kmWords(row(pkg, "MERCURY_HILL_SPHERE_LARGEST_KM")),
       kmWords(row(pkg, "MERCURY_HILL_SPHERE_SMALLEST_KM")))));
+    // The words on the picture; the card and the i panel say them to a reader
+    // of the page who does not see it.
+    var layer = el("div", "enc-labels", '<svg id="enc-leads"></svg>'); layer.setAttribute("aria-hidden", "true");
     var box = el("div", "enc-box"); box.setAttribute("role", "region");
     var foot = el("div", "enc-foot",
       '<div class="enc-row enc-names">' + button("enc-n-story", WORDS.story) + button("enc-n-craft", pkg.craft.name) +
@@ -523,7 +587,7 @@
     function zoomNow() { var e = sceneOf().getCamera().eye; return 1 / WIDE / Math.hypot(e.x, e.y, e.z); }
     function look(z) {
       var sc = sceneOf(), c = sc.getCamera(), n = Math.hypot(c.eye.x, c.eye.y, c.eye.z);
-      var k = 1 / WIDE / Math.max(0.6, Math.min(MOST_ZOOM, z)) / n;
+      var k = 1 / WIDE / Math.max(LEAST_ZOOM, Math.min(MOST_ZOOM, z)) / n;
       c.eye = { x: c.eye.x * k, y: c.eye.y * k, z: c.eye.z * k };
       setCamera(c);
     }
@@ -531,8 +595,119 @@
       c.center = { x: 0, y: 0, z: 0 };
       gd._fullLayout.scene.camera = c; gd.layout.scene.camera = c;
       sceneOf().setViewport(gd._fullLayout.scene); sceneOf().glplot.redraw();
-      sizes.style.visibility = zoomNow() > 1.3 ? "hidden" : "visible";
+      sizes.style.visibility = S.box === "hill" || zoomNow() > 1.3 ? "hidden" : "visible";
     }
+
+    // The names on the picture. Each keeps its element and its size.
+    var NAMES = {}, placed = {}, free = null;
+    function nameOf(key, text, color, number) {
+      var e = NAMES[key];
+      if (!e) {
+        e = NAMES[key] = { el: doc.createElement("div"), text: null };
+        e.el.className = "enc-lab"; e.el.style.color = color; layer.appendChild(e.el);
+        e.line = doc.createElementNS("http://www.w3.org/2000/svg", "line");
+        e.line.setAttribute("stroke", color); $("enc-leads").appendChild(e.line);
+        e.dot = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+        e.dot.setAttribute("r", "2.5"); e.dot.setAttribute("fill", color); $("enc-leads").appendChild(e.dot);
+      }
+      if (e.text !== text) {
+        e.text = text;
+        e.el.innerHTML = (number ? '<b style="background:' + color + '">' + number + "</b>" : "") +
+          "<span>" + twoLines(text).map(esc).join("<br>") + "</span>";
+        e.w = e.el.offsetWidth; e.h = e.el.offsetHeight;
+      }
+      return e;
+    }
+    // The picture's free part, and what stands in it.
+    function freeNow() {
+      var b = ctx.host.getBoundingClientRect(), r = function (e) {
+        var q = e.getBoundingClientRect();
+        return { l: q.left - b.left, t: q.top - b.top, r: q.right - b.left, b: q.bottom - b.top }; };
+      var foot2 = r(foot), top = r(sizes.style.visibility === "hidden" ? date : sizes).b;
+      return { left: b.left, top: b.top, area: { l: 4, t: top + 2, r: b.width - 4, b: foot2.t - 4 },
+               blocks: ($("enc-zoom").style.visibility === "hidden" ? [] : [r($("enc-zoom"))]).concat(S.box ? [r(box)] : []) };
+    }
+    function names() {
+      if (!sceneOf().glplot.cameraParams) { return; }
+      free = freeNow();
+      var i = FR[S.f], items = [], soft = [], hill = S.box === "hill";
+      var on = function (p) { var q = screenOf(p[0], p[1], p[2]); return q ? [q[0] - free.left, q[1] - free.top] : [-1, -1]; };
+      var mid = on([0, 0, 0]), here = on(scene.place(i)), R = row(pkg, "MERCURY_RADIUS_KM") / ctx.kmPerAu;
+      var ball = Math.max.apply(null, [[R, 0, 0], [0, R, 0], [0, 0, R]].map(function (p) {
+        var q = on(p); return Math.hypot(q[0] - mid[0], q[1] - mid[1]); }));
+      var item = function (key, e, ats, more) { items.push(Object.assign({ key: key, w: e.w, h: e.h, ats: ats }, more || {})); };
+      if (hill) {
+        [["now", scene.named.ring, WORDS.sphereNow + kmWords(pkg.hill_km[i]), LIGHT],
+         ["most", scene.named.most, WORDS.sphereMost + kmWords(row(pkg, "MERCURY_HILL_SPHERE_LARGEST_KM")), LINE],
+         ["least", scene.named.least, WORDS.sphereLeast + kmWords(row(pkg, "MERCURY_HILL_SPHERE_SMALLEST_KM")), LINE]
+        ].forEach(function (s) {
+          var t = gd._fullData[s[1]], ats = [];
+          for (var k = 0; k < 96; k += 4) { ats.push(on([t.x[k], t.y[k], t.z[k]])); }
+          ats.forEach(function (p) { soft.push([p[0], p[1], 6]); });
+          // Outside the circles, the way they face, so no two leads cross one.
+          item(s[0], nameOf(s[0], s[2], s[3]), ats, { gap: 14, cost: function (n, u) {
+            var x = ats[n][0] - mid[0], y = ats[n][1] - mid[1], h = Math.hypot(x, y) || 1;
+            return 16 * (1 - (u[0] * x + u[1] * y) / h); } });
+        });
+      } else {
+        item("mercury", nameOf("mercury", pkg.centre.name, "#ffffff"), [mid], { gap: ball + 5, far: 14, lean: [0, 1] });
+        item("craft", nameOf("craft", pkg.craft.name, "#ffffff"), [here], { gap: 9, far: 30, lean: [0, -1] });
+        scene.points.forEach(function (k, n) {
+          if (i < k) { return; }
+          var p = on(scene.place(k)); soft.push([p[0], p[1], 60]);
+          item("p" + n, nameOf("p" + n, words.points[n], pointColor(n), n + 1), [p], { gap: 8 });
+        });
+        soft.push([here[0], here[1], 90], [mid[0], mid[1], 60]);
+        // The line flown, a point here and there, better not written over.
+        var from = 0, step = Math.max(1, Math.ceil((i - from) / 160));
+        for (var k = i; k >= from; k -= step) { var q = on(scene.place(k)); soft.push([q[0], q[1], 3]); }
+      }
+      placed = labelPlaces(items, free.area, free.blocks, soft, placed);
+      Object.keys(NAMES).forEach(function (key) {
+        var e = NAMES[key], q = placed[key], lead = q && (hill || q.d > 20 && key !== "mercury");
+        e.el.style.visibility = q ? "visible" : "hidden"; e.line.style.visibility = lead ? "visible" : "hidden";
+        e.dot.style.visibility = q && hill ? "visible" : "hidden";
+        if (!q) { return; }
+        e.el.style.transform = "translate(" + q.l.toFixed(1) + "px," + q.t.toFixed(1) + "px)";
+        if (lead) {
+          e.dot.setAttribute("cx", q.x.toFixed(1)); e.dot.setAttribute("cy", q.y.toFixed(1));
+          e.line.setAttribute("x1", q.x.toFixed(1)); e.line.setAttribute("y1", q.y.toFixed(1));
+          e.line.setAttribute("x2", Math.max(q.l, Math.min(q.r, q.x)).toFixed(1));
+          e.line.setAttribute("y2", Math.max(q.t, Math.min(q.b, q.y)).toFixed(1));
+        }
+      });
+    }
+    // With the Hill sphere's box open the picture moves up into the room left
+    // above the box and stands back or nearer, so that all three sizes are in
+    // sight. The size is measured on the picture drawn, so hillFit runs after
+    // it is drawn, and again until it is right; a finger's turn does not move it.
+    function hillView() {
+      var g = gd.getBoundingClientRect(), room = hillRoom();
+      shift = (room.t + room.b) / 2 - (g.top - shift + g.height / 2);
+      gd.style.transform = "translateY(" + shift.toFixed(1) + "px)";
+      if (S.fit !== FR[S.f]) { S.fit = FR[S.f]; S.tries = 60; asked = 0; }
+      sceneOf().glplot.redraw();
+    }
+    function hillRoom() {
+      return { t: date.getBoundingClientRect().bottom + 4, b: box.getBoundingClientRect().top - 4 };
+    }
+    function hillFit() {
+      if (S.box !== "hill" || S.fit === false || !(S.tries > 0)) { return; }
+      S.tries--;
+      var t = gd._fullData[scene.named.most], xs = [], ys = [], room = hillRoom();
+      for (var k = 0; k < 96; k += 4) { var q = screenOf(t.x[k], t.y[k], t.z[k]); if (q) { xs.push(q[0]); ys.push(q[1]); } }
+      if (xs.length < 24) { return; }
+      var wide = Math.max.apply(null, xs) - Math.min.apply(null, xs), tall = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+      tall = Math.max(tall, Math.max(wide, tall) * pkg.hill_km[FR[S.f]] / row(pkg, "MERCURY_HILL_SPHERE_LARGEST_KM"));
+      var by = Math.min((room.b - room.t) / tall, 0.6 * ctx.host.getBoundingClientRect().width / wide);
+      // The picture drawn can be some frames behind the camera asked for, so
+      // the zoom wanted comes from where this frame's own camera stood.
+      var z = by / WIDE / Math.abs(sceneOf().glplot.cameraParams.view[14]);
+      if (Math.abs(by - 1) < 0.02) { if (Math.abs(z / asked - 1) < 0.02) { S.tries = 0; } }
+      else if (Math.abs(z / asked - 1) > 0.01) { asked = z; look(z); }
+      if (S.tries > 0) { sceneOf().glplot.redraw(); }
+    }
+    var asked = 0, shift = 0, zoomWas = null;     // how far up the picture stands, px
     var EL = 38 * Math.PI / 180;
     function homeCamera() {
       return { eye: { x: Math.cos(EL) / WIDE, y: 0, z: Math.sin(EL) / WIDE }, center: { x: 0, y: 0, z: 0 },
@@ -541,12 +716,11 @@
     function draw(f) {
       S.f = f; S.drawn++;
       var i = FR[f], sc = sceneOf();
-      if (S.auto) { look(zoomFor(FH[f])); }
-      var parts = scene.at(i, zoomNow());
+      if (S.box === "hill") { if (S.fit !== false) { hillView(); } } else if (S.auto) { look(zoomFor(FH[f])); }
+      var parts = scene.at(i);
       scene.moving.forEach(function (m, j) {
         var t = gd._fullData[m], d = gd.data[m], p = parts[j];
         t.x = d.x = p.x; t.y = d.y = p.y; t.z = d.z = p.z; t._length = p.x.length;
-        if (p.text) { t.text = d.text = p.text; }
         if (p.color) { t.marker.color = p.color; d.marker.color = p.color; }
         sc.traces[t.uid].update(t);
       });
@@ -588,9 +762,18 @@
       box.className = S.box === "craft" ? (pkg.craft.outside[FR[S.f]] ? "enc-out" : "") : "enc-words";
     }
     function boxShow(which) {
+      var was = S.box;
       S.box = S.box === which ? null : which;
       box.style.display = S.box ? "block" : "none";
       if (S.box) { boxFill(); if (S.box !== "craft") { pause(); } }
+      // A long box can reach the zoom buttons: then they wait until it closes.
+      var z = $("enc-zoom").getBoundingClientRect(), q = box.getBoundingClientRect();
+      $("enc-zoom").style.visibility = S.box && q.top < z.bottom && q.left < z.right ? "hidden" : "visible";
+      if (S.box === "hill") { zoomWas = zoomNow(); S.fit = null; look(1); draw(S.f); }
+      else if (was === "hill") {
+        gd.style.transform = ""; shift = 0;
+        look(S.auto ? zoomFor(FH[S.f]) : S.fit !== false ? zoomWas : zoomNow()); draw(S.f);
+      } else if (S.ready) { sceneOf().glplot.redraw(); }
       ["craft", "hill", "tail"].forEach(function (k) {
         $("enc-n-" + k).setAttribute("aria-pressed", S.box === k ? "true" : "false"); });
     }
@@ -648,10 +831,11 @@
     };
     $("enc-story-slider").oninput = function (e) { pause(); draw(+e.target.value); };
     $("enc-speed").onchange = function (e) { S.secs = +e.target.value; if (S.on) { pause(); play(); } };
-    $("enc-auto").onclick = function () { autoSet(!S.auto); look(S.auto ? zoomFor(FH[S.f]) : 1); draw(S.f); };
-    $("enc-zin").onclick = function () { autoSet(false); look(zoomNow() * 1.6); draw(S.f); };
-    $("enc-zout").onclick = function () { autoSet(false); look(zoomNow() / 1.6); draw(S.f); };
-    $("enc-home").onclick = function () { autoSet(false); setCamera(homeCamera()); draw(S.f); };
+    $("enc-auto").onclick = function () {
+      autoSet(!S.auto); if (S.box !== "hill") { look(S.auto ? zoomFor(FH[S.f]) : 1); } draw(S.f); };
+    $("enc-zin").onclick = function () { autoSet(false); S.fit = false; look(zoomNow() * 1.6); draw(S.f); };
+    $("enc-zout").onclick = function () { autoSet(false); S.fit = false; look(zoomNow() / 1.6); draw(S.f); };
+    $("enc-home").onclick = function () { autoSet(false); S.fit = null; setCamera(homeCamera()); draw(S.f); };
     $("enc-n-story").onclick = function () { cardShow(true); };
     ["craft", "hill", "tail"].forEach(function (k) { $("enc-n-" + k).onclick = function () { boxShow(k); }; });
     box.addEventListener("click", function (e) { if (e.target.id === "enc-box-x") { boxShow(S.box); } });
@@ -671,9 +855,13 @@
       scene: { xaxis: axis(), yaxis: axis(), zaxis: axis(), aspectmode: "manual",
                aspectratio: { x: 1, y: 1, z: 1 }, hovermode: false, camera: homeCamera() }
     }, { responsive: true, displayModeBar: false }).then(function () {
-      S.box = null; boxShow("craft"); draw(0);
+      // The names follow every picture plotly.js finishes, a turn's too.
+      var gl = sceneOf().glplot, done = gl.onrender;
+      gl.onrender = function () { if (done) { done.apply(this, arguments); } hillFit(); names(); };
+      S.box = null; boxShow("craft"); S.ready = true; draw(0);
       if (seen && ctx.onView) { ctx.onView(); }
       return { state: S, draw: draw, play: play, pause: pause, zoomNow: zoomNow, last: LAST,
+               names: names, placed: function () { return { at: placed, free: free }; },
                frameIndex: function (f) { return FR[f]; }, screenOf: screenOf, scene: scene, wide: WIDE };
     });
   }
@@ -681,6 +869,7 @@
   global.EncounterStory = {
     SCHEMA: SCHEMA, WORDS: WORDS, SPEEDS: SPEEDS, SPEED0: SPEED0,
     validate: validate, frames: frames, build: build, tailWidthKm: tailWidthKm, tailDots: tailDots,
+    fourPoints: fourPoints, labelPlaces: labelPlaces, twoLines: twoLines,
     selfZoomer: selfZoomer, craftBoxHtml: craftBoxHtml, featureBoxHtml: featureBoxHtml,
     panelHtml: panelHtml, cardHtml: cardHtml, chartSvg: chartSvg, farthestOutside: farthestOutside,
     kmWords: kmWords, momentWords: momentWords, open: open
