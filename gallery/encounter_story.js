@@ -49,6 +49,9 @@
 // Updated the same day, after Tony's look on his phone: the four points, the
 // spheres' names while the Hill sphere's box is open, a bullet to each
 // sentence, the i panel's five lines, whom the mission is named for.
+// And that evening, after his second: the note on the i button first, until
+// "Got it"; the craft's box at the sphere's edge, where its two distances
+// read the same; the two missions in the i panel.
 
 (function (global) {
   "use strict";
@@ -59,7 +62,9 @@
   var PARTS = [["see", "What we see"], ["measure", "What we measure"],
                ["infer", "What we infer"]];
   var WORDS = {
-    inside: "inside", outside: "outside",
+    inside: "inside", outside: "outside", atEdge: "at the edge",
+    edgeHere: "This is the edge of the Hill sphere",
+    hint: "More about BepiColombo and Mio, and the sources for everything you see, are here.",
     fromCentre: function (km, centre) { return km + " from " + centre + "'s center"; },
     edge: function (km) { return "Hill sphere's edge: " + km; },
     sizes: function (big, small) {
@@ -154,7 +159,8 @@
     if (!(pkg.events || []).length || !(pkg.marks || []).length) { out.push("it holds no events or no marks"); }
     NEEDS.forEach(function (k) { if (typeof row(pkg, k) !== "number") { out.push("it has no row " + k); } });
     if (!words || !words.card || !words.features || !words.features.hill_sphere ||
-        !words.features.sodium_tail || !words.craft_box || !words.panel ||
+        !words.features.sodium_tail || !(words.craft_box || {}).start || !words.panel ||
+        !words.panel.mission || !words.panel.arrival ||
         (words.points || []).length !== 4) {
       out.push("the orrery's words for it are not in the export");
     }
@@ -414,8 +420,12 @@
   function craftBoxHtml(pkg, words, i) {
     var c = pkg.craft, was = false;
     for (var k = 1; k <= i; k++) { if (c.outside[k]) { was = true; break; } }
-    return "<h4>" + esc(c.name + ", " + (c.outside[i] ? WORDS.outside : WORDS.inside)) + "</h4>" +
-      bulletsHtml([WORDS.fromCentre(kmWords(c.dist_km[i]), pkg.centre.name), WORDS.edge(kmWords(pkg.hill_km[i]))]) +
+    // At a crossing the two distances read the same, so one is printed, and
+    // that this is the edge. Until the first pass, where the arrival began.
+    var here = kmWords(c.dist_km[i]), edge = kmWords(pkg.hill_km[i]), at = here === edge;
+    return "<h4>" + esc(c.name + ", " + (at ? WORDS.atEdge : c.outside[i] ? WORDS.outside : WORDS.inside)) + "</h4>" +
+      bulletsHtml([WORDS.fromCentre(here, pkg.centre.name), at ? WORDS.edgeHere : WORDS.edge(edge)].concat(
+        i < eventOf(pkg, "flyby").index ? [words.craft_box.start] : [])) +
       (was ? "\n" + bulletsHtml([words.craft_box.gold]).replace("<ul>", '<ul class="enc-gold">') : "");
   }
   function featureBoxHtml(words, which) {
@@ -439,7 +449,8 @@
                 WORDS.panelPath, WORDS.panelMio].map(function (s) { return "<p>" + esc(s) + "</p>"; }).join("");
     var src = esc(WORDS.panelSource(pkg.craft, pkg.centre.name, momentWords(pkg.retrieved)))
       .replace(/https:\/\/[^\s,]+/, function (a) { return linkHtml(a, a); });
-    body = linesHtml(told.lines) + sourcesHtml(told.sources) + body + "<p>" + src + "</p><p>" + esc(WORDS.panelRecord(pkg.craft.trajectory)) + "</p>" +
+    var part = function (p) { return "<h3>" + esc(p.title) + "</h3>" + linesHtml(p.lines) + sourcesHtml(p.sources); };
+    body = part(told.mission) + part(told.arrival) + body + "<p>" + src + "</p><p>" + esc(WORDS.panelRecord(pkg.craft.trajectory)) + "</p>" +
       "<p>" + esc(WORDS.panelMark) + linkHtml(mio.source.text, mio.source.url) + "</p>";
     body += "<h3>" + esc(card.title) + "</h3>" + linesHtml([card.opening].concat(card.items, [card.named])) +
       sourcesHtml(card.sources);
@@ -844,9 +855,9 @@
     $("enc-card-go").onclick = function () {
       try { if (ctx.storage) { ctx.storage.setItem(seenKey, "1"); } } catch (err) { /* private browsing */ }
       cardShow(false);
-      if (ctx.onView) { ctx.onView(); }
     };
     autoSet(true); playLabel(); cardShow(!seen);
+    if (ctx.onOpen) { ctx.onOpen(WORDS.hint); }   // the note on the i button, over the card
 
     var R = scene.halfAu, ax = { visible: false, range: [-R, R], autorange: false };
     var axis = function () { return Object.assign({}, ax, { range: [-R, R] }); };
@@ -859,7 +870,6 @@
       var gl = sceneOf().glplot, done = gl.onrender;
       gl.onrender = function () { if (done) { done.apply(this, arguments); } hillFit(); names(); };
       S.box = null; boxShow("craft"); S.ready = true; draw(0);
-      if (seen && ctx.onView) { ctx.onView(); }
       return { state: S, draw: draw, play: play, pause: pause, zoomNow: zoomNow, last: LAST,
                names: names, placed: function () { return { at: placed, free: free }; },
                frameIndex: function (f) { return FR[f]; }, screenOf: screenOf, scene: scene, wide: WIDE };

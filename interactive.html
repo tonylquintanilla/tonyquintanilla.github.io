@@ -1373,6 +1373,10 @@
             pointer-events: none; color: var(--text-secondary);
             font: 400 15px/1.4 'DM Sans', system-ui, sans-serif;
         }
+        /* The note on the i button comes first, over the card and the i
+           panel's place; the story waits under it for "Got it". */
+        body.enc-story .top-right { z-index: 70; }
+        #enc-hold { position: absolute; inset: 0; z-index: 60; background: rgba(6, 10, 18, 0.72); }
         body.enc-story .viz-area { background: #060a12; }   /* the picture's own, where it moves up */
         body.enc-story #enc-date { top: 10px; }
         body.enc-story #enc-sizes { top: 32px; font-size: 13px; }
@@ -2672,7 +2676,32 @@ function infoHintSeen() {
 function infoHintDone() {
     const hint = document.getElementById('info-hint');
     if (hint) { hint.classList.remove('show'); }
+    encHintDone();
     try { localStorage.setItem(INFO_HINT_KEY, 'yes'); } catch (e) { /* kept for this visit only */ }
+}
+// L-529 (Tony, Dec 26, 2026: "start with the card pointing to the i button
+// requiring acknowledgement"): a story opens with this note, in words of
+// its own, over everything else, and waits until "Got it" or the i button
+// is tapped; once in a browser for each story, whatever room's note was seen
+// before.
+const ENC_HINT_KEY = 'enc-hint-seen:';
+function encHintShow(words) {
+    const hint = document.getElementById('info-hint');
+    let seen = null;
+    try { seen = localStorage.getItem(ENC_HINT_KEY + ENCOUNTER_ASKED); } catch (e) { seen = null; }
+    if (!hint || seen) { return; }
+    hint.querySelector('.box span').textContent = words;
+    const hold = document.createElement('div');
+    hold.id = 'enc-hold';
+    document.querySelector('.viz-area').appendChild(hold);
+    hint.classList.add('show');
+    document.getElementById('info-hint-ok').focus({ preventScroll: true });
+}
+function encHintDone() {
+    const hold = document.getElementById('enc-hold');
+    if (!hold) { return; }
+    hold.remove();
+    try { localStorage.setItem(ENC_HINT_KEY + ENCOUNTER_ASKED, '1'); } catch (e) { /* this visit only */ }
 }
 function infoHintMaybeShow() {
     const hint = document.getElementById('info-hint');
@@ -6293,7 +6322,7 @@ async function encStoryOpen() {
     window.encStory = await window.EncounterStory.open(pkg, words, {
         host: document.querySelector(".viz-area"), gd: document.getElementById("plotly-container"),
         Plotly: Plotly, kmPerAu: GalleryFeatures._KM_PER_AU, poleBasis: GalleryFeatures._poleBasis,
-        storage: store, onView: infoHintMaybeShow
+        storage: store, onOpen: encHintShow
     });
     document.getElementById("loading-status").textContent = "Ready";
     return true;

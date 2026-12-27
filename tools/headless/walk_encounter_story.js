@@ -13,7 +13,9 @@
 //
 //   1. THE ROW: an Encounters fold under Mercury, its line, its name with
 //      the two events' dates; the tap keeps the fold for Back.
-//   2. THE CARD comes first on a first visit, in the orrery's words, with
+//   2. THE NOTE on the i button comes first, over the card, and everything
+//      waits until "Got it" or the i button is tapped; once in a browser.
+//      THE CARD is there on a first visit, in the orrery's words, with
 //      its two links and its chart; its button opens the 3D view; a second
 //      visit opens on the 3D view; "The story" brings the card back.
 //   3. THE DRAWING, at every picture: the sphere drawn is the package's size
@@ -164,6 +166,12 @@ async function main() {
   want(w.encStory && text($("loading-status")) === "Ready", "the encounter opens", text($("loading-status")));
   if (!w.encStory) { return finish(); }
   want(!w.__pyGlobals && $("consent-gate").classList.contains("hidden"), "with no Pyodide and no consent gate");
+  const hint = $("info-hint"), up = () => hint.classList.contains("show"), HINT = "enc-hint-seen:" + ENC;
+  want(up() && $("enc-hold") && text(hint.querySelector(".box span")) === w.EncounterStory.WORDS.hint,
+       "it starts with the note on the i button, over the rest");
+  $("enc-hold").click(); want(up() && $("enc-hold") && !w.localStorage.getItem(HINT), "a tap elsewhere does not put it away");
+  $("info-hint-ok").click();
+  want(!up() && !$("enc-hold") && w.localStorage.getItem(HINT) === "1", "\"Got it\" does, and it is remembered");
   want(shown($("enc-card")), "a first visit opens on the card");
   const c = words.card, items = Array.from(d.querySelectorAll("#enc-card li span")).map(text);
   want(text($("enc-card-title")) === c.title && text(d.querySelector(".enc-card-open")) === c.opening &&
@@ -181,11 +189,13 @@ async function main() {
   $("enc-n-story").click(); want(shown($("enc-card")), "\"The story\" brings it back"); $("enc-card-go").click();
   const info = text($("info-panel")), told = [];
   ["hill_sphere", "sodium_tail"].forEach(k => ["see", "measure", "infer"].forEach(p => told.push(...words.features[k].panel[p])));
-  told.push(...c.items, c.named, ...words.panel.lines);
+  const parts2 = [words.panel.mission, words.panel.arrival];
+  told.push(...c.items, c.opening, c.named, ...[].concat(...parts2.map(p => [p.title, ...p.lines])));
+  want(info.indexOf(parts2[0].title) >= 0 && info.indexOf(parts2[0].title) < info.indexOf(parts2[1].title), "the i panel starts with the two missions");
   want(told.every(s => info.indexOf(s) >= 0), "the i panel holds every approved sentence", told.length);
-  want(words.features.sodium_tail.sources.concat(words.features.hill_sphere.sources, c.sources, words.panel.sources).every(s =>
+  want(words.features.sodium_tail.sources.concat(words.features.hill_sphere.sources, c.sources, ...parts2.map(p => p.sources)).every(s =>
        Array.from(d.querySelectorAll("#info-panel a")).some(a => a.getAttribute("href") === s.url)), "and a link to every source");
-  want(!/\[\d+\]/.test(info) && !d.querySelector("#info-panel ol") && words.panel.sources.every(s => info.indexOf(s.text) >= 0),
+  want(!/\[\d+\]/.test(info) && !d.querySelector("#info-panel ol") && parts2.every(p => p.sources.every(s => info.indexOf(s.text) >= 0)),
        "each source by its name, none by a number");
   want(info.indexOf("About Paloma's Orrery") >= 0, "and ends with the About line");
 
@@ -266,6 +276,15 @@ async function main() {
   S.draw(S.last); const b1 = text($("enc-box"));
   want(/BepiColombo, inside/.test(b1) && b1.indexOf(words.craft_box.gold) >= 0 && b0.indexOf(words.craft_box.gold) < 0 &&
        /from Mercury's center/.test(b1) && /Hill sphere's edge: /.test(b1), "the craft's box: inside or outside, both distances, and the gold's sentence once there is gold");
+  want(/BepiColombo, at the edge/.test(b0) && b0.indexOf(words.craft_box.start) >= 0 && b1.indexOf(words.craft_box.start) < 0,
+       "at the start it is at the edge, and says where the arrival began");
+  let twice = 0, edges = 0;
+  for (let f = 0; f <= S.last; f++) {
+    const km = w.EncounterStory.craftBoxHtml(pkg, words, S.frameIndex(f)).match(/[\d,]+ km/g);
+    if (/at the edge/.test(w.EncounterStory.craftBoxHtml(pkg, words, S.frameIndex(f)))) { edges++; }
+    if (km.length > 1 && km[0] === km[1]) { twice++; }
+  }
+  want(twice === 0 && edges > 3 && edges < 20, "at no picture does it print one distance twice", edges + " pictures at the edge");
 
   console.log(" 6. The words on the picture");
   if (S.state.box !== "craft") { $("enc-n-craft").click(); }
@@ -337,6 +356,12 @@ async function main() {
   w.close();
   w = await story({ local: { ["enc-card-seen:" + ENC]: "1" } });
   want(w.encStory && !shown(w.document.getElementById("enc-card")), "a second visit opens on the 3D view");
+  w.document.getElementById("info-toggle").click();
+  want(!w.document.getElementById("enc-hold") && w.document.getElementById("info-panel").classList.contains("open"),
+       "the i button puts the note away too, and opens the panel");
+  w.close();
+  w = await story({ local: { ["enc-card-seen:" + ENC]: "1", ["enc-hint-seen:" + ENC]: "1" } });
+  want(w.encStory && !w.document.getElementById("enc-hold"), "once seen, the note does not come again");
   w.close();
   if (kept) {
     // The room wrote its own address after it opened (L-518); the browser's

@@ -387,10 +387,13 @@ def check_story(pkg, card, config, export, words, counts):
     utc = [utc_of(u) for u in m["utc"]]
     if len(held) == 2 and len(cross) == 3 and not bad:
         fly, arr = held[0]["index"], held[1]["index"]
-        says(items, "On %s, %d, it passed about %s km" % (day_words(utc[fly]), utc[fly].year,
+        says(items, "On %s, %d, it got as close as %s km from Mercury's center" % (day_words(utc[fly]), utc[fly].year,
              near_words(c["dist_km"][fly], 1000)), "the pass")
-        says(items, "on %s it fired its thrusters" % day_words(utc[arr]), "the arrival")
-        says(items, "on %s Japan's orbiter, Mio, separated" % day_words(utc[pkg["marks"][0]["index"]]), "Mio")
+        burn = re.search(r"on %s, at about ([\d,]+) km above the surface, it fired its thrusters"
+                         % day_words(utc[arr]), items)
+        if not burn:
+            bad.append("the words do not say the burn's day and height (the arrival)")
+        says(items, "on %s Japan's orbiter, Mio, was released about " % day_words(utc[pkg["marks"][0]["index"]]), "Mio")
         lows = [low_between(jds, c["dist_km"], x["low"]) - val["MERCURY_RADIUS_KM"] for x in pkg["loops"]]
         counts["lows"] = "%.0f to %.0f km" % (min(lows), max(lows))
         says(cardw["chart"][2], "%s to %s km" % (near_words(min(lows), 10), near_words(max(lows), 10)),
@@ -406,7 +409,28 @@ def check_story(pkg, card, config, export, words, counts):
         up = re.search(r"([\d,]+) km up", words["points"][2])
         if not up or abs(float(up.group(1).replace(",", "")) - lows[0]) > 10:
             bad.append("the burn's height in the words is not within 10 km of JPL's %.0f km" % lows[0])
-        told = " ".join(words["panel"]["lines"])
+        if burn and up and burn.group(1) != up.group(1):
+            bad.append("the burn's height is %s km on the card and %s at point 3" % (burn.group(1), up.group(1)))
+        told = " ".join(words["panel"]["arrival"]["lines"])
+        mission = " ".join(words["panel"]["mission"]["lines"])
+        # Mio's release: JPL's own height at that minute, and ESA's, which is
+        # another; each is printed with whose it is. The rounded one is ESA's.
+        jpl = c["dist_km"][mio] - val["MERCURY_RADIUS_KM"]
+        says(told, "JPL's path puts it about %s km up at that minute" % near_words(jpl, 100), "JPL's height for Mio")
+        esa = re.search(r"ESA says it was ([\d,]+) km above the surface", told)
+        near = near_words(float(esa.group(1).replace(",", "")), 100) if esa else "?"
+        for text in (items, words["points"][3]):
+            says(text, "released%s about %s km" % ("," if text != items else "", near), "ESA's height for Mio")
+        # The first loop after the burn: ESA's hours, near JPL's.
+        first = (jds[pkg["loops"][1]["low"]] - jds[pkg["loops"][0]["low"]]) * 24
+        ran = re.search(r"in loops of (\d+) hours", mission)
+        if not ran or abs(float(ran.group(1)) - first) > 1.5:
+            bad.append("the first loops' hours in the words are not near JPL's %.1f" % first)
+        # Where the arrival began, before the package's days: one figure,
+        # said alike on the card, in the craft's box and in the i panel.
+        began = re.search(r"arrival began on (\w+ \d+, \d{4}, about [\d.]+ million km from Mercury)", words["craft_box"]["start"])
+        for text in (cardw["opening"], mission):
+            says(text, began.group(1) if began else "the start", "where the arrival began")
         speed = size([c["pos_km"][fly + 1][k] - c["pos_km"][fly - 1][k] for k in range(3)]) / (
             (jds[fly + 1] - jds[fly - 1]) * 86400.0)
         away = math.sqrt(2 * rows["MERCURY_GM_KM3_S2"]["value"] / c["dist_km"][fly])
@@ -429,7 +453,7 @@ def check_story(pkg, card, config, export, words, counts):
         near = min(range(n), key=lambda i: hill[i])
         says(" ".join(hs["panel"]["infer"]), "at the smallest, on %s, 2026" % day_words(utc[near]),
              "Mercury nearest the Sun")
-        counts["words"] += 15
+        counts["words"] += 22
     return bad
 
 
@@ -607,9 +631,13 @@ def self_test(real):
     its["points"][1] = its["points"][1].replace("Nov 6", "Nov 7")
     caught("point 2 dated a day late", pk=s7, at="data/objects_export.json", words="a point's day")
     s8 = json.loads(read_text("data/objects_export.json"))
-    its = s8["encounter_words"][st["words"]]["panel"]["lines"]
+    its = s8["encounter_words"][st["words"]]["panel"]["arrival"]["lines"]
     its[1] = its[1].replace("0.71", "0.61")
     caught("the escape speed changed to 0.61", pk=s8, at="data/objects_export.json", words="the escape speed")
+    s9 = json.loads(read_text("data/objects_export.json"))
+    its = s9["encounter_words"][st["words"]]
+    its["points"][3] = its["points"][3].replace("8,800", "8,500")
+    caught("Mio's height at point 4 changed to 8,500 km", pk=s9, at="data/objects_export.json", words="ESA's height for Mio")
     return missed
 
 

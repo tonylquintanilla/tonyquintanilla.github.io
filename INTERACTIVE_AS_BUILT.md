@@ -3876,7 +3876,9 @@ pass and is drawn as before.
 - **The words** are the orrery's, read live from
   `data/objects_export.json` (`encounter_words.bepicolombo_arrival`): the
   card, whom the mission is named for, the four points, the i panel's own
-  five lines, the Hill sphere's and the sodium tail's boxes and i panel,
+  two parts (`panel.mission`, the two missions, first; `panel.arrival`,
+  this story point by point), where the arrival began
+  (`craft_box.start`), the Hill sphere's and the sodium tail's boxes and i panel,
   each part's sources listed after it by name, as in the rooms' i panel
   (which sentence each stands behind is kept in the export). What the page
   types is `WORDS` in
@@ -3886,6 +3888,13 @@ pass and is drawn as before.
   pass's opening and hands over to `EncounterStory.open`; `window.encStory`
   is the open story, for a walk. The body carries `enc-story`, and only
   under it do the story's styles apply.
+- **The note on the i button** comes before everything (Tony, Dec 26, 2026:
+  "start with the card pointing to the i button requiring
+  acknowledgement"): the rooms' own note (`info-hint`) in the story's words
+  (`WORDS.hint`), over a dark sheet (`enc-hold`) that takes every tap until
+  "Got it" or the i button. `encHintShow` and `encHintDone` in
+  `interactive.html`; once in a browser for each story
+  (`enc-hint-seen:<id>`), whatever room's note was seen before.
 - **The card** opens first on a first visit
   (`localStorage`, `enc-card-seen:<id>`), and "The story" brings it back.
   Its chart is drawn from the package. Its button stays in sight on a
@@ -3926,6 +3935,9 @@ pass and is drawn as before.
   turns the self-zoom off.
 - **The boxes** have a bullet to each sentence, cut as the rooms' boxes are
   (`GallerySources.sentences`), and hold 19 lines at the most (17 today).
+  At a crossing the craft's distance and the edge's read the same, so the
+  craft's box prints one, says "at the edge", and that this is the edge;
+  until the first pass it adds where the arrival began.
   Links here and on the card are gold with a line under them, as in the
   rooms' i panel. A tap on the craft,
   the tail or the Hill sphere's ring opens its box, as its button does.
@@ -3934,16 +3946,18 @@ pass and is drawn as before.
   the card's own events'. BACK: Mercury has no room of its own, so
   `encBackMount` opens `interactive.html?scene=mercury`, its front-page
   line's address.
-- **Checked** by the Encounters row (`check_story`, nine faults planted,
+- **Checked** by the Encounters row (`check_story`, ten faults planted,
   the flyby of 2021 among them; it works the loops' heights, the pass's
-  speed and the escape speed out of the path and holds the words to them),
+  speed, the escape speed and JPL's height for Mio's release out of the path
+  and holds the words to them),
   the Story walk row (`tools/headless/walk_encounter_story.js`: every
   picture's sphere, tail and gold against the package and the rows, and
   every picture's names against each other, the box and the edge; planted,
   the tail toward the Sun), and the Typed facts, Hover budget and Picture folds rows.
 - **Not known:** JPL has no path for Mio. ESA gives Mio's height when it
   separated as 8,847 km; JPL's path puts BepiColombo 8,489 km up then. The
-  page prints neither.
+  card and point 4 print ESA's, rounded; the i panel gives both, and says
+  the difference is not explained.
 
 ## The headless recipe
 
