@@ -3759,15 +3759,20 @@
    * width_at), widening as the square root of the distance and no wider
    * than side (sodium_tail_width_km, Tony's "Choice 2" of 2026-12-25). Each
    * dot stands off the middle line by a bell curve of that full width at
-   * half brightness, and none past side. The first dot is at the body's
-   * surface, so none is inside the globe, and the last at the served
-   * length. The dots' number, their crowding toward Mercury, the seed and
-   * the dimming are the entry's drawing block: choices, not measurements.
+   * half brightness, and none past side. The tail opens from the body's
+   * middle, and a dot that falls inside the globe is left out, so it
+   * begins around the night side with no edge; the last dot is at the
+   * served length. The dots thin out steadily: about evenly spaced for the
+   * first even_radii body radii, then ever farther apart (Tony, Dec 27,
+   * 2026, of a first shape with a flat sheet of dots at the surface: "I
+   * thought it would be more gradual"). Their number, even_radii, the seed
+   * and the dimming are the entry's drawing block: choices, not
+   * measurements.
    * Without the Sun's direction it is not drawn, never guessed.
    */
   function renderSodiumTail(bodyName, cfg, where, center, sunDir, bodyKm, warn) {
     var d = isDict(cfg.drawing) ? cfg.drawing : {};
-    var need = ["n_points", "crowding", "seed", "bright_near",
+    var need = ["n_points", "even_radii", "seed", "bright_near",
                 "bright_far", "marker_radii"];
     for (var q = 0; q < need.length; q++) {
       if (typeof d[need[q]] !== "number") {
@@ -3800,18 +3805,25 @@
       warn(where + ": its color is not rgb(r, g, b) -- not drawn");
       return [];
     }
+    var even = d.even_radii * bodyKm;
+    if (!(even > 0)) {
+      warn(where + ": its drawing block's even_radii is not above 0 -- not drawn");
+      return [];
+    }
     var seed = d.seed;
     function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
     var X = [], Y = [], Z = [], C = [];
     for (var i = 1; i <= d.n_points; i++) {
       var u = i / d.n_points;
-      var s = bodyKm + (L - bodyKm) * Math.pow(u, d.crowding);
+      var s = even * (Math.pow(1 + L / even, u) - 1);
       var sigma = Math.min(wide * Math.sqrt(s / at), side) /
         (2 * Math.sqrt(2 * Math.log(2)));
       var off = sigma * Math.sqrt(-2 * Math.log(1 - rnd()));
       if (off > side) { off = side * Math.sqrt(rnd()); }
+      var turn = 2 * Math.PI * rnd();
+      if (s * s + off * off < bodyKm * bodyKm) { continue; }
       var p = sunPlace(frame, center, -s / KM_PER_AU, off / KM_PER_AU,
-                       2 * Math.PI * rnd());
+                       turn);
       X.push(p[0]); Y.push(p[1]); Z.push(p[2]);
       var bright = d.bright_near + (d.bright_far - d.bright_near) * u;
       C.push("rgb(" + rgb.map(function (v) {

@@ -1,6 +1,6 @@
 # Paloma's Orrery -- Module Atlas
 
-Generated: December 26, 2026
+Generated: December 27, 2026
 Modules: 67 | Functions: 768 | Lines: 44,314
 
 ## Classification Coverage

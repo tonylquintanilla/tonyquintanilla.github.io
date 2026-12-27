@@ -6214,13 +6214,13 @@
           "sets_frame": false,
           "drawing": {
             "n_points": 1500,
-            "crowding": 4,
+            "even_radii": 3,
             "seed": 529,
             "bright_near": 1.0,
             "bright_far": 0.5,
             "marker_radii": 1.5
           },
-          "_declared": "Drawing choices, not measurements: color, marker_size and everything in drawing. n_points dots from Mercury's surface to length, crowded toward Mercury by the power crowding, so that a view of the globe and a view of the whole tail both show it; the same dots every time (seed); solid, and dimmed from bright_near to bright_far of the color, since see-through dots that overlap wash out to white; marker_radii, how many Mercury radii down the tail its cross stands. Its spread is worked out from width, width_at and side by the orrery's rule (sodium_tail_width_km, mercury_visualization_shells.py; Tony's \"Choice 2\" of 2026-12-25). sets_frame false: beside anything else drawn it sets no frame, so Mercury's opening stays on the globe and the tail runs out of the picture (L-529, item 9a of COORD_L529_bepicolombo_build_brief_20261225.md); ticked by itself or gone to, it is framed whole. Its words are the orrery's (room_words), written by tools/mirror_objects.py."
+          "_declared": "Drawing choices, not measurements: color, marker_size and everything in drawing. n_points dots from Mercury's middle to length, those inside the globe left out, about evenly spaced for the first even_radii Mercury radii and ever farther apart after, so that the tail thins out steadily and a view of the globe and a view of the whole tail both show it (Tony, Dec 27, 2026: \"I thought it would be more gradual\"); the same dots every time (seed); solid, and dimmed from bright_near to bright_far of the color, since see-through dots that overlap wash out to white; marker_radii, how many Mercury radii down the tail its cross stands. Its spread is worked out from width, width_at and side by the orrery's rule (sodium_tail_width_km, mercury_visualization_shells.py; Tony's \"Choice 2\" of 2026-12-25). sets_frame false: beside anything else drawn it sets no frame, so Mercury's opening stays on the globe and the tail runs out of the picture (L-529, item 9a of COORD_L529_bepicolombo_build_brief_20261225.md); ticked by itself or gone to, it is framed whole. Its words are the orrery's (room_words), written by tools/mirror_objects.py."
         },
         "planet_radius": {
           "value": 2439.4,

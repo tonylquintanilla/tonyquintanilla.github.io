@@ -58,6 +58,12 @@
 // tail at half its length, the tail drawn toward the Sun, and the Hill
 // sphere's dashed circle at its smallest size.)
 //
+// Module updated: December 27, 2026 with Anthropic's Claude Opus 5.6
+// (L-529: the tail's first shape had 138 of its 1,500 dots in a flat sheet
+// at Mercury's surface, a wall from the side, and nothing here was red; Tony
+// saw it on his phone. So no thin slice across the tail may hold more than
+// SLICE_MOST of its dots. One more self-test: that first shape.)
+//
 // Role: devtool
 // Domain: dev_tools
 
@@ -120,9 +126,9 @@ const HELD = [
    "OPEN, Earth's slice: as the inner belt"],
   // L-529 (2026-12-26): the tail starts at the ground, which is the
   // planet's row, not the tail's own.
-  ["mercury", "Mercury: Sodium Tail", "near", 0.0000164203,
-   "the tail begins at Mercury's surface: its first dot, a little to one " +
-   "side of the middle line"],
+  ["mercury", "Mercury: Sodium Tail", "near", 0.0000166112,
+   "the tail begins around Mercury's night side: its dot nearest the " +
+   "ground, none inside the globe"],
 ];
 
 const failures = [];
@@ -160,22 +166,30 @@ function build(drawings) {
   p.features = featuresOf("earth");
   const earth = { traces: EG.composeScene(p, { GF: GF, halfRangeAu: 6.155e-5,
     epochIso: "x" }).traces, features: p.features };
-  return { sun: sun, earth: earth, mercury: mercury(featuresOf("mercury"), SUN_FROM_MERCURY) };
+  return { sun: sun, earth: earth, mercury: mercury(featuresOf("mercury"), SUN_FROM_MERCURY, GF) };
 }
 // L-529: Mercury at the middle, the Sun off in this direction (any will do).
 const SUN_FROM_MERCURY = [-0.31, 0.12, 0.04];
-function mercury(features, sunDir) {
-  const built = GF.buildFeatureTraces(features,
+function mercury(features, sunDir, lib) {
+  const built = lib.buildFeatureTraces(features,
     { mercury: { name: "Mercury", position: [0, 0, 0] } },
     { sceneHalfRangeAu: 1, sunDir: sunDir });
   return { traces: built.traces, features: features };
 }
-// Where the tail points: the dots, and those not on the side away from the Sun.
+// Where the tail points: the dots, and those not on the side away from the
+// Sun; and the most dots in any one thin slice across it.
+const SLICE_RADII = 0.1, SLICE_MOST = 0.02;
 function tailWrong(room) {
   const t = room.traces.filter(x => x.meta && x.meta.shell_key === "sodium_tail" && x.x.length > 1)[0];
-  if (!t) { return { dots: 0, wrong: 0 }; }
-  const s = SUN_FROM_MERCURY;
-  return { dots: t.x.length,
+  if (!t) { return { dots: 0, wrong: 0, slice: 0 }; }
+  const s = SUN_FROM_MERCURY, slices = {};
+  // Dots in each slice across the tail, SLICE_RADII Mercury radii thick.
+  const thick = SLICE_RADII * room.features.find(f => f.params.planet_radius).params.planet_radius.value / KM_PER_AU;
+  t.x.forEach((v, i) => {
+    const k = Math.floor(-(t.x[i] * s[0] + t.y[i] * s[1] + t.z[i] * s[2]) / Math.hypot(s[0], s[1], s[2]) / thick);
+    slices[k] = (slices[k] || 0) + 1;
+  });
+  return { dots: t.x.length, slice: Math.max.apply(null, Object.keys(slices).map(k => slices[k])),
            wrong: t.x.filter((v, i) => t.x[i] * s[0] + t.y[i] * s[1] + t.z[i] * s[2] >= 0).length };
 }
 
@@ -239,6 +253,10 @@ function judge(built) {
     bad.push("mercury: the sodium tail, " + tail.wrong + " of its " + tail.dots +
              " dots not on the side away from the Sun");
   }
+  if (tail.slice > SLICE_MOST * tail.dots) {
+    bad.push("mercury: the sodium tail has a flat sheet, " + tail.slice + " of its " + tail.dots +
+             " dots in one slice " + SLICE_RADII + " Mercury radii thick; " + SLICE_MOST * 100 + "% at most");
+  }
   for (const roomName of ["sun", "earth", "mercury"]) {
     const room = built[roomName];
     for (const g of ends(room)) {
@@ -295,19 +313,32 @@ function judge(built) {
     const o = JSON.parse(JSON.stringify(config.objects.find(x => x && x.slug === "mercury"))).features;
     p[2](o);
     const room = mercury(Object.keys(o).map(k => ({ object: "mercury", feature: k, params: o[k] })),
-                         SUN_FROM_MERCURY.map(v => v * p[3]));
+                         SUN_FROM_MERCURY.map(v => v * p[3]), GF);
     room.features = featuresOf("mercury");   // held to the real rows
     const red = judge(Object.assign({}, whole, { mercury: room })).bad.filter(b => p[1].test(b));
     if (!red.length) fail("self-test: " + p[0] + " stayed green");
     else console.log("  self-test: " + p[0] + " -- red: " + red[0]);
   });
+  // The tail's first shape, planted in a copy of the renderer.
+  const line = "var s = even * (Math.pow(1 + L / even, u) - 1);";
+  const source = read("gallery/feature_renderers.js");
+  if (source.split(line).length !== 2) { fail("self-test: the tail's spacing line is not found once, so its first shape was not planted"); return; }
+  eval(source.replace(line, "var s = bodyKm + (L - bodyKm) * Math.pow(u, 4);"));
+  const first = global.GalleryFeatures;
+  global.GalleryFeatures = GF;
+  first.setFrameConstants(coverage.frame_constants);
+  const sheet = judge(Object.assign({}, whole, { mercury: mercury(featuresOf("mercury"), SUN_FROM_MERCURY, first) }))
+    .bad.filter(b => /flat sheet/.test(b));
+  if (!sheet.length) fail("self-test: the tail's first shape, a sheet of dots at the surface, stayed green");
+  else console.log("  self-test: the tail's first shape -- red: " + sheet[0]);
 })();
 
 // --- the rooms ----------------------------------------------------------
 const r = judge(build(loadDrawings()));
 r.bad.forEach(fail);
-console.log("  Mercury's sodium tail: " + tailWrong(build(loadDrawings()).mercury).dots +
-            " dots, all on the side away from the Sun");
+const drawnTail = tailWrong(build(loadDrawings()).mercury);
+console.log("  Mercury's sodium tail: " + drawnTail.dots + " dots, all on the side away from the Sun, at most " +
+            drawnTail.slice + " in any slice " + SLICE_RADII + " Mercury radii thick");
 console.log("  " + r.checked + " ends measured, " + r.matched + " on a served row, " +
             r.held.length + " held:");
 r.held.forEach(h => console.log("    " + h[0] + " / " + h[1] + ", " + h[2] + ": " + h[4]));
@@ -318,4 +349,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log("=== DRAWN ENDS: every drawing starts and stops on a served row or " +
-            "a held end; self-test red six times");
+            "a held end; self-test red seven times");

@@ -3035,13 +3035,18 @@ rewrite it."; built Dec 26).
   serves under the same key: `words`, a box and a panel, each in three
   parts, and `source_items`. A shell told and not drawn here is named;
   words no longer exported are refused.
-- THE TAIL, `renderSodiumTail` (shape `sodium_tail`): 1,500 dots from the
-  surface to `length`, 3.4 million km, on the side away from the Sun, by
+- THE TAIL, `renderSodiumTail` (shape `sodium_tail`): 1,500 dots out
+  to `length`, 3.4 million km, on the side away from the Sun, by
   the orrery's rule for its width (`width` at `width_at`, no wider than
   `side`). `buildFeatureTraces` takes the Sun's direction as `sunDir`,
   and `ssFoldTracesOf` hands it over; without it the tail is not drawn.
-  The dots crowd toward Mercury, so the globe's view and the whole
-  tail's both show it. They are dimmed along the tail (`bright_near`,
+  It opens from Mercury's middle and a dot inside the globe is left out
+  (29 of them), so it begins around the night side with no edge. The dots
+  are about evenly spaced for the first `even_radii`, 3 Mercury radii,
+  then ever farther apart, so the globe's view and the whole tail's both
+  show it. Until Dec 27 they started at the surface, 138 of them in one
+  flat sheet, a wall from the side (Tony: "I thought it would be more
+  gradual."). They are dimmed along the tail (`bright_near`,
   `bright_far`), not see-through: overlapping see-through dots washed
   out to white. All of that is the entry's `drawing` block, choices.
 - THE HILL SPHERE: Earth's kind of sphere at its smallest size, 175,000
@@ -3062,8 +3067,10 @@ rewrite it."; built Dec 26).
   it, frames it whole. The list button counts the tail among the things
   outside the view, "1 outside", by the rule it follows everywhere.
 - CHECKED. Drawn ends (`documentation/smoke_drawn_ends.js`): both rows'
-  ends on their served rows, every dot away from the Sun; planted, a tail
-  half as long, one toward the Sun, a dashed circle at 220,000 km. The
+  ends on their served rows, every dot away from the Sun, and no slice
+  across the tail a tenth of a Mercury radius thick holding over 2% of
+  its dots; planted, a tail half as long, one toward the Sun, its first
+  shape with the sheet, a dashed circle at 220,000 km. The
   Scene walk's tail section: the frame on arrival, after Everything,
   Home, Reset and Center on, after Go To and a tick; planted, a tail that
   sets the frame, two ways, and one never framed. The Surface walk: both
