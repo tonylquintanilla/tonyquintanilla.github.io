@@ -1,5 +1,6 @@
-// smoke_drawn_ends.js -- every drawing in the Sun and Earth rooms starts
-// and stops where a served row says it does (L-460).
+// smoke_drawn_ends.js -- every drawing in the Sun and Earth rooms, and of
+// Mercury's shells, starts and stops where a served row says it does
+// (L-460).
 //
 // RUN:  node documentation/smoke_drawn_ends.js   (gallery root)
 //
@@ -49,6 +50,13 @@
 // inside its row. And the Hills cloud's near end, now filling in across
 // its inner edge's range, is held as sampling; its far end re-measured on
 // the new dots.)
+//
+// Module updated: December 26, 2026 with Anthropic's Claude Opus 5.6
+// (L-529: Mercury's shells join, its sodium tail and Hill sphere among
+// them, built with the Sun off in one direction; every dot of the tail
+// must stand on the side away from the Sun. Three more self-tests: the
+// tail at half its length, the tail drawn toward the Sun, and the Hill
+// sphere's dashed circle at its smallest size.)
 //
 // Role: devtool
 // Domain: dev_tools
@@ -110,6 +118,11 @@ const HELD = [
    "the trapped particles reach"],
   ["earth", "Earth: Outer Radiation Belt", "near", 0.0000672407,
    "OPEN, Earth's slice: as the inner belt"],
+  // L-529 (2026-12-26): the tail starts at the ground, which is the
+  // planet's row, not the tail's own.
+  ["mercury", "Mercury: Sodium Tail", "near", 0.0000164203,
+   "the tail begins at Mercury's surface: its first dot, a little to one " +
+   "side of the middle line"],
 ];
 
 const failures = [];
@@ -147,7 +160,23 @@ function build(drawings) {
   p.features = featuresOf("earth");
   const earth = { traces: EG.composeScene(p, { GF: GF, halfRangeAu: 6.155e-5,
     epochIso: "x" }).traces, features: p.features };
-  return { sun: sun, earth: earth };
+  return { sun: sun, earth: earth, mercury: mercury(featuresOf("mercury"), SUN_FROM_MERCURY) };
+}
+// L-529: Mercury at the middle, the Sun off in this direction (any will do).
+const SUN_FROM_MERCURY = [-0.31, 0.12, 0.04];
+function mercury(features, sunDir) {
+  const built = GF.buildFeatureTraces(features,
+    { mercury: { name: "Mercury", position: [0, 0, 0] } },
+    { sceneHalfRangeAu: 1, sunDir: sunDir });
+  return { traces: built.traces, features: features };
+}
+// Where the tail points: the dots, and those not on the side away from the Sun.
+function tailWrong(room) {
+  const t = room.traces.filter(x => x.meta && x.meta.shell_key === "sodium_tail" && x.x.length > 1)[0];
+  if (!t) { return { dots: 0, wrong: 0 }; }
+  const s = SUN_FROM_MERCURY;
+  return { dots: t.x.length,
+           wrong: t.x.filter((v, i) => t.x[i] * s[0] + t.y[i] * s[1] + t.z[i] * s[2] >= 0).length };
 }
 
 function alpha(c) {
@@ -205,7 +234,12 @@ function ends(room) {
 function judge(built) {
   const bad = [], held = [];
   let checked = 0, matched = 0;
-  for (const roomName of ["sun", "earth"]) {
+  const tail = tailWrong(built.mercury);
+  if (!tail.dots || tail.wrong) {
+    bad.push("mercury: the sodium tail, " + tail.wrong + " of its " + tail.dots +
+             " dots not on the side away from the Sun");
+  }
+  for (const roomName of ["sun", "earth", "mercury"]) {
     const room = built[roomName];
     for (const g of ends(room)) {
       const served = rowFor(room.features, g.shell);
@@ -252,11 +286,28 @@ function judge(built) {
   const three = judge(build(outer)).bad.filter(b => /Outer Oort Cloud \(clumps\)/.test(b));
   if (!three.length) fail("self-test: an outer Oort cloud dot at 9,000 AU stayed green");
   else console.log("  self-test: an outer Oort cloud dot at 9,000 AU -- red: " + three[0]);
+  // L-529: Mercury's two, each planted in a copy of its served rows.
+  const whole = build(loadDrawings());
+  [["the sodium tail at half its length", /Sodium Tail, its far end/, function (f) { f.sodium_tail.sodium_tail.length.value /= 2; }, 1],
+   ["the sodium tail drawn toward the Sun", /not on the side away from the Sun/, function () {}, -1],
+   ["the Hill sphere's dashed circle drawn at 220,000 km", /Hill Sphere, its far end/,
+    function (f) { f.hill_sphere.hill_sphere.largest.value = 220000; }, 1]].forEach(function (p) {
+    const o = JSON.parse(JSON.stringify(config.objects.find(x => x && x.slug === "mercury"))).features;
+    p[2](o);
+    const room = mercury(Object.keys(o).map(k => ({ object: "mercury", feature: k, params: o[k] })),
+                         SUN_FROM_MERCURY.map(v => v * p[3]));
+    room.features = featuresOf("mercury");   // held to the real rows
+    const red = judge(Object.assign({}, whole, { mercury: room })).bad.filter(b => p[1].test(b));
+    if (!red.length) fail("self-test: " + p[0] + " stayed green");
+    else console.log("  self-test: " + p[0] + " -- red: " + red[0]);
+  });
 })();
 
 // --- the rooms ----------------------------------------------------------
 const r = judge(build(loadDrawings()));
 r.bad.forEach(fail);
+console.log("  Mercury's sodium tail: " + tailWrong(build(loadDrawings()).mercury).dots +
+            " dots, all on the side away from the Sun");
 console.log("  " + r.checked + " ends measured, " + r.matched + " on a served row, " +
             r.held.length + " held:");
 r.held.forEach(h => console.log("    " + h[0] + " / " + h[1] + ", " + h[2] + ": " + h[4]));
@@ -267,4 +318,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log("=== DRAWN ENDS: every drawing starts and stops on a served row or " +
-            "a held end; self-test red three times");
+            "a held end; self-test red six times");

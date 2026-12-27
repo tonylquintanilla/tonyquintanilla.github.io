@@ -980,7 +980,9 @@ OFFLINE_CHECKERS = [
     # shell's nearest and farthest drawn point, and fails, naming the
     # room, the shell and the end, on an end no row sets that is not held,
     # or a held end that moved. Its self-test plants the corona back at
-    # the Sun's surface and a Hills cloud dot at 257 AU. Gates.
+    # the Sun's surface and a Hills cloud dot at 257 AU. Since L-529 (Dec
+    # 26, 2026) Mercury's shells too, its sodium tail held to the side
+    # away from the Sun. Gates.
     ("Drawn ends", "node",
      ["documentation/smoke_drawn_ends.js"], ".", "===", False),
 

@@ -378,6 +378,26 @@ const partHovers = [];
           partHovers.length + " boxes: " + partHovers.map(h => h.name).join(", "));
 }
 
+// 3c. L-529 (Dec 26, 2026): Mercury's sodium tail and Hill sphere, whose
+//     boxes the orrery writes whole: each with no view pressed, and in
+//     each view, that part alone. Fewer than two rows is a failure.
+{
+    const o = storeObjects.find(x => x && x.slug === "mercury");
+    const feats = Object.keys(o.features).filter(k => ["orientation", "sodium_tail", "hill_sphere"].indexOf(k) >= 0)
+        .map(k => ({ object: "mercury", feature: k, params: o.features[k] }));
+    const built = GF.buildFeatureTraces(feats, { mercury: { name: "Mercury", position: [0, 0, 0] } },
+        { sceneHalfRangeAu: 1, sunDir: [-0.31, 0.12, 0.04] });
+    const before = hovers.length;
+    collect("mercury", built.traces);
+    built.traces.filter(t => t.meta && t.meta.box_parts).forEach(function (t) {
+        ["see", "measure", "infer"].forEach(p => collect("mercury, " + p,
+            [{ legendgroup: t.legendgroup, name: t.name, hoverinfo: t.hoverinfo, text: t.meta.box_parts[p] }]));
+    });
+    check("Mercury's sodium tail and Hill sphere were measured, each whole and in three views",
+          hovers.length - before === 8 && !built.warnings.length,
+          (hovers.length - before) + " boxes" + (built.warnings.length ? "; " + built.warnings.join("; ") : ""));
+}
+
 // 4. L-529 (2026-11-20, guided encounters): the encounter, built by
 //    gallery/encounter.js from its real package (named on its card) and
 //    the served config, its Hill sphere by the renderers, as the page

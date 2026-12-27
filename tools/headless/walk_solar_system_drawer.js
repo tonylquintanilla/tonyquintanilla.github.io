@@ -1136,11 +1136,11 @@ async function surfaces(root, given) {
   }
   console.log("  46: surfaces ticked on their scenes and after Center on; unticked, the view kept; ticked again, the frame over the surface: " + said.join(", "));
   // Planted: Mercury's World without its crust.
-  const cut = /("slug": "mercury"[\s\S]*?"views": \{[\s\S]*?\{"key": "world", "label": "World", "drawn": )\["crust"\]/;
+  const cut = /("slug": "mercury"[\s\S]*?"views": \{[\s\S]*?\{"key": "world", "label": "World", "drawn": )\["crust", "sodium_tail"\]/;
   let caught = null;
   if (cut.test(cfgText) && served.mercury) {
     const tmp = path.join(os.tmpdir(), "walk_drawer_surface_" + process.pid + ".json");
-    fs.writeFileSync(tmp, cfgText.replace(cut, '$1[]'));
+    fs.writeFileSync(tmp, cfgText.replace(cut, '$1["sodium_tail"]'));
     try {
       const w = await h.boot(root, "solar-system", given, { serve: { "data/objects_config.json": tmp } });
       await settle();
@@ -1163,6 +1163,11 @@ async function surfaces(root, given) {
 // panel's name, in the box's order. Prints the shells read, the sentences
 // held and how many the list adds (189 over 56 on the served cache, Dec
 // 17). WALK_FULL_PAGE (a planted copy, by hand) reaches it too.
+// L-529 (Dec 26, 2026): a shell whose box and panel the orrery writes whole
+// has a short box of its own beside a longer panel (Tony, Dec 25: "Yes, add
+// them, with the two short boxes as written"), so its sentences differ. The
+// Surface walk holds both to the letter. Such a row (panel_parts) is named
+// here, and must be one the export tells (room_words), no other.
 async function infoWords(root, given) {
   const w = await h.boot(root, "solar-system", given,
     process.env.WALK_FULL_PAGE ? { page: process.env.WALK_FULL_PAGE } : undefined);
@@ -1172,10 +1177,11 @@ async function infoWords(root, given) {
   for (let i = 0; i < 6; i++) { await h.done(); }
   const r = w.eval("(function () { var norm = function (s) { var d = document.createElement('div'); d.innerHTML = s; " +
     "return (d.textContent || '').replace(/\\u2022/g, '').replace(/\\s+/g, ' ').trim(); }; " +
-    "var box = document.getElementById('sun-info-focus'); var out = { shells: 0, held: 0, added: 0, bad: [] }; " +
+    "var box = document.getElementById('sun-info-focus'); var out = { shells: 0, held: 0, added: 0, bad: [], own: [] }; " +
     "for (var k = 0; k < sunGroups.length; k++) { if (!sunGroupIsShell(k)) { continue; } var g = sunGroups[k]; " +
     "var ti = GalleryFeatures.labelTraceIndex(sunPlotDiv.data, g.indices); var m = ti >= 0 ? sunPlotDiv.data[ti] : null; " +
-    "if (!m || !Array.isArray(m.text) || typeof m.text[0] !== 'string') { continue; } out.shells++; " +
+    "if (!m || !Array.isArray(m.text) || typeof m.text[0] !== 'string') { continue; } " +
+    "if (g.panel_parts) { out.own.push(g.name); continue; } out.shells++; " +
     "var lines = GalleryTextBox.bullets(m.text[0]).split('<br>').slice(1).map(norm).filter(Boolean); " +
     "renderSunInfo(g); var pt = norm(box.innerHTML); " +
     "var miss = lines.filter(function (l) { return pt.indexOf(l) < 0; }); out.held += lines.length - miss.length; " +
@@ -1186,12 +1192,17 @@ async function infoWords(root, given) {
     "if (miss.length || !ordered || !under) { out.bad.push(g.key + ': ' + (miss.length ? 'missing \\'' + miss[0] + '\\'' + " +
     "(miss.length > 1 ? ' and ' + (miss.length - 1) + ' more' : '') : (!ordered ? 'added out of the box\\'s order or reworded' : 'added not under the name'))); } } " +
     "return out; })()");
+  const told = JSON.parse(require("fs").readFileSync(require("path").join(root, "data", "objects_export.json"), "utf8")).room_words || {};
+  const titles = Object.keys(told).reduce((a, b) => a.concat(Object.keys(told[b]).map(k => told[b][k].title)), []).sort();
+  ok(JSON.stringify(r.own.slice().sort()) === JSON.stringify(titles),
+     "47: the rows whose panel is the orrery's own are " + r.own.join(", ") + ", and the export tells " + titles.join(", "));
   ok(r.shells > 0 && r.held > 0, "47: no shell's i panel was read: " + JSON.stringify(r));
   ok(r.bad.length === 0, "47: an i panel does not hold every sentence of its whole box, word for word, in the box's order " +
      "(L-558, Dec 17): " + r.bad.slice(0, 4).join("; ") + (r.bad.length > 4 ? "; and " + (r.bad.length - 4) + " more" : ""));
   ok(h.errors.length === 0, "47: errors: " + h.errors.join(" | "));
   console.log("  47: " + r.shells + " shells' i panels hold all " + r.held + " sentences of their whole boxes; " +
-              r.added + " added under the name, in the box's order");
+              r.added + " added under the name, in the box's order; the orrery's own box and panel, held by the Surface walk: " +
+              r.own.join(", "));
 }
 async function countLineLists(root, given) {
   const fs = require("fs"), path = require("path");

@@ -6978,9 +6978,8 @@ function roomViewFrameR(keys) {
     // farthest, the upright phone's narrow side holds its margin too.
     let r = 0, farShell = false;
     const framed = [];
-    keys.forEach(function (key) {
-        const i = ssIndex(key);
-        if (i < 0) { return; }
+    // L-529: Mercury's World is framed on its globe, not on its tail.
+    sunFramers(keys.map(ssIndex).filter(function (i) { return i >= 0; })).forEach(function (i) {
         const ri = sunGroupRadius(i) * sunGroupMargin(i);
         if (ri > r) { r = ri; farShell = sunGroupWideShell(i); }
         framed.push(i);
@@ -7500,6 +7499,25 @@ function sunGroupMargin(k) {
     return sunGroupWideShell(k) ? SHELL_FRAME_MARGIN : sunFrameMargin();
 }
 
+// L-529, item 9a (Tony, Dec 17, 2026: "Mercury on its globe and the sodium
+// tail when we rewrite it."; the brief: "The opening view stays framed on
+// the globe; the tail runs out of the picture."): a row served sets_frame
+// false sets no frame beside anything else drawn. It is framed whole when
+// it is the row just ticked, gone to, or the only one there is.
+function sunGroupNoFrame(k) {
+    const grp = sunGroups[k];
+    const data = sunPlotDiv && Array.isArray(sunPlotDiv.data) ? sunPlotDiv.data : null;
+    return !!grp && !!data && grp.indices.some(function (i) {
+        return !!(data[i] && data[i].meta && data[i].meta.sets_frame === false);
+    });
+}
+// Of these groups, the ones that set the frame; all of them where every one
+// is served sets_frame false. ticked: the group just ticked, always kept.
+function sunFramers(groups, ticked) {
+    const out = groups.filter(function (k) { return k === ticked || !sunGroupNoFrame(k); });
+    return out.length ? out : groups;
+}
+
 // Tick spacing, 1/2/5 per decade. Without it the grid keeps whatever
 // spacing it had when the range was six orders of magnitude different.
 function sunGridDtick(span) {
@@ -7707,8 +7725,9 @@ function sunTicksFrameR() {
 
 function sunOutermostShown() {
     let best = -1, bestR = -1;
-    for (let i = 0; i < sunGroups.length; i++) {
-        if (!sunGroups[i].shown) { continue; }
+    const framers = viewShownGroups();   // L-529: without a row that sets no frame
+    for (let n = 0; n < framers.length; n++) {
+        const i = framers[n];
         // L-515: the Sun line reaches past whatever is drawn; never the outermost.
         if (sunGroups[i].indices.some(function (ti) {
             return sunLineTraces.indexOf(ti) >= 0;
@@ -7895,9 +7914,10 @@ function viewCentreFrameR(centreKey, keys, anyRow, cam) {
     // an opening may tick by name; a frame element is none of them.
     const circling = SSD.foldChildren(ssDrawer.rows, centreKey)
         .filter(function (c) { return !SSD.isShell(c); }).map(function (c) { return c.key; });
-    keys.forEach(function (key) {
-        const i = ssIndex(key);
-        if (i < 0 || key === centreKey) { return; }
+    sunFramers(keys.map(ssIndex).filter(function (i) {   // L-529
+        return i >= 0 && sunGroups[i].key !== centreKey;
+    })).forEach(function (i) {
+        const key = sunGroups[i].key;
         if (sunGroupIsShell(i)) {
             // L-593: a centre's opening keeps Build 1's margin (above).
             r = Math.max(r, sunGroupRadius(i) * SHELL_FRAME_BASE);
@@ -7975,7 +7995,7 @@ function viewGroupPoints(groups, whole) {
 function viewShownGroups() {
     const out = [];
     for (let i = 0; i < sunGroups.length; i++) { if (sunGroups[i].shown) { out.push(i); } }
-    return out;
+    return sunFramers(out);   // L-529
 }
 // The camera a kept-camera frame is seen from: the visitor's own.
 function viewLiveCamera() {
@@ -8033,17 +8053,22 @@ function viewInFold(key, centre) {
 // L-514 session 2: fitted across the picture's narrow side on the rows it
 // framed, seen from the visitor's own camera, which the tick keeps; where
 // a shell sets the frame, at the shell's margin (L-578, Dec 17).
-function viewFoldFrameR(centre) {
+// L-529: ticked, the row just ticked, is framed though it sets no frame
+// beside others (sunFramers).
+function viewFoldFrameR(centre, ticked) {
     let r = 0, farShell = false;
-    const framed = [];
+    const inFold = [];
     for (let i = 0; i < sunGroups.length; i++) {
         const g = sunGroups[i];
         if (!g.shown || !viewInFold(g.key, centre)) { continue; }
         if (g.indices.some(function (ti) { return sunLineTraces.indexOf(ti) >= 0; })) { continue; }
+        inFold.push(i);
+    }
+    const framed = sunFramers(inFold, ticked);
+    framed.forEach(function (i) {
         const ri = sunGroupRadius(i) * sunGroupMargin(i);
         if (ri > r) { r = ri; farShell = sunGroupWideShell(i); }
-        framed.push(i);
-    }
+    });
     return r > 0 ? viewFitR(r, framed, false, viewLiveCamera(),
                             farShell ? SHELL_FRAME_MARGIN : VIEW_FIT_MARGIN)
         : viewCentreFrameR(centre, [], false, viewLiveCamera());
@@ -11094,7 +11119,7 @@ function ssTick(k, on) {
     // guide's Moon tick framed as the World view from L-578 push 7 to L-597,
     // when its card left.)
     const done = !on ? sunApplyVisibilityKeepView(true)
-        : inFold ? sunApplyVisibility(true, null, false, viewFoldFrameR(mid))
+        : inFold ? sunApplyVisibility(true, null, false, viewFoldFrameR(mid, k))
         : sunApplyVisibility(true, sunOutermostShown());
     sunMeasureDrawer();
     guideSignal("tick", grp.key, on);   // L-527: a row ticked (the Moon)
@@ -11227,7 +11252,10 @@ function ssFoldTracesOf(key, at, data, kids) {
     const b = (ssFoldPayload.bodies || {})[key] || {};
     const bodies = {};
     bodies[key] = { name: b.name || key, position: [0, 0, 0] };
-    const built = GalleryFeatures.buildFeatureTraces(fp.features, bodies, { sceneHalfRangeAu: 1 });
+    // L-529 (Dec 26, 2026): and the Sun's direction from here, the Sun being
+    // at the root's origin: Mercury's sodium tail points away from it.
+    const built = GalleryFeatures.buildFeatureTraces(fp.features, bodies, {
+        sceneHalfRangeAu: 1, sunDir: [-at[0], -at[1], -at[2]] });
     return ssFoldFinish(key, at, data, kids, built.traces, fp.features, built.warnings || []);
 }
 
@@ -12016,6 +12044,7 @@ function buildSunDrawer(traces, order) {
                 source: (t.meta && typeof t.meta.source === "string") ? t.meta.source : null,
                 source_note: (t.meta && typeof t.meta.source_note === "string") ? t.meta.source_note : null,
                 source_items: (t.meta && Array.isArray(t.meta.source_items)) ? t.meta.source_items : null,
+                panel_parts: null,   // L-529, below
                 detail: (t.meta && typeof t.meta.detail === "string") ? t.meta.detail : null,
                 note: (t.meta && typeof t.meta.note === "string") ? t.meta.note : null,
                 indices: [],
@@ -12031,6 +12060,8 @@ function buildSunDrawer(traces, order) {
         // trace below still wins where it carries its own.
         if (!byName[g].link) { byName[g].link = sunLinkOf(t); }
         if (t.meta) {
+            // L-529: a panel the orrery wrote whole, its bullets by part.
+            if (t.meta.panel_parts) { byName[g].panel_parts = t.meta.panel_parts; }
             ["about", "measure", "description", "lead", "class_about", "source", "source_note", "detail", "note"].forEach(function (f) {
                 if (!byName[g][f] && typeof t.meta[f] === "string") {
                     byName[g][f] = t.meta[f];
@@ -12512,7 +12543,28 @@ function renderSunInfo(grp) {
 
 // A surface's words in three parts, each under its heading; false, and
 // nothing printed, for a row that serves none.
+// L-529 (Dec 26, 2026): a row whose panel the orrery wrote whole prints it
+// bullet for bullet, never cut again.
 function sunSurfaceParts(box, grp) {
+    if (grp.panel_parts && window.GalleryFeatures) {
+        ["see", "measure", "infer"].forEach(function (p, n) {
+            const list = grp.panel_parts[p] || [];
+            if (!list.length) { return; }
+            const h = document.createElement("div");
+            h.className = "info-focus-part";
+            h.textContent = GalleryFeatures.SURFACE_PARTS[n][1];
+            box.appendChild(h);
+            const ul = document.createElement("ul");
+            ul.className = "info-sources";
+            list.forEach(function (s) {
+                const li = document.createElement("li");
+                sunAppendLinked(li, s);
+                ul.appendChild(li);
+            });
+            box.appendChild(ul);
+        });
+        return true;
+    }
     const parts = (grp.measure && window.GalleryFeatures &&
                    Array.isArray(GalleryFeatures.SURFACE_PARTS))
         ? GalleryFeatures.SURFACE_PARTS : null;
@@ -12548,6 +12600,9 @@ function sunInfoBoxLines(grp, box, head) {
     const t = ti >= 0 ? sunPlotDiv.data[ti] : null;
     if (!t || !Array.isArray(t.text) || typeof t.text[0] !== "string") { return; }
     if (!sunGroupIsShell(k) && !(t.meta && t.meta.box_short)) { return; }
+    // L-529: this row's box is the short form of its panel, which Tony
+    // approved whole (Dec 25, 2026), so the panel gains no line from it.
+    if (grp.panel_parts) { return; }
     const plain = function (html) {
         const d = document.createElement("div");
         d.innerHTML = html;

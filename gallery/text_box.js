@@ -28,6 +28,8 @@
 //   - the first line is the title, in bold;
 //   - every later line that already opens with a bullet stays as it is
 //     (the Solar System room's bodies are written that way);
+//   - a later line all in bold is a heading over the bullets after it and
+//     stays as it is (L-529: a box in three parts, "What we see");
 //   - a line opening with "=" carries on the line before it ("Cusp: 4
 //     solar radii" then "= 3,000,000 km (0.02 AU)"), so the two are one
 //     bullet, joined by a space;
@@ -41,6 +43,8 @@
 //
 // Module updated: October 27, 2026 with Anthropic's Claude Opus 5.5
 // (new, L-497).
+// Module updated: December 26, 2026 with Anthropic's Claude Opus 5.6
+// (L-529: a heading inside a box is not a bullet).
 
 (function (global) {
   "use strict";
@@ -51,6 +55,10 @@
 
   function opensWithBullet(line) {
     return /^(&#8226;|\u2022)/.test(line);
+  }
+
+  function isHeading(line) {
+    return /^<b>[^<]*<\/b>$/i.test(line);
   }
 
   function softBreak() {
@@ -77,7 +85,7 @@
       var line = lines[i];
       if (line.charAt(0) === "=" && out.length) {
         out[out.length - 1] += " " + line;
-      } else if (opensWithBullet(line)) {
+      } else if (opensWithBullet(line) || isHeading(line)) {
         out.push(line);
       } else {
         cut(line).forEach(function (s) { out.push(BULLET + s); });

@@ -74,6 +74,14 @@
 // Written December 16, 2026 with Anthropic's Claude Opus 5.5 (L-558).
 // Updated December 23, 2026 with Anthropic's Claude Opus 5.6 (L-588, above).
 // Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610, above).
+// Updated December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529):
+// A SHELL WHOSE BOX AND PANEL THE ORRERY WRITES WHOLE (Mercury's sodium
+// tail and Hill sphere; the export's room_words, data/objects_export.json)
+// is held to it bullet for bullet: its panel's three parts and its sources,
+// its box with no view pressed (all three parts, each under its heading)
+// and in each view, that part alone. Every shell the export tells must be a
+// row here. Planted at every run, one word of the tail's changed in the
+// scene, and caught by name.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const RECORD = path.join("documentation", "fixture_surface_words_L558.json");
@@ -112,6 +120,45 @@ function sourceProblems(slug, have, want) {
   });
   return out;
 }
+// L-529: [problem] of the rows whose words the orrery writes whole, on a
+// page whose body has been centered on; said gets one line a row.
+function toldProblems(w, told, objs, heads, said) {
+  const out = [];
+  Object.keys(told).forEach(function (slug) {
+    Object.keys(told[slug]).forEach(function (key) {
+      const t = told[slug][key], at = t.title;
+      const gi = w.eval("sunGroups.findIndex(g => g.name === " + JSON.stringify(t.title) + ")");
+      if (gi < 0) { out.push(at + ": no row on the page"); return; }
+      w.eval("renderSunInfo(sunGroups[" + gi + "])");
+      const parts = panelParts(w.document);
+      if (JSON.stringify(parts.map(g => g.head)) !== JSON.stringify(heads)) {
+        out.push(at + ": its panel's headings are " + JSON.stringify(parts.map(g => g.head)));
+      }
+      parts.forEach(function (g, i) {
+        if (JSON.stringify(g.ss) !== JSON.stringify(t.panel[PARTS[i]])) {
+          out.push(at + ", its panel, " + g.head + ": " + JSON.stringify(g.ss) + ", not the orrery's bullets");
+        }
+      });
+      sourceProblems(at, panelSourceLines(w.document), t.sources).forEach(p => out.push(p));
+      const box = w.eval("(function () { const keep = roomViewKey, m = sunLabelMarker(" + gi + "), r = {};" +
+        " [null, 'world', 'measured', 'everything'].forEach(function (k) { roomViewKey = k;" +
+        " r[k || 'none'] = sunLabelWords(m).split('<br>'); }); roomViewKey = keep; return JSON.parse(JSON.stringify(r)); })()");
+      const title = "<b>" + t.title + "</b>", dots = (p) => t.box[p].map(x => "&#8226; " + x);
+      const want = { none: [title], world: [title].concat(dots("see")), measured: [title].concat(dots("measure")),
+                     everything: [title].concat(dots("infer")) };
+      PARTS.forEach(function (p, i) { want.none = want.none.concat(["<b>" + heads[i] + "</b>"], dots(p)); });
+      Object.keys(want).forEach(function (k) {
+        const have = box[k].map(x => x.replace(/^\u2022 /, "&#8226; "));
+        if (JSON.stringify(have) !== JSON.stringify(want[k])) {
+          out.push(at + ", its box, " + (k === "none" ? "no view pressed" : k) + ": " + JSON.stringify(have) + ", not the orrery's bullets");
+        }
+      });
+      said.push(at + " (" + PARTS.map(p => t.panel[p].length).join("+") + " in its panel, " + t.sources.length + " sources)");
+    });
+  });
+  return out;
+}
+
 // L-588: a room's own rows, each box as the page shows it with no view
 // pressed and in each view: {steps, rows: [{name, shown: {view: [line]},
 // text: {view: text}, surface}]}.
@@ -369,6 +416,36 @@ async function lineProblems(w, slug, name, r, heads, settle) {
   }
 
   console.log("sentences by planet: " + counts.join(", ") + "; " + total + " on the page");
+
+  // L-529: the shells the orrery writes whole, and one word planted.
+  const told = JSON.parse(fs.readFileSync(path.join(root, "data", "objects_export.json"), "utf8")).room_words || {};
+  if (!plantedPage) {
+    const toldPage = async (scene, said) => {
+      const wt = await h.boot(root, "solar-system", scene); await settle();
+      for (const slug of Object.keys(told)) {
+        const a = wt.document.querySelector('#sun-drawer-list .sun-row[data-k="' + wt.eval("ssIndex(" + JSON.stringify(slug) + ")") + '"] .open-inline a');
+        if (a) { a.dispatchEvent(new wt.MouseEvent("click", { bubbles: true, cancelable: true })); await settle(); }
+      }
+      const bad = toldProblems(wt, told, objs, rec.headings, said);
+      wt.close();
+      return bad;
+    };
+    const said = [];
+    (await toldPage(payload, said)).forEach(p => ok(false, p));
+    ok(said.length > 0 && h.errors.length === 0, "the shells the orrery writes whole: " + said.length + " read; errors: " + h.errors.join(" | "));
+    console.log("the orrery's own bullets, box and panel: " + said.join(", "));
+    const os = require("os"), was = "comet-like tail.", now = "comet-like plume.";
+    const tmp = path.join(os.tmpdir(), "walk_surface_told_" + process.pid + ".json");
+    const text = fs.readFileSync(payload, "utf8");
+    let caught = [];
+    try {
+      fs.writeFileSync(tmp, text.split(was).join(now));
+      caught = text.indexOf(was) >= 0 ? await toldPage(tmp, []) : [];
+    } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+    ok(caught.some(p => p.indexOf("Mercury: Sodium Tail, its box, world") === 0),
+       "a planted scene with one word of the sodium tail's changed was not caught by name");
+    console.log("planted word (\"tail\" to \"plume\" in the sodium tail's words): " + String(caught[0]).slice(0, 170) + ", caught");
+  }
 
   // Planted in the scene: one word of Mercury's served words changed.
   if (!plantedPage && rec.planets.mercury && !rec.planets.mercury.waiting) {

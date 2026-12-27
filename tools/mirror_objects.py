@@ -101,6 +101,20 @@ WHAT IT WRITES, PER LINKED OBJECT
                   panel names it, and sentence 8's last clause prints only
                   where it is held
 
+    A SHELL'S WORDS, FROM room_words (L-529, December 26, 2026). The export
+    also carries, by body and shell, the words of a shell whose box and i
+    panel the orrery writes whole (Mercury's sodium tail and Hill sphere):
+    a title, a short box and a panel, each in three parts, one string to a
+    bullet, and the panel's sources. Where the config serves a shell of
+    that key under that body's features, this writes, on the shell:
+    name          the title after "<body>: "
+    words         {"box": {see, measure, infer}, "panel": the same}
+    source_items  [{"text", "url"}], in the export's order; which bullet
+                  each source speaks for is the orrery's and is not copied
+    A shell the website does not draw yet is named, not refused. A shell
+    here whose words the export no longer carries is refused: a person
+    decides. The numbers beside them are tools/mirror_constants.py's.
+
     Every change is printed, field by field, with the old and the new
     value, so a fix is reported and not only made (Tony's ruling,
     2026-10-01: simple errors are fixed and reported).
@@ -265,6 +279,8 @@ it was refused; every other field still is. Tony's ruling of Dec 10.)
 Module updated: December 22, 2026 with Anthropic's Claude Opus 5.6 (L-596,
 the Pluto system's three views: measured_note and inferred_note are
 copied.)
+Module updated: December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529:
+the words of a shell the orrery writes whole, from room_words.)
 """
 
 import json
@@ -656,6 +672,93 @@ def plan(config_text, export, today=None):
     return edits, changes, failures, linked
 
 
+# L-529 (Dec 26, 2026): the words a shell's box and i panel are made of.
+WORD_FORMS = ("box", "panel")
+WORD_PARTS = ("see", "measure", "infer")
+ROOM_WORDS_NOT_DRAWN = "ROOM WORDS WITH NO SHELL HERE YET"
+
+
+def shell_words(told):
+    """What the config holds of one shell's exported words, by field, or
+    None when they are not whole: a title, both forms in three parts, each
+    a list of strings, and sources with an address."""
+    try:
+        name = told["title"].split(": ", 1)[1]
+        words = dict((form, dict((part, list(told[form][part]))
+                                 for part in WORD_PARTS))
+                     for form in WORD_FORMS)
+        sources = [{"text": s["text"], "url": s["url"]}
+                   for s in told["sources"]]
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return None
+    said = [s for form in words.values() for part in form.values()
+            for s in part]
+    if (not name or not sources or not all(
+            isinstance(s, str) and s for s in said)
+            or not all(words[f][p] for f in WORD_FORMS for p in WORD_PARTS)):
+        return None
+    return {"name": name, "words": words, "source_items": sources}
+
+
+def shells_of(node):
+    """{shell key: its node} for every shell of one object's features."""
+    out = {}
+    feats = node.members.get("features")
+    if feats is None or not isinstance(feats[0].value, dict):
+        return out
+    for group, _k in feats[0].members.values():
+        if not isinstance(group.value, dict):
+            continue
+        for key, (child, _s) in group.members.items():
+            if isinstance(child.value, dict) and "name" in child.value:
+                out[key] = child
+    return out
+
+
+def plan_words(config_text, export):
+    """(edits, changes, failures, not_drawn) for the shells' words."""
+    edits, changes, failures, not_drawn = [], [], [], []
+    root = parse_with_spans(config_text)
+    told = export.get("room_words") or {}
+    objects_node = root.members.get("objects")
+    by_slug = dict((n.value.get("slug"), n) for n in objects_node[0].items
+                   if isinstance(n.value, dict)) if objects_node else {}
+    for slug, shells in told.items():
+        held = shells_of(by_slug[slug]) if slug in by_slug else {}
+        for key, its in shells.items():
+            where = "%s.%s" % (slug, key)
+            if key not in held:
+                not_drawn.append(where)
+                continue
+            want = shell_words(its)
+            if want is None:
+                failures.append("%s: the export's words are not whole (a "
+                                "title, a box and a panel in three parts, "
+                                "and sources)" % where)
+                continue
+            members = held[key].members
+            for field, new in want.items():
+                if field in members:
+                    child, _ = members[field]
+                    if child.value != new:
+                        changes.append("%s.%s: %s -> %s" % (
+                            where, field, render(child.value), render(new)))
+                        edits.append(Edit(child.start, child.end, render(new)))
+                    continue
+                anchor, _ = members["name"]
+                changes.append("%s.%s: added %s" % (where, field, render(new)))
+                edits.append(Edit(anchor.end, anchor.end, '%s"%s": %s' % (
+                    anchor_separator(config_text, anchor.end), field,
+                    render(new))))
+    for slug, node in by_slug.items():
+        for key, shell in shells_of(node).items():
+            if "words" in shell.value and key not in (told.get(slug) or {}):
+                failures.append("%s.%s: serves the orrery's words, and the "
+                                "export carries none for it; a person "
+                                "decides" % (slug, key))
+    return edits, changes, failures, not_drawn
+
+
 def apply(text, edits):
     # L-510: a removed member and a member inserted at the same anchor can
     # share a start (the period removed from just after id_type, the path
@@ -685,6 +788,10 @@ def run(root, write):
             return 1
     try:
         edits, changes, failures, linked = plan(text, export)
+        # L-529: the shells' words, by the same run.
+        more = plan_words(text, export)
+        edits, changes = edits + more[0], changes + more[1]
+        failures = failures + more[2]
     except ValueError as exc:
         print("FAIL: %s could not be read: %s" % (CONFIG, exc))
         return 1
@@ -715,6 +822,9 @@ def run(root, write):
     # run while it is true, and not a refusal.
     for line in not_yet_lines(not_yet_held(text, export)):
         print(line)
+    if more[3]:
+        print("%s (%d): %s" % (ROOM_WORDS_NOT_DRAWN, len(more[3]),
+                               ", ".join(more[3])))
     if failures:
         print("REFUSED (%d):" % len(failures))
         for line in failures:

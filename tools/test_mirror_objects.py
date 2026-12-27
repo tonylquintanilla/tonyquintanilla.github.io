@@ -47,6 +47,10 @@ BepiColombo's refit: an export that drops a spacecraft's end_note and
 cutoff_note has them removed and named; one that drops its description,
 or an asteroid's end_note, is still refused; three planted mirrors, each
 caught.)
+Module updated: December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529,
+Mercury's sodium tail and Hill sphere: a shell's words are copied whole
+from room_words; words not whole, or no longer exported, are refused; a
+shell the website does not draw is named; two planted mirrors, caught.)
 """
 
 import json
@@ -631,6 +635,108 @@ def craft_note_cases():
                                                     if caught else "NOT CAUGHT"))
 
 
+WORDS_CONFIG = """{
+  "objects": [
+    {
+      "slug": "mercury",
+      "features": {
+        "tail": {
+          "tail": {
+            "name": "Old Name",
+            "color": "rgb(1, 2, 3)"
+          },
+          "planet_radius": {"value": 1}
+        },
+        "crusts": {
+          "crust": {"name": "Crust", "about": "Its own words."}
+        }
+      }
+    }
+  ]
+}
+"""
+
+
+def room_words(**over):
+    """The export of one shell's words, tail; over replaces its fields."""
+    parts = {"see": ["One. Two.", "Three."], "measure": ["Four."],
+             "infer": ["Five."]}
+    told = {"title": "Mercury: Sodium Tail", "box": parts,
+            "panel": dict(parts, see=["One, longer."]),
+            "sources": [{"text": "A paper", "url": "https://a.example",
+                         "see": [0]}]}
+    told.update(over)
+    return {"room_words": {"mercury": {"tail": told, "cloud": told}}}
+
+
+def words_problems(plan_words):
+    """What is wrong with plan_words' handling of a shell's words; empty
+    when it is right. Run on the real mirror and on planted ones."""
+    problems = []
+    ex = room_words()
+    edits, changes, failures, not_drawn = plan_words(WORDS_CONFIG, ex)
+    out = mo.apply(WORDS_CONFIG, edits)
+    want = json.loads(WORDS_CONFIG)
+    told = ex["room_words"]["mercury"]["tail"]
+    want["objects"][0]["features"]["tail"]["tail"].update(
+        name="Sodium Tail", words={"box": told["box"], "panel": told["panel"]},
+        source_items=[{"text": "A paper", "url": "https://a.example"}])
+    if failures or json.loads(out) != want:
+        problems.append("the words were not copied whole, or something else "
+                        "moved: %s %s" % (failures, out))
+    if len(changes) != 3 or not_drawn != ["mercury.cloud"]:
+        problems.append("the three fields were not printed, or the shell not "
+                        "drawn here was not named: %s %s"
+                        % (changes, not_drawn))
+    if plan_words(out, ex)[0]:
+        problems.append("a second run still moves")
+    for label, bad in (("no panel", {"panel": None}),
+                       ("an empty part", {"box": {"see": [], "measure": ["x"],
+                                                  "infer": ["x"]}}),
+                       ("no sources", {"sources": []}),
+                       ("a title with no shell in it", {"title": "Mercury"})):
+        got = plan_words(WORDS_CONFIG, room_words(**bad))
+        if got[0] or not any(f.startswith("mercury.tail: the export's words "
+                                          "are not whole") for f in got[2]):
+            problems.append("words with %s were not refused" % label)
+    gone = plan_words(out, {"room_words": {}})
+    if not any(f.startswith("mercury.tail: serves the orrery's words")
+               for f in gone[2]):
+        problems.append("words the export no longer carries were not refused")
+    return problems
+
+
+def words_cases():
+    for p in words_problems(mo.plan_words):
+        check(False, "L-529: " + p)
+
+    def planted(name, value):
+        def plan(text, ex):
+            keep = getattr(mo, name)
+            setattr(mo, name, value)
+            try:
+                return mo.plan_words(text, ex)
+            finally:
+                setattr(mo, name, keep)
+        return plan
+
+    def half(told):
+        got = real_words(told)
+        if got:
+            got["words"].pop("panel")
+        return got
+    real_words = mo.shell_words
+    for label, fault in (
+            ("a mirror that drops the panel's words",
+             planted("shell_words", half)),
+            ("a mirror that sees no shells", planted("shells_of",
+                                                     lambda node: {}))):
+        caught = words_problems(fault)
+        check(caught, "L-529: planted fault not caught: %s" % label)
+        print("Planted (L-529), %s: caught -- %s" % (label, caught[0][:90]
+                                                    if caught else "NOT CAUGHT"))
+
+
 def real():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(root, mo.EXPORT)
@@ -648,6 +754,15 @@ def real():
     json.loads(out)
     again = mo.plan(out, export)
     check(not again[0], "the real config still moves after one write")
+    # L-529: the real shells' words, served as exported.
+    words = mo.plan_words(text, export)
+    told = [b + "." + k for b, s in (export.get("room_words") or {}).items()
+            for k in s]
+    check(told and not words[2], "L-529: the real export's shell words are "
+          "missing or refused: %s" % words[2])
+    print("Real config, shells' words: %d told (%s); %d field(s) would "
+          "change; not drawn here: %s." % (len(told), ", ".join(told),
+          len(words[1]), ", ".join(words[3]) or "none"))
     print("Real config: %d linked (%s); %d field(s) would change; "
           "%d refusal(s)." % (len(linked), ", ".join(linked), len(changes),
                               len(failures)))
@@ -687,6 +802,7 @@ def main():
     cases()
     side_cases()
     craft_note_cases()
+    words_cases()
     real()
     if FAILS:
         print("MIRROR OBJECTS SUITE: FAIL")
@@ -718,7 +834,10 @@ def main():
           "description and an asteroid's end_note still refused, and three "
           "planted mirrors caught (L-554); measured_note and inferred_note "
           "copied to the letter, each one dropped refused and kept, and a "
-          "mirror without either caught (L-596).")
+          "mirror without either caught (L-596); a shell's name, words and "
+          "sources copied whole, words not whole or no longer exported "
+          "refused, a shell not drawn here named, and two planted mirrors "
+          "caught (L-529).")
     print("MIRROR OBJECTS SUITE: pass")
     return 0
 

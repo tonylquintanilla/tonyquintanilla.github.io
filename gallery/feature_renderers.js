@@ -295,6 +295,9 @@
  * Module updated: December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600:
  *   US spelling, "center", in the belts' line and the galactic plane's
  *   source label.)
+ * Module updated: December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529:
+ *   Mercury's sodium tail, a dashed circle at a shell's largest size, and a
+ *   box and a panel the orrery writes whole.)
  */
 
 (function (global) {
@@ -393,7 +396,10 @@
                         "earth_geostationary",
                         // L-558 (Dec 16, 2026): a planet's surface, its
                         // crust or its 1 bar level, beside planet_radius.
-                        "interior"];
+                        "interior",
+                        // L-529 (Dec 26, 2026): Mercury's sodium tail, one
+                        // member, shape "sodium_tail" (renderSodiumTail).
+                        "sodium_tail"];
 
   // L-558 (Dec 16, 2026): a surface's three parts in its i panel, each
   // the served field it prints, under its heading. The orrery's
@@ -3008,6 +3014,17 @@
       meta = meta || {};
       meta.box_short = cfg.box_short;
     }
+    // L-529 (Dec 26, 2026): a shell whose words the orrery writes whole
+    // carries its panel's bullets in their three parts, printed as they are;
+    // and one served sets_frame false says so, for the page's framing.
+    if (isDict(cfg.words) && isDict(cfg.words.panel)) {
+      meta = meta || {};
+      meta.panel_parts = cfg.words.panel;
+    }
+    if (cfg.sets_frame === false) {
+      meta = meta || {};
+      meta.sets_frame = false;
+    }
     if (meta) {
       for (var i = 0; i < traceList.length; i++) {
         // L-334 stage B: each trace gets its OWN meta object, and a shell
@@ -3706,8 +3723,146 @@
     return out;
   }
 
+  /*
+   * L-529 (guided encounters; Dec 26, 2026): a shell whose box the orrery
+   * writes whole, in three parts, one string to a bullet (Mercury's sodium
+   * tail and Hill sphere; the orrery's room_words, carried by
+   * tools/mirror_objects.py). Returns {text, parts}: the box with no view
+   * pressed, each part under its heading (SURFACE_PARTS), and each view's
+   * own box, that part alone (meta.box_parts, RoomViews.hasOwnParts). The
+   * words are printed as served: nothing is added, a number's line included.
+   */
+  var WORD_KEYS = ["see", "measure", "infer"];
+  function wordsBox(label, words, where, warn) {
+    var box = isDict(words) && isDict(words.box) ? words.box : null;
+    var whole = label + "<br>", parts = {};
+    for (var i = 0; i < WORD_KEYS.length; i++) {
+      var list = box && Array.isArray(box[WORD_KEYS[i]]) ? box[WORD_KEYS[i]] : [];
+      if (!list.length) {
+        warn(where + ": its box has no words for \"" + SURFACE_PARTS[i][1] +
+             "\" -- not drawn");
+        return null;
+      }
+      var lines = list.map(function (s) {
+        return "<br>" + wrapHover("&#8226; " + s);
+      }).join("");
+      whole += "<br><b>" + SURFACE_PARTS[i][1] + "</b>" + lines;
+      parts[WORD_KEYS[i]] = withTail(label + "<br>" + lines);
+    }
+    return { text: withTail(whole), parts: parts };
+  }
+
+  /*
+   * L-529 (Dec 26, 2026): Mercury's sodium tail, dots pointing away from
+   * the Sun, as the orrery draws it (create_mercury_sodium_tail). From the
+   * linked rows: its length; how wide it is at one distance (width at
+   * width_at), widening as the square root of the distance and no wider
+   * than side (sodium_tail_width_km, Tony's "Choice 2" of 2026-12-25). Each
+   * dot stands off the middle line by a bell curve of that full width at
+   * half brightness, and none past side. The first dot is at the body's
+   * surface, so none is inside the globe, and the last at the served
+   * length. The dots' number, their crowding toward Mercury, the seed and
+   * the dimming are the entry's drawing block: choices, not measurements.
+   * Without the Sun's direction it is not drawn, never guessed.
+   */
+  function renderSodiumTail(bodyName, cfg, where, center, sunDir, bodyKm, warn) {
+    var d = isDict(cfg.drawing) ? cfg.drawing : {};
+    var need = ["n_points", "crowding", "seed", "bright_near",
+                "bright_far", "marker_radii"];
+    for (var q = 0; q < need.length; q++) {
+      if (typeof d[need[q]] !== "number") {
+        warn(where + ": its drawing block has no " + need[q] + " -- not drawn");
+        return [];
+      }
+    }
+    var frame = sunDir ? sunFrame(sunDir) : null;
+    if (!frame) {
+      warn(where + ": the Sun's direction is not known here, so the tail " +
+           "has nowhere to point -- not drawn");
+      return [];
+    }
+    var L = measured(cfg.length, "km", where + "/length", warn);
+    var wide = measured(cfg.width, "km", where + "/width", warn);
+    var at = measured(cfg.width_at, "km", where + "/width_at", warn);
+    var side = measured(cfg.side, "km", where + "/side", warn);
+    if (!(L > bodyKm) || !(wide > 0) || !(at > 0) || !(side > 0) || !(bodyKm > 0)) {
+      warn(where + ": needs a length past the body's radius, width, width_at, " +
+           "side and planet_radius -- not drawn");
+      return [];
+    }
+    var label = bodyName + ": " + (cfg.name || "tail");
+    var box = wordsBox(label, cfg.words, where, warn);
+    if (!box) return [];
+    var color = cfg.color || "rgb(255, 200, 100)";
+    // Dimmed, not see-through: overlapping see-through dots wash out to white.
+    var rgb = (color.match(/\d+/g) || []).map(Number);
+    if (rgb.length !== 3) {
+      warn(where + ": its color is not rgb(r, g, b) -- not drawn");
+      return [];
+    }
+    var seed = d.seed;
+    function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+    var X = [], Y = [], Z = [], C = [];
+    for (var i = 1; i <= d.n_points; i++) {
+      var u = i / d.n_points;
+      var s = bodyKm + (L - bodyKm) * Math.pow(u, d.crowding);
+      var sigma = Math.min(wide * Math.sqrt(s / at), side) /
+        (2 * Math.sqrt(2 * Math.log(2)));
+      var off = sigma * Math.sqrt(-2 * Math.log(1 - rnd()));
+      if (off > side) { off = side * Math.sqrt(rnd()); }
+      var p = sunPlace(frame, center, -s / KM_PER_AU, off / KM_PER_AU,
+                       2 * Math.PI * rnd());
+      X.push(p[0]); Y.push(p[1]); Z.push(p[2]);
+      var bright = d.bright_near + (d.bright_far - d.bright_near) * u;
+      C.push("rgb(" + rgb.map(function (v) {
+        return Math.round(v * bright);
+      }).join(", ") + ")");
+    }
+    var trace = {
+      type: "scatter3d", mode: "markers", x: X, y: Y, z: Z,
+      marker: { size: (typeof cfg.marker_size === "number") ? cfg.marker_size : 2.5,
+                color: C },
+      name: label, legendgroup: label, showlegend: true, hoverinfo: "skip"
+    };
+    var m = sunPlace(frame, center, -d.marker_radii * bodyKm / KM_PER_AU, 0, 0);
+    var marker = infoMarker(m[0], m[1], m[2], color, box.text, label,
+                            cfg.info_border);
+    stampLink([trace, marker], cfg);
+    marker.meta = marker.meta || {};
+    marker.meta.box_parts = box.parts;
+    // Its dots each carry a fading color, so the row's is named (L-503).
+    trace.meta = Object.assign({}, trace.meta, { swatch: color });
+    return [trace, marker];
+  }
+
+  // L-529 (Dec 26, 2026): the dashed circle at a shell's `largest`, in the
+  // plane of the body's equator (create_mercury_hill_sphere_largest in the
+  // orrery): the sphere is drawn at its smallest size, and this marks the
+  // other end. One trace, or null with a warning.
+  function largestCircle(cfg, where, center, basis, bodyKm, label, color, warn) {
+    var d = isDict(cfg.drawing) ? cfg.drawing : {};
+    var r = measuredRadiusAu(cfg.largest, where + "/largest", bodyKm, warn);
+    if (r === null || !(r > 0)) return null;
+    if (!basis || typeof d.steps !== "number" || typeof d.dash !== "string" ||
+        typeof d.line_width !== "number" || typeof d.opacity !== "number") {
+      warn(where + ": the circle at its largest size needs the body's pole " +
+           "and a drawing block (steps, line_width, opacity, dash) -- not drawn");
+      return null;
+    }
+    var X = [], Y = [], Z = [];
+    for (var k = 0; k <= d.steps; k++) {
+      var a = 2 * Math.PI * k / d.steps;
+      var p = applyBasis(basis, r * Math.cos(a), r * Math.sin(a), 0);
+      X.push(center[0] + p[0]); Y.push(center[1] + p[1]); Z.push(center[2] + p[2]);
+    }
+    return { type: "scatter3d", mode: "lines", x: X, y: Y, z: Z,
+             line: { color: color, width: d.line_width, dash: d.dash },
+             opacity: d.opacity, name: label, legendgroup: label,
+             showlegend: false, hoverinfo: "skip" };
+  }
+
   function renderShellSet(slug, bodyName, featureKey, params, center,
-                          basis, halfRangeAu, warn) {
+                          basis, halfRangeAu, warn, sunDir) {
     var traces = [];
     var where = slug + "/" + featureKey;
     // The group's body radius, in km: the Sun serves sun_radius, a planet
@@ -3779,6 +3934,15 @@
             traces = traces.concat(stampShell(stampLink(pair.traces,
               withGatheredSource(pair.words, [["low", "Low end"],
                                               ["high", "High end"]])), key));
+            drawn += 1;
+          }
+        } else if (cfg.shape === "sodium_tail") {
+          // L-529 (Dec 26, 2026)
+          var tail = renderSodiumTail(bodyName,
+            withShellWords(cfg, where + "/" + key, warn), where + "/" + key,
+            center, sunDir || null, starRadiusKm, warn);
+          if (tail.length) {
+            traces = traces.concat(stampShell(tail, key));
             drawn += 1;
           }
         } else if (cfg.shape === "galactic_plane") {
@@ -3893,6 +4057,18 @@
       stampLink([built.trace], cfg);
       stampShell([built.trace], key);
       traces.push(built.trace);
+      // L-529 (Dec 26, 2026): a size that changes, drawn at its smallest,
+      // its largest a dashed circle on the same row.
+      if (cfg.largest !== undefined) {
+        var most = largestCircle(cfg, where + "/" + key, center, basis,
+                                 starRadiusKm, label, color, warn);
+        if (most) {
+          if (beyondFrame) { most.visible = "legendonly"; }
+          stampLink([most], cfg);
+          stampShell([most], key);
+          traces.push(most);
+        }
+      }
 
       // Info marker: 20 degrees of polar angle per shell within the group,
       // at that shell's own radius. Separating angularly rather than
@@ -3975,6 +4151,13 @@
         if (noteText !== null) { hover += "<br>" + wrapHover(noteText); }
       }
       hover = withTail(hover);
+      // L-529: a box the orrery wrote whole is printed as served.
+      var told = isDict(cfg.words)
+        ? wordsBox(label, cfg.words, where + "/" + key, warn) : null;
+      if (told) {
+        hover = told.text;
+        cutDescription = cutFigures = hover.length;
+      }
       var marker = infoMarker(mx, my, mz, color, hover, label, cfg.info_border);
       if (beyondFrame) {
         // Without this the marker is drawn while its shell is not:
@@ -3997,6 +4180,7 @@
             ? withTail(label + "<br><br>" + wrapHover(cfg.about)) : null
         };
       }
+      if (told) { marker.meta.box_parts = told.parts; }
       traces.push(marker);
       drawn += 1;
     }
@@ -4688,7 +4872,7 @@
           if (SHELL_SET_KEYS.indexOf(fr.feature) !== -1) {
             traces = traces.concat(renderShellSet(
               slug, bodyName, fr.feature, params, center,
-              orientations[slug] || null, halfRangeAu, warn));
+              orientations[slug] || null, halfRangeAu, warn, sunDir));
             break;
           }
           warn(slug + "/" + fr.feature +

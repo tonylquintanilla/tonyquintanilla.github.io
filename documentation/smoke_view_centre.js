@@ -422,7 +422,7 @@ const page = fs.readFileSync(path.join(root, "interactive.html"), "utf8");
  // Tony's phone look of 2026-11-10.
  ["const n = ViewCentre.throughPoint(l, p);", "a body's place is not put into its own line, so a centred orbit misses its body"],
  ["const inFold = mid !== SSD.SUN_KEY && viewInFold(grp.key, mid);", "a tick does not ask whether it is in the centred view's fold"],
- ["sunApplyVisibility(true, null, false, viewFoldFrameR(mid))", "a tick in a centred view's fold frames on everything ticked, so the view jumps to the solar system"],
+ ["sunApplyVisibility(true, null, false, viewFoldFrameR(mid, k))", "a tick in a centred view's fold frames on everything ticked, so the view jumps to the solar system"],
  ["if (on) { ssDrawer.trailFocus = grp.key; }", "a tick in a centred view's fold does not end the trail on the row ticked"],
  ["if (mid !== window.SolarSystemDrawer.SUN_KEY && viewInFold(grp.key, mid)) {", "a name tapped in a centred view's fold does not end the trail on it"],
  ["if (ssFoldNeeds(h)) { setTimeout(function () { ssFoldBuild(h); }, 0); }", "Find on a centre does not draw its fold, so Earth's shells are not found with it"],

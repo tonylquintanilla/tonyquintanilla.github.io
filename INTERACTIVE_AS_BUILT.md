@@ -2735,6 +2735,8 @@ own machinery shows it: no second mechanism.
   Saturn's D to E rings) and the moons the scenes of Dec 12 named, now
   the step's `children` (Mars two, Jupiter eight, Saturn Pan to Titan,
   Uranus seven, Neptune Despina to Triton; Mercury and Venus none);
+  Mercury draws its sodium tail too (`sodium_tail`), and in Everything its
+  Hill sphere, as Earth's Everything does (L-529, Dec 26, 2026);
   Measured the same, Jupiter adding its radiation belts
   (`radiation_belts`, the key `renderBelts` stamps); Everything as
   Measured. The grid in all three; no guides; `moon` false. A step's
@@ -3017,6 +3019,60 @@ The Scene walk leaves a surface out of a planet's served features
 (`surfaceAddrs`); planted, Jupiter's 1 Bar Level in Jupiter's scene. The
 Hover budget measures the seven boxes and prints them, at the hover's
 width and on the phone.
+
+## Mercury's sodium tail and Hill sphere
+
+Two rows under Mercury (L-529 (guided encounters), item 9a of the
+orrery's COORD_L529_bepicolombo_build_brief_20261225.md;
+Tony, Dec 17, 2026: "Mercury on its globe and the sodium tail when we
+rewrite it."; built Dec 26).
+- SERVED. `features.sodium_tail`, `features.hill_sphere` and
+  `features.orientation` (the pole) on Mercury in
+  `data/objects_config.json`. The sizes are linked rows
+  (`tools/mirror_constants.py`). The name, the words and the sources are
+  the orrery's `room_words`, from `data/objects_export.json`, written by
+  `tools/mirror_objects.py` (`plan_words`) onto any shell the website
+  serves under the same key: `words`, a box and a panel, each in three
+  parts, and `source_items`. A shell told and not drawn here is named;
+  words no longer exported are refused.
+- THE TAIL, `renderSodiumTail` (shape `sodium_tail`): 1,500 dots from the
+  surface to `length`, 3.4 million km, on the side away from the Sun, by
+  the orrery's rule for its width (`width` at `width_at`, no wider than
+  `side`). `buildFeatureTraces` takes the Sun's direction as `sunDir`,
+  and `ssFoldTracesOf` hands it over; without it the tail is not drawn.
+  The dots crowd toward Mercury, so the globe's view and the whole
+  tail's both show it. They are dimmed along the tail (`bright_near`,
+  `bright_far`), not see-through: overlapping see-through dots washed
+  out to white. All of that is the entry's `drawing` block, choices.
+- THE HILL SPHERE: Earth's kind of sphere at its smallest size, 175,000
+  km, and a dashed circle at its `largest`, 266,000 km, in the plane of
+  Mercury's equator (`largestCircle`), on the same row.
+- THE WORDS ARE PRINTED AS SERVED, nothing added, a radius line included
+  (`wordsBox`). With no view pressed the box has all three parts, each
+  under its heading, which `GalleryTextBox` leaves unbulleted; a view's
+  box is its part alone (`box_parts`). The i panel prints the longer
+  form bullet for bullet (`panel_parts`, `sunSurfaceParts`), then the
+  sources by name.
+- THE OPENING STAYS ON THE GLOBE, and the tail runs out of the picture. A
+  shell served `sets_frame` false sets no frame beside anything else
+  drawn (`sunGroupNoFrame`, `sunFramers`, read by `roomViewFrameR`,
+  `viewCentreFrameR`, `viewShownGroups`, `sunOutermostShown` and
+  `viewFoldFrameR`). So Mercury's line, its three views, Home, Reset and
+  Center on are framed at two Mercury radii. Go To the tail, or ticking
+  it, frames it whole. The list button counts the tail among the things
+  outside the view, "1 outside", by the rule it follows everywhere.
+- CHECKED. Drawn ends (`documentation/smoke_drawn_ends.js`): both rows'
+  ends on their served rows, every dot away from the Sun; planted, a tail
+  half as long, one toward the Sun, a dashed circle at 220,000 km. The
+  Scene walk's tail section: the frame on arrival, after Everything,
+  Home, Reset and Center on, after Go To and a tick; planted, a tail that
+  sets the frame, two ways, and one never framed. The Surface walk: both
+  boxes in every view, both panels and their sources, to the letter;
+  planted, one word. The drawer walk's section 47, which holds a panel to
+  its box word for word, names these two and leaves them to it, since
+  their short box is written apart from their panel. The Hover budget and the Box fit walk measure the
+  boxes, the tallest 18 lines on the small phone.
+  `tools/test_mirror_objects.py`: the words' copy, two mirrors planted.
 
 ## One text box
 

@@ -5987,6 +5987,470 @@
           "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
           "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
         }
+      },
+      "sodium_tail": {
+        "sodium_tail": {
+          "name": "Sodium Tail",
+          "source_items": [
+            {
+              "text": "European Space Agency, \"MSASI\"",
+              "url": "https://www.cosmos.esa.int/web/bepicolombo/msasi"
+            },
+            {
+              "text": "JPL Solar System Dynamics, \"Approximate Positions of the Planets\", Table 1: Mercury's semi-major axis and eccentricity",
+              "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+            },
+            {
+              "text": "Boston University, February 2008, the release on Mercury's sodium tail, the Internet Archive's copy",
+              "url": "https://web.archive.org/web/20130928055044/http://www.eurekalert.org/pub_releases/2008-02/bu-bua020508.php"
+            },
+            {
+              "text": "NASA, Astronomy Picture of the Day, \"Mercury's Sodium Tail\", July 8, 2020",
+              "url": "https://science.nasa.gov/apod/?date=200708"
+            },
+            {
+              "text": "Baumgardner, J., Wilson, J. and Mendillo, M. 2008, \"Imaging the Sources and Full Extent of the Sodium Tail of the Planet Mercury\", Geophysical Research Letters 35, L03201",
+              "url": "https://web.archive.org/web/20240707031044/http://sirius.bu.edu/people/2007GL032337.pdf"
+            },
+            {
+              "text": "Schmidt, C. et al. 2010, \"Orbital Effects on Mercury's Escaping Sodium Exosphere\"",
+              "url": "https://ntrs.nasa.gov/citations/20100037201"
+            },
+            {
+              "text": "Potter, A.E., Killen, R.M. and Morgan, T.H. 2002, the sodium tail of Mercury, American Astronomical Society, Division for Planetary Sciences meeting 34, abstract 8.01",
+              "url": "https://aasarchives.blob.core.windows.net/archives/BAAS/v34n3/dps2002/129.htm"
+            },
+            {
+              "text": "Burger and others (2025), \"Seasonal Effects of the Changing Photon Scattering Rates on Mercury's Exospheric Structure\", sections 2.2.1 and 4",
+              "url": "https://iopscience.iop.org/article/10.3847/PSJ/ae1579"
+            },
+            {
+              "text": "Schmidt and others (2012), \"Escape rates and variability constraints for high-energy sodium sources at Mercury\"",
+              "url": "https://doi.org/10.1029/2011JA017217"
+            },
+            {
+              "text": "Milillo and others (2020), \"Investigating Mercury's Environment with the Two-Spacecraft BepiColombo Mission\", section 4.10",
+              "url": "https://arxiv.org/abs/2202.13243"
+            }
+          ],
+          "words": {
+            "box": {
+              "see": [
+                "Sunlight makes the sodium atoms glow orange.",
+                "Through a filter they form a long, comet-like tail."
+              ],
+              "measure": [
+                "In 2007 it was followed for about 3.4 million km. The tail is drawn here at that length.",
+                "In January 2008 none was seen past about 290,000 km."
+              ],
+              "infer": [
+                "Sunlight pushes the atoms away from the Sun.",
+                "The push is strongest about 10 days before Mercury is closest to the Sun, and about 11 days after."
+              ]
+            },
+            "panel": {
+              "see": [
+                "Mercury has a long, comet-like tail of sodium atoms.",
+                "Sunlight makes them glow orange, like a sodium street light.",
+                "The tail shows in long exposures taken through a filter for sodium's light."
+              ],
+              "measure": [
+                "In 2007 astronomers followed it for nearly 1,400 times Mercury's radius, about 3.4 million km. The tail is drawn here at that length.",
+                "Its length changes. In January 2008 none was seen past 120 times Mercury's radius, about 290,000 km.",
+                "In 2000 and 2002, about 17,500 km behind Mercury, the bright part of the tail was about 20,000 km across.",
+                "In 2007, farther out, the tail's faint sides reached about 85,000 km from its middle.",
+                "The shape drawn between these two measurements is our choice."
+              ],
+              "infer": [
+                "Sunlight pushes the atoms away from the Sun. This push is called solar radiation pressure.",
+                "Over Mercury's year the push on sodium changes by more than 10 times. The push is strongest about 10 days before Mercury is closest to the Sun, and about 11 days after.",
+                "In computer models, more sodium escapes while Mercury is moving away from the Sun.",
+                "Whether the tail vanishes or only fades when Mercury is closest to the Sun is not known.",
+                "Sunlight and the impacts of tiny meteoroids both free sodium from the surface. How much each one matters is not settled.",
+                "Japan's orbiter, Mio, carries an instrument made to image this sodium, the tail included."
+              ]
+            }
+          },
+          "shape": "sodium_tail",
+          "length": {
+            "value": 3400000.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.023,
+                "figures": 2,
+                "prints": null
+              },
+              "km": {
+                "value": 3400000.0,
+                "figures": 2,
+                "prints": null
+              },
+              "pc": {
+                "value": 1.1e-07,
+                "figures": 2,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 540.0,
+                "figures": 2,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 4.9,
+                "figures": 2,
+                "prints": null
+              }
+            },
+            "figures": 2,
+            "orrery_constant": "constants_new.py::MERCURY_SODIUM_TAIL_LONGEST_KM",
+            "source": "Baumgardner, J., Wilson, J. and Mendillo, M. 2008, \"Imaging the Sources and Full Extent of the Sodium Tail of the Planet Mercury\", Geophysical Research Letters 35, L03201, https://web.archive.org/web/20240707031044/http://sirius.bu.edu/people/2007GL032337.pdf; Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "width": {
+            "value": 20000.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.0001,
+                "figures": 1,
+                "prints": null
+              },
+              "km": {
+                "value": 20000.0,
+                "figures": 1,
+                "prints": null
+              },
+              "pc": {
+                "value": 6e-10,
+                "figures": 1,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 3.0,
+                "figures": 1,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 0.03,
+                "figures": 1,
+                "prints": null
+              }
+            },
+            "figures": 1,
+            "orrery_constant": "constants_new.py::MERCURY_SODIUM_TAIL_WIDTH_KM",
+            "source": "Potter, A.E., Killen, R.M. and Morgan, T.H. 2002, the sodium tail of Mercury, American Astronomical Society, Division for Planetary Sciences meeting 34, abstract 8.01, https://aasarchives.blob.core.windows.net/archives/BAAS/v34n3/dps2002/129.htm"
+          },
+          "width_at": {
+            "value": 17500.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.000117,
+                "figures": 3,
+                "prints": null
+              },
+              "km": {
+                "value": 17500.0,
+                "figures": 3,
+                "prints": null
+              },
+              "pc": {
+                "value": 5.7e-10,
+                "figures": 2,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 2.74,
+                "figures": 3,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 0.0252,
+                "figures": 3,
+                "prints": null
+              }
+            },
+            "figures": 3,
+            "orrery_constant": "constants_new.py::MERCURY_SODIUM_TAIL_WIDTH_AT_KM",
+            "source": "Potter, A.E., Killen, R.M. and Morgan, T.H. 2002, the sodium tail of Mercury, American Astronomical Society, Division for Planetary Sciences meeting 34, abstract 8.01, https://aasarchives.blob.core.windows.net/archives/BAAS/v34n3/dps2002/129.htm"
+          },
+          "side": {
+            "value": 85000.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.00057,
+                "figures": 2,
+                "prints": null
+              },
+              "km": {
+                "value": 85000.0,
+                "figures": 2,
+                "prints": null
+              },
+              "pc": {
+                "value": 2.8e-09,
+                "figures": 2,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 13.4,
+                "figures": 3,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 0.123,
+                "figures": 3,
+                "prints": null
+              }
+            },
+            "figures": 2,
+            "orrery_constant": "constants_new.py::MERCURY_SODIUM_TAIL_SIDE_KM",
+            "source": "Baumgardner, J., Wilson, J. and Mendillo, M. 2008, \"Imaging the Sources and Full Extent of the Sodium Tail of the Planet Mercury\", Geophysical Research Letters 35, L03201, https://web.archive.org/web/20240707031044/http://sirius.bu.edu/people/2007GL032337.pdf; Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+          },
+          "info_url": "https://science.nasa.gov/apod/?date=200708",
+          "color": "rgb(255, 200, 100)",
+          "marker_size": 2.5,
+          "sets_frame": false,
+          "drawing": {
+            "n_points": 1500,
+            "crowding": 4,
+            "seed": 529,
+            "bright_near": 1.0,
+            "bright_far": 0.5,
+            "marker_radii": 1.5
+          },
+          "_declared": "Drawing choices, not measurements: color, marker_size and everything in drawing. n_points dots from Mercury's surface to length, crowded toward Mercury by the power crowding, so that a view of the globe and a view of the whole tail both show it; the same dots every time (seed); solid, and dimmed from bright_near to bright_far of the color, since see-through dots that overlap wash out to white; marker_radii, how many Mercury radii down the tail its cross stands. Its spread is worked out from width, width_at and side by the orrery's rule (sodium_tail_width_km, mercury_visualization_shells.py; Tony's \"Choice 2\" of 2026-12-25). sets_frame false: beside anything else drawn it sets no frame, so Mercury's opening stays on the globe and the tail runs out of the picture (L-529, item 9a of COORD_L529_bepicolombo_build_brief_20261225.md); ticked by itself or gone to, it is framed whole. Its words are the orrery's (room_words), written by tools/mirror_objects.py."
+        },
+        "planet_radius": {
+          "value": 2439.4,
+          "unit": "km",
+          "in": {
+            "au": {
+              "value": 1.6306e-05,
+              "figures": 5,
+              "prints": null
+            },
+            "km": {
+              "value": 2439.4,
+              "figures": 5,
+              "prints": null
+            },
+            "pc": {
+              "value": 7.906e-11,
+              "figures": 4,
+              "prints": null
+            },
+            "r_earth": {
+              "value": 0.38246,
+              "figures": 5,
+              "prints": null
+            },
+            "r_sun": {
+              "value": 0.0035064,
+              "figures": 5,
+              "prints": null
+            }
+          },
+          "uncertainty": "0.1",
+          "figures": 5,
+          "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
+          "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+        }
+      },
+      "hill_sphere": {
+        "hill_sphere": {
+          "name": "Hill Sphere",
+          "source_items": [
+            {
+              "text": "NASA's JPL, Horizons: BepiColombo (-121) around Mercury's center",
+              "url": "https://ssd.jpl.nasa.gov/horizons/"
+            },
+            {
+              "text": "Fabrycky (2010), \"Non-Keplerian Dynamics\", section 3.5",
+              "url": "https://arxiv.org/abs/1006.3834"
+            },
+            {
+              "text": "JPL Solar System Dynamics, \"Approximate Positions of the Planets\", Table 1: Mercury's semi-major axis and eccentricity",
+              "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+            },
+            {
+              "text": "JPL Solar System Dynamics, \"Astrodynamic Parameters\", Planetary Masses, from the planetary ephemeris DE440: Mercury's GM",
+              "url": "https://ssd.jpl.nasa.gov/astro_par.html"
+            },
+            {
+              "text": "Pearce and Wyatt (2014), \"Dynamical evolution of an eccentric planet and a less massive debris disc\", equation 9",
+              "url": "https://arxiv.org/abs/1406.7294"
+            },
+            {
+              "text": "Makarov and Efroimsky (2023), \"Pathways of survival for exomoons and inner exoplanets\", section 2",
+              "url": "https://arxiv.org/abs/2302.04646"
+            }
+          ],
+          "words": {
+            "box": {
+              "see": [
+                "Nothing. This is a distance we work out, not an object."
+              ],
+              "measure": [
+                "BepiColombo drifted past the edge around November 1, 2026, and came back inside around November 15."
+              ],
+              "infer": [
+                "Inside it, a craft can orbit Mercury without being pulled away by the Sun.",
+                "It is smallest when Mercury is nearest the Sun, about 175,000 km, and largest when farthest, about 266,000 km."
+              ]
+            },
+            "panel": {
+              "see": [
+                "Nothing. The Hill sphere is a distance we work out, not an object."
+              ],
+              "measure": [
+                "BepiColombo drifted past the edge around November 1, 2026, and came back inside around November 15."
+              ],
+              "infer": [
+                "Inside it, a craft can orbit Mercury without being pulled away by the Sun.",
+                "The Sun's gravitation pulls on Mercury and the craft almost equally, so they travel together. But that small difference grows with distance, and past the edge it wins over Mercury's pull.",
+                "The sphere grows and shrinks once each orbit, with Mercury's distance from the Sun. It is about 175,000 km from Mercury's center at the smallest, and about 266,000 km at the largest.",
+                "It is a guide, not a wall. The formula is for a planet on a circular orbit, and Mercury's orbit is an ellipse.",
+                "An orbit close to the edge does not last. Only those well inside are stable for a long time.",
+                "The sphere is drawn at its smallest size. The dashed circle marks its largest."
+              ]
+            }
+          },
+          "radius": {
+            "value": 175000.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.00117,
+                "figures": 3,
+                "prints": null
+              },
+              "km": {
+                "value": 175000.0,
+                "figures": 3,
+                "prints": null
+              },
+              "pc": {
+                "value": 5.7e-09,
+                "figures": 2,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 27.5,
+                "figures": 3,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 0.252,
+                "figures": 3,
+                "prints": null
+              }
+            },
+            "figures": 3
+          },
+          "largest": {
+            "value": 266000.0,
+            "unit": "km",
+            "in": {
+              "au": {
+                "value": 0.00178,
+                "figures": 3,
+                "prints": null
+              },
+              "km": {
+                "value": 266000.0,
+                "figures": 3,
+                "prints": null
+              },
+              "pc": {
+                "value": 8.6e-09,
+                "figures": 2,
+                "prints": null
+              },
+              "r_earth": {
+                "value": 41.7,
+                "figures": 3,
+                "prints": null
+              },
+              "r_sun": {
+                "value": 0.382,
+                "figures": 3,
+                "prints": null
+              }
+            },
+            "figures": 3,
+            "orrery_constant": "constants_new.py::MERCURY_HILL_SPHERE_LARGEST_KM",
+            "source": "JPL Solar System Dynamics, \"Astrodynamic Parameters\", Planetary Masses, from the planetary ephemeris DE440: Mercury's GM, https://ssd.jpl.nasa.gov/astro_par.html; IAU 2015 Resolution B3, published as Prsa et al. (2016), AJ 152, 41, doi:10.3847/0004-6256/152/2/41.; IAU 2012 Resolution B2, https://www.iau.org/static/resolutions/IAU2012_English.pdf -- exact definition; JPL Solar System Dynamics, \"Approximate Positions of the Planets\", Table 1: Mercury's semi-major axis and eccentricity, https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+          },
+          "info_url": "https://en.wikipedia.org/wiki/Hill_sphere",
+          "color": "rgb(0, 255, 0)",
+          "opacity": 0.2,
+          "n_points": 20,
+          "marker_size": 3.0,
+          "drawing": {
+            "steps": 144,
+            "line_width": 2,
+            "opacity": 0.7,
+            "dash": "dash"
+          },
+          "_declared": "Drawing choices, not measurements: color, opacity, n_points and marker_size, as Earth's Hill sphere has them here; drawing, the dashed circle at largest, in the plane of Mercury's equator, as the orrery draws it (create_mercury_hill_sphere_largest). The sphere is drawn at radius, its smallest size. Its words are the orrery's (room_words), written by tools/mirror_objects.py (L-529).",
+          "orrery_constant": "constants_new.py::MERCURY_HILL_SPHERE_SMALLEST_KM",
+          "source": "JPL Solar System Dynamics, \"Astrodynamic Parameters\", Planetary Masses, from the planetary ephemeris DE440: Mercury's GM, https://ssd.jpl.nasa.gov/astro_par.html; IAU 2015 Resolution B3, published as Prsa et al. (2016), AJ 152, 41, doi:10.3847/0004-6256/152/2/41.; IAU 2012 Resolution B2, https://www.iau.org/static/resolutions/IAU2012_English.pdf -- exact definition; JPL Solar System Dynamics, \"Approximate Positions of the Planets\", Table 1: Mercury's semi-major axis and eccentricity, https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        },
+        "planet_radius": {
+          "value": 2439.4,
+          "unit": "km",
+          "in": {
+            "au": {
+              "value": 1.6306e-05,
+              "figures": 5,
+              "prints": null
+            },
+            "km": {
+              "value": 2439.4,
+              "figures": 5,
+              "prints": null
+            },
+            "pc": {
+              "value": 7.906e-11,
+              "figures": 4,
+              "prints": null
+            },
+            "r_earth": {
+              "value": 0.38246,
+              "figures": 5,
+              "prints": null
+            },
+            "r_sun": {
+              "value": 0.0035064,
+              "figures": 5,
+              "prints": null
+            }
+          },
+          "uncertainty": "0.1",
+          "figures": 5,
+          "orrery_constant": "constants_new.py::MERCURY_RADIUS_KM",
+          "source": "Archinal, B.A. et al. 2018, \"Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015\", Celest. Mech. Dyn. Astr. 130:22, Table 4: Mercury's mean radius, 2439.4 +/- 0.1 km, https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/atoms/files/WGCCRE2015reprint.pdf"
+        }
+      },
+      "orientation": {
+        "pole": {
+          "ra": {
+            "value": 281.0103,
+            "unit": "deg",
+            "figures": 7,
+            "orrery_constant": "constants_new.py::MERCURY_POLE_RA_J2000_DEG",
+            "source": "NASA NAIF, planetary constants kernel pck00011.tpc, https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc -- BODY199_POLE_RA = 281.0103 degrees at J2000, the right ascension of Mercury's north pole in the ICRF."
+          },
+          "dec": {
+            "value": 61.4155,
+            "unit": "deg",
+            "figures": 6,
+            "orrery_constant": "constants_new.py::MERCURY_POLE_DEC_J2000_DEG",
+            "source": "NASA NAIF, planetary constants kernel pck00011.tpc, https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc -- BODY199_POLE_DEC = 61.4155 degrees at J2000, the declination of Mercury's north pole in the ICRF."
+          }
+        }
       }
     },
     "venus": {

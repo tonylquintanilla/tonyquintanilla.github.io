@@ -103,6 +103,16 @@
 // letter (C.words). Planted: a World with no shell opening no box, World
 // showing the box of no view, Everything without the orrery's sentence,
 // and the panel printing a sentence twice.
+//
+// L-529, item 9a (Dec 26, 2026, with Anthropic's Claude Opus 5.6): Mercury's
+// line opens on its globe with its sodium tail, "framed on the globe; the
+// tail runs out of the picture" (C.tail). On arrival, after Everything,
+// after Home, after Reset, and after Center on from the plain opening, the
+// frame is the globe's, GLOBE_MOST surface radii at most; the tail is drawn
+// and points away from the Sun; Go To the tail, and ticking it, frame it
+// whole; Go To the Hill sphere holds its largest circle. Planted: a page
+// where the tail sets the frame, a page that never frames it, and a config
+// that serves the tail without sets_frame.
 const fs = require("fs"), path = require("path");
 const h = require("./page_harness.js");
 const fails = []; let n = 0;
@@ -116,7 +126,7 @@ const EXPECT = {
   // Build 3: a planet's line opens on its World view; world is what it
   // draws besides, typed from Part 1 (Tony's "Go ahead" of Dec 18): the
   // surface and the rings, by their shared-link keys.
-  mercury: { centre: "mercury", rows: ["mercury"], world: ["mercury.crust"] },
+  mercury: { centre: "mercury", rows: ["mercury"], world: ["mercury.crust", "mercury.sodium_tail"], outside: 1 },   // the tail: L-529
   venus: { centre: "venus", rows: ["venus"], world: ["venus.crust"] },
   // R4: "Mars, with no round moon, draws both."
   mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], world: ["mars.crust"] },
@@ -188,7 +198,7 @@ function sorted(a) { return a.slice().sort(); }
 function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)); }
 
 (async () => {
-  const [root, payload, plantedCfg] = process.argv.slice(2);
+  let [root, payload, plantedCfg] = process.argv.slice(2);
   const opts = (q) => plantedCfg ? { query: q, serve: { "data/objects_config.json": plantedCfg } } : { query: q };
   const cfg = JSON.parse(fs.readFileSync(plantedCfg || path.join(root, "data", "objects_config.json"), "utf8"));
   const lobby = JSON.parse(fs.readFileSync(path.join(root, "gallery", "gallery_config.json"), "utf8")).lobby;
@@ -269,7 +279,8 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
     const nameOf = (kk) => E("(sunGroups[ssIndex(" + JSON.stringify(kk) + ")] || {name: " + JSON.stringify(kk + " (no row)") + "}).name");
     // L-596: the name's oval, always the group or the body; the count's.
     const handleWant = x.group ? groupLabel[x.group] : nameOf(x.centre);
-    const countWant = x.left ? x.left[0] + " not drawn" : "";
+    // L-529: Mercury's tail runs out of its opening view, so it is counted.
+    const countWant = x.left ? x.left[0] + " not drawn" : (x.outside ? x.outside + " outside" : "");
     // Where the next tap on the button scrolls the list: the row's name,
     // or the group's label (scrollIntoView recorded, jsdom having none).
     let hit = null;
@@ -928,7 +939,65 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       return w.eval("sunGroups[" + i + "].shown") ? "Earth's Sun Direction arrives ticked on Mars's line" : null;
     };
 
-    const order = ["start", "leave", "reset", "home", "grid", "shell", "ovals",
+    // L-529, item 9a: Mercury's opening on its globe, the tail running out.
+    const GLOBE_MOST = 3;
+    C.tail = async (page, serve) => {
+      const M = cfg.objects.filter(o => o.slug === "mercury")[0].features;
+      const au = (node) => node["in"].au.value;
+      const globe = au(M.interior.crust.radius), tail = au(M.sodium_tail.sodium_tail.length);
+      const most = au(M.hill_sphere.hill_sphere.largest);
+      const T = "mercury.sodium_tail", H = "mercury.hill_sphere";
+      const boot1 = async (q) => { const o = { query: q }; if (page) { o.page = page; } if (serve) { o.serve = serve; }
+        const w = await h.boot(root, "solar-system", payload, o); await settle(); return w; };
+      const at = (w, a) => w.eval("(sceneAddrRows()[" + JSON.stringify(a) + "] || [])[0]");
+      const index = (w, a) => { const v = at(w, a); return typeof v === "string" ? w.eval("ssIndex(" + JSON.stringify(v) + ")") : v; };
+      const half = (w) => w.eval("(function () { const s = sunPlotDiv.layout.scene; return Math.max.apply(null, ['xaxis', 'yaxis', 'zaxis'].map(a => (s[a].range[1] - s[a].range[0]) / 2)); })()");
+      const said = [];
+      const onGlobe = (w, when) => { const x = half(w) / globe; said.push(when + " " + x.toFixed(2));
+        return x >= 1 && x <= GLOBE_MOST ? null : when + ", the frame is " + x.toFixed(2) + " of Mercury's radii, not its globe"; };
+      const w = await boot1("&scene=mercury");
+      let bad = onGlobe(w, "on arrival"); if (bad) { return bad; }
+      const ti = index(w, T), hi = index(w, H);
+      if (!(ti >= 0) || !(hi >= 0)) { return "no row for the tail or the Hill sphere"; }
+      const shown = (k) => w.eval("sunGroups[" + k + "].shown");
+      const color = w.eval("sunGroups[" + ti + "].color");
+      if (color !== M.sodium_tail.sodium_tail.color) { return "the tail's row and box are " + color + ", not its served color"; }
+      if (!shown(ti) || shown(hi)) { return "on arrival the tail is " + (shown(ti) ? "" : "not ") + "drawn and the Hill sphere " + (shown(hi) ? "" : "not ") + "drawn"; }
+      // Its dots, from Mercury's place, against the way to the Sun (the
+      // Sun's own marks, in the same picture).
+      const way = w.eval("(function () { const d = sunPlotDiv.data, g = sunGroups[" + ti + "];" +
+        " const t = d[g.indices.filter(i => d[i].x && d[i].x.length > 10)[0]]; if (!t) { return null; }" +
+        " const m = sunGroups[ssIndex('mercury')].indices.map(i => d[i]).filter(q => q.x && q.x.length === 1 && q.name === 'Mercury')[0];" +
+        " const sg = sunGroups[ssIndex(SolarSystemDrawer.SUN_KEY)].indices.map(i => d[i]).filter(q => q.x && q.x.length === 1 && q.name === 'Sun')[0];" +
+        " if (!m || !sg) { return null; } const c = [m.x[0], m.y[0], m.z[0]], s = [sg.x[0] - c[0], sg.y[0] - c[1], sg.z[0] - c[2]];" +
+        " return { n: t.x.length, wrong: t.x.filter((v, i) => (t.x[i] - c[0]) * s[0] + (t.y[i] - c[1]) * s[1] + (t.z[i] - c[2]) * s[2] >= 0).length }; })()");
+      if (!way || way.n < 100 || way.wrong) { return "the tail does not point away from the Sun: " + JSON.stringify(way); }
+      await press(w, "Everything");
+      if (!shown(hi)) { return "Everything does not draw the Hill sphere"; }
+      bad = onGlobe(w, "after Everything"); if (bad) { return bad; }
+      await homeBtn(w);
+      bad = onGlobe(w, "after Home"); if (bad) { return bad; }
+      await w.eval("ssGo(" + ti + ")"); await settle();
+      if (half(w) < tail * 0.999) { return "Go To the tail does not frame it whole: " + (half(w) / tail).toFixed(3) + " of its length"; }
+      said.push("Go To the tail " + (half(w) / tail).toFixed(2) + " of its length");
+      await w.eval("ssGo(" + hi + ")"); await settle();
+      if (half(w) < most * 0.999 || half(w) > most * 3) { return "Go To the Hill sphere does not frame its largest circle: " + (half(w) / most).toFixed(3); }
+      said.push("Go To the Hill sphere " + (half(w) / most).toFixed(2) + " of its largest");
+      await click(w, "sun-drawer-all"); await settle();
+      bad = onGlobe(w, "after Reset"); if (bad) { return bad; }
+      await w.eval("ssTick(" + ti + ", false)"); await settle();
+      await w.eval("ssTick(" + ti + ", true)"); await settle();
+      if (half(w) < tail * 0.999) { return "the tail ticked is not framed whole: " + (half(w) / tail).toFixed(3) + " of its length"; }
+      said.push("ticked " + (half(w) / tail).toFixed(2) + " of its length");
+      const c = await boot1("");
+      await centreOn(c, "mercury");
+      if (!c.eval("sunGroups[" + index(c, T) + "].shown")) { return "Center on Mercury does not draw the tail"; }
+      bad = onGlobe(c, "after Center on"); if (bad) { return bad; }
+      console.log("  Mercury's line, the frame in its radii: " + said.join(", ") + "; " + way.n + " dots of the tail, all away from the Sun");
+      return null;
+    };
+
+    const order = ["tail", "start", "leave", "reset", "home", "grid", "shell", "ovals",
                    "line", "link", "centre", "earth", "direction", "press", "words"];
     for (const k of order) {
       console.log("L-593, " + k + ", the real page:");
@@ -938,6 +1007,11 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
 
     // Each rule broken once.
     const PLANT = [
+      // L-529.
+      ["tail", "    const out = groups.filter(function (k) { return k === ticked || !sunGroupNoFrame(k); });", "    const out = groups;",
+               "the tail setting the opening's frame"],
+      ["tail", "    const framed = sunFramers(inFold, ticked);", "    const framed = sunFramers(inFold);",
+               "a tail that is not framed when ticked"],
       ["start", "    if (EXHIBIT_ASKED === \"earth\") { key = \"earth\"; }", "    if (EXHIBIT_ASKED === \"earth\") { key = SSD.SUN_KEY; }", "the starting body read as the Sun on Earth's line"],
       ["leave", "    if (roomViewsLeaving(key)) {", "    if (roomViewsGuest && roomViewsLeaving(key)) {", "the bar left on when the middle leaves"],
       ["reset", "        return roomViewSet(roomViews.steps[0].key, true);", "        return roomViewSet(roomViews.steps[roomViews.steps.length - 1].key, true);", "Reset pressing the last view, not World"],
@@ -987,6 +1061,24 @@ function same(a, b) { return JSON.stringify(sorted(a)) === JSON.stringify(sorted
       } finally { try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
       console.log("planted (" + p[3] + "): " + (wrong || "NOT CAUGHT"));
       ok(wrong !== null, "L-593: a planted page with " + p[3] + " was not caught");
+    }
+    // L-529: sets_frame is served with the shell, so its fault is planted
+    // in the scene the driver hands over.
+    {
+      const text = fs.readFileSync(payload, "utf8"), cut = /"sets_frame": ?false/g;
+      const tmp = path.join(os.tmpdir(), "walk_line_scenes_l529_" + process.pid + ".json");
+      let wrong = null;
+      if (ok((text.match(cut) || []).length > 0, "L-529 planted: no sets_frame in the scene")) {
+        const keep = payload;
+        try {
+          fs.writeFileSync(tmp, text.replace(cut, '"sets_frame": true'));
+          console.log("L-529 planted, the tail served as setting the frame:");
+          payload = tmp;
+          wrong = await C.tail(null);
+        } finally { payload = keep; try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
+        console.log("planted (the tail served as setting the frame): " + (wrong || "NOT CAUGHT"));
+        ok(wrong !== null, "L-529: a tail served as setting the frame was not caught");
+      }
     }
     // The grid is served, so its planted copy is of the config.
     {
