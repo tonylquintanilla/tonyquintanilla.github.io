@@ -212,7 +212,7 @@
       "id": "planetary_boundaries",
       "title": "Planetary Boundaries (Stockholm Resilience Centre)",
       "description": "Graphic after the Stockholm Resilience Centre's Planetary Boundaries, showing processes that regulate planetary stability.",
-      "room": "earth_system",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "planetary_boundaries.json"
@@ -248,7 +248,7 @@
       "id": "paleoclimate_cenozoic_66ma",
       "title": "Paleoclimate Cenozoic (66 Ma)",
       "description": "Graphic showing reconstructed temperature from the Ice Ages to the present.",
-      "room": "earth_system/paleoclimate",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "paleoclimate_cenozoic_66ma.json"
@@ -282,7 +282,7 @@
       "id": "paleoclimate_wet_bulb_copy_copy",
       "title": "Paleoclimate and Extreme Heating Events, 1930s - 2025",
       "description": "Graphic showing extreme heating events since the 1930s.",
-      "room": "earth_system/paleoclimate",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "paleoclimate_wet_bulb.json"
@@ -299,7 +299,7 @@
       "id": "paleoclimate_wet_bulb_copy",
       "title": "Paleoclimate and Extreme Heating Events, 1930s - 2025",
       "description": "Graphic showing extreme heating events since the 1930s.",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "paleoclimate_wet_bulb.json"
@@ -449,8 +449,7 @@
       "id": "c2024_e1_wierzchos_20260225_0236_landscape",
       "title": "Comet C2024 E1 Wierzchos Perihelion, 1-20-2026",
       "description": "Comet Wierzchos, perihelion 1-20-2026.",
-      "room": "solar_system/comets",
-      "drawer_row": "wierzchos",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "c2024_e1_wierzchos_20260225_0236_landscape.json"
@@ -468,8 +467,7 @@
       "id": "c2024_e1_wierzchos_20260225_0236_portrait",
       "title": "Comet C2024 E1 Wierzchos Perihelion, 1-20-2026",
       "description": "Comet Wierzchos, perihelion 1-20-2026.",
-      "room": "solar_system/comets",
-      "drawer_row": "wierzchos",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "c2024_e1_wierzchos_20260225_0236_portrait.json"
@@ -583,7 +581,7 @@
       "id": "paleoclimate_wet_bulb_gallery_copy",
       "title": "Paleoclimage and Extreme Heating Events, 1930s - 2025 (use landscape)",
       "description": "Paleoclimate history",
-      "room": "earth_system/paleoclimate",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "paleoclimate_wet_bulb_gallery.json"
@@ -600,7 +598,7 @@
       "id": "paleoclimate_wet_bulb_gallery",
       "title": "Paleoclimage and Extreme Heating Events, 1930s - 2025 (use landscape)",
       "description": "Paleoclimate history",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "paleoclimate_wet_bulb_gallery.json"
@@ -815,7 +813,7 @@
       "id": "ocean_acidification_ph_trend",
       "title": "Ocean Acidification pH Trend, 1991 - 2023",
       "description": "Graphic showing ocean surface pH from 1988 to 2023.",
-      "room": "earth_system",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "ocean_acidification_ph_trend.json"
@@ -835,7 +833,7 @@
       "id": "ocean_acidification_ph_trend_mobile",
       "title": "Ocean Acidification pH Trend, 1991 - 2023",
       "description": "Graphic showing ocean surface pH from 1988 to 2023.",
-      "room": "earth_system",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "ocean_acidification_ph_trend_mobile.json"
@@ -1255,7 +1253,7 @@
       "id": "amazon_drought_2025_teaser_gallery",
       "title": "Amazon September 2025",
       "description": "Amazon September 2025",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "amazon_drought_2025_teaser_gallery.json"
@@ -1274,7 +1272,7 @@
       "id": "us_grid_2025_teaser_gallery",
       "title": "US June 2025",
       "description": "US June 25, 2025",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "us_grid_2025_teaser_gallery.json"
@@ -1293,7 +1291,7 @@
       "id": "pakistan_2025_teaser_gallery",
       "title": "Pakistan June 2025",
       "description": "Pakistan June 22, 2025",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "pakistan_2025_teaser_gallery.json"
@@ -1312,7 +1310,7 @@
       "id": "australia_heat_dome_teaser_gallery",
       "title": "Australia December 2024",
       "description": "Australia December 2024",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "australia_heat_dome_teaser_gallery.json"
@@ -1331,7 +1329,7 @@
       "id": "persian_gulf_2024_teaser_gallery",
       "title": "Persian Gulf July 2024",
       "description": "Persian Gulf July 2024",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "persian_gulf_2024_teaser_gallery.json"
@@ -1350,7 +1348,7 @@
       "id": "delhi_heat_wave_teaser_gallery",
       "title": "Delhi May 2024",
       "description": "Delhi May 2024",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "delhi_heat_wave_teaser_gallery.json"
@@ -1369,7 +1367,7 @@
       "id": "mali_2024_teaser_gallery",
       "title": "Mali April 2024",
       "description": "Mali April 2024",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "mali_2024_teaser_gallery.json"
@@ -1388,7 +1386,7 @@
       "id": "florida_coral_2023_teaser_gallery",
       "title": "Florida Coral 2023",
       "description": "Florida Coral 2023",
-      "room": "earth_system/coral_bleaching",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "florida_coral_2023_teaser_gallery.json"
@@ -1407,7 +1405,7 @@
       "id": "rio_2023_teaser_gallery",
       "title": "Rio November 2023",
       "description": "Rio November 2023",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "rio_2023_teaser_gallery.json"
@@ -1426,7 +1424,7 @@
       "id": "amazon_2023_teaser_gallery",
       "title": "Amazon September 2023",
       "description": "Amazon September 2023",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "amazon_2023_teaser_gallery.json"
@@ -1445,7 +1443,7 @@
       "id": "china_2022_teaser_gallery",
       "title": "China 2022",
       "description": "China 2022",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "china_2022_teaser_gallery.json"
@@ -1464,7 +1462,7 @@
       "id": "pnw_heat_dome_teaser_gallery",
       "title": "Pacific Northwest 2021",
       "description": "Pacific Northwest 2021",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "pnw_heat_dome_teaser_gallery.json"
@@ -1483,7 +1481,7 @@
       "id": "siberia_2020_teaser_gallery",
       "title": "Siberia 2020",
       "description": "Siberia 2020",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "siberia_2020_teaser_gallery.json"
@@ -1502,7 +1500,7 @@
       "id": "europe_2019_teaser_gallery",
       "title": "Europe 2019",
       "description": "Europe 2019",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "europe_2019_teaser_gallery.json"
@@ -1521,7 +1519,7 @@
       "id": "japan_2018_teaser_gallery",
       "title": "Japan 2018",
       "description": "Japan 2018",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "japan_2018_teaser_gallery.json"
@@ -1540,7 +1538,7 @@
       "id": "se_asia_2016_teaser_gallery",
       "title": "Souteast Asia 2016",
       "description": "Souteast Asia 2016",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "se_asia_2016_teaser_gallery.json"
@@ -1559,7 +1557,7 @@
       "id": "iran_2015_teaser_gallery",
       "title": "Iran July 2015",
       "description": "Iran July 2015",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "iran_2015_teaser_gallery.json"
@@ -1578,7 +1576,7 @@
       "id": "india_pak_2015_teaser_gallery",
       "title": "India-Pakistan May 2015",
       "description": "India-Pakistan May 2015",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "india_pak_2015_teaser_gallery.json"
@@ -1597,7 +1595,7 @@
       "id": "russia_2010_teaser_gallery",
       "title": "Russia 2010",
       "description": "Russia 2010",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "russia_2010_teaser_gallery.json"
@@ -1616,7 +1614,7 @@
       "id": "europe_2003_teaser_gallery",
       "title": "Europe 2003",
       "description": "Europe 2003",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "europe_2003_teaser_gallery.json"
@@ -1635,7 +1633,7 @@
       "id": "chicago_1995_teaser_gallery",
       "title": "Chicago 1995",
       "description": "Chicago 1995",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "chicago_1995_teaser_gallery.json"
@@ -1654,7 +1652,7 @@
       "id": "athens_1987_teaser_gallery",
       "title": "Athens 1987",
       "description": "Athens 1987",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "athens_1987_teaser_gallery.json"
@@ -1910,7 +1908,7 @@
       "id": "hr_diagram_magnitude_4_0",
       "title": "HR Diagram Magnitude 4.0 (use landscape)",
       "description": "Hertzprung-Russell diagram of stars up to visual magnitude 4.0.",
-      "room": "stars/magnitude",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "hr_diagram_magnitude_4_0.json"
@@ -1927,7 +1925,7 @@
       "id": "3d_stars_magnitude_4_0",
       "title": "3D Stars Magnitude 4.0",
       "description": "3D diagram of stars up to visual magnitude 4.0.",
-      "room": "stars/magnitude",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "3d_stars_magnitude_4_0.json"
@@ -1944,7 +1942,7 @@
       "id": "3d_stars_magnitude_4_0_social",
       "title": "3D Stars to Visual Magnitude 4.0",
       "description": "3D plot of stars to visual magnitude 4.0",
-      "room": "stars/magnitude",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "3d_stars_magnitude_4_0_social.json"
@@ -1961,7 +1959,7 @@
       "id": "hr_diagram_distance_20_0ly",
       "title": "HR Diagram Distance 20.0Ly (use landcape)",
       "description": "Hertzprung-Russell diagram of stars up to 20 LY distant.",
-      "room": "stars/distance",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "hr_diagram_distance_20_0ly.json"
@@ -1995,7 +1993,7 @@
       "id": "us_1980_teaser_gallery",
       "title": "US 1980",
       "description": "US 1980",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "us_1980_teaser_gallery.json"
@@ -2219,7 +2217,7 @@
       "id": "uk_1976_teaser_gallery",
       "title": "United Kingdom 1976",
       "description": "United Kingdom 1976",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "uk_1976_teaser_gallery.json"
@@ -2447,7 +2445,7 @@
       "id": "st_louis_nyc_1966_teaser_gallery",
       "title": "St Louis 1966",
       "description": "St Louis 1966",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "st_louis_nyc_1966_teaser_gallery.json"
@@ -2466,7 +2464,7 @@
       "id": "la_1955_teaser_gallery",
       "title": "Los Angeles 1955",
       "description": "Los Angeles 1955",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "la_1955_teaser_gallery.json"
@@ -2485,7 +2483,7 @@
       "id": "food_insecurity_sdn_teaser_gallery",
       "title": "Sudan Food Insecurity Feb-May 2026",
       "description": "Sudan Food Insecurity Feb-May 2026",
-      "room": "earth_system/food_insecurity",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "food_insecurity_sdn_teaser_gallery.json"
@@ -2503,7 +2501,7 @@
       "id": "food_insecurity_sdn_teaser_mobile",
       "title": "Sudan Food Insecurity Feb-May 2026",
       "description": "Sudan Food Insecurity Feb-May 2026",
-      "room": "earth_system/food_insecurity",
+      "room": "other",
       "shape": "9:16",
       "files": {
         "portrait": "food_insecurity_sdn_teaser_mobile.json"
@@ -2560,7 +2558,7 @@
       "id": "st_louis_1954_teaser_gallery",
       "title": "St Louis 1954",
       "description": "St Louis 1954",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "st_louis_1954_teaser_gallery.json"
@@ -2579,7 +2577,7 @@
       "id": "nyc_1948_teaser_gallery",
       "title": "New York 1948",
       "description": "New York 1948",
-      "room": "earth_system/extreme_heating_events",
+      "room": "other",
       "shape": "16:9",
       "files": {
         "landscape": "nyc_1948_teaser_gallery.json"
