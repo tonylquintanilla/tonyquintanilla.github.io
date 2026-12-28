@@ -6,6 +6,7 @@
   "lobby": {
     "_note": "The front page's own words (L-578, design A3; Tony's approval of Dec 11, 2026, with his changes). A world's line is its room's sentence below, with its source; a {n} in a line is a count the page fills from the served data (data/objects_config.json), never typed. The buttons' words are gallery/first_guide.js's FRONT. Each line but the Sun's and Earth's opens its scene, interactive.html?scene=<name>, served in the rooms section of data/objects_config.json (L-578 push 4, Tony's rulings of Dec 12, 2026).",
     "also": "Also here: Earth's changing climate, measured, and our nearest stars.",
+    "now_title": "Happening now",
     "expect_title": "What to expect inside",
     "expect": [
       "Each world has its own room.",

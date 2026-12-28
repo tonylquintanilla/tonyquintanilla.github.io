@@ -361,6 +361,11 @@ the nine; the row's wiring is unchanged.)
 Module updated: December 23, 2026 with Anthropic's Claude Opus 5.6
 (L-588): the row "Surface walk" holds nine surfaces, Earth's crust and the
 Sun's photosphere with the seven; the row's wiring is unchanged.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+(L-615, the front page's cards): the rows "Front page",
+documentation/smoke_front_page.js, and "Front page editor",
+tools/test_front_page_card.py; the live check also fetches
+gallery/front_cards.js and the front page cards' pictures.)
 """
 
 import hashlib
@@ -864,6 +869,27 @@ OFFLINE_CHECKERS = [
     ("First guide", "node",
      ["documentation/smoke_first_guide.js"], ".", "===", False),
 
+    # L-615 (2026-12-28): the front page as a visitor meets it. It draws
+    # the real page's own code on a stand-in page, with the real served
+    # files, on a first visit and a return: every part in Tony's order of
+    # Dec 27; "Show me around" at the top on the first alone; a "Happening
+    # now" card shown through its last day and no longer, never with no
+    # day, not selected or not checked; the heading gone with the last. It
+    # prints each card checked, its last day and whether it shows today; a
+    # past day is not a failure. Its self-test plants thirteen faults
+    # first. Gates.
+    ("Front page", "node",
+     ["documentation/smoke_front_page.js"], ".", "===", False),
+
+    # L-615 (2026-12-28): the gallery editor's half of the same rule, and
+    # L-312's copy and second file. It checks tools/front_page_card.py
+    # without the window: why a check is grayed out, in words; a day that
+    # is not a day; a picture not in its folder, by its exact name; a
+    # copy's fields; and every real card's day, picture, line and alt text.
+    # Its self-test breaks the real file five ways first. Gates.
+    ("Front page editor", "python",
+     ["tools/test_front_page_card.py"], ".", "===", False),
+
     # L-578 (2026-12-11, the lobby build's first push): the visitor count
     # with Tony's own visits left out. It requires the real
     # gallery/analytics.js and works its cases against a stand-in window:
@@ -1240,6 +1266,11 @@ SERVED_FILES = [
     # L-527: the page loads it with a script tag, a first visit's guide
     # (gallery/first_guide.js).
     "gallery/first_guide.js",
+    # L-615: the page loads it with a script tag, the front page's cards
+    # (gallery/front_cards.js), and shows their pictures.
+    "gallery/front_cards.js",
+    "gallery/pictures/bepicolombo_arrival.jpg",
+    "earth/el_nino.png",
     # L-529 (2026-11-20): the page loads it with a script tag, an
     # encounter (gallery/encounter.js); and an encounter fetches its
     # package, named on its card. tools/check_encounters.py fails if a

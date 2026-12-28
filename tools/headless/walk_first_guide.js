@@ -100,6 +100,11 @@
 // visitor who scrolls first left alone; Back after it; "Everything in the
 // orrery" at the list's top; "Explore the solar system" as before. Ten
 // planted pages (startPlanted). WALK_ONLY=start walks these alone.
+// Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615, the
+// front page's new order): "Show me around" is read and pressed in its own
+// block at the top (lobby-show-ways), "What to expect inside" under the
+// lineup's heading; a browser that keeps nothing is landed at "Everything
+// in the orrery", the first button of the block at the bottom.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -1297,14 +1302,16 @@ function front(page) {
     return {
       lines: all(".lobby .welcome-text .lobby-line").map(function (e) { return e.textContent; }),
       also: q(".lobby-also") && q(".lobby-also").textContent,
-      ways: all("#lobby-start-ways [data-way]").map(function (e) {
+      ways: all("#lobby-show-ways [data-way], #lobby-start-ways [data-way]").map(function (e) {
         const r = e.getBoundingClientRect();
         return { way: e.getAttribute("data-way"), words: e.textContent.trim(), h: Math.round(r.height), gold: e.classList.contains("lobby-start-enter") };
       }),
-      notes: all("#lobby-start-ways .lobby-way-note").map(function (e) { return e.textContent; }),
+      notes: all("#lobby-show-ways .lobby-way-note, #lobby-start-ways .lobby-way-note").map(function (e) { return e.textContent; }),
       tutorialShown: !!(box && !box.hidden && box.getBoundingClientRect().height > 0),
       switchOn: sw ? sw.getAttribute("aria-checked") : null,
       line: q("#lobby-tutorial-line") && q("#lobby-tutorial-line").textContent,
+      showAt: order(q("#lobby-show-ways [data-way='show']")), nowAt: order(q(".lobby-now")),
+      headingAt: order(q(".lobby-lineup-title")), worldsAt: order(q("a.lobby-world")),
       waysAt: order(q("#lobby-start-ways")), tutorialAt: order(box), featuredAt: order(featured),
       paloma: order(q(".lobby-note")), expectAt: order(q(".lobby-expect")), lineupAt: order(q("#lobby-lineup")),
       spacecraftAt: order(q("#lobby-lineup a.lobby-traveller[data-group='spacecraft_all']")),
@@ -1363,21 +1370,25 @@ async function frontWalk(browser) {
               "a first visit: the gold \"Show me around\" and its note, then \"Everything in the orrery\" and its line, each 44 px tall or more (" +
               f.ways.map(function (w) { return w.words + " " + w.h + " px"; }).join(", ") + "; " + f.notes.join(" / ") + ")") && good;
     good = ok(!f.tutorialShown, "no Tutorial row on a first visit") && good;
-    // L-578 push 5 (R5, Tony's option A of Dec 12, 10:46): the ways in
-    // sit under the Spacecraft line and above Sources, for every visitor.
-    good = ok(f.featuredAt < 0 && f.paloma >= 0 && f.expectAt > f.paloma && f.lineupAt > f.expectAt &&
-              f.spacecraftAt > f.lineupAt && f.waysAt > f.spacecraftAt && f.sourcesAt > f.waysAt,
-              "the order (R5): the line about Paloma, What to expect inside, the lineup to the Spacecraft line, " +
-              "the ways in, Sources; no Featured") && good;
+    // L-615 (Tony, Dec 27): Show me around at the top, then the cards of
+    // Happening now where there are any, the lineup's heading with What to
+    // expect inside under it, the worlds; the ways in at the bottom sit
+    // under the Spacecraft line and above Sources (R5), for every visitor.
+    good = ok(f.featuredAt < 0 && f.paloma >= 0 && f.showAt > f.paloma && (f.nowAt < 0 || f.nowAt > f.showAt) &&
+              f.headingAt > Math.max(f.showAt, f.nowAt) && f.expectAt > f.headingAt && f.worldsAt > f.expectAt &&
+              f.spacecraftAt > f.worldsAt && f.waysAt > f.spacecraftAt && f.sourcesAt > f.waysAt,
+              "the order (L-615): the line about Paloma, Show me around, Happening now" + (f.nowAt < 0 ? " (no card today)" : "") +
+              ", the lineup's heading, What to expect inside, the worlds to the Spacecraft line, " +
+              "Everything in the orrery, Sources; no Featured") && good;
     good = ok(f.worlds.length === 10, "ten worlds in the lineup (" + f.worlds.join(", ") + ")") && good;
     good = ok(f.wide, "no sideways scroll on the front page") && good;
     good = ok(f.kept === null, "nothing kept before a choice") && good;
-    if (good) { stepsPassed.push("front page, a first visit: the two lines and Also here, Show me around and Everything with their notes, no Tutorial row, the ways in under the Spacecraft line (R5), ten worlds"); }
+    if (good) { stepsPassed.push("front page, a first visit: the two lines and Also here, Show me around and Everything with their notes, no Tutorial row, Show me around at the top and Everything under the Spacecraft line (L-615), ten worlds"); }
     if (process.env.WALK_SHOTS) {
       await c.page.screenshot({ path: path.join(process.env.WALK_SHOTS, "walk_front_first.png") }).catch(function () {});
     }
 
-    await c.page.click("#lobby-start-ways [data-way='show']");
+    await c.page.click("#lobby-show-ways [data-way='show']");
     let r = await roomOpened(c.page);
     good = ok(/[?&]guide=1(&|$)/.test(lastUrl(c.urls)), "Show me around opens " + lastUrl(c.urls).slice(ORIGIN.length));
     good = ok(r.guide && r.card === "turn" && r.kept === "on" && r.search.indexOf("guide") < 0,
@@ -1450,7 +1461,7 @@ async function frontWalk(browser) {
   // nothing is remembered.
   c = await frontOpen(browser, size, { blocked: true });
   try {
-    await c.page.click("#lobby-start-ways [data-way='show']");
+    await c.page.click("#lobby-show-ways [data-way='show']");
     const r = await roomOpened(c.page);
     let good = ok(r.guide && r.card === "turn", "a browser that keeps nothing: Show me around runs the guide");
     const f = await backToFront(c.page);
@@ -1486,7 +1497,7 @@ function viewRead(page) {
 // page behind is kept by a browser launched to keep it (launchKeeping).
 async function showMeAround(browser, size, opts) {
   const c = await frontOpen(browser, size, opts);
-  await c.page.click("#lobby-start-ways [data-way='show']");
+  await c.page.click("#lobby-show-ways [data-way='show']");
   await c.page.waitForURL(/interactive\.html/, { timeout: 20000 });
   await roomReady(c.page);
   return c;
@@ -1535,11 +1546,11 @@ function landRead(page) {
   });
 }
 function landFault(l, noRow) {
-  const miss = [["\"" + (noRow ? WAY_WORDS.show : WAY_WORDS.again) + "\"", l.first], ["\"" + WAY_WORDS.all + "\"", l.all]]
+  const miss = [["\"" + (noRow ? WAY_WORDS.all : WAY_WORDS.again) + "\"", l.first], ["\"" + WAY_WORDS.all + "\"", l.all]]
     .concat(noRow ? [] : [["the Tutorial switch", l.sw], ["its line", l.line]]).filter(function (x) { return !x[1]; });
   if (miss.length) { return miss.map(function (x) { return x[0]; }).join(", ") + " not on screen (page at " + l.top + " px)"; }
   if (Math.abs(l.off) > LAND_TOLERANCE_PX) { return "the ways in and the Tutorial row stand " + l.off + " px off the screen's middle"; }
-  if (l.words !== (noRow ? WAY_WORDS.show : WAY_WORDS.again)) { return "the gold button reads \"" + l.words + "\""; }
+  if (l.words !== (noRow ? WAY_WORDS.all : WAY_WORDS.again)) { return "the first button reads \"" + l.words + "\""; }
   if (!noRow && (l.on !== "false" || l.said !== TUTORIAL_OFF)) { return "the switch reads " + l.on + ", \"" + l.said + "\""; }
   if (l.hash) { return "the address keeps " + l.hash; }
   return null;

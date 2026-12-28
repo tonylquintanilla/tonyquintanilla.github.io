@@ -26,7 +26,10 @@ WHAT THE BUTTONS DO
                  the Earth room's doorway into the Earth System wing
   Move Up/Down   reorders the selection among its siblings; the order
                  in the tree is the order on the page
-  Featured       toggles the What's New flag on the selected card
+  Featured       toggles "Selected exhibit" on the selected card
+  Front page...  the front page's checklist (L-615): every selected
+                 exhibit with its check, its last day and whether it has
+                 a picture, those that can be chosen first
   New Scene...   keeps a shared link from the Solar System room as a
                  SCENE (L-519): paste the link the phone's Share gives;
                  the window takes off the website's address and the
@@ -139,6 +142,22 @@ new card. There is no separate links room.
 Module updated: November 21, 2026 with Anthropic's Claude Opus 5.5
 (L-540, the Links fold).
 
+THE FRONT PAGE'S CARDS (L-615; Tony, 2026-12-27). A card's form has the
+front page check, the last day, the line saying why now, the picture and
+its alt text. The check is grayed out, with the reason beside it, while the
+card is not a selected exhibit or has no last day or a past one; the page
+itself leaves an expired card out (gallery/front_cards.js). The Front
+page... window lists every selected exhibit, with no limit on how many are
+chosen. A date that is not a date and a picture that is not in the folder
+are said beside the box and again before saving. "Featured (What's New)"
+reads "Selected exhibit"; the field stays "featured". With it, L-312: a
+copy of a card drops its sibling and its front page check, and drops its
+files when it gains a live address; setting a second file on a card asks
+first. The logic is tools/front_page_card.py, checked by
+tools/test_front_page_card.py.
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615,
+L-312).
+
 Role: devtool
 Domain: gallery_pipeline
 """
@@ -192,6 +211,7 @@ from json_converter import live_scene_urls  # noqa: E402
 import scene_card  # noqa: E402
 import link_card  # noqa: E402
 import drawer_places  # noqa: E402
+import front_page_card  # noqa: E402
 
 # L-519 part 2: the door whose cards are listed in the Solar System room's
 # own drawer, not in the hand-curated rooms.
@@ -325,7 +345,8 @@ class GalleryEditor:
     def __init__(self, root):
         self.root = root
         self.root.title("Paloma's Orrery - Gallery Editor")
-        self.root.geometry("1180x720")
+        # Tall enough for a card's whole form, where the screen allows (L-615).
+        self.root.geometry("1180x%d" % max(720, min(900, self.root.winfo_screenheight() - 120)))
         self.root.minsize(900, 540)
 
         self.config = None          # gallery_config.json (version 2)
@@ -409,6 +430,7 @@ class GalleryEditor:
 
         c = tk.Menu(menubar, tearoff=0)
         c.add_command(label="Toggle Featured", command=self._toggle_featured)
+        c.add_command(label="Front Page...", command=self._front_page_window)
         c.add_command(label="Set Landscape File...", command=lambda: self._pick_file('landscape'))
         c.add_command(label="Set Portrait File...", command=lambda: self._pick_file('portrait'))
         c.add_command(label="Clear Landscape File", command=lambda: self._clear_file('landscape'))
@@ -439,7 +461,9 @@ class GalleryEditor:
         ttk.Separator(tb, orient='vertical').pack(side='left', fill='y', padx=8, pady=2)
         for text, cmd, tip in (
             ("Preview", lambda: self._preview(None), "Open the selected card in your browser (index.html?preview=)"),
-            ("Featured", self._toggle_featured, "Toggle the What's New flag on the selected card"),
+            ("Featured", self._toggle_featured, "Toggle \"Selected exhibit\" on the selected card"),
+            ("Front page...", self._front_page_window,
+             "Choose the cards under \"Happening now\" on the front page"),
             ("New Scene...", self._new_scene,
              "Keep a shared link from the Solar System room as a scene (the room's Scenes group)"),
             ("Delete", self._delete_selected, "Delete a card from the index, or an empty room"),
@@ -500,8 +524,28 @@ class GalleryEditor:
         # ---- right: form ----
         right = ttk.Frame(panes)
         panes.add(right, weight=3)
-        self.form = ttk.Frame(right)
-        self.form.pack(fill='both', expand=True, padx=8, pady=4)
+        # The form scrolls, since a card's has grown past a small window's
+        # height (L-615).
+        view = tk.Canvas(right, highlightthickness=0, borderwidth=0,
+                         background=ttk.Style().lookup('TFrame', 'background') or right.winfo_toplevel()['background'])
+        fsb = ttk.Scrollbar(right, orient='vertical', command=view.yview)
+        view.configure(yscrollcommand=fsb.set)
+        fsb.pack(side='right', fill='y')
+        view.pack(side='left', fill='both', expand=True, padx=8, pady=4)
+        self.form = ttk.Frame(view)
+        inside = view.create_window(0, 0, window=self.form, anchor='nw')
+        self.form.bind('<Configure>', lambda _e: view.configure(scrollregion=view.bbox('all')))
+        view.bind('<Configure>', lambda e: view.itemconfigure(inside, width=e.width))
+
+        def wheel(e):
+            # Only over the form, never a text box's own wheel, and only
+            # when there is more than the window shows.
+            w = self.root.winfo_containing(e.x_root, e.y_root)
+            if (w is not None and str(w).startswith(str(view)) and w.winfo_class() != 'Text'
+                    and self.form.winfo_height() > view.winfo_height()):
+                view.yview_scroll(-1 if e.delta > 0 else 1, 'units')
+        self.root.bind('<MouseWheel>', wheel)
+        self.form_view = view
         self._show_nothing()
 
     def _build_statusbar(self):
@@ -796,6 +840,7 @@ class GalleryEditor:
     def _clear_form(self):
         for w in self.form.winfo_children():
             w.destroy()
+        self.form_view.yview_moveto(0)
         self.form_vars = {}
 
     def _show_nothing(self):
@@ -1177,22 +1222,153 @@ class GalleryEditor:
 
         fe = tk.BooleanVar(value=bool(c.get('featured')))
         self.form_vars['featured'] = fe
-        ttk.Checkbutton(f, text="featured (What's New)", variable=fe,
+        ttk.Checkbutton(f, text="Selected exhibit", variable=fe,
                         command=self._on_field_leave).grid(
             row=10, column=1, sticky='w', pady=4)
+        self._front_page_rows(f, c, 11)
 
-        ttk.Label(f, text="Sources").grid(row=11, column=0, sticky='nw', padx=(0, 10), pady=4)
+        ttk.Label(f, text="Sources").grid(row=17, column=0, sticky='nw', padx=(0, 10), pady=4)
         st = tk.Text(f, height=4, wrap='word')
         st.insert('1.0', '\n'.join(c.get('sources') or []))
-        st.grid(row=11, column=1, columnspan=2, sticky='ew', pady=4)
+        st.grid(row=17, column=1, columnspan=2, sticky='ew', pady=4)
         st.bind('<FocusOut>', self._on_field_leave)
         self.form_vars['sources'] = st
         ttk.Label(f, text="one per line; empty is allowed", foreground='#777777').grid(
-            row=12, column=1, sticky='w')
+            row=18, column=1, sticky='w')
 
         ttk.Label(f, text=f"converted {c.get('converted', '?')}", foreground='#777777').grid(
-            row=13, column=1, sticky='w', pady=(8, 0))
+            row=19, column=1, sticky='w', pady=(8, 0))
         f.columnconfigure(1, weight=1)
+
+    # --------------------------------------------------------
+    # The front page's cards (L-615): the form's boxes and the checklist
+    # --------------------------------------------------------
+
+    def _site_root(self):
+        return os.path.dirname(os.path.dirname(self.meta_path))
+
+    def _front_page_rows(self, f, c, r):
+        """Six rows of the card's form: the check and why it is grayed
+        out, the last day, the line, the picture, its alt text, a note."""
+        ff = ttk.Frame(f)
+        ff.grid(row=r, column=1, columnspan=2, sticky='w', pady=4)
+        fp = tk.BooleanVar(value=c.get('front_page') is True)
+        self.form_vars['front_page'] = fp
+        self.front_check = ttk.Checkbutton(ff, text="on the front page", variable=fp,
+                                           command=self._on_field_leave)
+        self.front_check.pack(side='left')
+        self.front_why = ttk.Label(ff, foreground='#b06000')
+        self.front_why.pack(side='left', padx=8)
+        self._entry(f, 'front_until', c.get('front_until'), r + 1, "Last day there")
+        self._entry(f, 'front_line', c.get('front_line'), r + 2, "Its line, why now")
+        self._entry(f, 'picture', c.get('picture'), r + 3, "Picture file")
+        ttk.Button(f, text="Pick...", command=self._pick_picture).grid(row=r + 3, column=2, padx=4)
+        self._entry(f, 'picture_alt', c.get('picture_alt'), r + 4, "Picture's alt text")
+        self.front_note = ttk.Label(f, foreground='#777777', wraplength=440, justify='left')
+        self.front_note.grid(row=r + 5, column=1, columnspan=2, sticky='w')
+        self._front_page_state(c)
+
+    def _front_page_state(self, c):
+        """Gray the check out or free it, and say what is wrong, from the
+        card as it stands. Called when the form is drawn and after each
+        edit."""
+        if 'front_page' not in self.form_vars or not self.front_check.winfo_exists():
+            return
+        why = front_page_card.why_not(c, front_page_card.today_text())
+        self.front_check.state(['disabled'] if why else ['!disabled'])
+        self.front_why.configure(text=("grayed out: " + why) if why else "")
+        bad = front_page_card.problems(c, self._site_root())
+        if bad:
+            self.front_note.configure(text='\n'.join(bad), foreground='#b00000')
+        else:
+            note = "the last day is typed like 2027-04-30, that day included"
+            if c.get('picture') and not c.get('picture_alt'):
+                note += "; the picture has no alt text"
+            if c.get('room', STORAGE_KEY) == STORAGE_KEY:
+                note += "; a card in Storage shows nowhere"
+            self.front_note.configure(text=note, foreground='#777777')
+
+    def _pick_picture(self):
+        self._apply_form()
+        c = self._current_card()
+        if c is None:
+            return
+        root = self._site_root()
+        path = filedialog.askopenfilename(
+            title=f"Picture for {c['id']}", initialdir=os.path.join(root, 'gallery', 'pictures'),
+            filetypes=[("Pictures", "*.jpg *.jpeg *.png *.webp")], parent=self.root)
+        if not path:
+            return
+        try:
+            rel = os.path.relpath(path, root).replace(os.sep, '/')
+        except ValueError:          # another drive
+            rel = '../' + os.path.basename(path)
+        found, bad = front_page_card.find_picture(rel, root)
+        if bad:
+            messagebox.showerror("Wrong folder", "Pick a picture inside the website's folder.")
+            return
+        self.form_vars['picture'].set(found)
+        self._apply_form(refresh=True)
+
+    def _front_page_window(self):
+        """The front page's own checklist (Tony, 2026-12-27: "It should
+        have its own checklist"). A check made here is made on the card."""
+        self._apply_form()
+        dlg = tk.Toplevel(self.root)
+        dlg.title("Front page")
+        dlg.geometry("820x420")
+        dlg.transient(self.root)
+        dlg.grab_set()
+        ttk.Label(dlg, text="\"Happening now\" on the front page shows the cards checked here, newest "
+                            "first, each until its last day. There is no limit.",
+                  wraplength=780, justify='left').pack(anchor='w', padx=12, pady=(12, 8))
+        grid = ttk.Frame(dlg)
+        grid.pack(fill='both', expand=True, padx=12)
+        for col, head in enumerate(("On the front page", "Last day", "Picture", "")):
+            ttk.Label(grid, text=head, font=('TkDefaultFont', 9, 'bold')).grid(
+                row=0, column=col, sticky='w', padx=(0, 16), pady=(0, 6))
+        rows = front_page_card.checklist(self.data['visualizations'], front_page_card.today_text())
+        dlg.checks = {}
+
+        def flip(cid):
+            card = self._card_by_id(cid)
+            card['front_page'] = bool(dlg.checks[cid].get())
+            if self.selected == ('card', cid) and 'front_page' in self.form_vars:
+                self.form_vars['front_page'].set(card['front_page'])
+            self._mark_dirty()
+            self.status_var.set(("On the front page: " if card['front_page'] else "Off the front page: ") +
+                                (card.get('title') or cid) + " (unsaved)")
+
+        for i, row in enumerate(rows, start=1):
+            v = tk.BooleanVar(value=row['checked'])
+            dlg.checks[row['id']] = v
+            b = ttk.Checkbutton(grid, text=row['title'], variable=v, command=lambda k=row['id']: flip(k))
+            b.grid(row=i, column=0, sticky='w', padx=(0, 16), pady=2)
+            if row['why_not']:
+                b.state(['disabled'])
+            ttk.Label(grid, text=row['until'] or 'none').grid(row=i, column=1, sticky='w', padx=(0, 16))
+            ttk.Label(grid, text='yes' if row['picture'] else 'no').grid(row=i, column=2, sticky='w', padx=(0, 16))
+            said = [("grayed out: " + row['why_not']) if row['why_not'] else '',
+                    'in Storage, so it shows nowhere' if row['stored'] else '']
+            ttk.Label(grid, text='; '.join(t for t in said if t), foreground='#b06000').grid(
+                row=i, column=3, sticky='w')
+        if not rows:
+            ttk.Label(grid, text="No card is a selected exhibit.").grid(row=1, column=0, columnspan=4, sticky='w')
+        ttk.Label(dlg, text="A card is listed when \"Selected exhibit\" is on, and can be chosen once it has "
+                            "a last day that is not past. Both are set on the card's form.",
+                  foreground='#777777', wraplength=780, justify='left').pack(anchor='w', padx=12, pady=8)
+        ttk.Button(dlg, text="Close", command=dlg.destroy).pack(anchor='e', padx=12, pady=(0, 12))
+        dlg.bind('<Escape>', lambda _e: dlg.destroy())
+        return dlg
+
+    def _live_gained(self, c):
+        """A copy that gains a live address drops its files (L-312): they
+        are the first card's. What was dropped, in words, or ''."""
+        ids = {v['id'] for v in self.data['visualizations']}
+        if not front_page_card.is_copy(c, ids):
+            return ''
+        gone = front_page_card.drop_files(c)
+        return ("; this copy's file came off it: " + ', '.join(gone)) if gone else ''
 
     def _apply_form(self, refresh=False):
         """Copy the right-pane fields into the selected object. Marks dirty if changed."""
@@ -1218,10 +1394,38 @@ class GalleryEditor:
                 'featured': bool(self.form_vars['featured'].get()),
                 'sources': [s.strip() for s in text_of(self.form_vars['sources']).splitlines() if s.strip()],
             }
+            gained = bool(new['live']) and not c.get('live')
             for k, v in new.items():
                 if c.get(k) != v:
                     c[k] = v
                     changed = True
+            # The front page's fields are on the cards that have them: an
+            # empty box takes its field off, and an unmarked check is
+            # written only where the field was (L-615).
+            on = bool(self.form_vars['front_page'].get())
+            if on != (c.get('front_page') is True):
+                c['front_page'] = on
+                changed = True
+            picture = self.form_vars['picture'].get().strip()
+            found, _bad = front_page_card.find_picture(picture, self._site_root())
+            if found and found != picture:      # a file name alone: its folder
+                picture = found
+                self.form_vars['picture'].set(found)
+            for k, v in (('front_until', self.form_vars['front_until'].get().strip()),
+                         ('front_line', self.form_vars['front_line'].get().strip()),
+                         ('picture', picture),
+                         ('picture_alt', self.form_vars['picture_alt'].get().strip())):
+                if (c.get(k) or '') != v:
+                    if v:
+                        c[k] = v
+                    else:
+                        c.pop(k, None)
+                    changed = True
+            if gained:
+                note = self._live_gained(c)
+                if note:
+                    self.root.after_idle(lambda: self._say_files_dropped(ident, note))
+            self._front_page_state(c)
             keep = 'card:' + ident
         elif ident != STORAGE_KEY:
             room, _ = find_room(self.config, ident)
@@ -1428,10 +1632,7 @@ class GalleryEditor:
         while self._card_by_id(new_id):
             new_id = f"{base}_{n}"
             n += 1
-        dup = copy.deepcopy(c)
-        dup['id'] = new_id
-        dup['room'] = target
-        dup['featured'] = False
+        dup = front_page_card.copy_of(c, new_id, target)    # L-615, L-312
         vizs = self.data['visualizations']
         vizs.insert(vizs.index(c) + 1, dup)
         self._mark_dirty()
@@ -1549,6 +1750,14 @@ class GalleryEditor:
             messagebox.showerror("Wrong folder", "Pick a file inside the gallery/ folder.")
             return
         fn = os.path.basename(path)
+        # L-312: one card, one file; the other shape is a card of its own.
+        have = front_page_card.second_file(c, slot)
+        if have and not messagebox.askyesno(
+                "A second file on one card",
+                f"This card already has a {have[0]} file, {have[1]}.\n\n"
+                "A card holds one file: the other shape is a card of its own. "
+                f"Set the {slot} file as well?", default='no'):
+            return
         files = c.setdefault('files', {})
         sizes = c['size_kb'] if isinstance(c.get('size_kb'), dict) else {}
         files[slot] = fn
@@ -1639,12 +1848,23 @@ class GalleryEditor:
             return
         new = result['url'] or None
         if c.get('live') != new:
+            note = self._live_gained(c) if new and not c.get('live') else ''    # L-312
             c['live'] = new
             if 'live' in self.form_vars:
                 self.form_vars['live'].set(new or '')
             self._mark_dirty()
             self._refresh_tree(keep='card:' + c['id'])
-            self.status_var.set(f"Live scene for {c['id']}: {new or 'none'}")
+            if note:
+                self._show_card(c)
+            self.status_var.set(f"Live scene for {c['id']}: {new or 'none'}{note}")
+
+    def _say_files_dropped(self, ident, note):
+        """After a live address was typed on a copy: the form drawn again
+        without the file, if the card is still the one shown."""
+        c = self._card_by_id(ident)
+        if c is not None and self.selected == ('card', ident):
+            self._show_card(c)
+        self.status_var.set(f"Live scene for {ident}{note}")
 
     # --------------------------------------------------------
     # New scene (L-519): a shared link kept as a card
@@ -1997,7 +2217,7 @@ class GalleryEditor:
             lines.append(f"  card added    {i}")
         for i in sorted(set(old_cards) & set(new_cards)):
             for k in ('title', 'description', 'room', 'shape', 'files', 'live', 'featured', 'sources',
-                      'drawer_row'):
+                      'drawer_row', 'front_page', 'front_until', 'front_line', 'picture', 'picture_alt'):
                 a, b = old_cards[i].get(k), new_cards[i].get(k)
                 if a != b:
                     lines.append(f"  card {i}: {k} {a!r} -> {b!r}")
@@ -2031,6 +2251,13 @@ class GalleryEditor:
             print(f"NOT SAVED: {', '.join(moved)} changed on disk since the "
                   "editor loaded it. Reload from disk first.")
             self.status_var.set("Not saved: the file changed on disk. Reload from disk first.")
+            return
+        # L-615: a date that is not a date, a picture not in the folder.
+        bad = [f"{c.get('title') or c['id']}: {line}" for c in self.data['visualizations']
+               for line in front_page_card.problems(c, self._site_root())]
+        if bad and not messagebox.askyesno(
+                "Before saving", '\n'.join(bad) + "\n\nSave anyway?", default='no'):
+            self.status_var.set("Not saved: " + bad[0])
             return
         try:
             report = self._save_report()

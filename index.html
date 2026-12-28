@@ -295,7 +295,21 @@
        - The Tutorial row's two lines name "Explore the solar system"
          (gallery/first_guide.js, FRONT).
      Updated: December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: the
-       Stars picture's words say "colors"). -->
+       Stars picture's words say "colors").
+     Updated: December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615, the
+       front page's cards; L-578; brief
+       COORD_L615_front_page_build_brief_20261227.md)
+       - The front page's new order (Tony, Dec 27: "Yes, I like the
+         setup"). On a first visit "Show me around" and its note stand at
+         the top, alone (lobby-show-ways); then "Happening now" and its
+         cards; "The solar system today", with "What to expect inside"
+         under it and then the worlds; the comets and the spacecraft;
+         "Everything in the orrery"; Sources and the rest as before. Any
+         other visit has nothing at the top, and "Explore the solar
+         system" stays at the bottom with the Tutorial row.
+       - "Happening now": the exhibits chosen in the gallery editor, each
+         until its last day by the visitor's own date, then gone by
+         itself, the heading with the last (gallery/front_cards.js). -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -328,6 +342,9 @@
     <!-- A first visit's guide (L-527): the setting the start card and the
          Tutorial row read and write, shared with the Solar System room -->
     <script src="gallery/first_guide.js"></script>
+
+    <!-- The front page's "Happening now" cards (L-615): which show today -->
+    <script src="gallery/front_cards.js"></script>
 
     <!-- Where a web address starts and ends in a card's source line
          (L-540), the same cut as the room's i panel (L-456) -->
@@ -1325,7 +1342,7 @@
             margin-top: 3px;
             line-height: 1.4;
         }
-        .lobby .welcome-note.lobby-note { margin: 26px auto 0; }
+        .lobby .welcome-note.lobby-note { margin: 26px auto 24px; }
         /* L-527 (a first visit's guide, Part 3): the two lines under the
            name; the start card's second way in, a link under the gold
            button; the Tutorial row under Featured, its switch and the
@@ -1393,6 +1410,47 @@
         .lobby-ways { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 22px; }
         /* L-578 push 5 (R5): under the Spacecraft line, above Sources. */
         .lobby-ways.lobby-ways-low { margin: 22px 0 14px; }
+        /* L-615: a first visit's "Show me around", alone at the top. */
+        .lobby-ways.lobby-ways-top { margin: 0 0 24px; }
+        .lobby-ways[hidden] { display: none; }
+        /* L-615: "Happening now". On a phone, and for one card alone, the
+           picture stands beside the words; several cards on a computer
+           stand up to three across, the picture above. A picture is shown
+           from its right end, where a chart's latest is. Nothing moves. */
+        .lobby-now { margin: 0 0 30px; }
+        .lobby-now-title {
+            margin: 0 0 12px; font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600; font-size: 1.85rem; line-height: 1.1; color: #f1efe9;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+        .lobby-now-cards { display: grid; gap: 12px; }
+        .lobby-now-card {
+            display: flex; align-items: stretch; min-height: 112px; overflow: hidden;
+            border: 1px solid var(--border); border-radius: 12px;
+            background: rgba(9, 20, 38, 0.78); color: inherit; text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .lobby-now-card:hover { border-color: var(--accent-dim); }
+        .lobby-now-card:focus-visible { outline: 2px solid #f1efe9; outline-offset: 2px; }
+        /* The frame has its size before the picture arrives, so nothing
+           under it moves when it does (the guide lands visitors below). */
+        .lobby-now-frame { position: relative; flex: 0 0 35%; background: #000; }
+        .lobby-now-picture {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; object-position: right center;
+        }
+        .lobby-now-words {
+            flex: 1; min-width: 0; padding: 12px 14px;
+            display: flex; flex-direction: column; justify-content: center; gap: 4px;
+        }
+        .lobby-now-name { font-size: 1.02rem; font-weight: 600; line-height: 1.3; color: #f1efe9; }
+        .lobby-now-line { font-size: 0.9rem; line-height: 1.45; color: #d6d4d0; }
+        @media (min-width: 600px) {
+            .lobby-now-several { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+            .lobby-now-several .lobby-now-card { flex-direction: column; }
+            .lobby-now-several .lobby-now-frame { flex: 0 0 auto; width: 100%; aspect-ratio: 3 / 2; }
+            .lobby-now-several .lobby-now-words { justify-content: flex-start; }
+        }
         .lobby-way-note, .lobby-also, .lobby-lineup-note, .lobby-far, .lobby-sources summary {
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7);
         }
@@ -1419,6 +1477,7 @@
         .lobby-expect-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; color: var(--accent); }
         .lobby-expect-item svg { flex: 0 0 auto; }
         .lobby-expect-item p { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.5; color: #d6d4d0; }
+        .lobby-lineup-box .lobby-expect { margin: 10px 0 18px; }
         .lobby-lineup-title { font-size: 1.85rem; margin-bottom: 2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
         .lobby-lineup-note { font-size: 0.78rem; color: #b8b6b2; margin-bottom: 8px; }
         .lobby-lineup { position: relative; display: flex; flex-direction: column; }
@@ -3457,22 +3516,29 @@
             guideMemory = value;
             G.write(guideStore(), value);
         }
-        // The ways in, for what the setting holds (A3, L-578): a first
-        // visit's "Show me around" with its note, or a return's "Explore
-        // the solar system"; then, for both, "Everything in the orrery"
-        // with its line (the list opened, no guide).
+        // A first visit's "Show me around" with its note, at the top of
+        // the page (L-615, L-578); '' on any other visit, and the block
+        // goes when the setting is written while this page waits behind
+        // Back (guideViewsRefresh).
+        function showWaysHtml() {
+            var G = window.GalleryGuide;
+            if (!G || G.frontView(guideValue()) !== 'first') return '';
+            return '<button type="button" class="lobby-start-enter" data-way="show">' +
+                   escapeHtml(G.FRONT.show) + ' ' + LOBBY_ARROW + '</button>' +
+                   '<div class="lobby-way-note">' + escapeHtml(G.FRONT.showNote) + '</div>';
+        }
+        // The ways in at the bottom, for what the setting holds (A3,
+        // L-578): on any visit but the first, "Explore the solar system";
+        // then, for every visit, "Everything in the orrery" with its line
+        // (the list opened, no guide).
         function startWaysHtml() {
             var G = window.GalleryGuide;
             if (!G) {
                 return '<button type="button" class="lobby-start-enter" data-way="plain">' +
                        escapeHtml(LOBBY_START_BUTTON) + ' ' + LOBBY_ARROW + '</button>';
             }
-            var h;
-            if (G.frontView(guideValue()) === 'first') {
-                h = '<button type="button" class="lobby-start-enter" data-way="show">' +
-                    escapeHtml(G.FRONT.show) + ' ' + LOBBY_ARROW + '</button>' +
-                    '<div class="lobby-way-note">' + escapeHtml(G.FRONT.showNote) + '</div>';
-            } else {
+            var h = '';
+            if (G.frontView(guideValue()) !== 'first') {
                 h = '<button type="button" class="lobby-start-enter" data-way="again">' +
                     escapeHtml(G.FRONT.again) + ' ' + LOBBY_ARROW + '</button>';
             }
@@ -3513,6 +3579,8 @@
             var G = window.GalleryGuide;
             var ways = document.getElementById('lobby-start-ways');
             if (ways) ways.innerHTML = startWaysHtml();
+            var top = document.getElementById('lobby-show-ways');
+            if (top) { top.innerHTML = showWaysHtml(); top.hidden = !top.innerHTML; }
             var sw = document.getElementById('lobby-tutorial');
             var line = document.getElementById('lobby-tutorial-line');
             var box = document.getElementById('lobby-tutorial-box');
@@ -3593,13 +3661,15 @@
         // Tony's design A3 (Dec 9) and his approval of the words, Dec 11,
         // with his changes. Top to bottom: the name with About; the two
         // served lines and "Also here"; the line about Paloma, moved up;
-        // the ways in (GalleryGuide.FRONT: "Show me around" and its note
-        // on a first visit, "Explore the solar system" and the Tutorial
-        // row on a return; "Everything in the orrery" for both); "What to
-        // expect inside"; the lineup of worlds; the comets and the
-        // spacecraft; Sources; More to explore; the guest book. Featured
-        // left the lobby (brief point 4): each card is in its own hall,
-        // and the flag still puts it first on its door's page.
+        // on a first visit "Show me around" and its note; "Happening now"
+        // and its cards (L-615, gallery/front_cards.js); the lineup's
+        // title, "What to expect inside", then the worlds; the comets and
+        // the spacecraft; the ways in ("Explore the solar system" on any
+        // visit but the first, "Everything in the orrery" on all) and the
+        // Tutorial row; Sources; More to explore; the guest book. (This
+        // order: Tony, Dec 27, 2026, L-615.) Featured left the lobby
+        // (brief point 4): each card is in its own hall, and the flag
+        // still puts it first on its door's page.
         // Every word but the buttons' is served from gallery_config.json:
         // its "lobby" block, and each world's line its Solar System room's
         // "sentence", with its "source" (provenance-discipline: a claim a
@@ -3786,6 +3856,7 @@
             var B = lobbyBlock();
             if (!B) return '';
             var h = '<h2 class="lobby-lineup-title">' + escapeHtml(B.lineup_title || '') + '</h2>';
+            h += lobbyExpectHtml();
             if (B.lineup_note) h += '<div class="lobby-lineup-note">' + escapeHtml(B.lineup_note) + '</div>';
             h += '<nav class="lobby-lineup" aria-label="' + escapeHtml(B.lineup_title || '') + '">';
             var inKuiper = false;
@@ -3847,6 +3918,14 @@
             return h + '</section>';
         }
 
+        // "Happening now" (L-615): the cards that show today, or nothing.
+        function lobbyNowHtml(cards) {
+            var F = window.FrontCards;
+            if (!F) return '';
+            var B = lobbyBlock();
+            return F.html(cards, F.dayOf(new Date()), (B && B.now_title) || 'Happening now', escapeHtml);
+        }
+
         function renderLobby() {
             var B = lobbyBlock();
             var cfgSentence = (window.__galleryConfig && window.__galleryConfig.sentence) || '';
@@ -3870,12 +3949,18 @@
             var cfgNote = (window.__galleryConfig && window.__galleryConfig.name_note) || '';
             if (cfgNote) html += '<div class="welcome-note lobby-note">' + escapeHtml(cfgNote) + '</div>';
 
-            html += lobbyExpectHtml();
+            // A first visit's way in, at the top, alone (L-615; Tony, Dec
+            // 27); hidden on any other visit.
+            var showWays = showWaysHtml();
+            html += '<div class="lobby-ways lobby-ways-top" id="lobby-show-ways"' + (showWays ? '' : ' hidden') + '>' +
+                    showWays + '</div>';
+            html += lobbyNowHtml(vizs);
             html += '<div class="lobby-lineup-box" id="lobby-lineup">' + lobbyLineupHtml() + '</div>';
             // The ways in (L-527; A3), drawn from the one setting, under the
             // Spacecraft line and above Sources for every visitor (L-578
             // push 5, R5, Tony's option A of Dec 12, 10:46), and the
             // Tutorial row under them, for a returning visitor only (A3).
+            // The guide's last card lands a visitor here (startLand).
             html += '<div class="lobby-ways lobby-ways-low" id="lobby-start-ways">' + startWaysHtml() + '</div>';
             html += tutorialHtml();
             html += '<div class="lobby-sources-box">' + lobbySourcesHtml() + '</div>';
@@ -3938,12 +4023,24 @@
                     showRoom(this.getAttribute('data-door'), true);
                 });
             }
-            // The ways in: one handler on the block (L-527).
-            var ways = document.getElementById('lobby-start-ways');
-            if (ways) {
+            // The ways in: one handler on each block (L-527; L-615).
+            ['lobby-show-ways', 'lobby-start-ways'].forEach(function (id) {
+                var ways = document.getElementById(id);
+                if (!ways) return;
                 ways.addEventListener('click', function (ev) {
                     var way = ev.target && ev.target.closest ? ev.target.closest('[data-way]') : null;
                     if (way) startGo(way.getAttribute('data-way'));
+                });
+            });
+            // "Happening now": a card opens as any card does (openCard), so
+            // Back comes back here; a tap asking for a new tab is the
+            // browser's own.
+            var nowCards = welcomeState.querySelectorAll('.lobby-now-card');
+            for (var nc = 0; nc < nowCards.length; nc++) {
+                nowCards[nc].addEventListener('click', function (ev) {
+                    if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+                    ev.preventDefault();
+                    openCard(this.getAttribute('data-viz-id'));
                 });
             }
             // A lineup row is a plain link; Back from the room comes back

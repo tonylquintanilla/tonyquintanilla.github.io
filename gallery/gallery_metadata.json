@@ -354,7 +354,7 @@
       "shape": "9:16",
       "files": {},
       "live": "interactive.html?encounter=bepicolombo-mercury-2026",
-      "featured": false,
+      "featured": true,
       "encounter": {
         "id": "bepicolombo-mercury-2026",
         "package": "data/encounters/bepicolombo_mercury_2026.json",
@@ -380,7 +380,12 @@
       ],
       "converted": "2026-12-26 14:00",
       "size_kb": {},
-      "drawer_row": "mercury"
+      "drawer_row": "mercury",
+      "front_page": true,
+      "front_until": "2027-04-30",
+      "front_line": "Watch two spacecraft reach Mercury together, October to December 2026.",
+      "picture": "gallery/pictures/bepicolombo_arrival.jpg",
+      "picture_alt": "BepiColombo on its path at Mercury. The large blue sphere is not the planet: it is Mercury's Hill sphere, whose edge is about where Mercury's gravitational hold on a craft ends. The planet is the small ball at its center, labeled not to scale. The orange dots are Mercury's sodium tail."
     },
     {
       "id": "encounter_escapade_earth_2026",
@@ -2552,7 +2557,10 @@
         "NOAA Climate Prediction Center"
       ],
       "converted": "2026-11-17 12:00",
-      "size_kb": {}
+      "size_kb": {},
+      "front_page": true,
+      "front_until": "2027-02-28",
+      "front_line": "What NOAA has recorded since 1950, and what it expects next."
     },
     {
       "id": "st_louis_1954_teaser_gallery",
@@ -2660,6 +2668,6 @@
       "drawer_row": "earth"
     }
   ],
-  "last_updated": "2026-12-26 14:00",
+  "last_updated": "2026-12-28 10:34",
   "total_count": 140
 }

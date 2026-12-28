@@ -61,6 +61,8 @@
 // words approved Dec 19, 14:06; the page's wiring for a card's row named
 // by its address key, a card kept clear of an open box, and the list
 // opened during a card landing on its row.
+// Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615): Show
+// me around is drawn by showWaysHtml, in its own block at the top.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -480,9 +482,11 @@ function frontFails(front, cfg, meta) {
   const fn = (name) => bodyOf(front, name);
   const need = [
     ["loads the file", '<script src="gallery/first_guide.js"></script>', ""],
-    ["the start card asks the file what to offer", "G.frontView(guideValue()) === 'first'", "startWaysHtml"],
-    ["a first visit: Show me around", "escapeHtml(G.FRONT.show)", "startWaysHtml"],
-    ["a first visit: the tour's note", "escapeHtml(G.FRONT.showNote)", "startWaysHtml"],
+    ["the top block asks the file what to offer", "G.frontView(guideValue()) !== 'first'", "showWaysHtml"],
+    ["and so does the bottom one", "G.frontView(guideValue()) !== 'first'", "startWaysHtml"],
+    ["a first visit: Show me around", "escapeHtml(G.FRONT.show)", "showWaysHtml"],
+    ["a first visit: the tour's note", "escapeHtml(G.FRONT.showNote)", "showWaysHtml"],
+    ["the top block drawn from the setting", "top.innerHTML = showWaysHtml();", "guideViewsRefresh"],
     ["both visits: Everything in the orrery", "escapeHtml(G.FRONT.all)", "startWaysHtml"],
     ["and its line", "escapeHtml(G.FRONT.allNote)", "startWaysHtml"],
     ["the Tutorial row hidden on a first visit", "box.hidden = G.frontView(guideValue()) === 'first';", "guideViewsRefresh"],
@@ -508,17 +512,17 @@ function frontFails(front, cfg, meta) {
     if (!where) { f.push("the front page: function " + n[2] + " not found"); return; }
     if (where.indexOf(n[1]) < 0) { f.push("the front page: " + n[0] + " (" + n[1] + (n[2] ? ", in " + n[2] : "") + ") not found"); }
   });
-  // The order since L-578 push 5 (R5, Tony's option A of Dec 12, 10:46):
-  // the line about Paloma, "What to expect inside", the lineup down to the
-  // Spacecraft line, the ways in, the Tutorial row, then Sources; no
-  // Featured on the lobby. (A3's order, until push 5: the ways in under
-  // the line about Paloma, above What to expect inside.)
+  // The order since L-615 (Tony, Dec 27, 2026): the line about Paloma, a
+  // first visit's Show me around, the lineup ("What to expect inside" is
+  // drawn within it) down to the Spacecraft line, the ways in, the Tutorial
+  // row, then Sources; no Featured on the lobby. The page as drawn, part by
+  // part, is smoke_front_page.js's.
   const lobby = fn("renderLobby");
-  const a = lobby.indexOf("var cfgNote"), d = lobby.indexOf("html += lobbyExpectHtml();"),
+  const a = lobby.indexOf("var cfgNote"), d = lobby.indexOf("showWaysHtml()"),
         l = lobby.indexOf("lobbyLineupHtml()"), b = lobby.indexOf("startWaysHtml()"),
         c = lobby.indexOf("html += tutorialHtml();"), e = lobby.indexOf("lobbySourcesHtml()");
   if (!(a >= 0 && d > a && l > d && b > l && c > b && e > c)) {
-    f.push("the front page: not the line about Paloma, What to expect inside, the lineup, the ways in, the Tutorial row, then Sources");
+    f.push("the front page: not the line about Paloma, Show me around, the lineup, the ways in, the Tutorial row, then Sources");
   }
   if (lobby.indexOf("Featured") >= 0 && lobby.indexOf("lobby-heading\">Featured") >= 0) {
     f.push("the front page: Featured is back on the lobby");
@@ -646,8 +650,8 @@ const frontPlants = [
                       "            html += tutorialHtml();\n            html += '<div class=\"lobby-ways lobby-ways-low\"")],
   ["the ways in above the lineup, as before push 5",
    FRONT_PAGE.replace("            html += '<div class=\"lobby-ways lobby-ways-low\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n", "")
-             .replace("            html += lobbyExpectHtml();\n",
-                      "            html += '<div class=\"lobby-ways\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n            html += lobbyExpectHtml();\n")],
+             .replace("            html += lobbyNowHtml(vizs);\n",
+                      "            html += '<div class=\"lobby-ways\" id=\"lobby-start-ways\">' + startWaysHtml() + '</div>';\n            html += lobbyNowHtml(vizs);\n")],
   ["the page not drawn again from Back", FRONT_PAGE.replace("window.addEventListener('pageshow', guideViewsRefresh);", "")],
   // L-595.
   ["no landing on a page the browser kept", FRONT_PAGE.replace("if (ev.persisted && startAsk()) startLand();", "")],
@@ -732,7 +736,7 @@ const ff = frontFails(FRONT_PAGE, CFG, META);
 failures.push.apply(failures, ff);
 if (!ff.length) {
   console.log("The front page: the two served lines, \"" + SERVED.title + "\" and its sentence, the ways in (" +
-              FRONT.show + " and its note, or " + FRONT.again + " and the Tutorial row; " + FRONT.all + " for both), A3's order, wired to the file.");
+              FRONT.show + " and its note, or " + FRONT.again + " and the Tutorial row; " + FRONT.all + " for both), wired to the file.");
 }
 
 if (failures.length) {
