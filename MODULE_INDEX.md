@@ -10,9 +10,9 @@ way the old hand-maintained MODULE_INDEX.md did. This is the light,
 human-browsable view; `MODULE_ATLAS.md` is the deep reference
 (functions, dependencies, consumers) meant for AI-assisted queries.
 
-**Total Python Files:** 69  
-**Total Lines of Code (non-blank):** 44,865  
-**Total Public Functions/Classes:** 784
+**Total Python Files:** 71  
+**Total Lines of Code (non-blank):** 45,904  
+**Total Public Functions/Classes:** 838
 
 ## Classification Coverage
 
@@ -121,7 +121,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `gallery_cleanup.py` | Remove orphan gallery files not in gallery_metadata.json. (184 lines) |
 | `gallery_editor.py` | Gallery Editor for Paloma's Orrery -- schema version 2 (L-287). (2,133 lines) |
 | `gallery_json_fixer.py` | Gallery JSON Fixer - Update older gallery JSON files for current viewer. (485 lines) |
-| `gallery_maintenance_run.py` | One pass over the gallery's generators and checkers. (2,148 lines) |
+| `gallery_maintenance_run.py` | One pass over the gallery's generators and checkers. (2,160 lines) |
 | `gallery_studio.py` | Gallery Studio - Interactive HTML Export Tool for Paloma's Orrery (5,545 lines) |
 | `guestbook_updater.py` | - look after the lobby's guest book (L-281). (555 lines) |
 | `inspect_staging.py` | - read the results of a gallery_cache_builder.py dry-run and print a plain-language summary (real dates, TP values, point counts), so you can check them without opening the raw JSON files by hand. (131 lines) |
@@ -129,10 +129,11 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `link_card.py` | - a LINK CARD: a card that is only a link to another website, made by the gallery editor's New Link Card window (L-540). (159 lines) |
 | `mirror_constants.py` | - write the orrery's exported numbers into data/objects_config.json, and name every link it cannot serve yet. (808 lines) |
 | `mirror_objects.py` | - write each served object's identity, description and NASA link into data/objects_config.json from the orrery's objects export, and name every difference it finds. (755 lines) |
-| `module_atlas.py` | Codebase encyclopedia generator for Paloma's Orrery (851 lines) |
-| `pull_constants_export.py` | - copy the orrery's constants export into the gallery, and record the SHA it came from. (205 lines) |
-| `pull_drawings.py` | - copy the orrery's stored drawings into the gallery, and record the SHA they came from. (205 lines) |
-| `pull_objects_export.py` | - copy the orrery's objects export into the gallery, and record the SHA it came from. (105 lines) |
+| `module_atlas.py` | Codebase encyclopedia generator for Paloma's Orrery (853 lines) |
+| `night_push.py` | Push the night's one commit to main, and when another push got there first, replay it on top or yield to that push. (222 lines) |
+| `pull_constants_export.py` | - copy the orrery's constants export into the gallery, and record the SHA it came from. (247 lines) |
+| `pull_drawings.py` | - copy the orrery's stored drawings into the gallery, and record the SHA they came from. (211 lines) |
+| `pull_objects_export.py` | - copy the orrery's objects export into the gallery, and record the SHA it came from. (111 lines) |
 | `scene_card.py` | - a SCENE: a shared link from the Solar System room kept as a card, made by the gallery editor's New Scene window (L-519, Featured's rethink). (337 lines) |
 | `serve_gallery.py` | - serve this repo over http://localhost and open the assembler dev page in a browser. (107 lines) |
 | `surface_words.py` | - carry the planets', Earth's and the Sun's surfaces' words from the orrery to the website, and keep the record the website's check reads (L-558, the folds after Mars: the second pass's first build, seven planets' surfaces). (725 lines) |
@@ -145,7 +146,8 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `test_guestbook_updater.py` | - the guest book updater, checked offline (L-281). (315 lines) |
 | `test_link_card.py` | - checks tools/link_card.py, the logic behind the gallery editor's New Link Card window (L-540), without opening the window. (145 lines) |
 | `test_mirror_objects.py` | - tools/mirror_objects.py does what it says, on fixtures where each refusal and each kind of write must happen, and then on the real config. (781 lines) |
-| `test_pull_failures.py` | - a pull that cannot fetch fails by name, writes nothing, and the mirror after it does not run; and proof that this check can fail. (355 lines) |
+| `test_night_push.py` | A night whose push is refused replays its commit, yields or ends red, as night_push.py says it does; and proof that this check can fail. (580 lines) |
+| `test_pull_failures.py` | - a pull that cannot fetch fails by name, writes nothing, and the mirror after it does not run; and proof that this check can fail. (524 lines) |
 | `test_scene_card.py` | - checks tools/scene_card.py, the logic behind the gallery editor's New Scene window (L-519, Featured's rethink), without opening the window. (213 lines) |
 | `test_served_list.py` | - the live check's positions files come from the website's config, a body that crosses e = 1 changes the list by itself, and proof that the live check can fail. (249 lines) |
 

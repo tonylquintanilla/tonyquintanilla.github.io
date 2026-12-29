@@ -37,6 +37,18 @@ WHEN THE NETWORK IS DOWN
     config from the old export: measured in a sandbox that could not
     reach GitHub, 36 fields written backwards (L-388).
 
+A PASSING FAULT IS TRIED AGAIN (L-485, December 28, 2026)
+
+    Night 156 of the website went red in 5 seconds because
+    raw.githubusercontent.com answered HTTP 503 once, for one drawing.
+    So fetch(), which all three pulls ask through, tries again when the
+    answer is a fault of the moment: HTTP 500 to 599, HTTP 429 (too many
+    requests), or no answer in time. Up to three more tries, after 5, 15
+    and 45 seconds, each printed. Anything else -- a 404, a refusal, no
+    such address -- fails at once, since asking again would not mend it.
+    After the last try the pull fails by name, as below, with nothing
+    written.
+
 THE SCHEMA IT NEEDS
 
     Schema 7 or later (L-421 part 3, 2026-10-16): the export that carries
@@ -81,11 +93,14 @@ Module updated: October 31, 2026 with Anthropic's Claude Opus 5.5
 (L-485, the gallery half: fetch() asks GitHub's REST interface with the
 run's GITHUB_TOKEN where the environment carries one, and a refusal
 prints GitHub's own words.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+(L-485: fetch() tries a passing fault again, up to three times.)
 """
 
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -94,6 +109,7 @@ ORRERY_BRANCH = "main"
 EXPORT = os.path.join("data", "constants_export.json")
 SHA_FILE = os.path.join("data", "constants_export.sha")
 TIMEOUT_SECONDS = 20
+RETRY_WAITS = (5, 15, 45)       # seconds before each further try
 SCHEMA_WANTED = 7
 
 
@@ -140,18 +156,52 @@ def http_refusal(exc, url):
     return words
 
 
+def pause(seconds):
+    """The wait between tries. The test puts a stand-in here."""
+    time.sleep(seconds)
+
+
+def passing_fault(status, exc):
+    """True when asking again may mend it: 5xx, 429, or a timeout."""
+    if status is not None:
+        return status == 429 or 500 <= status <= 599
+    return isinstance(exc, TimeoutError) or isinstance(
+        getattr(exc, "reason", None), TimeoutError)
+
+
 def fetch(url):
-    """(status, body, error). status is None when unreachable; error is
+    """(status, body, error), a passing fault tried again (see A PASSING
+    FAULT IS TRIED AGAIN). status is None when unreachable; error is
     GitHub's own words when it refused (L-485)."""
+    tries = len(RETRY_WAITS) + 1
+    for number in range(1, tries + 1):
+        status, body, error, passing = fetch_once(url)
+        if number > 1:
+            print("PULL RETRY: try %d of %d: %s"
+                  % (number, tries, "answered" if status == 200 else error))
+        if not passing:
+            return status, body, error
+        if number < tries:
+            wait = RETRY_WAITS[number - 1]
+            print("PULL RETRY: %s gave a passing fault (%s); asking again "
+                  "in %d seconds" % (url, error, wait), flush=True)
+            pause(wait)
+    return status, body, "%s, on each of %d tries" % (error, tries)
+
+
+def fetch_once(url):
+    """One question: (status, body, error, whether the fault is a passing
+    one)."""
     request = urllib.request.Request(url, headers=request_headers(url))
     try:
         with urllib.request.urlopen(request,
                                     timeout=TIMEOUT_SECONDS) as response:
-            return response.getcode(), response.read(), None
+            return response.getcode(), response.read(), None, False
     except urllib.error.HTTPError as exc:
-        return exc.code, b"", http_refusal(exc, url)
+        return (exc.code, b"", http_refusal(exc, url),
+                passing_fault(exc.code, exc))
     except Exception as exc:                  # network, DNS, TLS, proxy
-        return None, b"", str(exc)
+        return None, b"", str(exc), passing_fault(None, exc)
 
 
 def main():

@@ -44,6 +44,10 @@ WHAT IT REFUSES
 
 WHEN THE NETWORK IS DOWN
 
+    A passing fault (HTTP 5xx, 429 or a timeout) is tried again up to
+    three times first, by the shared fetch (pull_constants_export.py, A
+    PASSING FAULT IS TRIED AGAIN; L-485).
+
     It FAILS, by name: one line starting "FAIL:" that says what it could
     not fetch, from which address, and why. It writes nothing for any
     drawing, leaves the previous pull exactly as it is, and exits 1
@@ -70,6 +74,9 @@ zodiacal dust cloud is in AU, like the Hills cloud.)
 Module updated: October 29, 2026 with Anthropic's Claude Opus 5.5
 (L-503: a drawing named on a room's row is pulled too, so the main belt's
 cloud, the Solar System room's row, joins by being named there.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+(L-485: a passing fault is tried again, in the shared
+fetch; nothing here changed but these words.)
 """
 
 import json

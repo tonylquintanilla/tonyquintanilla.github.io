@@ -57,6 +57,23 @@ THE RUN'S TOKEN (L-485, October 31, 2026)
     more planted faults: a pull that never sends it, and one that sends
     it to every address.
 
+A PASSING FAULT IS TRIED AGAIN (L-485, December 28, 2026)
+
+    Night 156 went red because one drawing's address answered HTTP 503
+    once. The pulls now try a 5xx, a 429 or a timeout again, up to three
+    times, after 5, 15 and 45 seconds. Here the network itself
+    (urllib.request.urlopen) is replaced by made-up answers and the wait
+    by one that only notes its seconds, so nothing is asked and nobody
+    waits. Each pull is run whole: one 503 on its file, then the file (it
+    must finish, having waited 5 seconds once, and print the try); 503
+    every time (four questions, 5, 15 and 45 seconds waited, FAIL naming
+    the address, nothing written); 404 (one question, no wait, FAIL).
+    The shared fetch is then asked alone about each other kind of answer
+    (RETRY_KINDS). Five more planted faults: a fetch that never tries
+    again, one that tries a 404 again, one that waits the wrong times,
+    one that says nothing of its tries, and one that takes a timeout for
+    a refusal.
+
 Role: devtool
 Domain: gallery
 
@@ -64,6 +81,8 @@ Module created: October 15, 2026 with Anthropic's Claude Opus 5.5 (L-446,
 with L-388).
 Module updated: October 31, 2026 with Anthropic's Claude Opus 5.5 (L-485,
 the gallery half: the run's token, and two planted faults.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6 (L-485:
+a passing fault is tried again, and five planted faults.)
 """
 
 import contextlib
@@ -75,6 +94,8 @@ import shutil
 import stat
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -240,6 +261,167 @@ def header_problems(headers_of):
     return problems
 
 
+# ---- a passing fault is tried again (L-485, 2026-12-28) ----------------
+
+def refusal(code):
+    return lambda url: urllib.error.HTTPError(url, code, "planted", {},
+                                              io.BytesIO(b""))
+
+
+# (what the network does, once; whether it is a passing fault)
+RETRY_KINDS = [
+    ("HTTP 500", refusal(500), True), ("HTTP 502", refusal(502), True),
+    ("HTTP 503", refusal(503), True), ("HTTP 599", refusal(599), True),
+    ("HTTP 429", refusal(429), True),
+    ("a timeout while connecting",
+     lambda url: urllib.error.URLError(TimeoutError("planted: timed out")),
+     True),
+    ("a timeout while reading",
+     lambda url: TimeoutError("planted: timed out"), True),
+    ("HTTP 404", refusal(404), False), ("HTTP 403", refusal(403), False),
+    ("HTTP 401", refusal(401), False),
+    ("no such address",
+     lambda url: urllib.error.URLError(OSError("planted: no such host")),
+     False),
+    ("a connection refused",
+     lambda url: urllib.error.URLError(
+         ConnectionRefusedError("planted: refused")), False),
+]
+WAITS = [5, 15, 45]
+
+
+class Answer(io.BytesIO):
+    def getcode(self):
+        return 200
+
+
+class Network:
+    """Made-up answers in place of the network, and a wait that waits for
+    nothing. The first `times` questions about an address holding `where`
+    fail in the way `fault` makes; the rest get the tree's own files."""
+
+    def __init__(self, tree, home, fault, times, where=""):
+        self.tree, self.home, self.fault = tree, home, fault
+        self.times, self.where = times, where
+        self.asked, self.waited = [], []
+
+    def open(self, request, timeout=None):
+        url = request.full_url
+        if self.where in url:
+            self.asked.append(url)
+            if len(self.asked) <= self.times:
+                raise self.fault(url)
+        if "api.github.com" in url:
+            return Answer(HEAD_JSON)
+        rel = url.split("/", 6)[6]           # after the commit
+        with open(os.path.join(self.tree, *rel.split("/")), "rb") as handle:
+            return Answer(handle.read())
+
+    def __enter__(self):
+        self.saved = urllib.request.urlopen, self.home["pause"]
+        urllib.request.urlopen = self.open
+        self.home["pause"] = self.waited.append
+        return self
+
+    def __exit__(self, *_exc):
+        urllib.request.urlopen, self.home["pause"] = self.saved
+
+
+def count_problems(net, asked, waited, text):
+    """How often it asked, how long it waited, and what it printed."""
+    problems = []
+    if len(net.asked) != asked:
+        problems.append("it asked %d time(s), not %d" % (len(net.asked), asked))
+    if net.waited != waited:
+        problems.append("it waited %s seconds, not %s" % (net.waited, waited))
+    for n, wait in enumerate(waited):
+        if "asking again in %d seconds" % wait not in text:
+            problems.append("it did not print the wait of %d seconds" % wait)
+        if "try %d of 4" % (n + 2) not in text:
+            problems.append("it did not print try %d" % (n + 2))
+    if not waited and "PULL RETRY" in text:
+        problems.append("it printed a try it should not make")
+    return problems
+
+
+def retry_pull_problems(tree, module):
+    """One pull, run whole, through one 503, then 503 every time, then a
+    404, on its file. A dict: what was tried -> what is wrong."""
+    home = module.fetch.__globals__
+    one = ("main_belt.json" if hasattr(module, "named_drawings")
+           else os.path.basename(module.EXPORT))
+    out = {}
+    with Network(tree, home, refusal(503), 1, one) as net:
+        code, text = run_main(module.main)
+    out["one 503, then its file"] = count_problems(net, 2, [5], text) + (
+        [] if code == 0 and "FAIL:" not in text
+        else ["it exited %r: %r" % (code, text[-200:])])
+    for label, fault, asked, waited in (
+            ("503 every time", refusal(503), 4, WAITS),
+            ("404", refusal(404), 1, [])):
+        with Network(tree, home, fault, 99, one) as net:
+            said = []
+
+            def main():
+                code, text = run_main(module.main)
+                said.append(text)
+                print(text)
+                return code
+            problems = pull_problems(tree, main, None)
+        text = "".join(said)
+        if one not in text.split("FAIL:")[-1]:
+            problems.append("its FAIL line does not name %s" % one)
+        out[label] = problems + count_problems(net, asked, waited, text)
+    return out
+
+
+def retry_kind_problems(tree, module):
+    """The shared fetch, asked about each kind of answer: the fault once,
+    then every time."""
+    problems = []
+    url = "https://raw.githubusercontent.com/o/r/0123/data/objects_config.json"
+    for label, fault, passing in RETRY_KINDS:
+        for times in (1, 99):
+            waited = [] if not passing else WAITS[:1] if times == 1 else WAITS
+            said = io.StringIO()
+            with Network(tree, module.fetch.__globals__, fault, times) as net:
+                with contextlib.redirect_stdout(said):
+                    status, _body, error = module.fetch(url)
+            found = count_problems(net, len(waited) + 1, waited,
+                                   said.getvalue())
+            good = passing and times == 1
+            if good != (status == 200) or good != (error is None):
+                found.append("it gave status %r, error %r" % (status, error))
+            problems += ["%s, %s: %s" % (label, "once" if times == 1 else
+                                         "every time", p) for p in found]
+    return problems
+
+
+def planted_retries(tree):
+    """Five faults in the shared fetch, each caught by its own words."""
+    out = []
+    for label, name, value, word in (
+            ("a fetch that never tries again", "RETRY_WAITS", (),
+             "HTTP 503, once: it asked 1 time(s), not 2"),
+            ("a fetch that tries a 404 again", "passing_fault",
+             lambda status, exc: True,
+             "HTTP 404, once: it asked 2 time(s), not 1"),
+            ("a fetch that waits the wrong times", "RETRY_WAITS", (5, 5, 5),
+             "HTTP 503, every time: it waited [5, 5, 5]"),
+            ("a fetch that says nothing of its tries", "print",
+             lambda *a, **k: None,
+             "HTTP 503, once: it did not print try 2"),
+            ("a fetch that takes a timeout for a refusal", "passing_fault",
+             lambda status, exc: status is not None and (
+                 status == 429 or status >= 500),
+             "a timeout while reading, once: it asked 1 time(s), not 2")):
+        module = load(tree, "pull_constants_export")
+        setattr(module, name, value)
+        found = retry_kind_problems(tree, module)
+        out.append((label, any(p.startswith(word) for p in found)))
+    return out
+
+
 def fake_tool(fail):
     """A run_tool stand-in. Records what ran; fails the labels' scripts
     named in `fail`."""
@@ -371,7 +553,7 @@ def planted(tree, gmr):
                 bool(header_problems(never))))
     out.append(("a pull that sends the token to every address",
                 bool(header_problems(everywhere))))
-    return out
+    return out + planted_retries(tree)
 
 
 def main():
@@ -383,7 +565,8 @@ def main():
     try:
         gmr = load_runner()
         print("Planted faults, each of which must be caught:")
-        for label, caught in planted(tree, gmr):
+        faults = planted(tree, gmr)
+        for label, caught in faults:
             print("  %s   %s" % ("ok  " if caught else "FAIL", label))
             if not caught:
                 failures += 1
@@ -395,13 +578,22 @@ def main():
         results.append(("the run's token, to GitHub's interface only",
                         header_problems(
                             load(tree, "pull_constants_export").request_headers)))
+        for name in PULLS:
+            tried = retry_pull_problems(tree, load(tree, name))
+            for label, problems in tried.items():
+                results.append(("%s, %s" % (name, label), problems))
+        results.append(("the shared fetch, %d kinds of answer: %s"
+                        % (len(RETRY_KINDS),
+                           ", ".join(k[0] for k in RETRY_KINDS)),
+                        retry_kind_problems(
+                            tree, load(tree, "pull_constants_export"))))
         for label, problems in results:
             print("  %s   %s" % ("ok  " if not problems else "FAIL", label))
             for problem in problems:
                 print("         %s" % problem)
             if problems:
                 failures += 1
-        total = len(results) + 5
+        total = len(results) + len(faults)
     finally:
         remove_tree(tree)
     print("")
@@ -410,8 +602,9 @@ def main():
         return 1
     print("PULL FAILURES: all %d checks passed (3 pulls x 3 ways to fail, "
           "the run after a failed pull, the run's token to GitHub's "
-          "interface only, and 5 planted faults caught)"
-          % total)
+          "interface only, 3 pulls x 3 faults of the moment or not, the "
+          "shared fetch over %d kinds of answer, and %d planted faults "
+          "caught)" % (total, len(RETRY_KINDS), len(faults)))
     return 0
 
 

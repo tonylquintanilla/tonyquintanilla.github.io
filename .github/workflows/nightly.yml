@@ -44,6 +44,9 @@
 # walks in the website's maintenance run: the step that installs their
 # library, allowed to fail, and its outcome handed to the night; Tony's
 # ruling B of Nov 26.)
+# Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-485: a push
+# that GitHub refuses because Tony's got there first is tried again, by
+# tools/night_push.py, or yields to his).
 
 name: Nightly run
 
@@ -201,8 +204,14 @@ jobs:
             set -- "$@" -m "$heldlines"
           fi
           git commit "$@"
-          git push
-          echo "NIGHT COMMIT: pushed $(git rev-parse HEAD): $count files ($named + $served under data/solar-system/)"
+          # L-485 (Tony, 2026-12-28): when a push of Tony's reached main
+          # while the night ran, GitHub refuses the night's. The script
+          # then replays this commit on top of his, at most three times;
+          # or, if his push carried one of these same files or anything
+          # else under data/, yields to it, green, and pushes nothing: the
+          # served cache is one build, kept whole or not at all. Its lines
+          # below say which.
+          python tools/night_push.py --also data/ --what "$count files ($named + $served under data/solar-system/)"
 
       # The keep-alive (L-490, the legacy list), as the orrery's. GitHub's
       # documentation: "In a public repository, scheduled workflows are

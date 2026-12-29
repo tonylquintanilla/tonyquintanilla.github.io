@@ -366,6 +366,11 @@ Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
 documentation/smoke_front_page.js, and "Front page editor",
 tools/test_front_page_card.py; the live check also fetches
 gallery/front_cards.js and the front page cards' pictures.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+(L-485): the row "Night push", tools/test_night_push.py, after "Pull
+failures": what the night does when its push is refused. "Pull failures"
+now also tests that a passing fault is tried again; its wiring is
+unchanged.)
 """
 
 import hashlib
@@ -597,6 +602,14 @@ OFFLINE_CHECKERS = [
     # exercises those branches every day.
     ("Pull failures", "python",
      ["tools/test_pull_failures.py"], ".", "PULL FAILURES:", False),
+
+    # L-485 (2026-12-28): a night whose push is refused replays its
+    # commit, yields or ends red (tools/night_push.py). Real git, on
+    # throwaway repositories, never GitHub, with a shallow clone for the
+    # night as the workflow's is; every fault planted first, each caught
+    # by name. The orrery's run holds the two repositories' copies equal.
+    ("Night push", "python",
+     ["tools/test_night_push.py"], ".", "NIGHT PUSH TEST:", False),
 
     # L-395 (2026-10-10), moved by L-431 build 3 (2026-10-14): JPL is
     # asked by the ORRERY now, in its maintenance run, and the export

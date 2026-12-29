@@ -721,6 +721,15 @@ gating) runs each pull with its network replaced by one that fails,
 three ways, so these branches are tested every day and not only on the
 day the network is down.
 
+A PASSING FAULT IS TRIED AGAIN FIRST (L-485; Tony, 2026-12-28). Night 156
+went red in 5 seconds because raw.githubusercontent.com answered HTTP 503
+once, for `data/drawings/main_belt.json`. The three pulls ask through one
+`fetch` (`tools/pull_constants_export.py`), and it asks again on a 5xx, a
+429 or a timeout: up to three more tries, after 5, 15 and 45 seconds
+(`RETRY_WAITS`), each printed as a "PULL RETRY:" line. A 404 or any other
+refusal fails at once, as above. "Pull failures" tests both, with made-up
+answers and no waiting.
+
 A BODY THE WEBSITE DOES NOT HOLD YET IS NAMED, NOT RED (L-558; Tony,
 2026-12-01, 20:26: "yes"). A key in the orrery's export with no object
 of that slug in `data/objects_config.json` is no longer one of the
@@ -760,6 +769,22 @@ two notes: removed and named; dropping its description, or an
 asteroid's `end_note`: refused; three planted mirrors caught) and
 `daily_run.py --check` (two title fixtures, the mirror's line read back,
 a planted title that leaves it out).
+
+A PUSH OF TONY'S WHILE THE NIGHT RUNS (L-485; Tony, 2026-12-28). GitHub
+then refuses the night's push, and until that day a clean night went red
+(run 155, December 28). The workflow's commit step now ends by calling
+`tools/night_push.py`. On that refusal it fetches main and names every
+file that arrived. If one is a file the night's commit changes, or lies
+under `data/`, the night YIELDS: it pushes nothing, names those files,
+says "NIGHT COMMIT: YIELDED to a push that carried the same data" and
+ends green, since the served cache is one build, kept whole or not at
+all. Otherwise it puts the night's one commit on top and pushes again, at
+most three times. Three refused tries, or any other failure, end red with
+git's own words. It never forces a push, and does nothing off GitHub's
+computers. The orrery's night does the same with its own copy, held equal
+by the orrery's run; there only the night's own files make it yield.
+"Night push" (`tools/test_night_push.py`, gating) runs it on throwaway
+repositories.
 
 A PULL THAT DOES NOT MATCH THE PUSH IS A FAILED PULL (L-461; Tony,
 2026-10-25: "stop. confirmed."). After the pulls, `daily_run.py`

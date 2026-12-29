@@ -24,6 +24,10 @@ RUN COMMAND
 
 WHEN THE NETWORK IS DOWN, OR THE ORRERY HAS NO EXPORT
 
+    A passing fault (HTTP 5xx, 429 or a timeout) is tried again up to
+    three times first, by the shared fetch (pull_constants_export.py, A
+    PASSING FAULT IS TRIED AGAIN; L-485).
+
     It FAILS, by name: one line starting "FAIL:" that says what it could
     not fetch, from which address, and why. It writes nothing, leaves the
     previous pull exactly as it is, and exits 1 (L-388). The maintenance
@@ -39,6 +43,9 @@ Module created: October 1, 2026 with Anthropic's Claude Opus 5.5
 Module updated: October 15, 2026 with Anthropic's Claude Opus 5.5
 (L-446, with L-388: a pull that cannot fetch fails by name and exits 1,
 where it printed N-A and exited 0.)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+(L-485: a passing fault is tried again, in the shared
+fetch; nothing here changed but these words.)
 """
 
 import json
