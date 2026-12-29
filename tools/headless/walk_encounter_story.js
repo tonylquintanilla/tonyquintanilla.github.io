@@ -29,18 +29,28 @@
 //   4. THE PLAYER: 60 seconds at the start, with 40 and 90 to choose; it
 //      zooms in by itself until told not to; + and - and Home; Pause.
 //   5. THE BOXES: the orrery's words, a bullet to each sentence, and 19
-//      lines at the most.
+//      lines at the most. THE X (L-615): a finger that goes down on it and
+//      comes up a tenth of a second later closes the box, the story playing
+//      or paused, and it stays closed while the story goes on, until its own
+//      button opens it. The same press on a page whose X is made again with
+//      the words, as until December 28, 2026, must find the box still open.
 //   6. THE WORDS ON THE PICTURE, on a phone's screen of 390 by 664 with a
 //      camera like the page's: at every picture no name is on another, on
 //      the box or the buttons, or past the edge, and each of the four points
 //      reached and in sight has its name; with the Hill sphere's box open
 //      its three sizes are named. The same look at names not kept apart
-//      must find them on one another.
+//      must find them on one another. THE BALL (L-615): the Hill sphere is a
+//      shaded blue ball seen through, and until the first pass the line
+//      "This blue sphere is not the planet" stands just outside it at every
+//      picture, on no name and not on the craft; gone after the pass, and
+//      with the Hill sphere's box open. Planted: no line; a line on the craft.
 //   7. BACK leads to Mercury, open at the fold.
 //
 // Role: check. Domain: gallery.
 // Written December 26, 2026 with Anthropic's Claude Opus 5.6 (L-529);
 // part 6 the same day, on Tony's notes from his phone.
+// Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615): the X
+// is pressed and released, not clicked, in part 5; the ball, in part 6.
 
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -129,6 +139,50 @@ async function story(opts) {
     scripts: PLANTED ? { "gallery/encounter_story.js": PLANTED } : {}, ready: drawnParts }, opts || {}));
   for (let k = 0; k < 80 && !w.encStory; k++) { await sleep(25); }
   return w;
+}
+// A finger down on what is at the X's place and up on what is there 100 ms
+// later. A browser makes a click only when both are the same element, still
+// on the page; element.click() asks for neither, and passed on a dead X.
+async function pressX(w) {
+  const at = () => w.document.getElementById("enc-box-x"), say = (e, t) => e.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true }));
+  const down = at(); say(down, "pointerdown"); say(down, "mousedown");
+  await sleep(100);
+  const up = at() || w.document.body; say(up, "pointerup"); say(up, "mouseup");
+  if (up === down && down.isConnected) { say(up, "click"); }
+}
+// The line beside the ball at every picture before the first pass, and at a
+// few after it: what is wrong, or null.
+function ballCase(w) {
+  const S = w.encStory, d = w.document, n = S.scene.named, first = S.scene.points[0], t = d.getElementById("plotly-container")._fullData[n.hill];
+  let before = 0, after = 0;
+  for (let f = 0; f <= S.last && after < 10; f++) {
+    const i = S.frameIndex(f); S.draw(f);
+    const p = S.placed(), q = p.at.ball, say = "picture " + f + ": ";
+    if (i >= first) { after++; if (q) { return say + "still there after the first pass"; } continue; }
+    before++;
+    if (!q) { return say + "no line beside the ball"; }
+    // The names stand in the page's own frame, the places in the window's.
+    const at = v => { const e = S.screenOf(...v); return [e[0] - p.free.left, e[1] - p.free.top]; };
+    const c = at(S.scene.place(i)), m = at([0, 0, 0]);
+    if (c[0] > q.l - 4 && c[0] < q.r + 4 && c[1] > q.t - 4 && c[1] < q.b + 4) { return say + "on the craft"; }
+    if (Object.keys(p.at).some(k => k !== "ball" && !(p.at[k].l >= q.r || q.l >= p.at[k].r || p.at[k].t >= q.b || q.t >= p.at[k].b))) { return say + "on another name"; }
+    let r = 0; for (let k = 0; k < t.x.length; k++) { const e = at([t.x[k], t.y[k], t.z[k]]); r = Math.max(r, Math.hypot(e[0] - m[0], e[1] - m[1])); }
+    const off = Math.hypot(Math.max(q.l - m[0], 0, m[0] - q.r), Math.max(q.t - m[1], 0, m[1] - q.b)) - r;
+    if (off < -2 || off > 30) { return say + Math.round(off) + " px from the ball's edge"; }
+  }
+  const said = Array.from(d.querySelectorAll(".enc-lab")).filter(e => e.innerHTML.replace(/<br>/g, " ").replace(/<[^>]+>/g, "") === "This blue sphere is not the planet").length;
+  return said !== 1 ? "the line does not read as approved" : before < 100 || after < 10 ? "only " + before + " pictures looked at" : null;
+}
+// The craft's box open, the X pressed, the story playing or paused.
+async function xCase(w, playing) {
+  const S = w.encStory, $ = id => w.document.getElementById(id);
+  if (S.state.box !== "craft") { $("enc-n-craft").click(); }
+  S.draw(0); if (playing) { $("enc-story-play").click(); await sleep(120); }
+  const f0 = S.state.f; await pressX(w); const closed = S.state.box === null && !shown($("enc-box"));
+  await sleep(250); const still = S.state.box === null && !shown($("enc-box")), f1 = S.state.f, on = S.state.on;
+  if (on) { $("enc-story-play").click(); }
+  $("enc-n-craft").click();
+  return { closed: closed, still: still, went: playing ? on && f1 > f0 : !on && f1 === f0, again: S.state.box === "craft" && shown($("enc-box")), f: f0 + " to " + f1 };
 }
 const shown = e => e && e.style.display !== "none";
 const text = e => (e ? e.textContent : "").replace(/\s+/g, " ").trim();
@@ -284,6 +338,11 @@ async function main() {
     if (/at the edge/.test(w.EncounterStory.craftBoxHtml(pkg, words, S.frameIndex(f)))) { edges++; }
     if (km.length > 1 && km[0] === km[1]) { twice++; }
   }
+  for (const playing of [true, false]) {
+    const x = await xCase(w, playing);
+    want(x.closed && x.still && x.went && x.again, "the X pressed and released with the story " + (playing ? "playing" : "paused") +
+         " closes the box, which stays closed until its button opens it", "picture " + x.f);
+  }
   want(twice === 0 && edges > 3 && edges < 20, "at no picture does it print one distance twice", edges + " pictures at the edge");
 
   console.log(" 6. The words on the picture");
@@ -322,12 +381,18 @@ async function main() {
   want(seen.bare === 0, "every point reached and in sight has its name", seen.first || undefined);
   want(four.every((i, k) => text(Array.from(d.querySelectorAll(".enc-lab")).find(e => text(e).charAt(0) === String(k + 1))).replace(/[^A-Za-z0-9]/g, "") ===
        ((k + 1) + words.points[k]).replace(/[^A-Za-z0-9]/g, "")), "in the orrery's words, with the chart's numbers");
+  const hue = gd._fullData[S.scene.named.hill], rgb = [1, 3, 5].map(k => parseInt(String(hue.color).slice(k, k + 2), 16));
+  want(rgb[2] > 1.4 * rgb[1] && rgb[1] > rgb[0] && hue.opacity > 0.15 && hue.opacity < 0.3 && hue.lighting && hue.lighting.ambient < 0.5 && hue.lightposition,
+       "the Hill sphere is a shaded blue ball, seen through", hue.color + " at " + hue.opacity);
+  const lineBad = ballCase(w);
+  want(lineBad === null, "until the first pass the line beside it says it is not the planet, on no name and not on the craft", lineBad || undefined);
   // The Hill sphere's box, at a picture a day.
-  let sphere = 0, right = 0, inside = 0, small = Infinity; const before = Object.assign({}, seen);
+  let ballToo = 0, sphere = 0, right = 0, inside = 0, small = Infinity; const before = Object.assign({}, seen);
   S.draw(0); $("enc-n-hill").click();
   for (let f = 0; f <= S.last; f += 24) {
     S.draw(f); const p = look("Hill sphere, picture " + f), i = S.frameIndex(f), all = Array.from(d.querySelectorAll(".enc-lab"));
     sphere++;
+    if (p.at.ball) { ballToo++; }
     const shown2 = all.filter(e => e.style.visibility === "visible").map(e => e.textContent).join("|").replace(/\s/g, "");
     if (["now", "most", "least"].every(k => p.at[k]) && shown2.indexOf(("Onthisdate:" + E.kmWords(pkg.hill_km[i])).replace(/\s/g, "")) >= 0 &&
         /Smallest:175,000km/.test(shown2) && /Largest:266,000km/.test(shown2)) { right++; }
@@ -337,6 +402,7 @@ async function main() {
   }
   want(right === sphere, "with the Hill sphere's box open, its three sizes are named, the date's own among them", right + " of " + sphere);
   want(seen.on === before.on && seen.box === before.box && seen.off === before.off, "none on another, none behind the box");
+  want(ballToo === 0, "the line beside the ball gives way to them", ballToo || undefined);
   want(inside === sphere && small > 45, "and the largest circle stands whole above the box", inside + " of " + sphere + ", " + Math.round(small) + " px tall at the least");
   $("enc-n-hill").click(); $("enc-n-craft").click();
   want($("plotly-container").style.transform === "" && S.zoomNow() > 10, "the picture goes back when it closes");
@@ -347,6 +413,27 @@ async function main() {
   const loose = {}; new Function("window", parts.join("false"))(loose);
   const g1 = E.labelPlaces(two, at0, [], [], null), g2 = loose.EncounterStory.labelPlaces(two, at0, [], [], null);
   want(parts.length === 2 && !hits(g1.a, g1.b) && hits(g2.a, g2.b), "names not kept apart are found on one another");
+
+  // The press itself: an X made again at every picture must be found out.
+  const fill = '$("enc-box-in").innerHTML = ', cut = src.indexOf(fill), end = src.indexOf(";\n", cut) + 1;
+  const tmp = path.join(fs.mkdtempSync(path.join(require("os").tmpdir(), "po_story_x_")), "encounter_story.js");
+  fs.writeFileSync(tmp, src.slice(0, end) + '\n    var x = $("enc-box-x"), y = x.cloneNode(true); y.onclick = x.onclick; x.parentNode.replaceChild(y, x);' + src.slice(end));
+  const w2 = await story({ scripts: { "gallery/encounter_story.js": tmp }, local: { ["enc-card-seen:" + ENC]: "1", ["enc-hint-seen:" + ENC]: "1" } });
+  w2.requestAnimationFrame = cb => w2.setTimeout(cb, 5);
+  const dead = w2.encStory ? await xCase(w2, true) : null, live = w2.encStory ? await xCase(w2, false) : null;
+  want(cut > 0 && end > cut && src.indexOf(fill, end) < 0 && dead && !dead.closed && live && live.closed,
+       "an X made again at every picture is found dead with the story playing, and alive paused");
+  w2.close();
+  const sites = [["no line beside the ball", "if (i < scene.points[0]) {", "if (false) {"],
+                 ["on the craft", "placed = labelPlaces(items, free.area, free.blocks, soft, placed);",
+                  "placed = labelPlaces(items, free.area, free.blocks, soft, placed); if (placed.ball) { Object.assign(placed.ball, { l: here[0] - 40, r: here[0] + 40, t: here[1] - 10, b: here[1] + 10 }); }"]];
+  for (const s of sites) {
+    fs.writeFileSync(tmp, src.split(s[1]).join(s[2]));
+    const w3 = await story({ scripts: { "gallery/encounter_story.js": tmp }, local: { ["enc-card-seen:" + ENC]: "1", ["enc-hint-seen:" + ENC]: "1" } });
+    const got = w3.encStory ? ballCase(w3) : "the page did not open"; w3.close();
+    want(src.split(s[1]).length === 2 && got && got.indexOf(s[0]) >= 0, "planted, " + s[0] + ": caught", got);
+  }
+  fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 
   console.log(" 7. Back, and a second visit");
   const back = $("enc-back");

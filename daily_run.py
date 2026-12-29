@@ -113,8 +113,8 @@ THE NIGHT FORM (L-485, the website's nightly run; python daily_run.py
       UNREACHABLE row red.
     - The gate, exit 0 only when ALL hold, each reason named in the last
       line, "NIGHT RUN: RED -- ..." otherwise: the pulls passed and match
-      the orrery's GitHub copy, and the pulled commit did not move after
-      the build; the builder exited 0 and tonight's swap is ok; the run
+      the orrery's GitHub copy, and nothing pulled changed after the
+      build (WHAT WAS PULLED, below); the builder exited 0 and tonight's swap is ok; the run
       records were carried; the night pass passed with nothing
       UNREACHABLE; git sees nothing changed or new outside the allow-list
       (night_allow_list); every changed file is ASCII; and the change
@@ -123,10 +123,27 @@ THE NIGHT FORM (L-485, the website's nightly run; python daily_run.py
       Aug 10 commit of a half-swapped cache), built here, in the gate.
     - A clean night writes data/nightly_run_record.json (UTC stamps, the
       run's log address, each step's seconds, each row's verdict, the
-      rows skipped and why, the pulled orrery commit, the swap log's
-      line). A red night writes nothing: its record is the run's log.
+      rows skipped and why, the pulled orrery commit, the one the build
+      read, the swap log's line). A red night writes nothing: its record is the run's log.
     Nothing in the Daily Run commits or pushes, by day or by night; the
     workflow does, after the gate.
+
+WHAT WAS PULLED IS COMPARED, NOT THE COMMIT'S NAME (L-485; Tony,
+2026-12-28, 21:38: "Yes")
+    The maintenance run's pull rows pull again after the build. When the
+    orrery was pushed to in between, they read a newer commit, and until
+    December 28, 2026 that alone made the night red. That night's build had
+    passed all its checks and was thrown away for a push of Tony's run
+    record, which the website does not read. Now the constants export, the
+    objects export and every drawing are kept as the build read them
+    (pulled_bytes) and compared with what the last pull left (pulled_held):
+    all the same byte for byte, the night is clean, says that the orrery
+    moved and that nothing the website serves changed, and records the
+    newer commit beside the one the build read; any different, added or
+    gone, the night is red, naming the file. --check runs it on nine
+    made-up nights and three planted faults, one of which lets a changed
+    file through. A push DURING the pulls, before the build, still stops
+    the night there (pull_matches_remote).
 
 A HELD BODY IS NAMED, NOT RED (L-525; Tony, 2026-11-11, 11:22: "Hold the
 bad data and report, then continue.")
@@ -300,9 +317,14 @@ FAULT lines, holds those bodies at the cache the swap replaced
 green, the night goes on and its title names each body with its check,
 "HELD Phoebe (View centre)"; anything else is red as before. --check runs
 seven made-up passes and a planted fault (hold_after_fixtures).)
+Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6 (L-485,
+part F of COORD_L615_repairs_brief_20261228.md, Tony's "Yes" of 21:38: a
+night is not lost to a push that changed none of its files; pulled_bytes,
+pulled_held and pulled_held_fixtures.)
 """
 
 import datetime
+import hashlib
 import json
 import os
 import subprocess
@@ -343,6 +365,11 @@ ORRERY_FOLDER = os.path.join(os.path.dirname(ROOT), "palomas_orrery_for_github")
 PULLED_SHAS = (os.path.join("data", "constants_export.sha"),
                os.path.join("data", "objects_export.sha"),
                os.path.join("data", "drawings", "pulled_at.sha"))
+# L-485 (Dec 28, 2026): the files those pulls bring, beside every .json in
+# the drawings folder. In the order they are pulled, as PULLED_SHAS is.
+PULLED_EXPORTS = (os.path.join("data", "constants_export.json"),
+                  os.path.join("data", "objects_export.json"))
+PULLED_DRAWINGS = os.path.join("data", "drawings")
 
 
 def last_build():
@@ -964,7 +991,8 @@ def check():
     # L-485: the night form's runner-side pull match and its gate, each
     # on made-up cases with planted faults; and its allow-list readable.
     night_passed, night_total = 0, 0
-    for fixtures in (remote_match_fixtures, night_gate_fixtures, held_fixtures,
+    for fixtures in (remote_match_fixtures, pulled_held_fixtures,
+                     night_gate_fixtures, held_fixtures,
                      not_yet_fixtures):
         p_, t_, lines = fixtures()
         night_passed += p_
@@ -1283,6 +1311,163 @@ def remote_match_fixtures():
     return sum(got) + sum(caught), len(got) + 2, lines
 
 
+def pulled_bytes(root):
+    """{file: its SHA-256, or None where it cannot be read}: the two
+    exports and every drawing, as they stand. Taken before the builder
+    runs, so it is what the build read."""
+    names = [_slash(rel) for rel in PULLED_EXPORTS]
+    try:
+        names += ["%s/%s" % (_slash(PULLED_DRAWINGS), name) for name in
+                  sorted(os.listdir(os.path.join(root, PULLED_DRAWINGS)))
+                  if name.endswith(".json")]
+    except OSError:
+        names.append(_slash(PULLED_DRAWINGS))
+    out = {}
+    for name in names:
+        try:
+            with open(os.path.join(root, name), "rb") as f:
+                out[name] = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            out[name] = None
+    return out
+
+
+def pulled_held(root, built, built_sha):
+    """L-485 (Tony, 2026-12-28): whether what was pulled is still what the
+    build read, by its bytes and not by the commit's name. built:
+    pulled_bytes() from before the builder; built_sha: the commit those
+    pulls read. {"held": bool, "sha": the commit the last pull read,
+    "moved": bool, "line": what to print, "why": the reason when not held}."""
+    shas = pulled_shas(root)
+    after = pulled_bytes(root)
+    changed = []
+    for name in sorted(set(built) | set(after)):
+        a, b = built.get(name), after.get(name)
+        if a is None or b is None:
+            changed.append("%s (%s)" % (name, "new" if name not in built else
+                                        "gone" if name not in after else
+                                        "could not be read"))
+        elif a != b:
+            changed.append(name)
+    missing = [_slash(rel) for rel, sha in shas.items() if not sha]
+    sha = shas[PULLED_SHAS[-1]]         # the last to run, so the newest
+    moved = any(s != built_sha for s in shas.values())
+    out = {"held": False, "sha": sha, "moved": moved, "line": "", "why": None}
+    if missing:
+        out["why"] = ("no pulled orrery commit is recorded after the build in "
+                      + ", ".join(missing))
+    elif changed:
+        out["why"] = ("%s, and the build read an older copy of: %s"
+                      % ("the pulled orrery commit moved after the build "
+                         "(%s to %s)" % (built_sha[:8], sha[:8]) if moved else
+                         "what was pulled changed after the build",
+                         ", ".join(changed)))
+    else:
+        out["held"] = True
+    out["line"] = ("After the build: NO, " + out["why"] + "." if out["why"] else
+                   "After the build: the orrery moved from %s to %s, and "
+                   "nothing the website serves changed: %d pulled files are "
+                   "byte for byte what the build read."
+                   % (built_sha[:8], sha[:8], len(after)) if moved else
+                   "After the build: the orrery is still at %s, and the %d "
+                   "pulled files are what the build read."
+                   % (built_sha[:8], len(after)))
+    return out
+
+
+def pulled_held_fixtures():
+    """(passed, total, lines): made-up nights, each its pulled files before
+    and after the build, judged through pulled_held and the night's gate:
+    three that must be clean, six that must be red naming the file. Then
+    three planted faults, each of which must fail a case: the bytes not
+    compared, which lets a changed file through; the drawings left out;
+    the commit's name alone, as until December 28, 2026."""
+    import shutil
+    import tempfile
+    a, b, c = "a" * 40, "b" * 40, "c" * 40
+    con, obj = (_slash(rel) for rel in PULLED_EXPORTS)
+    draw = "data/drawings/main_belt.json"
+    other = "data/drawings/hills_cloud.json"
+    cases = [
+        # what, the commits after, the files changed after, moved, the red
+        ("nothing moved", [a, a, a], {}, False, None),
+        ("a push that changed no file", [b, b, b], {}, True, None),
+        ("two pushes, no file", [b, b, c], {}, True, None),
+        ("the constants export", [b, b, b], {con: b"new"}, True, con),
+        ("the objects export", [b, b, b], {obj: b"new"}, True, obj),
+        ("a drawing", [b, b, b], {draw: b"new"}, True, draw),
+        ("a drawing gone", [b, b, b], {draw: None}, True, draw + " (gone)"),
+        ("a drawing added", [b, b, b], {other: b"x"}, True, other + " (new)"),
+        ("no commit recorded", [b, None, b], {}, True, "objects_export.sha"),
+    ]
+
+    def put(tmp, name, data):
+        path = os.path.join(tmp, name)
+        if data is None:
+            os.remove(path)
+            return
+        with open(path, "wb") as f:
+            f.write(data)
+
+    def right(case, judge):
+        _what, shas, after, moved, red = case
+        tmp = tempfile.mkdtemp(prefix="pulled_held_")
+        try:
+            os.makedirs(os.path.join(tmp, "data", "drawings"))
+            for name in (con, obj, draw):
+                put(tmp, name, b"as built")
+            built = pulled_bytes(tmp)
+            for name, data in after.items():
+                put(tmp, name, data)
+            for rel, sha in zip(PULLED_SHAS, shas):
+                if sha:
+                    put(tmp, rel, sha.encode("ascii"))
+            got = judge(tmp, built, a)
+            reasons = night_gate(
+                {"pulls_ok": True, "match": "ok", "held": got["held"],
+                 "held_why": got["why"], "builder_exit": 0, "swap_ok": True,
+                 "records": "ok", "checks_code": 0, "unreachable": []},
+                [], ([], []), None)
+            if red is not None:
+                return len(reasons) == 1 and red in reasons[0]
+            return (not reasons and got["moved"] is moved
+                    and got["sha"] == shas[-1]
+                    and ("nothing the website serves changed"
+                         in got["line"]) is moved)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def blind(root, built, sha):
+        return pulled_held(root, pulled_bytes(root), sha)
+
+    def no_drawings(root, built, sha):
+        now = pulled_bytes(root)
+        return pulled_held(root, {k: v for k, v in list(built.items())
+                                  + list(now.items())
+                                  if k in now and (k not in built
+                                                   or k in (con, obj)
+                                                   or now[k] == v)}, sha)
+
+    def by_name(root, built, sha):
+        got = pulled_held(root, built, sha)
+        return dict(got, held=got["held"] and not got["moved"])
+
+    got = [right(case, pulled_held) for case in cases]
+    faults = [("the bytes not compared", blind),
+              ("the drawings left out", no_drawings),
+              ("the commit's name alone", by_name)]
+    caught = [not all(right(case, fault) for case in cases)
+              for _what, fault in faults]
+    lines = ["  what was pulled, after the build: %d of %d made-up nights "
+             "judged right%s; planted faults caught %d of %d (%s)"
+             % (sum(got), len(got),
+                "" if all(got) else " (WRONG: %s)" % ", ".join(
+                    case[0] for case, ok in zip(cases, got) if not ok),
+                sum(caught), len(faults),
+                "; ".join(what for what, _f in faults))]
+    return sum(got) + sum(caught), len(got) + len(faults), lines
+
+
 def swap_log_rows(root):
     """Every readable line of the swap log, oldest first."""
     rows = []
@@ -1396,8 +1581,8 @@ def _is_ascii(data):
 def night_gate(facts, changes, allow, read):
     """The night's gate (R1). Returns the reasons the night is red, each
     named; an empty list is a clean night. facts: pulls_ok, match (the
-    runner form's status), held (the pulled commit unchanged since the
-    build), builder_exit, swap_ok and swap_why, records ("ok", "lost",
+    runner form's status), held and held_why (pulled_held: what was pulled
+    is what the build read), builder_exit, swap_ok and swap_why, records ("ok", "lost",
     "cannot"), checks_code (the night pass's exit), unreachable (labels),
     git_why. changes: git_changes()'s list, or None. allow:
     night_allow_list()'s pair. read(path) -> bytes or None."""
@@ -1408,8 +1593,9 @@ def night_gate(facts, changes, allow, read):
         reasons.append("the pull does not match the orrery's GitHub copy "
                        "(%s)" % facts.get("match"))
     elif facts.get("held") is not True:
-        reasons.append("the pulled orrery commit moved after the build "
-                       "(the maintenance run's pull rows read a newer one)")
+        reasons.append(facts.get("held_why")
+                       or "it is not known whether what was pulled moved "
+                          "after the build")
     if facts.get("builder_exit") != 0:
         reasons.append("the cache builder exited %s"
                        % facts.get("builder_exit"))
@@ -1448,7 +1634,7 @@ def night_gate(facts, changes, allow, read):
 
 def night_gate_fixtures():
     """(passed, total, lines): the gate on made-up nights. A clean night
-    and fourteen red ones, each of which must name its reason; then three
+    and fifteen red ones, each of which must name its reason; then three
     planted faults (an allow-list that admits every path, deletions
     unseen, UNREACHABLE dropped), each of which must fail a case."""
     allow = (["data/objects_config.json", "data/cache_swap_log.jsonl",
@@ -1466,7 +1652,10 @@ def night_gate_fixtures():
         ("a clean night", clean, base, None),
         ("a pull failed", dict(clean, pulls_ok=False), base, "pull from"),
         ("the pull differs", dict(clean, match="differ"), base, "does not match"),
-        ("the commit moved", dict(clean, held=False), base, "moved after"),
+        ("a pulled file moved", dict(clean, held=False, held_why="moved after "
+                                     "the build: planted.json"),
+         base, "planted.json"),
+        ("held not known", dict(clean, held=None), base, "not known whether"),
         ("the builder failed", dict(clean, builder_exit=1), base, "builder exited"),
         ("no swap tonight", dict(clean, swap_ok=False, swap_why="not tonight's"),
          base, "not tonight's"),
@@ -1640,7 +1829,8 @@ def night_main():
                           "(%s); stopped before the builder (Tony, Oct 25: "
                           "\"stop. confirmed.\")" % match["status"]],
                          steps, started)
-    held_sha = match["remote"]
+    built_sha = match["remote"]
+    built = pulled_bytes(ROOT)          # what the build is about to read
 
     # 3. The builder, no flags: never --commit, which commits and pushes
     # before the checks run. The maintenance run's own per-tool limit.
@@ -1702,7 +1892,11 @@ def night_main():
             gmr, mrows, skipped, steps)
         if why:
             return night_red([why], steps, started)
-    after = pulled_shas(ROOT)
+    held = pulled_held(ROOT, built, built_sha)
+    print("")
+    print(held["line"])
+    steps.append(("What was pulled, after", "as built" if held["held"] else
+                  "NOT as built", 0.0))
 
     # The gate (R1).
     changes, git_why = git_changes(ROOT)
@@ -1715,7 +1909,7 @@ def night_main():
         except OSError:
             return None
     facts = {"pulls_ok": True, "match": "ok",
-             "held": sorted(set(after.values())) == [held_sha],
+             "held": held["held"], "held_why": held["why"],
              "builder_exit": builder_exit, "swap_ok": swap_ok,
              "swap_why": swap_why, "records": records["status"],
              "checks_code": checks_code,
@@ -1737,7 +1931,11 @@ def night_main():
         "started_utc": started.isoformat(),
         "where": ("GitHub Actions" if os.environ.get("GITHUB_ACTIONS")
                   else "a local run"),
-        "orrery_pulled": held_sha,
+        # L-485 (Dec 28, 2026): the commit the last pull read, and the one
+        # the build read; what was pulled is the same bytes at both.
+        "orrery_pulled": held["sha"],
+        "orrery_built_from": built_sha,
+        "orrery_moved": held["line"] if held["moved"] else None,
         "pulls_asked": asked,
         "swap_log_line": swap_line,
         "run_records": report[0],
@@ -1771,10 +1969,13 @@ def night_main():
     print(LINE)
     gated = [row for row in mrows if row[6] and not row[5]]
     not_run = [row[1] for row in gated if row[0] == gmr.NOT_RUN]
-    print("%s CLEAN -- orrery %s pulled and matched, swap %s ok, run records "
+    print("%s CLEAN -- orrery %s pulled and matched%s, swap %s ok, run records "
           "%s, %d of %d gating checkers passed, %d served files changed, "
           "skipped by name: Guest book updater, %s (%.0f seconds)"
-          % (NIGHT_LINE, held_sha[:8], swap_line.get("run_id"),
+          % (NIGHT_LINE, built_sha[:8],
+             (" (it moved to %s after the build, and nothing the website "
+              "serves changed)" % held["sha"][:8]) if held["moved"] else "",
+             swap_line.get("run_id"),
              report[0].replace("Run records: ", "", 1).rstrip("."),
              sum(1 for row in gated if row[0] == "PASS"), len(gated),
              len(served), ", ".join(label for label, _w in skipped)

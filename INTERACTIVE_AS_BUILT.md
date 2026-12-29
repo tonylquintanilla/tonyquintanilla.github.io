@@ -3496,8 +3496,9 @@ choice is kept. Its line names the button above it (L-595, Tony, Dec 18):
 system.", or "Off. Turn it on to see the short guide again the next time
 you tap Explore the solar system."
 
-THE WAY BACK (L-595, Dec 21, 2026). The end card's button opens the front
-page with the ways in and the Tutorial row in the middle of the screen.
+THE WAY BACK (L-595, Dec 21, 2026; L-615, Dec 28). The end card's button
+opens the front page at its top (Tony, Dec 28; until then with the ways in,
+near its foot, in the middle of the screen).
 The room (`guideToStart`): the setting off and the guide gone, then, for a
 visitor who came from the front page (`cameFromGallery`, the test the
 "Paloma's Orrery" link steps back by), a note for this tab
@@ -3507,12 +3508,10 @@ room's place. Either way the phone's Back does not open the room again.
 The front page takes the note, or `#start`, once (`startAsk`) and lands
 (`startLand`): as it is drawn (`renderLobby`), or, when the browser kept
 the page and shows it again with nothing loaded, on `pageshow` with
-`persisted` true, after `guideViewsRefresh` has brought the Tutorial row;
-and once more when the counts lengthen the lines above
-(`lobbyCountsLoad`). A visitor who has scrolled since the first landing is
-not landed again (`startHeld`), and where the ways in are in their
-screen's top half, or passed, they stay where they are on it as those
-lines grow (`startKeep`).
+`persisted` true, after `guideViewsRefresh` has brought the Tutorial row.
+It lands once: the counts that lengthen the lines later
+(`lobbyCountsLoad`) push nothing above the top, so a visitor who has
+scrolled by then stays where they are.
 
 - **What it is.** On the room's plain opening, five steps (Tony's phone
   look of 2026-11-12, evening: Halley a step of its own), each a card in
@@ -3588,9 +3587,10 @@ lines grow (`startKeep`).
   ruling of Dec 18, built in L-597). Every card keeps clear of an open text
   box where it can (`guideBlockers`, `guideBoxRect`: each annotation the
   picture draws but the site credit), since the Hill Sphere's card had
-  covered the crust's box; the box is a soft blocker, as the frame row
-  is, so where no place clears both, the card's target wins (an open
-  Sun box at the ring's card at 375 x 667, the guide walk, Dec 19). The
+  covered the crust's box; the box is a soft blocker, the last to give way
+  (Where a card sits, below), so where no place clears both, the card's
+  target wins (an open Sun box at the ring's card at 375 x 667, the guide
+  walk, Dec 19). The
   row is
   scrolled in the menu's own list only: `scrollIntoView` also scrolls the
   picture's area, overflow hidden or not, and moved the drawer, the ring
@@ -3678,7 +3678,15 @@ lines grow (`startKeep`).
   tick comes `goto`, placed by the row: "Your tick put the buttons away.
   Now tap GO TO on the same row to see it and read about it.", ended by
   the Hill Sphere's box (`wait: "box"`); the tick has closed the crust's
-  box. Then `comet`: "Next, a comet.", its button "Take me there". The
+  box. SINCE DEC 28 (L-615, Tony: the guide "never" showed the sphere)
+  `close` comes next: a card placed by the box and clear of it, saying to
+  tap the picture beside the box; it waits (`wait: "closed"`) until no box
+  is open, closed in any way, which `sunLabelClose` tells the guide. Then
+  `comet`, in two sentences, the first telling the visitor to look at the
+  sphere, its button "Take me there": its card keeps clear of the sphere
+  as drawn (`sight`, read by `guideShellRect` from the shell's own points
+  through Plotly's camera), so the whole sphere stands above it at both
+  phone sizes. Both cards belong to step 4, so the dots stay five. The
   views card is passed when no buttons show (a visitor who ticked before
   Center on Earth gets none; `guideShow`). And the list the visitor opens
   while a card points at a row ("have the guide visibly scroll the list to
@@ -3747,9 +3755,12 @@ lines grow (`startKeep`).
   ring, the row, or the menu button (`guideTarget`), which it never covers.
   Upright the card is centred, at the top or the bottom by its place;
   sideways it is at most 300 px or 40 percent wide, at the right, else the
-  left. The frame row gives way only when nothing else
-  fits (a sideways phone's picture is about 315 px tall, the frame row 90 of
-  them). The place taken is on the card as `data-place`. The sideways
+  left. What may be covered when nothing else fits goes in an order
+  (`GalleryGuide.OVER`; L-615, Dec 28): the frame row first (a sideways
+  phone's picture is about 315 px tall, the frame row 90 of them), then the
+  title and the update line, and an open box last. Until then the title was
+  kept clear before the box, and at 375 x 667 the Hill Sphere's card
+  covered the box it asks the visitor to read. The place taken is on the card as `data-place`. The sideways
   placement stays, for the paused card and a phone turned mid-step.
 - **Held sideways** (Tony's ruling of 2026-11-12, 13:18 and 13:44: the
   room is built and used upright; some saved pictures, Earth Science's
@@ -3963,7 +3974,9 @@ pass and is drawn as before.
   Its chart is drawn from the package. Its button stays in sight on a
   short screen.
 - **The picture.** Mercury at its size; the Hill sphere at its size for
-  the date shown, with dashed circles for its largest and smallest; the
+  the date shown, a shaded blue ball seen through (Tony, Dec 28, of two
+  pictures: "Use B for the Hill Sphere shaded."; until then a flat, gray
+  one), with dashed circles for its largest and smallest; the
   path flown bright, the path to come faint, gold where the craft was
   outside; the sodium tail away from the Sun, its width the measured one
   where it was measured. On a wide screen the tail and
@@ -3979,6 +3992,10 @@ pass and is drawn as before.
   names: not on another, nor behind the box or the buttons, nor past the
   edge; one with no free place is left out until it has one. It runs from
   the end of plotly.js's own drawing (`glplot.onrender`).
+- **At the opening**, until the first pass, "This blue sphere is not the
+  planet" (`WORDS.notPlanet`, his "yes" of Dec 27) stands just outside the
+  ball's edge as drawn on the screen, at the top where it can; it is placed
+  after the craft's name, and gives way to the three sizes below.
 - **With the Hill sphere's box open** its three sizes are named on the
   picture: the date's own, the smallest, the largest. The picture moves up
   into the room above the box, and `hillFit` sizes it by the circle drawn,
@@ -3996,6 +4013,12 @@ pass and is drawn as before.
   to turn it off") by moving the camera alone. + and - and Home are
   buttons because finger gestures did not work on his phone; pressing one
   turns the self-zoom off.
+- **The X** of a box is made once, beside the words and not among them
+  (`enc-box-in` holds the words, written again at every picture by
+  `boxFill`; L-615, Dec 28). Until then it was made again with them, and
+  while the story played a finger came up on a different X than it went
+  down on, so the browser made no click and the box stayed. A closed box
+  stays closed while the story goes on, until its own button opens it.
 - **The boxes** have a bullet to each sentence, cut as the rooms' boxes are
   (`GallerySources.sentences`), and hold 19 lines at the most (17 today).
   At a crossing the craft's distance and the edge's read the same, so the
@@ -4015,8 +4038,11 @@ pass and is drawn as before.
   and holds the words to them),
   the Story walk row (`tools/headless/walk_encounter_story.js`: every
   picture's sphere, tail and gold against the package and the rows, and
-  every picture's names against each other, the box and the edge; planted,
-  the tail toward the Sun), and the Typed facts, Hover budget and Picture folds rows.
+  every picture's names against each other, the box and the edge; the X
+  pressed and released a tenth of a second apart, playing and paused;
+  the ball and its line; planted, the tail toward the Sun, an X made again
+  at every picture, no line, and a line on the craft),
+  and the Typed facts, Hover budget and Picture folds rows.
 - **Not known:** JPL has no path for Mio. ESA gives Mio's height when it
   separated as 8,847 km; JPL's path puts BepiColombo 8,489 km up then. The
   card and point 4 print ESA's, rounded; the i panel gives both, and says
@@ -4158,11 +4184,12 @@ pass and is drawn as before.
      (`WALK_ONLY=guide`), in a Chrome started so that it keeps the page
      behind it, as a phone's browser does (Playwright turns that off); the
      walk reads `persisted` and fails if the page was loaded instead. Then
-     the landing case by case (`WALK_ONLY=start`): the page kept; loaded
+     the landing case by case (`WALK_ONLY=start`), at the page's top: the
+     page kept, left from its foot; loaded
      again with the counts held back, before them and after; a visitor who
-     scrolls first, four distances, Chrome's own holding of the place
+     scrolls first, two distances, Chrome's own holding of the place
      turned off; the room opened by its own address; a browser that keeps
-     nothing; ten planted pages, caught by name.
+     nothing; planted pages, each caught by name.
      Its report names each step passed and whether the ring was
      drawn. A ring tap that opens nothing is tried again 4 px off, up to
      four, each said. On Tony's computer Playwright's own Chromium would not start

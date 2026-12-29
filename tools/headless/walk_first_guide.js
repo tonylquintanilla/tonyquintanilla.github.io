@@ -105,6 +105,12 @@
 // block at the top (lobby-show-ways), "What to expect inside" under the
 // lineup's heading; a browser that keeps nothing is landed at "Everything
 // in the orrery", the first button of the block at the bottom.
+// Updated December 28, 2026, later, with Anthropic's Claude Opus 5.6 (L-615,
+// COORD_L615_repairs_brief_20261228.md): the card that waits for the Hill
+// Sphere's box to be closed, clear of the box, a tap on the picture beside
+// it, and the comet card with the whole sphere in sight; "Take me where we
+// started" at the front page's top; four planted pages for the first, three
+// of them at 375 x 667, where the faults were, and the landing's own.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 
@@ -425,8 +431,9 @@ function earthStepFaults(g, ref) {
 // rulings of Dec 19, 21:56 to 23:18): no box open after the tick,
 // the list opened by its button scrolled to the row in view (not opening
 // there), the Go To card, Go To opening the Hill Sphere's box, the comet
-// card. Returns the first fault met, by name, or null. drive.centre,
-// .press, .closeList, .openList, .tick and .goto do the visitor's actions.
+// card; since L-615 the card for closing the box before it. Returns the
+// first fault met, by name, or null. drive.centre, .press, .closeList,
+// .openList, .tick, .goto and .beside do the visitor's actions.
 const EARTH_LOOK_MIN_MS = 2500;
 async function earthStepDrive(page, ref, drive) {
   await page.evaluate(function () {
@@ -534,13 +541,71 @@ async function earthStepDrive(page, ref, drive) {
   if (w) { return w; }
   // Go To on the same row opens its box, which ends the card.
   await drive.goto();
-  if (!(await waitCard(page, "comet", 6000))) { return "Go To on the Hill Sphere's row did not bring the comet card"; }
-  await page.waitForTimeout(600);
+  // L-615 (Tony, Dec 28, 2026: "we never see the hill sphere"): the card for
+  // closing the box, which waits, clear of the box, with picture to tap
+  // beside it; a tap there closes it; the comet card, the sphere in sight.
+  if (!(await waitCard(page, "close", 6000))) { return "Go To on the Hill Sphere's row did not bring the card for closing the box"; }
+  await page.waitForTimeout(2500);
   const g2 = await earthStepRead(page);
   if (!/Hill Sphere/.test(g2.box || "")) { return "Go To opened " + (g2.box || "no box") + ", not the Hill Sphere's"; }
+  if (g2.card !== "close") { return "the card for closing the box did not wait: " + (g2.card || "no card") + " came with the box open"; }
+  w = await words("close");
+  if (w) { return w; }
+  card = await rect(page, "#guide-card");
+  if (!card || overlaps(card, g2.boxRect)) { return "the card for closing the box " + fmt(card) + " covers the box " + fmt(g2.boxRect); }
+  const spots = await besideBox(page, g2.boxRect);
+  if (spots.length < 6) { return "the picture beside the box can be tapped in " + spots.length + " places, not 6 or more"; }
+  await drive.beside(spots[Math.floor(spots.length / 2)]);
+  if (!(await waitCard(page, "comet", 6000))) { return "a tap beside the box did not bring the comet card"; }
+  await page.waitForTimeout(600);
+  const g3 = await earthStepRead(page);
+  if (g3.box) { return "the box " + g3.box + " is open at the comet card"; }
   w = await words("comet");
   if (w) { return w; }
+  card = await rect(page, "#guide-card");
+  const ball = await hillOnScreen(page), vp = page.viewportSize();
+  if (!ball || ball.left < 0 || ball.top < 0 || ball.right > vp.width || ball.bottom > vp.height || ball.bottom - ball.top < 100) {
+    return "the Hill Sphere is not whole on the screen (" + fmt(ball) + ")";
+  }
+  if (overlaps(card, ball)) { return "the comet card " + fmt(card) + " covers the Hill Sphere " + fmt(ball); }
   return null;
+}
+// L-615: the places beside the box, at its height, where a finger lands on
+// the picture itself and not on the card or a button, every 24 px.
+function besideBox(page, box) {
+  return page.evaluate(function (b) {
+    const out = [];
+    [[0, b.left], [b.right, window.innerWidth]].forEach(function (s) {
+      for (let y = b.top + 6; y < b.bottom - 4; y += 24) {
+        for (let x = s[0] + 14; x < s[1] - 10; x += 24) {
+          const e = document.elementFromPoint(x, y);
+          if (e && e.closest("#plotly-container")) { out.push([x, y]); }
+        }
+      }
+    });
+    return out;
+  }, box);
+}
+// L-615: where the Hill Sphere is drawn on the screen, every point of its
+// traces by Plotly's own camera; worked out here, not by the page's rule.
+function hillOnScreen(page) {
+  return page.evaluate(function () {
+    const g = sunGroups.filter(function (x) { return sceneShellKeyOf(x) === "earth.hill_sphere"; })[0];
+    if (!g || !g.shown) { return null; }
+    const sc = sunPlotDiv._fullLayout.scene._scene, b = sc.container.getBoundingClientRect();
+    const r = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    g.indices.forEach(function (i) {
+      const t = sunPlotDiv.data[i];
+      for (let j = 0; j < (t.x || []).length; j++) {
+        if (t.x[j] === null) { continue; }
+        const p = window.GalleryGuide.screenOf(sc.glplot.cameraParams, sc.dataScale, [t.x[j], t.y[j], t.z[j]], b.width, b.height);
+        if (!p) { continue; }
+        r.left = Math.min(r.left, b.left + p.x); r.right = Math.max(r.right, b.left + p.x);
+        r.top = Math.min(r.top, b.top + p.y); r.bottom = Math.max(r.bottom, b.top + p.y);
+      }
+    });
+    return r;
+  });
 }
 // Tony's ruling of Dec 13, 18:37 (B): an untick keeps the visitor's view,
 // the camera and the zoom as they are; only a tick reframes. His case,
@@ -699,7 +764,8 @@ function goFaults(r) {
 async function earthStepPlanted(browser) {
   console.log("\n== The guide's Earth step, planted (L-578 push 7)");
   const size = SIZES[0];
-  const ref = await earthRoomRead(browser, size);
+  const refs = {};
+  for (const s of SIZES) { refs[s.name] = await earthRoomRead(browser, s); }
   const src = fs.readFileSync(path.join(ROOT, "interactive.html"), "utf8");
   const plants = [
     // L-597: Center on as Build 3 built it, no buttons, the guide's too.
@@ -726,7 +792,16 @@ async function earthStepPlanted(browser) {
       cut: ".then(function () { return opening ? null : roomViewSurfaceShow(); });",
       put: ".then(function () { return null; });" },
     { what: "the card free to cover an open box, as before L-597",
-      cut: "    if (box) { box.soft = true; out.push(box); }", put: "" },
+      cut: "    if (box) { box.soft = 3; out.push(box); }", put: "" },
+    // L-615 (Dec 28, 2026), the last three at the smaller size, where each fault was.
+    { what: "a box closed not told to the guide",
+      cut: "    guideSignal(\"closed\");   // L-615: the text box closed, by any way\n", put: "" },
+    { what: "the title kept clear before an open box, as before L-615", size: SIZES[1],
+      cut: "    if (box) { box.soft = 3; out.push(box); }", put: "    if (box) { box.soft = 1; out.push(box); }" },
+    { what: "the comet card free to cover the sphere", size: SIZES[1],
+      cut: "    if (card.sight) { return guideShellRect(card.sight, viz); }\n", put: "" },
+    { what: "the card for closing the box free to cover it", size: SIZES[1],
+      cut: "    if (card.place === \"box\") { return guideBoxRect(viz); }", put: "" },
     { what: "the list's button opening at the highlighted body, as before L-595 item 2",
       cut: "    if (guideRow && guideFoldsTo(guideRow)) {", put: "    if (false && guideRow && guideFoldsTo(guideRow)) {" },
     { what: "a row told to the guide by its own key, not its address key",
@@ -745,10 +820,11 @@ async function earthStepPlanted(browser) {
     if (src.split(pl.cut).length === 2) {
       const tmp = path.join(require("os").tmpdir(), "walk_earth_step_planted_" + process.pid + ".html");
       fs.writeFileSync(tmp, src.replace(pl.cut, pl.put));
-      const { page, context } = await open(browser, size, { local: { paloma_orrery_guide: "on" }, page: tmp });
+      const at = pl.size || size;
+      const { page, context } = await open(browser, at, { local: { paloma_orrery_guide: "on" }, page: tmp });
       try {
         await page.evaluate(function () { guide.next(); guide.next(); guide.next(); });
-        caught = await earthStepDrive(page, ref, earthDriven(page));
+        caught = await earthStepDrive(page, refs[at.name], earthDriven(page));
       } finally { await context.close(); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ } }
     }
     good = ok(caught !== null, "planted, " + pl.what + ": caught" + (caught ? " (" + caught + ")" : "")) && good;
@@ -788,6 +864,8 @@ async function earthStepPlanted(browser) {
         await d.tick();
         await waitCard(page, "goto", 6000);
         await d.goto();
+        await waitCard(page, "close", 6000);
+        await d.beside();
         await waitCard(page, "comet", 6000);
         const r = await goRead(page, function () { return page.evaluate(function () { guideGo(); }); });
         caught = goFaults(r);
@@ -818,7 +896,8 @@ function earthDriven(page) {
         const k = sunGroups.findIndex(function (g) { return sceneShellKeyOf(g) === "earth.hill_sphere"; });
         document.querySelector('#sun-drawer-list .sun-row[data-k="' + k + '"] .go').click();
       });
-    }
+    },
+    beside: function () { return page.evaluate(function () { return sunLabelClose(); }); }
   };
 }
 
@@ -951,12 +1030,15 @@ async function fullWalk(browser, size, fromFront) {
       goto: async function () {
         const sel = await hillSel();
         return tap(page, sel + " .go", 'document.querySelector(' + JSON.stringify(sel + " .go") + ').click()');
-      }
+      },
+      // L-615: a tap on the picture beside the box.
+      beside: function (at) { return page.mouse.click(at[0], at[1]); }
     });
     good = ok(fault === null, "Center on Earth: the Earth line's World view, framed on the Moon's orbit, 2.5 s and " +
               "more, no box; the views card above the bar; Measured, the crust's box in Measured's words; the Hill Sphere's " +
               "card clear of the box, the list at its row, scrolled there in view when opened by its button; its tick, the " +
-              "buttons and the box gone, the frame holding it; the Go To card, Go To opening its box; the comet card" +
+              "buttons and the box gone, the frame holding it; the Go To card, Go To opening its box; the card for closing it, " +
+              "waiting, clear of the box; a tap beside it; the comet card, the whole sphere in sight" +
               (fault ? ": " + fault : "")) && good;
     good = ok(await page.evaluate(function () { return viewMid.key === "earth"; }), "the view is centred on Earth") && good;
     good = ok(await page.evaluate(function () { return !document.body.classList.contains("sun-drawer-open"); }),
@@ -1078,7 +1160,7 @@ async function fullWalk(browser, size, fromFront) {
       good = ok(l.kept === true, "  and it was the browser's kept page (pageshow, persisted)") && good;
       const b = await backAfter(page);
       good = ok(b === null, "  the phone's Back after it does not bring the guide up again" + (b ? ": " + b : "")) && good;
-      if (good) { tag("the whole guide, then the end card, Take me where we started: the ways in and the Tutorial row on screen, the switch off"); }
+      if (good) { tag("the whole guide, then the end card, Take me where we started: the front page at its top, the switch off"); }
       ok(errors.length === 0, "no page error" + (errors.length ? ": " + errors.join(" | ").slice(0, 300) : ""));
       return ringNote;
     }
@@ -1472,7 +1554,6 @@ async function frontWalk(browser) {
 
 // ---- L-595: the guide's last card, and the front page it leads back to ----
 const END_BACK = "Take me where we started", END_STAY = "Stay here";
-const LAND_TOLERANCE_PX = 3;
 // The end card's button and link: their words, shown, on screen.
 async function endCardFault(page) {
   const vp = page.viewportSize();
@@ -1495,8 +1576,15 @@ function viewRead(page) {
 }
 // The front page, its "Show me around" tapped, and the room it opens. The
 // page behind is kept by a browser launched to keep it (launchKeeping).
+// opts.low: the front page is at its foot as it is left (L-615), so a page
+// kept there shows whether "Take me where we started" puts it at its top.
 async function showMeAround(browser, size, opts) {
   const c = await frontOpen(browser, size, opts);
+  if (opts && opts.low) {
+    await c.page.evaluate(function () {
+      window.addEventListener("pagehide", function () { const v = document.getElementById("vizContainer"); v.scrollTop = v.scrollHeight; });
+    });
+  }
   await c.page.click("#lobby-show-ways [data-way='show']");
   await c.page.waitForURL(/interactive\.html/, { timeout: 20000 });
   await roomReady(c.page);
@@ -1521,8 +1609,9 @@ async function onPage(page, re) {
   await page.waitForTimeout(400);
   return re.test(page.url());
 }
-// Where the front page stands: the two ways in, the Tutorial switch and its
-// line on the screen, the block they make in its middle.
+// Where the front page stands (L-615: at its top, its name on the screen;
+// until Dec 28, 2026 at the ways in, near its foot): what is at the top, and
+// the ways in and the Tutorial switch as they read, wherever they are.
 function landRead(page) {
   return page.evaluate(function () {
     const q = function (s) { return document.querySelector(s); };
@@ -1532,24 +1621,22 @@ function landRead(page) {
       const r = el.getBoundingClientRect();
       return r.height > 0 && r.top >= v.top - 0.5 && r.bottom <= bottom + 0.5;
     };
-    const ways = q("#lobby-start-ways").getBoundingClientRect(), box = q("#lobby-tutorial-box");
-    const row = box && !box.hidden;
-    const end = row ? box.getBoundingClientRect().bottom : ways.bottom;
-    const first = q("#lobby-start-ways [data-way]");
+    const first = q("#lobby-start-ways [data-way]"), show = q("#lobby-show-ways"), name = q("#welcomeState .welcome-title");
+    const box = q("#lobby-tutorial-box");
     const line = q("#lobby-lineup a.lobby-traveller .lobby-world-line");
-    return { words: first && first.textContent.trim(), first: seen(first), all: seen(q("[data-way=all]")),
-             sw: seen(q("#lobby-tutorial")), line: seen(q("#lobby-tutorial-line")), row: !!row,
+    return { words: first && first.textContent.trim(), name: seen(name), called: name && name.textContent.trim(),
+             show: !!show && !show.hidden, row: !!box && !box.hidden,
              on: q("#lobby-tutorial").getAttribute("aria-checked"), said: q("#lobby-tutorial-line").textContent,
-             off: Math.round((ways.top + end) / 2 - (v.top + v.bottom) / 2), waysTop: Math.round(ways.top),
-             top: Math.round(pg.scrollTop), counts: !!line, kept: window.__walkKept === true,
-             hash: window.location.hash };
+             top: Math.round(pg.scrollTop), room: Math.round(pg.scrollHeight - pg.clientHeight),
+             counts: !!line, kept: window.__walkKept === true, hash: window.location.hash };
   });
 }
 function landFault(l, noRow) {
-  const miss = [["\"" + (noRow ? WAY_WORDS.all : WAY_WORDS.again) + "\"", l.first], ["\"" + WAY_WORDS.all + "\"", l.all]]
-    .concat(noRow ? [] : [["the Tutorial switch", l.sw], ["its line", l.line]]).filter(function (x) { return !x[1]; });
-  if (miss.length) { return miss.map(function (x) { return x[0]; }).join(", ") + " not on screen (page at " + l.top + " px)"; }
-  if (Math.abs(l.off) > LAND_TOLERANCE_PX) { return "the ways in and the Tutorial row stand " + l.off + " px off the screen's middle"; }
+  if (!(l.room > 300)) { return "the page is too short to scroll (" + l.room + " px), so the case was not tried"; }
+  if (l.top !== 0) { return "the page is at " + l.top + " px, not at its top"; }
+  if (!l.name) { return "the page's name is not on screen"; }
+  if (l.show !== !!noRow) { return "\"Show me around\" is " + (l.show ? "" : "not ") + "at the top"; }
+  if (l.row === !!noRow) { return "the Tutorial row is " + (l.row ? "" : "not ") + "shown"; }
   if (l.words !== (noRow ? WAY_WORDS.all : WAY_WORDS.again)) { return "the first button reads \"" + l.words + "\""; }
   if (!noRow && (l.on !== "false" || l.said !== TUTORIAL_OFF)) { return "the switch reads " + l.on + ", \"" + l.said + "\""; }
   if (l.hash) { return "the address keeps " + l.hash; }
@@ -1561,8 +1648,8 @@ async function landed(page, noRow) {
   catch (e) { return { fault: "the counts never came", said: "", kept: null }; }
   await page.waitForTimeout(300);
   const l = await landRead(page);
-  return { fault: landFault(l, noRow), kept: l.kept, said: "at \"" + l.words + "\", Everything" + (noRow ? "" : ", the Tutorial switch, off,") +
-           " in the middle of the screen (" + l.off + " px off, the page at " + l.top + " px)" };
+  return { fault: landFault(l, noRow), kept: l.kept, said: "at the top, \"" + l.called + "\" on screen, " +
+           (noRow ? "\"Show me around\" there" : "no \"Show me around\", the Tutorial switch off") };
 }
 // Back, as the phone's button: never the room with its guide up.
 async function backAfter(page) {
@@ -1619,7 +1706,7 @@ function launchKeeping(launch) {
 // Each case returns its fault, or null; the planted pages run them too.
 // "Take me where we started", the browser having kept the front page.
 async function keptCase(keeping, size, o) {
-  const { page, context, errors } = await showMeAround(keeping, size, o);
+  const { page, context, errors } = await showMeAround(keeping, size, Object.assign({ low: true }, o || {}));
   try {
     await toEndCard(page);
     await page.click("#guide-go");
@@ -1630,8 +1717,8 @@ async function keptCase(keeping, size, o) {
     return { fault: b || (errors.length ? "page error: " + errors[0] : null), said: l.said };
   } finally { await context.close(); }
 }
-// The same, the front page loaded again, its counts held back: at the ways
-// in before they come, and after.
+// The same, the front page loaded again, its counts held back: at the top
+// before they come, and after.
 async function loadedCase(browser, size, o) {
   const hold = gate();
   const { page, context, errors } = await showMeAround(browser, size, Object.assign({ hold: hold }, o || {}));
@@ -1649,16 +1736,11 @@ async function loadedCase(browser, size, o) {
     const l = await landed(page);
     if (l.fault) { return { fault: "after the counts: " + l.fault, said: "" }; }
     const b = await backAfter(page);
-    return { fault: b || (errors.length ? "page error: " + errors[0] : null), said: "before the counts at " + a.top + " px, after them " + l.said };
+    return { fault: b || (errors.length ? "page error: " + errors[0] : null), said: "before the counts and after them " + l.said };
   } finally { hold.go(); await context.close(); }
 }
 // A visitor who scrolls after the landing and before the counts is not
-// moved when they come: where the ways in were in the screen's top half, or
-// passed, they stay where they were on it; where the lineup filled the
-// screen, the page's own scroll stays. (Measured Dec 21, before startKeep: a
-// scroll of 60 px, not landed again, and the counts pushed the buttons
-// 398 px down, off the smaller screen; a page's scroll alone unchanged
-// passed that.)
+// taken back to the top when they come: the page's own scroll stays.
 async function scrolledCase(browser, size, o, by) {
   const hold = gate();
   hold.on = true;
@@ -1681,9 +1763,8 @@ async function scrolledCase(browser, size, o, by) {
     await page.waitForFunction(function () { return !!document.querySelector("#lobby-lineup a.lobby-traveller .lobby-world-line"); }, null, { timeout: 10000 });
     await page.waitForTimeout(500);
     const e = await landRead(page);
-    const still = s.waysTop < size.h / 2 ? Math.abs(e.waysTop - s.waysTop) <= 2 : Math.abs(e.top - s.top) <= 2;
-    const said = "landed at " + a.top + " px, scrolled to " + s.top + ", after the counts " + e.top + " (the first button " +
-      s.waysTop + " px down the screen, then " + e.waysTop + ")";
+    const still = Math.abs(e.top - s.top) <= 2;
+    const said = "landed at " + a.top + " px, scrolled to " + s.top + ", after the counts " + e.top;
     return { fault: still ? null : "the page was moved: " + said, said: said };
   } finally { hold.go(); await context.close(); }
 }
@@ -1722,7 +1803,7 @@ async function exploreCase(browser, size, o) {
   } finally { await c.context.close(); }
 }
 async function startWalk(browser, keeping) {
-  console.log("\n== Take me where we started (L-595): the front page at its ways in");
+  console.log("\n== Take me where we started (L-595, L-615): the front page at its top");
   const said = [];
   let good = true;
   const hold = function (what, r) {
@@ -1732,12 +1813,12 @@ async function startWalk(browser, keeping) {
   for (const size of SIZES) {
     hold(size.name + ", the front page kept by the browser (pageshow, persisted)", await keptCase(keeping, size));
     hold(size.name + ", the front page loaded again, the counts late", await loadedCase(browser, size));
-    for (const by of [-500, -60, 60, 300]) {
+    for (const by of [60, 300]) {
       hold(size.name + ", a visitor who scrolls " + by + " px before the counts", await scrolledCase(browser, size, null, by));
     }
   }
   hold("the room opened by its own address", await placeCase(browser, SIZES[1]));
-  hold("a browser that keeps nothing, at the first visit's two buttons", await placeCase(browser, SIZES[1], null, true));
+  hold("a browser that keeps nothing, at the first visit's top", await placeCase(browser, SIZES[1], null, true));
   if (good) { stepsPassed.push("Take me where we started (L-595): " + said.join("; ")); }
 }
 async function startPlanted(browser, keeping) {
@@ -1747,16 +1828,15 @@ async function startPlanted(browser, keeping) {
   const plants = [
     { what: "no landing on a page the browser kept", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
       cut: "if (ev.persisted && startAsk()) startLand();", put: "" },
-    { what: "a kept page landed before its Tutorial row has appeared", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
-      cut: "window.addEventListener('pageshow', guideViewsRefresh);",
-      put: "window.addEventListener('pageshow', function () { setTimeout(guideViewsRefresh, 0); });" },
-    { what: "no second landing when the counts come", file: FRONT_FILE, run: function (o) { return loadedCase(browser, size, o); },
-      cut: "                if (land) startLand();\n", put: "" },
-    { what: "a visitor who scrolled moved by the second landing", file: FRONT_FILE, run: function (o) { return scrolledCase(browser, size, o, -500); },
-      cut: "            if (startAt !== null && Math.abs(document.getElementById('vizContainer').scrollTop - startAt) > 2) startWanted = false;\n",
-      put: "" },
-    { what: "the buttons a visitor nudged pushed away by the counts", file: FRONT_FILE, run: function (o) { return scrolledCase(browser, size, o, 60); },
-      cut: "                var keep = land ? null : startKeep();\n", put: "                var keep = null;\n" },
+    { what: "a kept page still showing its Show me around", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
+      cut: "window.addEventListener('pageshow', guideViewsRefresh);", put: "" },
+    { what: "the landing at the ways in, near the foot, as before L-615, the page kept", file: FRONT_FILE, run: function (o) { return keptCase(keeping, size, o); },
+      cut: "document.getElementById('vizContainer').scrollTop = 0;", put: "document.getElementById('lobby-start-ways').scrollIntoView();" },
+    { what: "the same, the page loaded again", file: FRONT_FILE, run: function (o) { return loadedCase(browser, size, o); },
+      cut: "document.getElementById('vizContainer').scrollTop = 0;", put: "document.getElementById('lobby-start-ways').scrollIntoView();" },
+    { what: "a visitor who scrolled taken back to the top by the counts", file: FRONT_FILE, run: function (o) { return scrolledCase(browser, size, o, 300); },
+      cut: "                if (box) box.innerHTML = lobbyLineupHtml();\n",
+      put: "                if (box) box.innerHTML = lobbyLineupHtml();\n                startLand();\n" },
     { what: "the front page opened forward, the room left behind it", file: ROOM_FILE, run: function (o) { return loadedCase(browser, size, o); },
       cut: "    if (back) { window.history.back(); } else { window.location.replace(\"index.html#start\"); }",
       put: "    window.location.href = \"index.html#start\";" },

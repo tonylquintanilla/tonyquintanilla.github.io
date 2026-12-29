@@ -63,6 +63,11 @@
 // opened during a card landing on its row.
 // Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615): Show
 // me around is drawn by showWaysHtml, in its own block at the top.
+// Updated December 28, 2026, later, with Anthropic's Claude Opus 5.6 (L-615,
+// COORD_L615_repairs_brief_20261228.md): the card that waits for the box to
+// be closed, and its words, the Hill Sphere's and the comet's as approved
+// that day; a card gives up the title's place before an open box's; the
+// guide's last button lands at the front page's top.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -88,11 +93,13 @@ const WORDS = {
   // L-578 push 7, Tony's "Yes, build it with those words" (Dec 13).
   views: "These three buttons show Earth three ways: World, Measured and Everything. Tap Measured.",
   // L-597, Tony's "Approved" (Dec 19, 14:06).
-  hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
+  // L-615, Tony's approval of Dec 28, 2026, 21:08: this one, close and comet.
+  hill: "Now tick Earth's Hill Sphere: about as far out as Earth's gravity can hold a moon.",
   // L-597, Tony's "Otherwise approved" (Dec 19, 21:56): Go To, a card of
-  // its own, and the comet card shortened.
+  // its own.
   goto: "Your tick put the buttons away. Now tap GO TO on the same row to see it and read about it.",
-  comet: "Next, a comet.",
+  close: "To close a text box, tap the picture beside it.",
+  comet: "That's Earth's Hill Sphere. Next, a comet.",
   go: "Take me there",
   halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
   end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -149,7 +156,7 @@ function cases(G) {
   const eq = (got, want, what) => { if (got !== want) { f.push(what + ": got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want)); } };
 
   // ---- the steps, in order, each ended only by its own action ----
-  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,views,hill,goto,comet,halley,end", "the cards in order");
+  eq(G.STEPS.map((s) => s.id).join(","), "turn,earth,menu,centre,views,hill,goto,close,comet,halley,end", "the cards in order");
   const g = G.create();
   eq(g.card().id, "turn", "the guide opens on step 1");
   eq(G.label(g.card()), "Step 1 of 5", "step 1's label");
@@ -194,7 +201,17 @@ function cases(G) {
   eq(g.signal("box", "earth.hill_sphere"), true, "the Hill Sphere's box ends the Go To card");
   eq(G.doneBy(G.STEPS[6], { box: "earth.hill_sphere" }), true, "the Hill Sphere's box already open");
   eq(G.doneBy(G.STEPS[6], { box: null }), false, "no box: the Go To card waits");
+  // L-615: a card that waits for that box to be closed, however it closes.
+  eq(g.card().id, "close", "then the card for closing the box");
+  eq(G.label(g.card()), "Step 4 of 5", "closing the box is still step 4");
+  eq(g.card().place, "box", "its card keeps clear of the box");
+  eq(g.signal("box", "earth"), false, "another box opened does not end it");
+  eq(g.signal("go"), false, "nor does Take me there, not on it");
+  eq(g.settle({ box: "earth.hill_sphere", ticked: {} }), 0, "the box still open: it waits");
+  eq(g.signal("closed"), true, "the box closed ends it");
+  eq(G.doneBy(G.STEPS[7], { box: null }), true, "the box already closed");
   eq(g.card().id, "comet", "then step 4's Take me there card");
+  eq(g.card().sight, "earth.hill_sphere", "which keeps clear of the sphere");
   eq(G.label(g.card()), "Step 4 of 5", "Take me there is still step 4");
   eq(g.card().button, "go", "Take me there has its button");
   eq(g.signal("box", "halley"), false, "Halley's box before Take me there does nothing");
@@ -369,6 +386,18 @@ function cases(G) {
   p = G.place(up, card, upBlock.concat([{ left: 0, top: 690, right: 390, bottom: 700, soft: true }]), null, "top");
   eq(p.ok === true && fits(p, card, null, upBlock.concat([{ left: 0, top: 690, right: 390, bottom: 700 }])), true,
      "with room for it, a card clears the soft blockers too");
+  // L-615, at 375 x 667 as measured Dec 28, 2026: the Hill Sphere's card,
+  // the open menu, the title, and the crust's box between them. The card
+  // gives up the title's place, never the box's while the title's is free.
+  const phone = { w: 375, h: 604 }, hillCard = { w: 343, h: 131 };
+  const title = { left: 73, top: 14, right: 202, bottom: 66, soft: 2 };
+  const crust = { left: 85, top: 161, right: 290, bottom: 456, soft: 3 };
+  const list = { left: 0, top: 362, right: 375, bottom: 604 };
+  p = G.place(phone, hillCard, [title, crust, list], { left: 0, top: 517, right: 375, bottom: 642 }, "drawer");
+  eq(p.ok === true && fits(p, hillCard, null, [crust, list]), true,
+     "the smaller phone: the card over the title, not over the open box (" + p.at + ", " + p.top + ")");
+  p = G.place(phone, { w: 343, h: 170 }, [title, crust, list], { left: 0, top: 517, right: 375, bottom: 642 }, "drawer");
+  eq(p.ok === true && fits(p, { w: 343, h: 170 }, null, [list]), true, "no place clear of the box: the box gives way last (" + p.at + ")");
 
   // ---- the words, each as ruled ----
   Object.keys(WORDS).forEach(function (k) { eq(G.WORDS[k], WORDS[k], "the words \"" + k + "\""); });
@@ -499,10 +528,10 @@ function frontFails(front, cfg, meta) {
     ["the switch's lines", "line.textContent = on ? G.FRONT.tutorialOn : G.FRONT.tutorialOff;", "guideViewsRefresh"],
     ["the card's ways drawn from the setting", "ways.innerHTML = startWaysHtml();", "guideViewsRefresh"],
     ["drawn again when Back shows the page", "window.addEventListener('pageshow', guideViewsRefresh);", ""],
-    // L-595: back from the guide's last card, at the ways in.
-    ["a page the browser kept lands at the ways in", "if (ev.persisted && startAsk()) startLand();", ""],
-    ["a page loaded lands at the ways in", "if (startAsk() || startHeld()) startLand();", "renderLobby"],
-    ["and again when the counts come, unless the visitor scrolled", "var land = startHeld();", "lobbyCountsLoad"],
+    // L-595: back from the guide's last card, at the top of the page (L-615).
+    ["a page the browser kept lands at the top", "if (ev.persisted && startAsk()) startLand();", ""],
+    ["a page loaded lands at the top", "if (startAsk()) startLand();", "renderLobby"],
+    ["the landing is the page's top", "document.getElementById('vizContainer').scrollTop = 0;", "startLand"],
     ["the switch turns the setting", "guideKeep(turnOn ? 'on' : 'off');", "renderLobby"],
     ["the switch turned on clears the i note's mark", "if (turnOn) G.clearNote(guideStore());", "renderLobby"],
     ["the two served lines", "escapeHtml(cfgMore || LOBBY_DEFAULT_MORE)", "renderLobby"],
@@ -583,6 +612,8 @@ const breaks = [
   ["a card's key not checked", "if (card.key && card.key !== key) { return false; }", ""],
   ["a view already shown not counted (push 7)", 'if (card.wait === "view") { return snap.viewed === true; }', ""],
   ["a closing menu or an untick counts", 'if ((signal === "drawer" || signal === "tick" || signal === "view") && on !== true) { return false; }', ""],
+  ["a box already closed not counted (L-615)", 'if (card.wait === "closed") { return snap.box === null; }', ""],
+  ["an open box gives way with the frame row, as before L-615", "return Number(b.soft || 0) !== tier;", "return !b.soft;"],
   ["none counts as off", 'function isOn(value) { return value !== "off"; }', 'function isOn(value) { return value === "on"; }'],
   ["a shared link runs it", 'return ex === "solar-system" && !p.has("show") && !p.has("at") &&', 'return ex === "solar-system" &&'],
   ["a world's link runs it (finding A)", '!p.has("centre") && !p.has("open") && !p.has("scene");', '!p.has("open") && !p.has("scene");'],
@@ -639,7 +670,8 @@ if (wrongColour === PAGE || uprightFails(wrongColour, load(SRC)).length === 0) {
 // The front page planted seven ways: the Tutorial row on a first visit,
 // the Tutorial row above the ways in, the ways in back above the lineup
 // (A3's order, before push 5), the page not drawn again from Back, and
-// since L-595 the three landings at the ways in left out.
+// since L-595 the landing left out two ways, and since L-615 one that
+// lands at the ways in, near the foot of the page.
 const FRONT_PAGE = read("index.html");
 const CFG = JSON.parse(read("gallery/gallery_config.json"));
 const META = JSON.parse(read("gallery/gallery_metadata.json"));
@@ -655,8 +687,9 @@ const frontPlants = [
   ["the page not drawn again from Back", FRONT_PAGE.replace("window.addEventListener('pageshow', guideViewsRefresh);", "")],
   // L-595.
   ["no landing on a page the browser kept", FRONT_PAGE.replace("if (ev.persisted && startAsk()) startLand();", "")],
-  ["no landing on a page loaded", FRONT_PAGE.replace("if (startAsk() || startHeld()) startLand();", "")],
-  ["no landing when the counts come", FRONT_PAGE.replace("var land = startHeld();", "var land = false;")],
+  ["no landing on a page loaded", FRONT_PAGE.replace("if (startAsk()) startLand();", "")],
+  ["the landing at the ways in, as before L-615", FRONT_PAGE.replace("document.getElementById('vizContainer').scrollTop = 0;",
+    "document.getElementById('lobby-start-ways').scrollIntoView();")],
 ];
 frontPlants.forEach(function (p) {
   if (p[1] === FRONT_PAGE || frontFails(p[1], CFG, META).length === 0) { selfFails.push("self-test: a front page with " + p[0] + " was not caught"); }
@@ -696,7 +729,10 @@ const need = [
   ["the views bar tells the guide (push 7)", 'guideSignal("view", s.key, ', "roomViewsMount"],
   ["a row is told to the guide by its address key (L-597)", 'guide.signal(signal, typeof key === "string" ? guideKeyOf(key) : key, on)', "guideSignal"],
   ["a card's row is found by its address key (L-597)", "key = guideGroupKey(key);", "guideFoldsTo"],
-  ["a card keeps clear of an open box (L-597)", "const box = guideBoxRect(viz);", "guideBlockers"],
+  ["a card keeps clear of an open box (L-597)", "guideBoxRect(viz);", "guideBlockers"],
+  ["a box closed, by any way, tells the guide (L-615)", 'guideSignal("closed");', "sunLabelClose"],
+  ["the card for closing the box points at the box (L-615)", 'if (card.place === "box") { return guideBoxRect(viz); }', "guideTarget"],
+  ["the comet card keeps clear of the sphere (L-615)", "if (card.sight) { return guideShellRect(card.sight, viz); }", "guideTarget"],
   ["the list opened during a card lands on its row (L-595 item 2)", "const guideRow = guideRowNow();", "sunDrawerToHandle"],
   ["the camera watch runs the guide's frame", "guideFrame();", "sunHudWatch"],
   ["step 1 asks the file about the turn", "window.GalleryGuide.turned(", "guideFrame"],

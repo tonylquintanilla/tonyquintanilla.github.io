@@ -47,7 +47,8 @@ WHAT THE BUTTONS DO
   Pick...        (beside Live scene URL) lists the live scenes that
                  interactive.html actually serves, read from its source
 Edits in the right pane take effect as soon as you leave the field
-(click elsewhere, Tab, or save); there is no Apply step.
+(click elsewhere, Tab, or save); there is no Apply step. The front page
+check is grayed out or freed at each key typed in "Last day there".
 
 A LIVE card is any card with a Live scene URL: on the page it opens that
 scene instead of a file, so it may have no file at all. Set the URL
@@ -156,7 +157,8 @@ files when it gains a live address; setting a second file on a card asks
 first. The logic is tools/front_page_card.py, checked by
 tools/test_front_page_card.py.
 Module updated: December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615,
-L-312).
+L-312). Again that night (L-615): the front page check answers while the
+last day is being typed (_front_page_typed).
 
 Role: devtool
 Domain: gallery_pipeline
@@ -1267,11 +1269,21 @@ class GalleryEditor:
         self.front_note = ttk.Label(f, foreground='#777777', wraplength=440, justify='left')
         self.front_note.grid(row=r + 5, column=1, columnspan=2, sticky='w')
         self._front_page_state(c)
+        # Tony, 2026-12-28: the check answers while the day is being typed.
+        self.form_vars['front_until'].trace_add('write', self._front_page_typed)
+
+    def _front_page_typed(self, *_args):
+        """A key in the last day's box: the same rule, asked of the card
+        with the day as typed. The card itself changes when the box is
+        left, as every field's does."""
+        c = self._current_card()
+        if c is not None and 'front_until' in self.form_vars:
+            self._front_page_state(front_page_card.as_typed(c, self.form_vars['front_until'].get()))
 
     def _front_page_state(self, c):
         """Gray the check out or free it, and say what is wrong, from the
-        card as it stands. Called when the form is drawn and after each
-        edit."""
+        card as it stands. Called when the form is drawn, after each
+        edit, and at each key in the last day's box."""
         if 'front_page' not in self.form_vars or not self.front_check.winfo_exists():
             return
         why = front_page_card.why_not(c, front_page_card.today_text())

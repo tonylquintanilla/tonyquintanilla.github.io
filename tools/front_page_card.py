@@ -17,6 +17,8 @@ can check it; the editor only shows what it says):
   parse_day(text)      the day typed, or why it is not one
   why_not(card, today) why the front page check is grayed out, in words, or
                        '' when the card can be chosen
+  as_typed(card, text) the card with the last day being typed, for why_not
+                       and problems at each key; the card itself is not touched
   shows(card, today)   whether the card is on the front page that day
   find_picture(text, root)   the picture's place in the website's folder,
                        from a file name or a path, or why it is not found
@@ -36,6 +38,9 @@ Domain: gallery_pipeline
 
 Written December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615, L-312;
 brief COORD_L615_front_page_build_brief_20261227.md, in the orrery).
+Updated December 28, 2026, later, with Anthropic's Claude Opus 5.6 (L-615):
+as_typed, so the editor grays the check out or frees it while the last day
+is being typed, by the same rule.
 """
 
 import copy
@@ -81,6 +86,12 @@ def why_not(card, today):
     if day < today:
         return 'its last day, %s, is past' % day
     return ''
+
+
+def as_typed(card, text):
+    """A copy of the card with this last day, for asking why_not and
+    problems before the box is left and the card changed."""
+    return dict(card, front_until=(text or '').strip())
 
 
 def shows(card, today):

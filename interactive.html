@@ -796,6 +796,13 @@
         three views".)
      Updated: December 24, 2026 with Anthropic's Claude Opus 5.6 (L-600: US
        spelling, "center" and "traveled", in the words written here.)
+     Updated: December 28, 2026 with Anthropic's Claude Opus 5.6
+       (L-615, after Tony's look; COORD_L615_repairs_brief_20261228.md.
+        THE GUIDE: after Go To, a card waits for the Hill Sphere's box to
+        be closed (sunLabelClose tells it), and the comet card keeps clear
+        of the sphere (guideShellRect); a card gives up the title's place
+        before an open box's. Its last button lands at the front page's
+        top. INTERACTIVE_AS_BUILT.md, "A first visit's guide".)
      Architecture: Option C viewer (master plan v8 Section 2a)
        - index.html serves curated gallery cards (unchanged)
        - interactive.html serves all interactive exhibits via ?exhibit= parameter
@@ -3297,20 +3304,22 @@ function guideRectOf(el, viz) {
 // The page's own pieces a card must not cover: the title and its lines,
 // the sideways line, the zoom buttons and the arrow cross, the frame row, the
 // menu button and, open, the menu. (The count line, retired in L-578 push 6.)
-function guideBlockers(viz) {
+function guideBlockers(viz, card) {
     const out = [];
     const add = function (el, soft) {
         const r = guideRectOf(el, viz);
-        if (r) { if (soft) { r.soft = true; } out.push(r); }
+        if (r) { if (soft) { r.soft = soft; } out.push(r); }
     };
-    add(document.querySelector("#plotly-container .g-gtitle"));
-    add(document.getElementById("scene-update"));
+    // What gives way, in order (GalleryGuide.place): the frame row (1), the
+    // title and the line under it (2), an open text box (3).
+    add(document.querySelector("#plotly-container .g-gtitle"), 2);
+    add(document.getElementById("scene-update"), 2);
     add(document.getElementById("upright-line"));
     document.querySelectorAll(".nav-cluster, .nav-cross-apart").forEach(function (el) { add(el); });
     // The frame row gives way to a card only when nothing else fits (a
     // sideways phone), never the card's own target. (The count line, once
     // beside it, was retired by L-578 push 6.)
-    add(document.getElementById("sun-hud"), true);
+    add(document.getElementById("sun-hud"), 1);
     add(document.getElementById("sun-drawer-btn"));
     // L-578 push 7: the views bar, where it is shown (the guide's Earth view).
     const bar = document.getElementById("room-views");
@@ -3321,8 +3330,9 @@ function guideBlockers(viz) {
     // frame row is: where no place keeps clear of it and of what the card
     // points at, the target wins (an open Sun box at the ring's card on
     // the smaller phone, the guide walk, Dec 19).
-    const box = guideBoxRect(viz);
-    if (box) { box.soft = true; out.push(box); }
+    // A card that points at the box (place "box") has it as its target.
+    const box = (card && card.place === "box") ? null : guideBoxRect(viz);
+    if (box) { box.soft = 3; out.push(box); }
     return out;
 }
 
@@ -3353,7 +3363,33 @@ function guideTarget(card, viz) {
     if (card.row) { return guideRectOf(guideRowEl(card.row), viz); }
     if (card.place === "menu") { return guideRectOf(document.getElementById("sun-drawer-btn"), viz); }
     if (card.place === "views") { return guideRectOf(document.getElementById("room-views"), viz); }
+    if (card.place === "box") { return guideBoxRect(viz); }   // L-615: the open text box
+    if (card.sight) { return guideShellRect(card.sight, viz); }
     return null;
+}
+// L-615: a drawn shell's place on the screen, or null: every point it draws,
+// about 150 from each trace, by the ring's own sum.
+function guideShellRect(key, viz) {
+    const k = ssIndex(guideGroupKey(key));
+    if (k < 0 || !sunGroups[k].shown) { return null; }
+    let out = null;
+    try {
+        const sc = sunPlotDiv._fullLayout.scene._scene, box = sc.container.getBoundingClientRect();
+        sunGroups[k].indices.forEach(function (i) {
+            const t = sunPlotDiv.data[i], n = (t.x || []).length, step = Math.max(1, Math.floor(n / 150));
+            for (let j = 0; j < n; j += step) {
+                if (t.x[j] === null) { continue; }
+                const p = window.GalleryGuide.screenOf(sc.glplot.cameraParams, sc.dataScale,
+                    [t.x[j], t.y[j], t.z[j]], box.width, box.height);
+                if (!p) { continue; }
+                const x = box.left - viz.left + p.x, y = box.top - viz.top + p.y;
+                if (!out) { out = { left: x, top: y, right: x, bottom: y }; }
+                out.left = Math.min(out.left, x); out.right = Math.max(out.right, x);
+                out.top = Math.min(out.top, y); out.bottom = Math.max(out.bottom, y);
+            }
+        });
+    } catch (e) { return null; }   // Plotly's internals not where 2.35.2 keeps them
+    return out;
 }
 
 let guideLastPlace = "";
@@ -3365,7 +3401,7 @@ function guideCardPlace(card, paused) {
     const view = { w: viz.width || window.innerWidth, h: viz.height || window.innerHeight };
     const size = { w: el.offsetWidth, h: el.offsetHeight };
     // A paused card points at nothing, at the top.
-    const p = window.GalleryGuide.place(view, size, guideBlockers(viz),
+    const p = window.GalleryGuide.place(view, size, guideBlockers(viz, card),
                                         paused ? null : guideTarget(card, viz), paused ? "top" : card.place);
     const sig = card.id + (paused ? ":paused:" : ":") + p.left.toFixed(0) + ":" + p.top.toFixed(0);
     if (sig === guideLastPlace) { return; }
@@ -3385,7 +3421,8 @@ function guideButton() {
 }
 
 // L-595 (Tony, Dec 18): the guide ended, its setting off, and the front
-// page opened at the two buttons it started from. A visitor who came from
+// page opened at its top (L-615, Dec 28, 2026; until then at the buttons
+// near its foot). A visitor who came from
 // the front page steps back to it, as "Paloma's Orrery" does, with a note
 // kept for it (sessionStorage "po_front_start", read once there), so the
 // phone's Back button does not bring the finished guide up again. Anyone
@@ -10087,6 +10124,7 @@ function sunLabelClose() {
     sunLabelTrace = -1;
     sunLabelBy = "";
     sunLabelApplied = "";
+    guideSignal("closed");   // L-615: the text box closed, by any way
     if (!sunPlotDiv || !window.Plotly) { return Promise.resolve(); }
     return sunLabelRelayout([], []);
 }

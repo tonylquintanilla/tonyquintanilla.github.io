@@ -11,8 +11,8 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 (functions, dependencies, consumers) meant for AI-assisted queries.
 
 **Total Python Files:** 71  
-**Total Lines of Code (non-blank):** 45,904  
-**Total Public Functions/Classes:** 838
+**Total Lines of Code (non-blank):** 46,190  
+**Total Public Functions/Classes:** 843
 
 ## Classification Coverage
 
@@ -113,13 +113,13 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `check_constants_links.py` | - two checks over the gallery's links into the orrery's store, sharing the mirror's own reading so one cause prints one explanation. (310 lines) |
 | `check_drawings.py` | - every stored drawing the served config names is pulled, served, and the drawing it claims to be. (667 lines) |
 | `check_horizons_confirmations.py` | - every object the website takes from the orrery's list has been confirmed against JPL Horizons, recently, and has not changed since; and each period it prints from JPL too (L-395, L-431). (259 lines) |
-| `daily_run.py` | - the gallery's Daily Run (L-281, Tony's design of 2026-09-27). (1,834 lines) |
+| `daily_run.py` | - the gallery's Daily Run (L-281, Tony's design of 2026-09-27). (2,022 lines) |
 | `debug_encke_tp.py` | - run the EXACT same live Horizons query gallery_cache_builder.py's fetch_solution_tp() makes for Encke, and print the complete raw response text. (61 lines) |
 | `drawer_places.py` | - where a card sits in the Solar System room's drawer. (326 lines) |
 | `fingerprint.py` | L-080 semantic fingerprint. (98 lines) |
-| `front_page_card.py` | - the gallery editor's half of the front page's "Happening now" cards (L-615): which card may be chosen, until when, and with which picture. (160 lines) |
+| `front_page_card.py` | - the gallery editor's half of the front page's "Happening now" cards (L-615): which card may be chosen, until when, and with which picture. (169 lines) |
 | `gallery_cleanup.py` | Remove orphan gallery files not in gallery_metadata.json. (184 lines) |
-| `gallery_editor.py` | Gallery Editor for Paloma's Orrery -- schema version 2 (L-287). (2,133 lines) |
+| `gallery_editor.py` | Gallery Editor for Paloma's Orrery -- schema version 2 (L-287). (2,144 lines) |
 | `gallery_json_fixer.py` | Gallery JSON Fixer - Update older gallery JSON files for current viewer. (485 lines) |
 | `gallery_maintenance_run.py` | One pass over the gallery's generators and checkers. (2,160 lines) |
 | `gallery_studio.py` | Gallery Studio - Interactive HTML Export Tool for Paloma's Orrery (5,545 lines) |
@@ -129,7 +129,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `link_card.py` | - a LINK CARD: a card that is only a link to another website, made by the gallery editor's New Link Card window (L-540). (159 lines) |
 | `mirror_constants.py` | - write the orrery's exported numbers into data/objects_config.json, and name every link it cannot serve yet. (808 lines) |
 | `mirror_objects.py` | - write each served object's identity, description and NASA link into data/objects_config.json from the orrery's objects export, and name every difference it finds. (755 lines) |
-| `module_atlas.py` | Codebase encyclopedia generator for Paloma's Orrery (853 lines) |
+| `module_atlas.py` | Codebase encyclopedia generator for Paloma's Orrery (855 lines) |
 | `night_push.py` | Push the night's one commit to main, and when another push got there first, replay it on top or yield to that push. (222 lines) |
 | `pull_constants_export.py` | - copy the orrery's constants export into the gallery, and record the SHA it came from. (247 lines) |
 | `pull_drawings.py` | - copy the orrery's stored drawings into the gallery, and record the SHA they came from. (211 lines) |
@@ -141,7 +141,7 @@ human-browsable view; `MODULE_ATLAS.md` is the deep reference
 | `test_artifact1_earth.py` | Artifact 1 (Earth alone) end-to-end, CPython side. (164 lines) |
 | `test_drawer_places.py` | - checks tools/drawer_places.py, the logic behind the gallery editor's drawer tree and its Places list (L-519 part 2, Featured's rethink), without opening the editor. (333 lines) |
 | `test_drawn_orbit.py` | - an orbit whose period is taken around the solar system's barycentre is drawn around the barycentre, moved to where the barycentre sits seen from the Sun; and every way of getting that wrong is caught (L-431, build 3). (268 lines) |
-| `test_front_page_card.py` | - checks tools/front_page_card.py, the logic behind the gallery editor's front page boxes and checklist (L-615), without opening the window. (147 lines) |
+| `test_front_page_card.py` | - checks tools/front_page_card.py, the logic behind the gallery editor's front page boxes and checklist (L-615), without opening the window. (223 lines) |
 | `test_gallery_cache_builder_offline.py` | Offline smoke test for gallery_cache_builder.py. Mocks the Horizons fetch layer (no network) and exercises the pipeline: first-build -> derive -> structural validation -> atomic swap, a nightly re-run (shrink gate), and the Guard v2 MONITOR path (warn + keep, never reject). Run: python3 this_file.py (4,354 lines) |
 | `test_guestbook_updater.py` | - the guest book updater, checked offline (L-281). (315 lines) |
 | `test_link_card.py` | - checks tools/link_card.py, the logic behind the gallery editor's New Link Card window (L-540), without opening the window. (145 lines) |

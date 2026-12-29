@@ -809,6 +809,24 @@ where it looked. `python daily_run.py --check` runs the comparison on
 five made-up cases and two planted faults (one that always matches, one
 that ignores the drawings' pull).
 
+WHAT WAS PULLED IS COMPARED AFTER THE BUILD, NOT THE COMMIT'S NAME
+(L-485; Tony, 2026-12-28, 21:38: "Yes"). At night the maintenance run's
+pull rows pull again after the build, so a push of Tony's in between
+gives them a newer orrery commit. `daily_run.py` keeps the two exports
+and every drawing as the build read them (`pulled_bytes`, SHA-256) and
+compares them with what the last pull left (`pulled_held`). All the same:
+the night is clean, prints that the orrery moved and that nothing the
+website serves changed, and its record holds the newer commit
+(`orrery_pulled`), the one the build read (`orrery_built_from`) and that
+line (`orrery_moved`). Any different, added or gone: red, naming the
+file. Until then the commit's name alone made the night red: on Dec 28 a
+night whose build had passed was thrown away for a push of Tony's run
+record (the exports and drawings of d3fc9067 and d9de93c4 are the same),
+and it had happened on Nov 5 and Dec 7. `--check` runs nine made-up
+nights and three planted faults (`pulled_held_fixtures`), one letting a
+changed file through. A push DURING the pulls still stops the night
+before the builder (`pull_matches_remote`).
+
 THE RUN RECORDS ARE KEPT, AND CHECKED AFTER THE BUILDER (L-449). Each
 build writes one record to `data/solar-system/raw/runs/`, and the builder copies the old
 ones forward. Records went missing after builds on 2026-10-15 and
@@ -873,7 +891,8 @@ ending in one gate:
   A Body That Fails Its Test Is Held.
 - THE GATE (`night_gate`), exit 0 only when ALL hold, each failure named
   on the last line, "NIGHT RUN: RED -- ...": the pulls passed and match
-  the orrery's GitHub copy, and did not move after the build; the
+  the orrery's GitHub copy, and nothing pulled changed after the build
+  (`pulled_held`, above); the
   builder exited 0 and tonight's swap is ok; the run records were
   carried; the night pass passed with nothing UNREACHABLE; git sees
   nothing changed or new outside the allow-list (`night_allow_list`);

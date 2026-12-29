@@ -52,6 +52,10 @@
 // And that evening, after his second: the note on the i button first, until
 // "Got it"; the craft's box at the sphere's edge, where its two distances
 // read the same; the two missions in the i panel.
+// Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615, after
+// Tony's look): the box's X is made once, so it closes while the story plays;
+// the Hill sphere is a shaded ball, and a line beside it says at the opening
+// that it is not the planet.
 
 (function (global) {
   "use strict";
@@ -76,6 +80,7 @@
     speed: "How long the story plays", seconds: function (s) { return s + " s"; },
     slider: "Date", close: "Close", story: "The story",
     hill: "Hill sphere", tail: "Sodium tail",
+    notPlanet: "This blue sphere is not the planet",
     sphereNow: "On this date: ", sphereLeast: "Smallest: ", sphereMost: "Largest: ",
     loading: "Loading the encounter\u2026",
     panelWindow: function (a, b) { return "The view runs from " + a + " to " + b + "."; },
@@ -90,7 +95,8 @@
     sources: "Sources"
   };
   var SPEEDS = [40, 60, 90], SPEED0 = 60;
-  var GOLD = "#e0b94f", PATH = "#6d8cff", CRAFT = "#8ea6ff", LINE = "#a3b8de", BALL = "#c9b8a6", LIGHT = "#e8e6e3";
+  var GOLD = "#e0b94f", PATH = "#6d8cff", CRAFT = "#8ea6ff", LINE = "#a3b8de", BALL = "#c9b8a6", LIGHT = "#e8e6e3",
+    HILL = "#6f97ff";
 
   // ---- words for figures ---------------------------------------------------
 
@@ -318,7 +324,12 @@
       line({ x: X, y: Y, z: Z }, "rgba(109,140,255,0.35)", 1),
       { type: "scatter3d", mode: "markers", hoverinfo: "skip", x: [0], y: [0], z: [0],
         marker: { size: 3, color: BALL } },
-      mesh(a0[0], LINE, { opacity: 0.1, name: "hill" }),
+      // A shaded ball, as in the reel (Tony, 2026-12-28, of two pictures:
+      // "Use B for the Hill Sphere shaded."); seen through, so the planet,
+      // the paths and the tail stay plain.
+      mesh(a0[0], HILL, { opacity: 0.19, name: "hill",
+        lighting: { ambient: 0.2, diffuse: 1, specular: 0.8, roughness: 0.9, fresnel: 3 },
+        lightposition: { x: -6000, y: 9000, z: 800 } }),
       line(a0[1], LINE, 2),
       line(a0[2], PATH, 3),
       line(a0[3], GOLD, 5),
@@ -579,7 +590,12 @@
     // The words on the picture; the card and the i panel say them to a reader
     // of the page who does not see it.
     var layer = el("div", "enc-labels", '<svg id="enc-leads"></svg>'); layer.setAttribute("aria-hidden", "true");
-    var box = el("div", "enc-box"); box.setAttribute("role", "region");
+    // The X is made once, here, and only the words beside it change (boxFill):
+    // an X made again with every picture was gone before a finger lifted from
+    // it, so while the story played no press closed the box (Tony, Dec 28, 2026).
+    var box = el("div", "enc-box", '<div id="enc-box-in"></div><button type="button" id="enc-box-x" aria-label="' +
+      esc(WORDS.close) + '">\u00D7</button>');
+    box.setAttribute("role", "region");
     var foot = el("div", "enc-foot",
       '<div class="enc-row enc-names">' + button("enc-n-story", WORDS.story) + button("enc-n-craft", pkg.craft.name) +
       button("enc-n-hill", WORDS.hill) + button("enc-n-tail", WORDS.tail) + "</div>" +
@@ -663,6 +679,18 @@
       } else {
         item("mercury", nameOf("mercury", pkg.centre.name, "#ffffff"), [mid], { gap: ball + 5, far: 14, lean: [0, 1] });
         item("craft", nameOf("craft", pkg.craft.name, "#ffffff"), [here], { gap: 9, far: 30, lean: [0, -1] });
+        // At the opening, until the first pass: what the ball is not. Just
+        // outside its edge as drawn on the screen, at the top if it can be.
+        if (i < scene.points[0]) {
+          var m = gd._fullData[scene.named.hill], edge = [], wide = 0;
+          for (var v = 0; v < m.x.length; v += 7) {
+            var e = on([m.x[v], m.y[v], m.z[v]]); wide = Math.max(wide, Math.hypot(e[0] - mid[0], e[1] - mid[1]));
+          }
+          for (var a = 0; a < 24; a++) { edge.push([mid[0] + wide * Math.cos(a * Math.PI / 12), mid[1] + wide * Math.sin(a * Math.PI / 12)]); }
+          item("ball", nameOf("ball", WORDS.notPlanet, LINE), edge, { gap: 6, far: 14, cost: function (n, u) {
+            var x = edge[n][0] - mid[0], y = edge[n][1] - mid[1], h = Math.hypot(x, y) || 1;
+            return 60 * (1 - (u[0] * x + u[1] * y) / h) + 10 * (1 + y / h); } });
+        }
         scene.points.forEach(function (k, n) {
           if (i < k) { return; }
           var p = on(scene.place(k)); soft.push([p[0], p[1], 60]);
@@ -767,9 +795,8 @@
       $("enc-auto").setAttribute("aria-pressed", v ? "true" : "false");
     }
     function boxFill() {
-      box.innerHTML = (S.box === "craft" ? craftBoxHtml(pkg, words, FR[S.f])
-        : featureBoxHtml(words, S.box === "hill" ? "hill_sphere" : "sodium_tail")) +
-        '<button type="button" id="enc-box-x" aria-label="' + WORDS.close + '">\u00D7</button>';
+      $("enc-box-in").innerHTML = S.box === "craft" ? craftBoxHtml(pkg, words, FR[S.f])
+        : featureBoxHtml(words, S.box === "hill" ? "hill_sphere" : "sodium_tail");
       box.className = S.box === "craft" ? (pkg.craft.outside[FR[S.f]] ? "enc-out" : "") : "enc-words";
     }
     function boxShow(which) {
@@ -849,7 +876,7 @@
     $("enc-home").onclick = function () { autoSet(false); S.fit = null; setCamera(homeCamera()); draw(S.f); };
     $("enc-n-story").onclick = function () { cardShow(true); };
     ["craft", "hill", "tail"].forEach(function (k) { $("enc-n-" + k).onclick = function () { boxShow(k); }; });
-    box.addEventListener("click", function (e) { if (e.target.id === "enc-box-x") { boxShow(S.box); } });
+    $("enc-box-x").onclick = function () { if (S.box) { boxShow(S.box); } };
     var seenKey = "enc-card-seen:" + pkg.id, seen = null;
     try { seen = ctx.storage && ctx.storage.getItem(seenKey); } catch (err) { seen = null; }
     $("enc-card-go").onclick = function () {

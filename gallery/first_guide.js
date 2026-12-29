@@ -88,6 +88,12 @@
 // page's two buttons, with the link "Stay here" (WORDS.stay) where the
 // other cards have "Skip the guide"; the Tutorial row's two lines name the
 // button that runs the guide (FRONT.tutorialOn, FRONT.tutorialOff).
+// Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615, brief
+// COORD_L615_repairs_brief_20261228.md, Tony's words of that day): after Go
+// To, a card that waits for the Hill Sphere's box to be closed (WORDS.close,
+// the "closed" signal, the "box" place); the comet card names the sphere and
+// keeps clear of it (sight); place() gives up the frame row, then the title,
+// and an open box last.
 (function (root) {
     "use strict";
 
@@ -118,12 +124,18 @@
         // Earth's Hill Sphere, which puts the buttons away by the room's own
         // rule, then Take me there. The Hill Sphere card glosses the term in
         // his approved words; the box's served words carry the source.
-        hill: "Now tick Earth's Hill Sphere, where Earth's gravity outweighs the Sun's.",
+        // L-615 (Tony's approval of Dec 28, 2026, 21:08, to the letter): what
+        // the sphere is, in the words of the box it opens.
+        hill: "Now tick Earth's Hill Sphere: about as far out as Earth's gravity can hold a moon.",
         // L-597 (Tony's "Otherwise approved", Dec 19, 21:56): Go To, a card
         // of its own, and the comet card shortened. GO TO is the row's own
         // button as the screen shows it.
         goto: "Your tick put the buttons away. Now tap GO TO on the same row to see it and read about it.",
-        comet: "Next, a comet.",
+        // L-615 (the same approval): the box had hidden the sphere, and the
+        // guide had moved on ("we never see the hill sphere"), so a card
+        // waits for the box to be closed, and the next one names the sphere.
+        close: "To close a text box, tap the picture beside it.",
+        comet: "That's Earth's Hill Sphere. Next, a comet.",
         go: "Take me there",
         halley: "That long orbit is Halley's comet. Tap Halley, in the ring, to see where it is today.",
         end: "That's the orrery: the solar system as it is today, drawn from JPL's (NASA) data, updated every night. Explore on your own, or turn on Tutorial on the front page to see this again.",
@@ -278,7 +290,8 @@
     // it (wait, and for some a key), and where it sits (place): "top",
     // "away" (the half of the screen its ring is not in), "menu" (just
     // above the menu button), "drawer" (just above the open menu), "views"
-    // (just above the views bar, L-578 push 7).
+    // (just above the views bar, L-578 push 7), "box" (clear of the open text
+    // box, L-615).
     var STEPS = [
         { id: "turn",   step: 1, words: "turn",   wait: "turn",    place: "top" },
         { id: "earth",  step: 2, words: "earth",  wait: "box",     key: "earth",  ring: "earth",  place: "away" },
@@ -290,7 +303,10 @@
         { id: "hill",   step: 4, words: "hill",   wait: "tick",    key: "earth.hill_sphere", row: "earth.hill_sphere", place: "drawer" },
         // L-597: Go To on the same row opens its box, which ends the card.
         { id: "goto",   step: 4, words: "goto",   wait: "box",     key: "earth.hill_sphere", row: "earth.hill_sphere", place: "drawer" },
-        { id: "comet",  step: 4, words: "comet",  wait: "go",      button: "go",  place: "top" },
+        // L-615: the box closed, however it closes, ends the card.
+        { id: "close",  step: 4, words: "close",  wait: "closed",  place: "box" },
+        // sight: a shell the card must not cover, its box closed at last.
+        { id: "comet",  step: 4, words: "comet",  wait: "go",      button: "go",  place: "top", sight: "earth.hill_sphere" },
         { id: "halley", step: 5, words: "halley", wait: "box",     key: "halley", ring: "halley", place: "away" },
         { id: "end",    step: 6, words: "end",    wait: "explore", button: "explore", place: "top" }
     ];
@@ -298,7 +314,8 @@
     // Does this signal end this card? signal: "turn", "box" (a box opened,
     // key its row), "drawer" (on true when it opened), "centre" (key the
     // centre), "tick" (key, on), "view" (on true for a view other than the
-    // room's first, L-578 push 7), "go" and "explore" (the card's buttons).
+    // room's first, L-578 push 7), "closed" (the text box closed, L-615),
+    // "go" and "explore" (the card's buttons).
     function ends(card, signal, key, on) {
         if (!card || card.wait !== signal) { return false; }
         if (card.key && card.key !== key) { return false; }
@@ -311,6 +328,7 @@
     function doneBy(card, snap) {
         if (!card || !snap) { return false; }
         if (card.wait === "box") { return snap.box === card.key; }
+        if (card.wait === "closed") { return snap.box === null; }
         if (card.wait === "drawer") { return snap.drawer === true; }
         if (card.wait === "centre") { return snap.mid === card.key; }
         if (card.wait === "tick") { return !!(snap.ticked && snap.ticked[card.key]); }
@@ -457,9 +475,14 @@
     // frame row, the count line) is given up only when no place clears
     // them all -- a sideways phone's picture is about 315 px tall, its frame
     // row 90 of them (measured in the walk, 2026-11-12) -- never the target.
+    // They go in order, soft 1 first (true counts as 1): the frame row, then
+    // the picture's title, and an open text box last (L-615, Dec 28, 2026:
+    // at 375 x 667 the Hill Sphere's card had covered the crust's box while
+    // the title's place stood free).
     // Returns {left, top, ok, at}; ok false when no place clears even the
     // hard ones (it then takes the first, kept on screen).
     var GUTTER = 16, GAP = 8;
+    var OVER = ["frame row", "title", "box"];   // what gives way to a card, in order
     function overlaps(a, b) {
         return !!(a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom);
     }
@@ -467,10 +490,14 @@
         var all = (blockers || []).filter(Boolean);
         var p = placeAmong(view, size, all, target, how);
         if (p.ok) { return p; }
-        var hard = all.filter(function (b) { return !b.soft; });
-        if (hard.length === all.length) { return p; }
-        var q = placeAmong(view, size, hard, target, how);
-        if (q.ok) { q.at += " (over the frame row)"; return q; }
+        var kept = all;
+        for (var tier = 1; tier <= OVER.length; tier++) {
+            var left = kept.filter(function (b) { return Number(b.soft || 0) !== tier; });
+            if (left.length === kept.length) { continue; }
+            kept = left;
+            var q = placeAmong(view, size, kept, target, how);
+            if (q.ok) { q.at += " (over the " + OVER[tier - 1] + ")"; return q; }
+        }
         return p;
     }
     function placeAmong(view, size, blockers, target, how) {
