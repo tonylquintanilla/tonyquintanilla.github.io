@@ -3625,7 +3625,7 @@
     {
       "slug": "encke", "name": "Encke", "horizons_id": "90000091", "id_type": "smallbody",
       "horizons_name": "2P/Encke",
-      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "90000091", "target_label": null, "open_orbit": false, "fetched": "2026-11-29", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 3.303, "figures": 4, "text": "3.303"}, "days": {"value": 1206.0, "figures": 4, "text": "1206"}},
+      "period": {"kind": "fetched", "typed": false, "center": "@sun", "center_label": "the Sun", "target": "90000091", "target_label": null, "open_orbit": false, "fetched": "2026-12-30", "words": null, "reason": "JPL's uncertainty for this period is smaller than its change over a year, so only the digits that stay the same over a year are shown.", "once_around": null, "days_only": false, "years": {"value": 3.303, "figures": 4, "text": "3.303"}, "days": {"value": 1206.0, "figures": 4, "text": "1206"}},
       "description": "A short-period comet whose dust trail is the source of the Taurid meteor showers.",
       "box_short": {"whole": [1, 2, 3, 4, 5, 7]},
       "info_url": "https://science.nasa.gov/solar-system/comets/2p-encke/",
