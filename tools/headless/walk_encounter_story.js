@@ -44,6 +44,16 @@
 //      "This blue sphere is not the planet" stands just outside it at every
 //      picture, on no name and not on the craft; gone after the pass, and
 //      with the Hill sphere's box open. Planted: no line; a line on the craft.
+//      THE TWO NAMES (L-529, December 29, 2026), at every picture, on the
+//      phone's screen and on a computer's of 1280 by 720: "Mercury's tail of
+//      sodium gas" stands on the tail's dots or right beside them, from the
+//      opening on, where there is a free place; "Inside the Hill sphere" is
+//      there while the eye of the picture is nearer the planet than the
+//      sphere's edge at that moment, and at no other, a zoom by hand
+//      included; neither is on another name, the craft, the planet, the box
+//      or a button; both are gone while the Hill sphere's box is open.
+//      Planted, on each screen: the tail not named, its name away from the
+//      dots, the second name by the date.
 //   7. BACK leads to Mercury, open at the fold.
 //
 // Role: check. Domain: gallery.
@@ -51,6 +61,8 @@
 // part 6 the same day, on Tony's notes from his phone.
 // Updated December 28, 2026 with Anthropic's Claude Opus 5.6 (L-615): the X
 // is pressed and released, not clicked, in part 5; the ball, in part 6.
+// Updated December 29, 2026 with Anthropic's Claude Opus 5.6 (L-529): the two
+// names, on two screens, in part 6.
 
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -124,8 +136,10 @@ function lens(w, cam, R) {
     return this.className === "enc-lab" ? (/<br>/.test(this.innerHTML) ? 32 : 20) : SCREEN.h; } });
   return gl;
 }
-const SCREEN = { w: 390, h: 602, gd: { b: 442 }, "enc-date": { l: 0, t: 10, r: 390, b: 31 }, "enc-sizes": { l: 0, t: 32, r: 390, b: 50 },
+let SCREEN = { w: 390, h: 602, gd: { b: 442 }, "enc-date": { l: 0, t: 10, r: 390, b: 31 }, "enc-sizes": { l: 0, t: 32, r: 390, b: 50 },
   "enc-zoom": { l: 12, t: 60, r: 58, b: 208 }, "enc-foot": { l: 0, t: 442, r: 390, b: 602 } };
+const PHONE = SCREEN, COMPUTER = { w: 1280, h: 720, gd: { b: 560 }, "enc-date": { l: 0, t: 10, r: 1280, b: 31 }, "enc-sizes": { l: 0, t: 32, r: 1280, b: 50 },
+  "enc-zoom": { l: 12, t: 60, r: 58, b: 208 }, "enc-foot": { l: 0, t: 560, r: 1280, b: 720 } };
 // About 45 characters to a line at a phone's width, in 14 px type, 43 behind
 // a bullet.
 function boxLines(d, html) {
@@ -172,6 +186,50 @@ function ballCase(w) {
   }
   const said = Array.from(d.querySelectorAll(".enc-lab")).filter(e => e.innerHTML.replace(/<br>/g, " ").replace(/<[^>]+>/g, "") === "This blue sphere is not the planet").length;
   return said !== 1 ? "the line does not read as approved" : before < 100 || after < 10 ? "only " + before + " pictures looked at" : null;
+}
+// The tail's name and "Inside the Hill sphere" at every picture, the story
+// zooming by itself: what is wrong first, or null, and how many show each.
+// every: one picture in so many.
+function namesCase(w, every) {
+  const S = w.encStory, d = w.document, n = S.scene.named, gd = d.getElementById("plotly-container"), out = { bad: null, tail: 0, within: 0, pictures: 0 };
+  const said = t => Array.from(d.querySelectorAll(".enc-lab")).filter(e => e.style.visibility === "visible" && e.innerHTML.replace(/<br>/g, " ").replace(/<[^>]+>/g, "") === t).length;
+  const eyeKm = () => { const e = gd._fullLayout.scene.camera.eye; return Math.hypot(e.x, e.y, e.z) * 2 * gd.layout.scene.xaxis.range[1] * KM; };
+  const one = function (say) {
+    const p = S.placed(), i = S.frameIndex(S.state.f), at = v => { const e = S.screenOf(...v); return e ? [e[0] - p.free.left, e[1] - p.free.top] : [-9e3, -9e3]; };   // behind the view
+    const c = at(S.scene.place(i)), m = at([0, 0, 0]), a = p.free.area, near = eyeKm() < pkg.hill_km[i];
+    if (said("Mercury's tail of sodium gas") !== (p.at.tail ? 1 : 0)) { return say + "the tail's name does not read as approved"; }
+    if (said("Inside the Hill sphere") !== (p.at.within ? 1 : 0)) { return say + "the second name does not read as approved"; }
+    if (near !== !!p.at.within) { return say + (near ? "inside the sphere and not said" : "said inside, and the view is outside"); }
+    for (const k of ["tail", "within"]) {
+      const q = p.at[k]; if (!q) { continue; }
+      const over = (x, y) => x > q.l && x < q.r && y > q.t && y < q.b, hit = b => q.l < b.r && b.l < q.r && q.t < b.b && b.t < q.b;
+      if (over(...c) || over(...m)) { return say + k + " on the craft or the planet"; }
+      if (Object.keys(p.at).some(o => o !== k && hit(p.at[o]))) { return say + k + " on another name"; }
+      if (p.free.blocks.some(hit) || q.l < a.l || q.r > a.r || q.t < a.t || q.b > a.b) { return say + k + " on the box or a button, or past the edge"; }
+    }
+    if (p.at.tail) {
+      const q = p.at.tail, t = gd._fullData[n.tail]; let off = Infinity;
+      for (let k = 0; k < t.x.length && off > 20; k++) {
+        const e = at([t.x[k], t.y[k], t.z[k]]); off = Math.min(off, Math.hypot(Math.max(q.l - e[0], 0, e[0] - q.r), Math.max(q.t - e[1], 0, e[1] - q.b)));
+      }
+      if (off > 20) { return say + "the tail's name is " + Math.round(off) + " px from its nearest dot"; }
+    }
+    return null;
+  };
+  if (!S.state.auto) { d.getElementById("enc-auto").click(); }
+  for (let f = 0; f <= S.last && !out.bad; f += every) {
+    S.draw(f); out.bad = one("picture " + f + ": "); out.pictures++;
+    const p = S.placed().at; if (p.tail) { out.tail++; } if (p.within) { out.within++; }
+    if (f === 0 && !p.tail) { out.bad = out.bad || "picture 0: the tail is not named"; }
+  }
+  // By hand: out at the story's end, in at its start.
+  if (!out.bad) { d.getElementById("enc-home").click(); out.bad = one("at the end, zoomed out: "); if (S.placed().at.within) { out.bad = "at the end, zoomed out: still there"; } }
+  if (!out.bad) {
+    S.draw(0); for (let k = 0; k < 4; k++) { d.getElementById("enc-zin").click(); }
+    out.bad = one("at the start, zoomed in: ") || (S.placed().at.within ? null : "at the start, zoomed in: not there");
+  }
+  if (!S.state.auto) { d.getElementById("enc-auto").click(); }
+  return out;
 }
 // The craft's box open, the X pressed, the story playing or paused.
 async function xCase(w, playing) {
@@ -387,12 +445,12 @@ async function main() {
   const lineBad = ballCase(w);
   want(lineBad === null, "until the first pass the line beside it says it is not the planet, on no name and not on the craft", lineBad || undefined);
   // The Hill sphere's box, at a picture a day.
-  let ballToo = 0, sphere = 0, right = 0, inside = 0, small = Infinity; const before = Object.assign({}, seen);
+  let ballToo = 0, twoToo = 0, sphere = 0, right = 0, inside = 0, small = Infinity; const before = Object.assign({}, seen);
   S.draw(0); $("enc-n-hill").click();
   for (let f = 0; f <= S.last; f += 24) {
     S.draw(f); const p = look("Hill sphere, picture " + f), i = S.frameIndex(f), all = Array.from(d.querySelectorAll(".enc-lab"));
     sphere++;
-    if (p.at.ball) { ballToo++; }
+    if (p.at.ball) { ballToo++; } if (p.at.tail || p.at.within) { twoToo++; }
     const shown2 = all.filter(e => e.style.visibility === "visible").map(e => e.textContent).join("|").replace(/\s/g, "");
     if (["now", "most", "least"].every(k => p.at[k]) && shown2.indexOf(("Onthisdate:" + E.kmWords(pkg.hill_km[i])).replace(/\s/g, "")) >= 0 &&
         /Smallest:175,000km/.test(shown2) && /Largest:266,000km/.test(shown2)) { right++; }
@@ -403,6 +461,7 @@ async function main() {
   want(right === sphere, "with the Hill sphere's box open, its three sizes are named, the date's own among them", right + " of " + sphere);
   want(seen.on === before.on && seen.box === before.box && seen.off === before.off, "none on another, none behind the box");
   want(ballToo === 0, "the line beside the ball gives way to them", ballToo || undefined);
+  want(twoToo === 0, "and so do the tail's name and \"Inside the Hill sphere\"", twoToo || undefined);
   want(inside === sphere && small > 45, "and the largest circle stands whole above the box", inside + " of " + sphere + ", " + Math.round(small) + " px tall at the least");
   $("enc-n-hill").click(); $("enc-n-craft").click();
   want($("plotly-container").style.transform === "" && S.zoomNow() > 10, "the picture goes back when it closes");
@@ -433,6 +492,30 @@ async function main() {
     const got = w3.encStory ? ballCase(w3) : "the page did not open"; w3.close();
     want(src.split(s[1]).length === 2 && got && got.indexOf(s[0]) >= 0, "planted, " + s[0] + ": caught", got);
   }
+  // The two names: every picture with the craft's box open, as the story
+  // starts, and one in ten with it closed.
+  const known = { ["enc-card-seen:" + ENC]: "1", ["enc-hint-seen:" + ENC]: "1" };
+  const faults = [["the tail is not named", 'item("tail", ', 'if (false) item("tail", '],
+                  ["px from its nearest dot", "dots, { gap: 5, far: 14,", "dots, { gap: 60, far: 14,"],
+                  ["the view is outside", "if (eyeWithin(i)) {", "if (i > scene.points[1]) {"]];
+  for (const [name, screen] of [["an upright phone", PHONE], ["a computer", COMPUTER]]) {
+    SCREEN = screen;
+    const w4 = await story({ local: known }), S4 = w4.encStory;
+    for (const open of [true, false]) {
+      if ((S4.state.box === "craft") !== open) { w4.document.getElementById("enc-n-craft").click(); }
+      const every = open ? 1 : 10, r = namesCase(w4, every);
+      want(!r.bad && r.pictures === Math.floor(S4.last / every) + 1, "on " + name + ", the craft's box " + (open ? "open" : "closed") + ", the tail is named on its dots and the view inside the sphere is said",
+           r.bad || "the tail in " + r.tail + " of " + r.pictures + " pictures, inside in " + r.within);
+    }
+    w4.close();
+    for (const s of faults) {
+      fs.writeFileSync(tmp, src.split(s[1]).join(s[2]));
+      const w5 = await story({ scripts: { "gallery/encounter_story.js": tmp }, local: known });
+      const got = w5.encStory ? namesCase(w5, 7).bad : "the page did not open"; w5.close();
+      want(src.split(s[1]).length === 2 && got && got.indexOf(s[0]) >= 0, "planted on " + name + ", " + s[1].split(",")[0] + ": caught", got);
+    }
+  }
+  SCREEN = PHONE;
   fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 
   console.log(" 7. Back, and a second visit");

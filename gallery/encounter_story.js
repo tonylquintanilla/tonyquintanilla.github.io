@@ -56,6 +56,9 @@
 // Tony's look): the box's X is made once, so it closes while the story plays;
 // the Hill sphere is a shaded ball, and a line beside it says at the opening
 // that it is not the planet.
+// Updated December 29, 2026 with Anthropic's Claude Opus 5.6 (L-529, after a
+// visitor took the tail's dots for satellites): the tail is named on the
+// picture, and so is the Hill sphere while the view stands inside it.
 
 (function (global) {
   "use strict";
@@ -81,6 +84,7 @@
     slider: "Date", close: "Close", story: "The story",
     hill: "Hill sphere", tail: "Sodium tail",
     notPlanet: "This blue sphere is not the planet",
+    tailName: "Mercury's tail of sodium gas", within: "Inside the Hill sphere",
     sphereNow: "On this date: ", sphereLeast: "Smallest: ", sphereMost: "Largest: ",
     loading: "Loading the encounter\u2026",
     panelWindow: function (a, b) { return "The view runs from " + a + " to " + b + "."; },
@@ -96,7 +100,7 @@
   };
   var SPEEDS = [40, 60, 90], SPEED0 = 60;
   var GOLD = "#e0b94f", PATH = "#6d8cff", CRAFT = "#8ea6ff", LINE = "#a3b8de", BALL = "#c9b8a6", LIGHT = "#e8e6e3",
-    HILL = "#6f97ff";
+    HILL = "#6f97ff", SODIUM = "#ffaa5a";
 
   // ---- words for figures ---------------------------------------------------
 
@@ -381,7 +385,8 @@
   // { key, w, h, ats: [[x, y]] what it may point to, gap: how far off at the
   // least, far: at the most, lean: [x, y] the side it would rather have }.
   // area: { l, t, r, b }, the picture's free part; blocks: rectangles nothing
-  // may touch (the box, the buttons); soft: points better left in sight; was:
+  // may touch (the box, the buttons); soft: points better left in sight, and
+  // an item's own clear: points it may never cover; was:
   // the last answer, kept while it is nearly as good, so names do not hop.
   // Hands back { key: { l, t, r, b, x, y, turn, d } }; an item with no free
   // place is not in it.
@@ -399,12 +404,13 @@
           REACH.forEach(function (more) {
             if (more > (it.far || 96)) { return; }
             var d = (it.gap || 8) + more, cx = p[0] + u[0] * (d + it.w / 2), cy = p[1] + u[1] * (d + it.h / 2);
-            var q = { l: cx - it.w / 2, t: cy - it.h / 2, r: cx + it.w / 2, b: cy + it.h / 2, x: p[0], y: p[1], turn: k, at: n, more: more, d: d };
             var cost = more + (it.lean ? 14 * (1 - u[0] * it.lean[0] - u[1] * it.lean[1]) : 0) + (it.cost ? it.cost(n, u) : 0);
             if (last && last.turn === k && last.at === n && last.more === more) { cost -= 40; }
             if (best && cost >= best.cost) { return; }
+            var q = { l: cx - it.w / 2, t: cy - it.h / 2, r: cx + it.w / 2, b: cy + it.h / 2, x: p[0], y: p[1], turn: k, at: n, more: more, d: d };
             if (q.l < area.l || q.r > area.r || q.t < area.t || q.b > area.b) { return; }
             if (taken.some(function (o) { return !apart(q, o, 3); })) { return; }
+            if (it.clear && it.clear.some(function (s) { return s[0] > q.l - 5 && s[0] < q.r + 5 && s[1] > q.t - 5 && s[1] < q.b + 5; })) { return; }
             soft.forEach(function (s) { if (s[0] > q.l && s[0] < q.r && s[1] > q.t && s[1] < q.b) { cost += s[2]; } });
             if (best && cost >= best.cost) { return; }
             q.cost = cost; best = q;
@@ -625,6 +631,24 @@
       sizes.style.visibility = S.box === "hill" || zoomNow() > 1.3 ? "hidden" : "visible";
     }
 
+    // Whether the eye of the picture drawn stands inside the Hill sphere at its
+    // size for moment i: the eye's distance from the planet's center, from the
+    // camera that drew it, and not the date.
+    function eyeWithin(i) {
+      var p = sceneOf().glplot.cameraParams, v = p.view, s = sceneOf().dataScale;
+      return Math.hypot.apply(null, [0, 1, 2].map(function (j) {
+        var e = -(v[4 * j] * v[12] + v[4 * j + 1] * v[13] + v[4 * j + 2] * v[14]);
+        return (e - p.model[12 + j]) / (p.model[5 * j] * s[j]);
+      })) * ctx.kmPerAu < pkg.hill_km[i];
+    }
+    // The dots the tail's name may stand beside: closer together near the
+    // planet, where the picture zooms in.
+    var TAIL_AT = [];
+    for (var dot = 0; dot < 44; dot++) {
+      var nth = Math.floor(scene.traces[scene.named.tail].x.length * Math.pow((dot + 0.5) / 44, 2));
+      if (TAIL_AT.indexOf(nth) < 0) { TAIL_AT.push(nth); }
+    }
+
     // The names on the picture. Each keeps its element and its size.
     var NAMES = {}, placed = {}, free = null;
     function nameOf(key, text, color, number) {
@@ -696,6 +720,21 @@
           var p = on(scene.place(k)); soft.push([p[0], p[1], 60]);
           item("p" + n, nameOf("p" + n, words.points[n], pointColor(n), n + 1), [p], { gap: 8 });
         });
+        // The tail's name, on its dots or right beside them; after the names
+        // above, so it gives way to them. Never on the craft or the planet.
+        var t = gd._fullData[scene.named.tail], dots = TAIL_AT.map(function (k) { return on([t.x[k], t.y[k], t.z[k]]); });
+        item("tail", nameOf("tail", WORDS.tailName, SODIUM), dots, { gap: 5, far: 14, clear: [here, mid], cost: function (n) {
+          return Math.abs(Math.hypot(dots[n][0] - mid[0], dots[n][1] - mid[1]) - 110) / 10; } });
+        // Where the view stands, while it stands inside the ball: it names no
+        // one place, so it takes a free one, off the tail's dots and near the top's
+        // middle if it can.
+        if (eyeWithin(i)) {
+          var A = free.area, spots = [];
+          for (var g = 0; g < 45; g++) { spots.push([A.l + (A.r - A.l) * (0.5 + g % 5) / 5, A.t + (A.b - A.t) * (0.5 + Math.floor(g / 5)) / 9]); }
+          item("within", nameOf("within", WORDS.within, LINE), spots, { gap: 1, far: 1, clear: [here, mid], cost: function (n) {
+            return Math.hypot(spots[n][0] - (A.l + A.r) / 2, spots[n][1] - A.t) / 4 + (dots.some(function (p) {
+              return Math.abs(p[0] - spots[n][0]) < 80 && Math.abs(p[1] - spots[n][1]) < 36; }) ? 60 : 0); } });
+        }
         soft.push([here[0], here[1], 90], [mid[0], mid[1], 60]);
         // The line flown, a point here and there, better not written over.
         var from = 0, step = Math.max(1, Math.ceil((i - from) / 160));

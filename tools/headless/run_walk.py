@@ -172,6 +172,8 @@ surface walk holds Earth's crust and the Sun's photosphere too, their
 sources, colors and boxes by view; a pass's limit is 800 seconds.
 Updated December 24, 2026 with Anthropic's Claude Opus 5.6 (L-610): the
 surface walk holds every planet's sources, and its line's box and i panel.
+Updated December 29, 2026 with Anthropic's Claude Opus 5.6 (L-529): the
+story walk's two passes run at the same time (together).
 """
 
 import contextlib
@@ -212,7 +214,7 @@ ABOUT_SECONDS = {
     "reset": (30, 30),
     "held": (8, 8),
     "encounter": (10, 10),
-    "story": (15, 15),     # Dec 26, 2026 (L-529)
+    "story": (90, 90),     # Dec 29, 2026, with the names on two screens (L-529)
     "scene": (470, 470),
     "surface": (45, 40),   # Dec 25, 2026, with the lines (L-610)
     "fit": (20, 20),
@@ -287,6 +289,9 @@ WALKS = {
     "story": {
         "title": "STORY WALK",
         "script": "walk_encounter_story.js",
+        # L-529 (Dec 29, 2026): with the two names on two screens a pass
+        # takes about three times as long, so the two run at the same time.
+        "together": True,
         "cases": [["<scene>"]],
         "planted_case": ["<scene>"],
         "plant_file": "gallery/encounter_story.js",

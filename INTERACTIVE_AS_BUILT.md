@@ -3996,9 +3996,21 @@ pass and is drawn as before.
   planet" (`WORDS.notPlanet`, his "yes" of Dec 27) stands just outside the
   ball's edge as drawn on the screen, at the top where it can; it is placed
   after the craft's name, and gives way to the three sizes below.
-- **With the Hill sphere's box open** its three sizes are named on the
-  picture: the date's own, the smallest, the largest. The picture moves up
-  into the room above the box, and `hillFit` sizes it by the circle drawn,
+- **The tail's name**, "Mercury's tail of sodium gas" (`WORDS.tailName`,
+  Tony's "Approved." of Dec 29, after a visitor took the dots for
+  satellites), stands on the tail's dots or right beside them (`TAIL_AT`,
+  some of the dots, closer together near the planet), from the opening on. It
+  is placed after every name above, so it gives way to them, and never on the
+  craft or the planet (an item's `clear`).
+- **"Inside the Hill sphere"** (`WORDS.within`, approved with it) shows while
+  the eye of the picture stands inside the sphere: `eyeWithin` measures the
+  eye's distance from the planet's center, from the camera that drew the
+  picture, against the sphere's size at that moment, and never the date. It
+  names no one place, so it takes a free one near the top's middle, off the
+  tail's dots. Zoom out and it goes.
+- **With the Hill sphere's box open** its three sizes, and no other name, are
+  on the picture: the date's own, the smallest, the largest. The picture moves
+  up into the room above the box, and `hillFit` sizes it by the circle drawn,
   so that all three show even while the story is zoomed in; it goes back
   when the box closes. On a short screen the zoom buttons wait under a long
   box.
@@ -4040,8 +4052,10 @@ pass and is drawn as before.
   picture's sphere, tail and gold against the package and the rows, and
   every picture's names against each other, the box and the edge; the X
   pressed and released a tenth of a second apart, playing and paused;
-  the ball and its line; planted, the tail toward the Sun, an X made again
-  at every picture, no line, and a line on the craft),
+  the ball and its line; the tail's name and "Inside the Hill sphere", on an
+  upright phone's screen and a computer's; planted, the tail toward the Sun,
+  an X made again at every picture, no line, a line on the craft, the tail
+  not named, its name away from the dots, and the second name by the date),
   and the Typed facts, Hover budget and Picture folds rows.
 - **Not known:** JPL has no path for Mio. ESA gives Mio's height when it
   separated as 8,847 km; JPL's path puts BepiColombo 8,489 km up then. The

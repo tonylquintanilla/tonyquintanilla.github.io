@@ -2538,7 +2538,10 @@
         "IPC, IPC Mapping Tool"
       ],
       "converted": "2026-11-13 20:40",
-      "size_kb": {}
+      "size_kb": {},
+      "front_page": true,
+      "front_until": "2027-01-31",
+      "front_line": "IPC's analysis of acute food insecurity, area by area, to January 2027."
     },
     {
       "id": "el_nino",
@@ -2668,6 +2671,6 @@
       "drawer_row": "earth"
     }
   ],
-  "last_updated": "2026-12-28 20:32",
+  "last_updated": "2026-12-29 18:43",
   "total_count": 140
 }
