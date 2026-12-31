@@ -2544,6 +2544,29 @@
       "front_line": "IPC's analysis of acute food insecurity, area by area, to January 2027."
     },
     {
+      "id": "food_insecurity_ssd",
+      "title": "South Sudan: Acute Food Insecurity",
+      "description": "IPC's three periods, September 2026 - July 2027, on Google Earth.",
+      "room": "earth_system/food_insecurity",
+      "shape": "9:16",
+      "files": {},
+      "live": "earth/food_insecurity_ssd.html",
+      "page": true,
+      "featured": true,
+      "wide": true,
+      "kicker": "Google Earth",
+      "picture": "earth/food_insecurity_ssd.png",
+      "picture_alt": "Map of South Sudan for December 2026 - March 2027: areas colored by IPC phase, three of them dark red with white stripes for Famine with Reasonable Evidence, camps as circles, dark red dots for Phase 5 (Catastrophe) and IPC's Risk of Famine symbol.",
+      "sources": [
+        "IPC, IPC Mapping Tool"
+      ],
+      "converted": "2026-12-30 18:40",
+      "size_kb": {},
+      "front_page": true,
+      "front_until": "2027-03-31",
+      "front_line": "IPC's analysis of acute food insecurity, area by area, to July 2027."
+    },
+    {
       "id": "el_nino",
       "title": "El Ni\u00f1o, 2026\u201327",
       "description": "NOAA's record of El Ni\u00f1o and La Ni\u00f1a since 1950, and what NOAA expects next, in five steps.",
@@ -2671,6 +2694,6 @@
       "drawer_row": "earth"
     }
   ],
-  "last_updated": "2026-12-29 18:43",
-  "total_count": 140
+  "last_updated": "2026-12-30 18:40",
+  "total_count": 141
 }
