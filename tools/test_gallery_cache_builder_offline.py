@@ -199,6 +199,8 @@ naming each with its check, the figures check green whole; a body already
 held, one with nothing to hold at, and more than HOLD_LIMIT refused with
 nothing written; the next build ending the hold by name, and a second
 failure holding again with its first day kept.)
+Module updated: January 1, 2027 with Anthropic's Claude Opus 5.6 (L-603:
+stand-in answers for Didymos, Torifune, 1998 KY26, Gaspra and Ida.)
 """
 import contextlib
 import io
@@ -336,6 +338,15 @@ ELEMS = {
     # (100,000 years), e from that a and its plan's perihelion
     # distance (49,948,760 km). A stand-in, never served.
     'C/2025 K1-C': (2154.0, 0.99984),
+    # L-603, 2027-01-01: the five asteroids missions visit (Didymos,
+    # Torifune, 1998 KY26, Gaspra, Ida), a and e rounded from the period
+    # records in the orrery's export (data/objects_export.json at orrery
+    # edbba1f5). Stand-ins for the fake Horizons, never served.
+    '1996 GT': (1.6427, 0.3831),
+    '2001 CC21': (1.0323, 0.2191),
+    '1998 KY26': (1.2288, 0.2000),
+    'A916 OJ': (2.2093, 0.1740),
+    'A884 SB': (2.8614, 0.0462),
 }
 
 

@@ -131,7 +131,7 @@ const EXPECT = {
   // R4: "Mars, with no round moon, draws both."
   mars: { centre: "mars", rows: ["mars", "phobos", "deimos"], world: ["mars.crust"] },
   // R2: "the belt's cloud alone; the named asteroids, Ceres among them, in the list".
-  belt: { group: "belt", rows: ["drawing:main_belt"], left: [7, "Dinkinesh"] },
+  belt: { group: "belt", rows: ["drawing:main_belt"], left: [9, "Dinkinesh"] },   // 9 since L-603 (Gaspra, Ida)
   // R4: "Jupiter: all eight; Callisto sets the frame."
   jupiter: { centre: "jupiter", rows: ["jupiter", "metis", "adrastea", "amalthea", "thebe",
                                        "io", "europa", "ganymede", "callisto"],

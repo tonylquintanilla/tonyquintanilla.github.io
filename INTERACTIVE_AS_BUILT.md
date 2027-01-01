@@ -757,7 +757,7 @@ names the body ticked; after an untick, the scene's group or centre
 (Saturn's scene, Titan unticked: "Saturn"), or the row in focus with
 "(not drawn)" when that row was the one unticked. Today: Saturn
 3 (Hyperion first), Neptune 1 (Nereid), the Pluto system 4 (Styx), the
-belt 7 (Dinkinesh), beyond Neptune 13 (Ixion), the Comets 25 (Tempel
+belt 9 (Dinkinesh), beyond Neptune 13 (Ixion), the Comets 25 (Tempel
 2), the Spacecraft 19 (New Horizons); Mercury, Venus, Mars, Jupiter and
 Uranus leave nothing out and show the name's oval alone. WALKED by the
 Scene walk: each scene's two ovals, the arrow's place and the row a tap

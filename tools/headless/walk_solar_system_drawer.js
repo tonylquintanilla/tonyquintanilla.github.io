@@ -2546,10 +2546,11 @@ async function untickKeeps(root, given) {
     ok(!d.getElementById("sun-find").hidden && find.placeholder === "Find a body",
        "the drawer has no search box reading Find a body");
     const foldsBefore = E("JSON.stringify(ssDrawer.folds)");
+    // 13 and 14 since L-603 (Jan 1, 2027: Didymos, Torifune, 1998 KY26).
     await type("yr4");
     ok(shownRows() === "asteroid_2024_yr4" && shownHeads() === "apollo_amor,apollo" &&
-       head("apollo").querySelector(".gcount").textContent === "1 of 10 shown" &&
-       head("apollo_amor").querySelector(".gcount").textContent === "1 of 11 shown" &&
+       head("apollo").querySelector(".gcount").textContent === "1 of 13 shown" &&
+       head("apollo_amor").querySelector(".gcount").textContent === "1 of 14 shown" &&
        foundLine().textContent === "1 body matches" && !foundLine().hidden,
        "'yr4' did not find 2024 YR4 alone in its open group: rows " + shownRows() +
        ", groups " + shownHeads() + ", " + foundLine().textContent);
